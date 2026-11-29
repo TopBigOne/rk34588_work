@@ -24,13 +24,19 @@ metadata:
 - 细节和待上板命令见 `N5_work/n5_mini_nvr/claude_reference/1_实现记录.md`。
 - 下一步：编 SRS → probe → 插 U 盘 → run。
 
-## 2026-11-29 晚上：M1～M3 上板，M4 脚本写完
-- 输入改成全走 USB：板子监听 `rtsp://0.0.0.0:855N`，Mac `start_usb_rtsp_pushers.sh` 经 adb forward 推（板子不支持 adb reverse）。配置 `nvr_usb.conf`，录像写 `/tmp/n5_rec`（U 盘还没插）。
-- 修了：裸流不能 -stream_loop（改 MKV）、B 帧让录像一帧一段（录像器容错 + 片源用 FFmpeg 6.0 重编无 B 帧）、SPS/PPS 只在 SDP 里时解不出（关键帧前补）、adb shell 不回传退出码。
-- M3：检测输入零拷贝（rknn_create_mem_from_fd），总 CPU 87.6% → 72.9%（各 3 次）。
-- M4：monitor / chaos / run_long_test / plot 脚本、N5_ASAN、N5_FAULT_LEAK_BYTES（慢泄漏开关，位置不告诉用户）。15 分钟短验证在跑；ASan 泄漏验证、24 小时运行还没做。
-- 坑：`strtol` 在 -O2 C++20 下绑 GLIBC_2.38 → N5 板子编译统一 `-include glibc237_compat.h`；后台起程序要 `setsid nohup ... & sleep 1`。
-- 细节在 `claude_reference/1_实现记录.md`。
+## 2026-11-29 晚上：M1～M3 上板，M4 脚本写完（已提交 e7ab762 及之前）；用户叫停，得空再继续
+- 输入改成全走 USB：板子监听 `rtsp://0.0.0.0:855N`，Mac `start_usb_rtsp_pushers.sh` 经 adb forward 推（板子不支持 adb reverse）。配置 `nvr_usb.conf`，录像写 `/tmp/n5_rec`（U 盘还没插）。片源在 `rk_test_data/n5_generated/*.mkv`（无 B 帧）。
+- 修了：裸流不能 -stream_loop（改 MKV）、B 帧让录像一帧一段（录像器容错 + 片源用 FFmpeg 6.0 重编）、SPS/PPS 只在 SDP 里时解不出（关键帧前补）、adb shell 不回传退出码。
+- M3 完成：检测输入零拷贝（rknn_create_mem_from_fd），总 CPU 87.6% → 72.9%（各 3 次）。性能报告 `doc/性能报告.md` 留给用户写。
+- M4：monitor / chaos / run_long_test / plot 脚本、N5_ASAN、N5_FAULT_LEAK_BYTES（慢泄漏开关，位置不告诉用户）都写了、编译过。
+- 坑：`strtol` 在 -O2 C++20 下绑 GLIBC_2.38 → 第 22 周板子编译统一 `-include glibc237_compat.h`（第 19～21 周没加，它们没用到 strtol）；后台起程序要 `setsid nohup ... & sleep 1`。
+- **停在哪**：15 分钟短验证跑了几分钟就被叫停（monitor 在记、程序正常），没 collect，板子 /tmp 里的数据不要了。板上 n5_mini_nvr、Mac 推流 / chaos 都已停，adb forward 已清。
+- **继续时按顺序**：
+  1. 第 22 周目录：`./start_usb_rtsp_pushers.sh start` → `CHAOS_MIN=120 CHAOS_MAX=240 MONITOR_INTERVAL=10 ./run_long_test.sh start 0.25` → 15 分钟后 `stop` + `collect long_test_results/short_validation`，看 summary（RSS 增长、空档和 chaos 对不对得上）。
+  2. ASan + 泄漏验证：`BOARD_EXTRA_ENV="N5_FAULT_LEAK_BYTES=4096" ./run_long_test.sh start 0.05 asan` → stop → collect，看 `asan_report.txt` 里有没有我们的源文件（第一次跑 ASan 版，能不能起来没验证过；Mali / Qt / MPP 的泄漏报告可能很多）。
+  3. 24 小时：`./run_long_test.sh start 24`，跑完 stop + collect；要不要先插 U 盘、改 `record.root` 问用户。
+  4. 第 22 周结果补进 `1_实现记录.md`；再提交（前缀 `[oy_n5_mini_nvr]`，代码 / 脚本 / 文档分开，提交完 push）。
+- 细节在 `claude_reference/1_实现记录.md`（第 20 周补充、第 21 周已写；第 22 周还没写）。
 
 ## 估算
 - 约 45 万～65 万 token（4 周：第 19 周骨架、第 20 周四路整合是大头；第 22 周的 24 小时运行放后台，跑完再看）。

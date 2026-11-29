@@ -29,5 +29,5 @@
 - [token 预算](feedback_token_budget.md) — 2026-11-20：不并行开子助手，先估算再做，一次一个阶段，长会话换新会话
 - [RTSP 会用就行](feedback_rtsp_use_only.md) — 2026-11-20：跳过 N1、N2，从 N3 开始；RTSP 用 SRS 7 + libavformat 拉流，不研究协议
 - [默认测试片源](feedback_default_test_media.md) — 2026-11-23：上板测试默认播 /userdata/day8_media/yequ_640x480.mp4；测音画同步才用 sync_test_1080p
-- [N5 进度断点](project_n5_status.md) — 2026-11-29 晚上：M1～M3 上板通过（输入走 USB 推流、零拷贝 CPU −17%），M4 脚本写完、短验证在跑，24 小时和 ASan 还没做
+- [N5 进度断点](project_n5_status.md) — 2026-11-29 晚上用户叫停：M1～M3 上板通过并提交（输入走 USB 推流、零拷贝 CPU −17%）；M4 脚本已提交，短验证 / ASan / 24 小时都还没跑，继续步骤见文件
 - [N7 进度断点](project_n7_status.md) — 2026-11-29：第 33、34 周参考代码写完；M1/M2 上板通过，M3/M4 待上板；未提交
