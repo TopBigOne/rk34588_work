@@ -1,6 +1,6 @@
 ---
 name: project-n0-status
-description: 2026-11-20：一年计划 N0（n0_nvr_mosaic）和 N1～N14 准备工作的进度断点：N0 参考代码 M1～M5 已交叉编译未上板，m1～m5 文档都写了，N1～N14 计划齐了，代码还没写
+description: 一年计划 N0（n0_nvr_mosaic）和 N1～N14 的进度断点：N0 参考代码 M1～M3 已上板；N3、N10、N9 参考代码写完未上板；N4 参考代码 2026-11-29 写完并上板
 metadata:
   type: project
 ---
@@ -20,6 +20,12 @@ metadata:
 - 文档：`doc/m1流程.md`、`m2流程.md`（Day 6 底稿迁移，实测数字是 Day 6 的）、`m3流程.md`（247 行，未上板）、`m4流程.md`、`m5流程.md`（2026-11-20 写完，未上板，数字都标“推断”，第 6 节留了实测记录模板；m5 配图 `doc/img/m5/m5_clock_timeline.svg`，Chrome 渲染检查过）。用户还没看过 m4、m5 文档，也没提交。
 - 第 01、02 周计划已改成 n0 路径；第 02 周加了 M5，删了 Day 8 上板（11-19 已通过）。
 
+## 2026-11-26 上板实测（第 01 周参考代码，build 目录）
+- 从 day9_mpp_ffplayer 切回 n0_nvr_mosaic 分支开始 N0 学习。板子 adb 序列号 3a6aff9a20ba7de4（ATK-DLRK3588）。
+- M1：1803/1803/60/60，错误帧 0，总用时 2948 ms。M2：每路贴入 = 解出，1803 张大图，7277 ms，247.8 张/秒，队列最多 4 帧。
+- **M3 上板通过**：1803 帧，15874 ms，113.6 fps，输出 29806407 字节；ffprobe hevc 1920x1080 1803 帧，ffmpeg 解码 0 报错；跑两次 md5 一致（884ce0a8b38532be4c2c8d22ff04d6a3，第二次 15791 ms）。m3流程.md 的“推断”数字可以换成这些。
+- 用户 11-26 开始在工程根 `src/` 手敲 M1～M3。
+
 ## N1～N14
 - 14 份计划都在各自 `claude_reference/0_计划.md`。跨阶段接口以 `3_one_year_work/0_跨阶段接口.md` 为准（N2 的 EncodedFrame/StreamInfo/RtspReceiver，N3 的 Mp4FileWriter 等）。Claude 代做的决定和要买的硬件在 `3_one_year_work/0_计划汇总和待确认.md`，**用户还没过目**。
 - 代码一行都没写（N2 有 6 个被打断的半成品文件）。写代码的通用约定在 `3_one_year_work/0_参考代码编写约定.md`（但用户已改成“只要代码、不要注释和文档”，用前先改这份）。
@@ -35,9 +41,44 @@ metadata:
 - 2026-11-20 第 15 周 M0 参考代码写完：`RknnModel`（RAII）、`detection_types.h`、`m0` 单张图检测（CPU letterbox + SDK demo 原样复制的 postprocess）、`check_rknn_env_on_board.sh`、`tools/convert/convert_yolov5.sh`（rk-dev 上跑）。交叉编译 0 警告；未上板；转换脚本没跑（要在 rk-dev 装几 GB 依赖，等用户点头）。模型不进仓库，run 脚本从 SDK 直接 push。细节在 `N10_work/n10_ai_event/claude_reference/1_实现记录.md`。同日第 16 周 M1 也写完：RGA 前处理、自写 YOLOv5 后处理 + 按类别 NMS、DetectStage、`m1`（视频）和 `m1cmp`（和 demo 后处理对比）；交叉编译 0 警告，Mac 单测 33 项全过（和 demo 对比最大误差 2 像素；发现 demo 的 NMS 会跨类别抑制）；未上板，缺有人的测试视频。同日第 17 周 M2 也写完：NV12 画框、预录缓冲、事件状态机、EventRecorder（N3 的 FfmpegFrameSource + Mp4FileWriter）、SQLite events 表、LatestSlot、`m2`；交叉编译 0 警告，Mac 单测 84 项全过（aaa.264 端到端：20～25 秒有人 → 25.4 秒事件文件，0 解码错误）；未上板。同日第 18 周 M3 也写完，**N10 参考代码全部完成**：YOLOv8 后处理（DFL，和 model_zoo process_i8 对比一致）、`RknnModel::duplicateFrom/setCoreMask`、`DetectWorkerPool`（多 context 多线程，结果按顺序回调）、`m3bench`/`m3models`/`m3cmp`/`m3fault`、`convert_yolov8.sh`（没跑）；交叉编译 0 警告，Mac 单测 106 项全过；未上板。YOLOv8 模型还没有：正点原子 zip 自带的是 toolkit 2.3.2 转的，和板子 runtime 2.0.0b0 推断不配。下一个阶段 N5。
 - 注意：2026-11-20 `adb devices` 里的 R5CWA1RSV3T 是三星手机 SM-A5460，不是板子。
 
+## N4 n4_playback
+- 2026-11-29 用户让跳过顺序直接写 N4（N5～N12 还没写）。**N4 参考代码全部完成并上板**：第 39 周 M1 按时间定位 + M2 跨文件连续播放、第 40 周 M3 倍速 + M4 Qt 界面。两周都交叉编译 0 警告，Mac 单测 76 / 81 条全过。细节、实测数字、接口在 `N4_work/n4_playback/claude_reference/1_实现记录.md`。
+- 上板结论：seek 差值 ≤ 31 ms，MPP 解出的帧和 ffmpeg 软解 md5 一致；2×/4× 送显稳定在 30 fps；8×/16× 只解 I 帧；IMMEDIATE_OUT 没区别；三种故障注入都不崩溃。
+- 板子上的测试录像在 `/userdata/n4_test_rec`（`prepare_test_recordings.sh` 用 N3 的程序生成，顺带确认了板子有 libsqlite3）。
+- 坑：工具链 glibc 头文件是 2.38，C++20 下 `strtoll`/`sscanf` 变成 `__isoc23_*`，板子跑不了 → 用 `std::from_chars`（后面阶段都要注意）。
+- 等用户定：切段时卡一下约 170 ms（要不要提前打开下一段）；录屏要用户在板子前做。没提交。
+
+## N6 n6_rate_control
+- 2026-11-29 用户让写第 25、26、27 周的代码：**三周参考代码全部写完，都没上板**。交叉编译 0 警告；Mac 单测 50 / 53 / 71 项全过（x264 流程在 Mac 上用 h264_videotoolbox 跑通）。细节、和计划的偏差、上板命令在 `N6_work/n6_rate_control/claude_reference/1_实现记录.md`。
+- 上板入口：`scripts/board_run_matrix.sh m0|m1|m2|m3|m4qp|m4sg|m5|fault` → `pull_results.sh` → `mac_report.py`。PSNR 默认在板子上算（QUALITY_ON=mac 可切）。
+- 坑：shell 里 `"$变量："`（变量后紧跟全角标点）会被当成变量名的一部分，`set -u` 下直接退出 → 一律写 `${变量}`；psnr 比裸 .h264 前要 `setpts=N/(fps*TB)`，否则帧配错。
+- 码控实验报告要等上板数据。没提交。
+
+## N12 n12_webrtc
+- 2026-11-29 三周参考代码都写完（未提交）。libdatachannel v0.24.9：源码 `/Users/dev/Documents/AV/libdatachannel`；板子版装在 `/Users/dev/rk-toolchain/libdatachannel-rk3588`（要 `-include glibc237_compat.h`），已推到板子 `/userdata/libdatachannel/lib`；Mac 版在源码下的 `install-mac`（Mac 自测用）。用户问过要不要用本地的 Google libwebrtc（`/Users/dev/Documents/AV/webRtc`，m140，只拉了 mac/android 依赖）：流量和工作量太大，只当阅读材料。文档 `N12_work/n12_webrtc/doc/交叉编译libdatachannel和libwebrtc.md`。
+- 交叉编译 0 警告；Mac `test_on_mac.sh` 全过（含 SRS 转 RTMP/RTSP、丢 5% 包后 NACK 全部补回）；板子回环（发送端和接收端都在板子上）测过 m1/m2/m3：PLI → IDR 约 45 ms。细节在 `claude_reference/1_实现记录.md`。
+- 板子**没有网线**（只有 lo），还没和 Chrome 连过；Chrome 接不接受 `profile-level-id=640028` 也没验证。
+- 板子的坑：adbd 不支持 `adb reverse`（error: closed）；板子 FFmpeg 的 RTMP 是 librtmp，不支持 `-listen`；摄像头已装回（/dev/video22）。
+
+## N13 n13_camera_pipeline
+- 2026-11-29 第 35 周参考工程写完并**全部上板跑过**（未提交）：链路表、按名字找节点（CIF model 名 ↔ ISP 图里的同名输入实体）、chip ID 0xE0、SHR0 + exposure = VTS 2250、3A 对照（停 3A 后 Y 103→29.5、发绿，sensor 曝光没变）、故障注入。细节在 `N13_work/n13_camera_pipeline/claude_reference/1_实现记录.md`。
+- 实测和计划不一样：mainpath 要 4096x3000 会真给（拉伸放大），不会改回去；3A 停掉、又不在采集时，I2C 读 sensor 报 ENXIO。
+
+## N14 n14_android_ipc
+- 2026-11-29 三周 Android 工程写完（未提交）：Camera2 → MediaCodec（Surface 输入）→ EncodedFrameFanOut → .h264 / RootEncoder RTMP / MediaMuxer MP4；Mp4Player（MediaExtractor + seek）。AGP 9.1.1 + Gradle 9.3.1（缓存里的 gradle 直接跑），0 警告。
+- **手机没连上，真机部分全没跑**；Mac 上 JVM 单测里 RtmpPushSink 真推到 SRS（600 帧），ffmpeg 拉 RTMP / RTSP 解码 0 报错。手机脚本：`scripts/record_on_phone.sh`、`push_on_phone.sh`、`mp4_on_phone.sh`（am start --es autoAction 自动跑），要 PHONE_SERIAL。细节在 `N14_work/n14_android_ipc/claude_reference/1_实现记录.md`。
+
+## N8 n8_onvif
+- 2026-11-29 第 38 周写完（未提交）。没有真 IPC、没网线 → 自写假 IPC `tools/fake_onvif_device`（组播 / 单播 Probe + 4 个 SOAP + 真校验 WS-Security）。Mac 单测 48 条、`test_on_mac.sh`（SRS + 拉流 + 4 种故障）全过；板上回环（定向 Probe 127.0.0.1）通过。
+- 板子**没有 libcurl.so**，HTTP POST 手写；拉流用 libavformat。用户 2026-11-29 选了不做 N9（WVP 镜像要下载 GB 级，Mac 在用手机热点），问过 N1 的情况（仍是 11-20 定的跳过状态，用户没说要不要做）。细节在 `N8_work/n8_onvif/claude_reference/1_实现记录.md`。
+
 ## 下一步
 1. 用户看 m4、m5 文档；要提交时 md 一批、memory 一批。问题案例库文件还不存在，m4（上屏快放）、m5（实测和推断的差距）的候选条目上板后再写。
-2. N1～N14 代码：只写代码 + 交叉编译通过，一次一个阶段。**2026-11-20 用户定跳过 N1、N2**（见 [[feedback-rtsp-use-only]]），从 N3 开始：N3 → N10 → N5 → N6 → N11 → N7 → N12 → N4 → N9 → N8 → N13 → N14；估计共 120 万～200 万 token。
+2. N1～N14 代码：只写代码 + 交叉编译通过，一次一个阶段。**2026-11-20 用户定跳过 N1、N2**（见 [[feedback-rtsp-use-only]]），从 N3 开始：N3 → N10 → N5 → N6 → N11 → N7 → N12 → N4 → N9 → N8 → N13 → N14；估计共 120 万～200 万 token。已完成 N3、N10、N4（2026-11-29 提前做的）、N6（2026-11-29）、N12（2026-11-29）、N13（2026-11-29，已上板）、N14（2026-11-29，没上手机）、N8（2026-11-29，假 IPC 验证）。
 3. 板子回来后：按 `doc/1_计划.md` 的 Task 1、2、5～8 上板验证（m1～m5、m5test）。
 
 相关：[[project-day6-status]]、[[feedback-architecture-first]]
+
+## N9 n9_gb28181
+- 2026-11-29 第 36 周（M2 注册 + 心跳）、第 37 周（M3 Catalog + INVITE + PS + RTP）参考代码都写完：交叉编译 0 警告，Mac 测试 66 / 127 条全过（假平台 `tests/fake_gb_platform.h` 在本机 UDP 上跑完整信令和推流）。**没上板**（要网线），M1（docker 起 WVP + ZLM）也没做。细节在 `claude_reference/1_实现记录.md`。
+- 码流源用 N7 的 FileAccessUnitSource（摄像头已拆），不链 MPP，Mac 上也能跑。没提交。
