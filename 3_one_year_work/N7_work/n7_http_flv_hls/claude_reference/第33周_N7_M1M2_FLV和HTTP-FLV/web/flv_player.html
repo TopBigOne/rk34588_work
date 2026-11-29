@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP-FLV 播放</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- flv.js 已停止维护，用同一作者体系的后继 mpegts.js（API 基本一样，也播 HTTP-FLV） -->
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+  <script src="board_clock.js"></script>
+</head>
+<body>
+  <p><a href="index.html">← 返回</a></p>
+  <h1>HTTP-FLV</h1>
+  <video id="video" muted autoplay playsinline controls></video>
+  <div class="panel"><span class="muted">延迟</span>
+<span id="latency" class="big">-</span>
+<span id="stats" class="muted"></span></div>
+  <div class="panel" id="info"></div>
+  <script>
+    const video = document.getElementById('video');
+    const latencyText = document.getElementById('latency');
+    const statsText = document.getElementById('stats');
+    const infoText = document.getElementById('info');
+    const latencyStats = new LatencyStats(20);
+    // onBoardClock：板子每个关键帧前发一个 { boardTimeMs, streamTimeMs }，最近几个留着做换算
+    const boardClockPoints = [];
+
+    function showInfo(text) { infoText.textContent = text; }
+
+    // 正在显示的那一帧在板子上是几点出来的：找 streamTimeMs ≤ 当前播放位置的最后一个点，按帧间隔往后推
+    function getDisplayedFrameBoardTimeMs() {
+      const playingStreamTimeMs = video.currentTime * 1000; // 推断：mpegts.js 把第一个 tag 的时间戳当 0，我们的会话也从 0 开始
+      let matchedPoint = null;
+      for (const point of boardClockPoints) {
+        if (point.streamTimeMs <= playingStreamTimeMs) matchedPoint = point;
+      }
+      if (matchedPoint === null) return null;
+      return matchedPoint.boardTimeMs + (playingStreamTimeMs - matchedPoint.streamTimeMs);
+    }
+
+    async function start() {
+      if (!mpegts.getFeatureList().mseLivePlayback) {
+        showInfo('这个浏览器不支持 MSE 直播，换 Chrome');
+        return;
+      }
+      const { offsetMs, roundTripMs } = await measureBoardClockOffsetMs();
+      const player = mpegts.createPlayer(
+        { type: 'flv', isLive: true, url: '/live.flv', hasAudio: false },
+        {
+          enableStashBuffer: false,        // 关掉 IO 缓存：收到就交给 MSE，降延迟
+          liveBufferLatencyChasing: true,  // 积压太多时自动往前跳
+          liveBufferLatencyMaxLatency: 1.5,
+          liveBufferLatencyMinRemain: 0.3,
+        });
+      player.on(mpegts.Events.SCRIPTDATA_ARRIVED, (scriptData) => {
+        if (!scriptData.onBoardClock) return;
+        boardClockPoints.push(scriptData.onBoardClock);
+        if (boardClockPoints.length > 10) boardClockPoints.shift();
+      });
+      player.on(mpegts.Events.ERROR, (type, detail) => showInfo(`出错：${type} ${detail}`));
+      player.attachMediaElement(video);
+      player.load();
+      player.play();
+
+      setInterval(() => {
+        const frameBoardTimeMs = getDisplayedFrameBoardTimeMs();
+        const bufferedEndSeconds = video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0;
+        showInfo(`时钟差（板子 - 浏览器）${offsetMs.toFixed(0)} ms，测时钟差时往返 ${roundTripMs} ms\n` +
+                 `播放位置 ${video.currentTime.toFixed(2)} s，缓冲到 ${bufferedEndSeconds.toFixed(2)} s`);
+        if (frameBoardTimeMs === null || video.paused) return;
+        const latencyMs = Date.now() + offsetMs - frameBoardTimeMs;
+        latencyText.textContent = `${latencyMs.toFixed(0)} ms`;
+        latencyStats.add(latencyMs);
+        statsText.textContent = latencyStats.describe();
+      }, 500);
+    }
+    start();
+  </script>
+</body>
+</html>

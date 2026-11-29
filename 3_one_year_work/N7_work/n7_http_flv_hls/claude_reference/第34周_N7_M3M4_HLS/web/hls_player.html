@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HLS 播放</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chrome 没有原生 HLS，用 hls.js（MSE）；Safari 原生支持，直接 <video src=m3u8> -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
+  <script src="board_clock.js"></script>
+</head>
+<body>
+  <p><a href="index.html">← 返回</a></p>
+  <h1>HLS</h1>
+  <video id="video" muted autoplay playsinline controls></video>
+  <div class="panel"><span class="muted">延迟</span>
+<span id="latency" class="big">-</span>
+<span id="stats" class="muted"></span></div>
+  <div class="panel" id="info"></div>
+  <script>
+    const playlistUrl = '/hls/live.m3u8';
+    const video = document.getElementById('video');
+    const latencyText = document.getElementById('latency');
+    const statsText = document.getElementById('stats');
+    const infoText = document.getElementById('info');
+    const latencyStats = new LatencyStats(20);
+
+    // 正在显示的那一帧在板子上是几点出来的：m3u8 每个分片前有 #EXT-X-PROGRAM-DATE-TIME（分片第一帧的板子时间）
+    //   hls.js：hls.playingDate（按 PROGRAM-DATE-TIME + 分片内的播放位置算好的 Date）
+    //   Safari：video.getStartDate()（第一个 PROGRAM-DATE-TIME 对应 currentTime = 0，推断）+ currentTime
+    let getPlayingDateMs = () => null;
+    let playerName = '';
+
+    async function start() {
+      const { offsetMs, roundTripMs } = await measureBoardClockOffsetMs();
+      if (window.Hls && Hls.isSupported()) {
+        playerName = `hls.js ${Hls.version}`;
+        const hls = new Hls({ lowLatencyMode: false }); // 用默认参数：测的就是普通 HLS 的延迟
+        hls.loadSource(playlistUrl);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.ERROR, (event, data) => { if (data.fatal) infoText.textContent = `出错：${data.type} ${data.details}`; });
+        getPlayingDateMs = () => (hls.playingDate ? hls.playingDate.getTime() : null);
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        playerName = 'Safari 原生';
+        video.src = playlistUrl;
+        getPlayingDateMs = () => {
+          const startDate = video.getStartDate ? video.getStartDate() : null;
+          if (!startDate || isNaN(startDate.getTime())) return null;
+          return startDate.getTime() + video.currentTime * 1000;
+        };
+      } else {
+        infoText.textContent = '这个浏览器既没有 MSE 也没有原生 HLS';
+        return;
+      }
+      video.play().catch(() => {});
+
+      setInterval(() => {
+        infoText.textContent = `${playerName}\n时钟差（板子 - 浏览器）${offsetMs.toFixed(0)} ms，测时钟差时往返 ${roundTripMs} ms\n` +
+                               `播放位置 ${video.currentTime.toFixed(2)} s`;
+        const playingDateMs = getPlayingDateMs();
+        if (playingDateMs === null || video.paused) return;
+        const latencyMs = Date.now() + offsetMs - playingDateMs;
+        latencyText.textContent = `${(latencyMs / 1000).toFixed(2)} s`;
+        latencyStats.add(latencyMs);
+        statsText.textContent = latencyStats.describe();
+      }, 500);
+    }
+    start();
+  </script>
+</body>
+</html>
