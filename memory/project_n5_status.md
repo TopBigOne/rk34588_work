@@ -31,12 +31,13 @@ metadata:
 - M4：monitor / chaos / run_long_test / plot 脚本、N5_ASAN、N5_FAULT_LEAK_BYTES（慢泄漏开关，位置不告诉用户）都写了、编译过。
 - 坑：`strtol` 在 -O2 C++20 下绑 GLIBC_2.38 → 第 22 周板子编译统一 `-include glibc237_compat.h`（第 19～21 周没加，它们没用到 strtol）；后台起程序要 `setsid nohup ... & sleep 1`。
 - **停在哪**：15 分钟短验证跑了几分钟就被叫停（monitor 在记、程序正常），没 collect，板子 /tmp 里的数据不要了。板上 n5_mini_nvr、Mac 推流 / chaos 都已停，adb forward 已清。
+- 2026-11-30 没板子时做了：第 22 周 Mac 构建 + 单测 292 项过；`plot_monitor_csv.py` 用造的数据验证过（RSS 增长、空档对照、未结束段都对），SVG 加了 viewBox（Chrome 渲染检查过）；第 22 周写进实现记录。11-30 已提交。
 - **继续时按顺序**：
   1. 第 22 周目录：`./start_usb_rtsp_pushers.sh start` → `CHAOS_MIN=120 CHAOS_MAX=240 MONITOR_INTERVAL=10 ./run_long_test.sh start 0.25` → 15 分钟后 `stop` + `collect long_test_results/short_validation`，看 summary（RSS 增长、空档和 chaos 对不对得上）。
   2. ASan + 泄漏验证：`BOARD_EXTRA_ENV="N5_FAULT_LEAK_BYTES=4096" ./run_long_test.sh start 0.05 asan` → stop → collect，看 `asan_report.txt` 里有没有我们的源文件（第一次跑 ASan 版，能不能起来没验证过；Mali / Qt / MPP 的泄漏报告可能很多）。
   3. 24 小时：`./run_long_test.sh start 24`，跑完 stop + collect；要不要先插 U 盘、改 `record.root` 问用户。
-  4. 第 22 周结果补进 `1_实现记录.md`；再提交（前缀 `[oy_n5_mini_nvr]`，代码 / 脚本 / 文档分开，提交完 push）。
-- 细节在 `claude_reference/1_实现记录.md`（第 20 周补充、第 21 周已写；第 22 周还没写）。
+  4. 第 22 周板上结果补进 `1_实现记录.md`（第 22 周小节已有，只差板上数字）；再提交（前缀 `[oy_n5_mini_nvr]`，代码 / 脚本 / 文档分开，提交完 push）。
+- 细节在 `claude_reference/1_实现记录.md`（第 20 周补充、第 21、22 周已写；第 22 周只差板上数字）。
 
 ## 估算
 - 约 45 万～65 万 token（4 周：第 19 周骨架、第 20 周四路整合是大头；第 22 周的 24 小时运行放后台，跑完再看）。
