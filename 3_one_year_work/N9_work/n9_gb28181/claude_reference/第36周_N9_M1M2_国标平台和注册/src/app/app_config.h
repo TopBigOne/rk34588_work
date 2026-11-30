@@ -4,8 +4,9 @@
 
 #include "gb28181/gb_device_config.h"
 
-// 平台参数：WVP docker 版 README 写的 SIP 端口 8116（已核对 README）；ID、域、密码是 WVP 常见默认值（推断），
-// M1 在网页"国标设置"里核对后改这里，记到 platform/平台参数.md
+// 平台参数：要和 WVP 的 docker/.env（SIP_Id、SIP_Domain、SIP_Port、SIP_Password）一字不差（密码错了过不了 Digest 认证；ID、域对不上平台会不会拒，推断会，M2 抓包看）。
+// 2026-11-30 M1 起平台时改的是 WVP 的 .env 去对齐这里（WVP 自带默认值是 3502... / wvp_sip_password），
+// 已从运行中的容器读出核对；完整参数见 第36周_N9_M1M2_国标平台和注册/platform/平台参数.md
 inline constexpr const char *kPlatformId = "34020000002000000001";
 inline constexpr const char *kPlatformDomain = "3402000000";
 inline constexpr int kPlatformSipPort = 8116;
