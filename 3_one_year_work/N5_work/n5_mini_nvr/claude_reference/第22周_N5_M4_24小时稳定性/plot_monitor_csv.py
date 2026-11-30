@@ -25,7 +25,7 @@ def writeSvgChart(path, title, times, values, unit):
         return height - margin + (minValue - value) / (maxValue - minValue) * (height - 2 * margin)
     points = " ".join(f"{toX(t):.1f},{toY(v):.1f}" for t, v in zip(times, values))
     hours = (maxTime - minTime) / 3600
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" font-family="sans-serif" font-size="12">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="sans-serif" font-size="12">
 <rect width="100%" height="100%" fill="white"/>
 <text x="{margin}" y="20" font-size="14">{title}</text>
 <line x1="{margin}" y1="{height - margin}" x2="{width - margin}" y2="{height - margin}" stroke="#888"/>
