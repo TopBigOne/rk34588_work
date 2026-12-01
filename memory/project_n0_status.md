@@ -82,4 +82,4 @@ metadata:
 ## N9 n9_gb28181
 - 2026-11-29 第 36 周（M2 注册 + 心跳）、第 37 周（M3 Catalog + INVITE + PS + RTP）参考代码都写完：交叉编译 0 警告，Mac 测试 66 / 127 条全过（假平台 `tests/fake_gb_platform.h` 在本机 UDP 上跑完整信令和推流）。**没上板**（要网线），M1（docker 起 WVP + ZLM）也没做。细节在 `claude_reference/1_实现记录.md`。
 - 码流源用 N7 的 FileAccessUnitSource（摄像头已拆），不链 MPP，Mac 上也能跑。代码已提交（b6f695b 等）。
-- 2026-11-30 M1 在 Mac 上做完：WVP 仓库 `/Users/dev/Documents/AV/wvp-GB28181-pro/docker` 用 build.sh 本地构建（要 JDK 21 = JBR 21，brew 装了 Maven），`docker compose up -d` 起 WVP + ZLM；改 WVP 的 `.env` 去对齐板子 app_config.h（3402… / 12345678，IP 10.20.8.100）。参数记在 `第36周…/platform/平台参数.md`（d9afc16），app_config.h 注释同步（7b2f2b0），已 push。下一步：网页"国标设置"核对、板子接网线 ping Mac、M2 上板注册。
+- 2026-11-30 M1 在 Mac 上做完：WVP 仓库 `/Users/dev/Documents/AV/third_lib/wvp-GB28181-pro/docker` 用 build.sh 本地构建（要 JDK 21 = JBR 21，brew 装了 Maven），`docker compose up -d` 起 WVP + ZLM；改 WVP 的 `.env` 去对齐板子 app_config.h（3402… / 12345678，IP 10.20.8.100）。参数记在 `第36周…/platform/平台参数.md`（d9afc16），app_config.h 注释同步（7b2f2b0），已 push。下一步：网页"国标设置"核对、板子接网线 ping Mac、M2 上板注册。
