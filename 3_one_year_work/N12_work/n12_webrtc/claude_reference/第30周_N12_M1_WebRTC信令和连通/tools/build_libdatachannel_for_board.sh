@@ -6,7 +6,7 @@
 set -euo pipefail
 
 LIBDATACHANNEL_TAG=${LIBDATACHANNEL_TAG:-v0.24.9}
-SRC_DIR=${SRC_DIR:-/Users/dev/Documents/AV/libdatachannel}
+SRC_DIR=${SRC_DIR:-/Users/dev/Documents/AV/third_lib/libdatachannel}
 INSTALL_DIR=${INSTALL_DIR:-/Users/dev/rk-toolchain/libdatachannel-rk3588}
 TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake
 # 板子 glibc 2.37、sysroot 2.38：不加这个头，strtol/strtoul 会绑到 __isoc23_*@GLIBC_2.38
