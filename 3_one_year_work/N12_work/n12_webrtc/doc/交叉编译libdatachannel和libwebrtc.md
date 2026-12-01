@@ -37,7 +37,7 @@ N12 要学的是“WebRTC 比 RTSP 多做了什么”（信令 → ICE → DTLS 
 
 ```bash
 cd claude_reference/第30周_N12_M1_WebRTC信令和连通/tools
-./build_libdatachannel_for_board.sh      # 源码不存在会自动 clone 到 /Users/dev/Documents/AV/libdatachannel
+./build_libdatachannel_for_board.sh      # 源码不存在会自动 clone 到 /Users/dev/Documents/AV/third_lib/libdatachannel
 ./push_libdatachannel_to_board.sh        # adb push 到板子 /userdata/libdatachannel/lib，并建 SONAME 软链接
 ```
 
@@ -104,10 +104,10 @@ target_link_options(n12_webrtc PRIVATE "-Wl,-rpath,/userdata/mpp_build/lib:/user
 同一份源码再编一份 Mac 的，让 `n12_webrtc` 和测试接收端能在 Mac 上跑（`test_on_mac.sh`）。TLS 用 Homebrew 的 OpenSSL 3：
 
 ```bash
-cd /Users/dev/Documents/AV/libdatachannel
+cd /Users/dev/Documents/AV/third_lib/libdatachannel
 cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DNO_EXAMPLES=ON -DNO_TESTS=ON \
     -DOPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@3 \
-    -DCMAKE_INSTALL_PREFIX=/Users/dev/Documents/AV/libdatachannel/install-mac -B build-mac
+    -DCMAKE_INSTALL_PREFIX=/Users/dev/Documents/AV/third_lib/libdatachannel/install-mac -B build-mac
 cmake --build build-mac -j8 && cmake --install build-mac
 ```
 
