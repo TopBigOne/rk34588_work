@@ -55,7 +55,7 @@ metadata:
 - 码控实验报告要等上板数据。没提交。
 
 ## N12 n12_webrtc
-- 2026-11-29 三周参考代码都写完（未提交）。libdatachannel v0.24.9：源码 `/Users/dev/Documents/AV/libdatachannel`；板子版装在 `/Users/dev/rk-toolchain/libdatachannel-rk3588`（要 `-include glibc237_compat.h`），已推到板子 `/userdata/libdatachannel/lib`；Mac 版在源码下的 `install-mac`（Mac 自测用）。用户问过要不要用本地的 Google libwebrtc（`/Users/dev/Documents/AV/webRtc`，m140，只拉了 mac/android 依赖）：流量和工作量太大，只当阅读材料。文档 `N12_work/n12_webrtc/doc/交叉编译libdatachannel和libwebrtc.md`。
+- 2026-11-29 三周参考代码都写完（未提交）。libdatachannel v0.24.9：源码 `/Users/dev/Documents/AV/third_lib/libdatachannel`；板子版装在 `/Users/dev/rk-toolchain/libdatachannel-rk3588`（要 `-include glibc237_compat.h`），已推到板子 `/userdata/libdatachannel/lib`；Mac 版在源码下的 `install-mac`（Mac 自测用）。用户问过要不要用本地的 Google libwebrtc（`/Users/dev/Documents/AV/webRtc`，m140，只拉了 mac/android 依赖）：流量和工作量太大，只当阅读材料。文档 `N12_work/n12_webrtc/doc/交叉编译libdatachannel和libwebrtc.md`。
 - 交叉编译 0 警告；Mac `test_on_mac.sh` 全过（含 SRS 转 RTMP/RTSP、丢 5% 包后 NACK 全部补回）；板子回环（发送端和接收端都在板子上）测过 m1/m2/m3：PLI → IDR 约 45 ms。细节在 `claude_reference/1_实现记录.md`。
 - 板子**没有网线**（只有 lo），还没和 Chrome 连过；Chrome 接不接受 `profile-level-id=640028` 也没验证。
 - 板子的坑：adbd 不支持 `adb reverse`（error: closed）；板子 FFmpeg 的 RTMP 是 librtmp，不支持 `-listen`；摄像头已装回（/dev/video22）。
