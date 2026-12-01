@@ -12,7 +12,7 @@ if (CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
     # 运行时先找自己编的 MPP、自己编的 libdatachannel
     set(BOARD_RPATH "-Wl,-rpath,/userdata/mpp_build/lib:/userdata/libdatachannel/lib")
 else ()
-    set(LIBDATACHANNEL_ROOT /Users/dev/Documents/AV/libdatachannel/install-mac CACHE PATH "")
+    set(LIBDATACHANNEL_ROOT /Users/dev/Documents/AV/third_lib/libdatachannel/install-mac CACHE PATH "")
     set(LIBDATACHANNEL_LIBRARY ${LIBDATACHANNEL_ROOT}/lib/libdatachannel.dylib)
     set(BOARD_RPATH "")  # Mac：CMake 链接完整路径的 .dylib 时会自动加 rpath
 endif ()
