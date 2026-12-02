@@ -32,4 +32,4 @@
 - [N5 进度断点](project_n5_status.md) — 2026-11-29 晚上用户叫停：M1～M3 上板通过并提交（输入走 USB 推流、零拷贝 CPU −17%）；M4 脚本已提交、11-30 Mac 上验证过分析脚本；短验证 / ASan / 24 小时要板子，都还没跑，继续步骤见文件
 - [N7 进度断点](project_n7_status.md) — 2026-11-29：第 33、34 周参考代码写完；M1/M2 上板通过，M3/M4 待上板；未提交
 - [面试题库 AI 线](project_interview_bank_ai_line.md) — 2026-11-30 定好 11 题清单和素材出处（N10 全未上板，板上数字只有 N5 M3）；2026-12-03 周四开写，分两批
-- [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-01：分支 day10_mpp_GStreamer，学 gstreamer-rockchip 四步路线；第 1 步文档脚本和 4 个 C++ 示例写好（编译通过），已提交，未上板
+- [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-01：分支 day10_mpp_GStreamer，学 gstreamer-rockchip 四步路线；4 个 C++ 示例 2026-12-02 上板全部通过（md5 一致），实测写进 README 已提交
