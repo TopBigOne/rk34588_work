@@ -74,10 +74,14 @@ int runM1DecodeChannels() {
     for (int channelIndex = 0; channelIndex < kChannelCount; ++channelIndex) {
         const DecodeStage& decodeStage    = *decodeStagePtrs[channelIndex];
         const ChannelDecodeResult& result = results[channelIndex];
-        LOGI(kTag, "ch%d %s：%s，正常帧 %d，错误帧 %d，读入 %lld 字节，用时 %.0f ms", channelIndex,
-            kChannelInputs[channelIndex].streamPath, result.isDecodeOk ? "解完" : "出错",
-            decodeStage.getDecodedFrameCount(), decodeStage.getErrorFrameCount(),
-            static_cast<long long>(decodeStage.getInputBytes()), result.elapsedMs);
+        LOGI(kTag, "ch%d %s：%s，正常帧 %d，错误帧 %d，读入 %lld 字节，用时 %.0f ms",
+            channelIndex,
+            kChannelInputs[channelIndex].streamPath,
+            result.isDecodeOk ? "解完" : "出错",
+            decodeStage.getDecodedFrameCount(),
+            decodeStage.getErrorFrameCount(),
+            static_cast<long long>(decodeStage.getInputBytes()),
+            result.elapsedMs);
 
         if (!result.isDecodeOk || decodeStage.getErrorFrameCount() > 0) {
             isAllOk = false;
