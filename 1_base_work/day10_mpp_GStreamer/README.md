@@ -7,7 +7,7 @@ RK 平台上的 GStreamer 由三部分组成：
 | 组成 | 是什么 | SDK 里的位置 |
 |---|---|---|
 | ① 标准 GStreamer 1.22.9 | 上游的核心库 + plugins-base/good/bad/ugly | `buildroot/package/gstreamer1/` |
-| ② Rockchip 的插件（本日重点） | `gstreamer-rockchip` 仓库：`rockchipmpp`（MPP 编解码）、`rkximage`（X11 显示 dma-buf）、`kmssrc`（抓屏） | `external/gstreamer-rockchip/gst/` |
+| ② Rockchip 的插件（本日重点） | `gstreamer-rockchip` 仓库：`rockchipmpp`（MPP 编解码）、`rkximage`（X11 显示 dma-buf）、`kmssrc`（抓屏）。板子上实测只装了 `rockchipmpp` 和 `kmssrc`，没有 `rkximage`（推断：板子桌面是 weston，走 Wayland 不走 X11，所以镜像没编它） | `external/gstreamer-rockchip/gst/` |
 | ③ 给上游打的补丁 | 让标准元素用上 RGA、dma-buf，例如 `videoconvert` 用 RGA 做格式转换 | `buildroot/package/gstreamer1/gst1-plugins-base/*.patch`（22 个） |
 
 `rockchipmpp` 插件内部调用的就是 `mpp_create → mpp_init → decode_put_packet → decode_get_frame` 这一套 MPP 接口，只是被放进了 GStreamer 的框架里。
@@ -27,8 +27,8 @@ RK 平台上的 GStreamer 由三部分组成：
 
 | 步骤 | 内容 | 文档 / 代码 | 状态 |
 |---|---|---|---|
-| 1 | 在板子上用起来：`gst-inspect-1.0` 查元素，`gst-launch-1.0` 跑解码、编码 | [doc/1_在板子上用起来.md](doc/1_在板子上用起来.md)、[run_gst_pipelines_on_board.sh](run_gst_pipelines_on_board.sh) | 已写好，**还没上板** |
-| 2 | 写 GStreamer 应用程序：4 个示例，见下面"示例代码" | [src/](src/)、[run_example_on_board.sh](run_example_on_board.sh) | 已写好并交叉编译通过，**还没上板** |
+| 1 | 在板子上用起来：`gst-inspect-1.0` 查元素，`gst-launch-1.0` 跑解码、编码 | [doc/1_在板子上用起来.md](doc/1_在板子上用起来.md)、[run_gst_pipelines_on_board.sh](run_gst_pipelines_on_board.sh) | `check` 已上板（2026-12-02）；`decode`、`encode` 两条 gst-launch 还没单独跑 |
+| 2 | 写 GStreamer 应用程序：4 个示例，见下面"示例代码" | [src/](src/)、[run_example_on_board.sh](run_example_on_board.sh) | **2026-12-02 上板全部通过**，结果见下面"上板实测" |
 | 3 | 读 `gstmppdec.c`、`gstmppvideodec.c`：每个回调对应哪个 MPP 调用 | 待写 | |
 
 ## 示例代码
@@ -58,6 +58,30 @@ src/
 ```
 
 程序只链接 GStreamer 的库，**不链接 MPP**：`mppvideodec`、`mpph264enc` 是运行时 GStreamer 按名字从板子的插件目录加载的。
+
+## 上板实测（2026-12-02，`./run_example_on_board.sh all`，0 个失败）
+
+板子上的 GStreamer 是 **1.22.2**（sysroot 里的头文件和库是 1.22.9，用它编出来的程序在 1.22.2 上能正常跑）。mpp 插件用的是板子出厂的 MPP 库（没设 `USE_NEW_MPP_LIB`）。
+
+| 示例 | 实测 |
+|---|---|
+| gst01 | 状态依次走 NULL → READY → PAUSED → PLAYING，收到 EOS；解完整个 yequ_640x480.mp4 用了 3344 ms |
+| gst02 | qtdemux 动态出现 2 个 pad：`video_0`（video/x-h264，连到 h264parse）、`audio_0`（audio/mpeg，没人接）。mppvideodec 输出 caps：`NV12, 640x480, framerate=30000/1001`；每帧 460800 字节（= 640 × 480 × 1.5）、1 个内存块、**是 dma-buf**。共 7009 帧（和 ffprobe 数出的包数一致），3345 ms，平均 2095.4 fps（`sync=false`，fakesink 不等时间戳） |
+| gst03 | Y、UV 平面的 stride 都是 640 字节（640 本身已经对齐，没有填充）。保存 30 帧，**md5 和 ffmpeg 软解的前 30 帧一致**（`f00c5f2bfaf082b2e90711686b15c389`），见下面的核对方法 |
+| gst04 | 推 300 帧，输出 317.7 KB。ffprobe：H.264 High profile，1280x720，300 帧，**10 个 I 帧 + 290 个 P 帧**（gop=30 生效） |
+
+一个小发现：第 0 帧的 PTS 是 0.033 秒，不是 0。这个 mp4 的视频流就是从 0.033 秒开始的（ffprobe 看到 `start_time=0.033367`）。
+
+### gst03 的核对方法（在 Mac 上）
+
+```bash
+adb pull /userdata/day8_media/yequ_640x480.mp4 /tmp/
+# -vsync passthrough：按原样输出每一帧，不补帧、不丢帧（新版 ffmpeg 写作 -fps_mode passthrough，Mac 上是 4.4 只认老写法）
+ffmpeg -i /tmp/yequ_640x480.mp4 -vsync passthrough -frames:v 30 -pix_fmt nv12 -f rawvideo -y /tmp/ffmpeg_30.yuv
+md5 -q output/gst03_decoded_nv12.yuv /tmp/ffmpeg_30.yuv
+```
+
+**坑**：不加 `-vsync passthrough` 时 md5 对不上。逐帧比较发现，像素内容完全一样，只是 ffmpeg 的输出整体往后错了一帧，开头多出一帧重复画面。原因是视频流从 0.033 秒开始，ffmpeg 输出 rawvideo 时默认按恒定帧率补帧，把 0 秒到 0.033 秒补了一帧；MPP 解码这边没有问题。
 
 ## 第 3 步的源码地图（行号已核对，SDK 路径 `external/gstreamer-rockchip/gst/rockchipmpp/`）
 
