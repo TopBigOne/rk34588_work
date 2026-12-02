@@ -25,7 +25,7 @@ public:
     }
 
     int getErrorFrameCount() const {
-        return decodedFrameCount;
+        return errorFrameCount;
     }
 
     int64_t getInputBytes() const {

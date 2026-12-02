@@ -12,7 +12,7 @@ bool DecodeStage::open(const char* streamPath, MppCodingType codingType, const c
     return reader.open(streamPath) && decoder.init(codingType, _logName);
 }
 
-ReadFrameResult DecodeStage::readNextFrame(MppFramePtr& frame) {
+ReadFrameResult DecodeStage::readNextFrame(MppFramePtr& decodedFramePtr) {
     while (true) {
         if (isOutputEos) {
             return ReadFrameResult::EndOfStream;
@@ -38,6 +38,11 @@ ReadFrameResult DecodeStage::readNextFrame(MppFramePtr& frame) {
                 LOGW(kTag, "[%s] 跳过错误帧：errinfo 0x%x，discard %u", logName.c_str(), errorInfo, discardFlag);
                 continue;
             }
+            if (mpp_frame_get_buffer(rawFrame)) {
+                decodedFrameCount++;
+                decodedFramePtr = std::move(outputFramePtr);
+                return ReadFrameResult::Frame;
+            }
         }
 
         // step 2:
@@ -47,12 +52,12 @@ ReadFrameResult DecodeStage::readNextFrame(MppFramePtr& frame) {
                 return ReadFrameResult::Error;
             }
             hasPendingChunk = true;
-            isInputEos = isLastChunk;
+            isInputEos      = isLastChunk;
         }
 
         // step 3:送进解码器
         if (hasPendingChunk) {
-            auto feedResult = decoder.feed(pendingChunk.data(),pendingChunk.size(),isInputEos);
+            auto feedResult = decoder.feed(pendingChunk.data(), pendingChunk.size(), isInputEos);
             if (feedResult == FeedResult::Error) {
                 return ReadFrameResult::Error;
             }

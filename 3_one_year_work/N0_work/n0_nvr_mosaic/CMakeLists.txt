@@ -22,7 +22,8 @@ add_executable(n0_nvr_mosaic main.cpp
         src/source/stream_file_reader.cpp
         src/source/stream_file_reader.h
         src/decoder/mpp_decoder.cpp
-        src/decoder/mpp_decoder.h)
+        src/decoder/mpp_decoder.h
+        src/app/app_config.h)
 
 target_include_directories(n0_nvr_mosaic PRIVATE src)
 
@@ -34,7 +35,7 @@ if (CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
 
     # 定义宏 RK_TARGET=1，可以在代码里用 #ifdef RK_TARGET 区分"板子上"和"Mac 上"
     target_compile_definitions(n0_nvr_mosaic PRIVATE RK_TARGET=1)
-    target_compile_options(n0_nvr_mosaic PRIVATE -Wall -Wextra)
+    target_compile_options(n0_nvr_mosaic PRIVATE -Wall -Wextra -Wshadow)
 
     # 板子 /usr/lib 里出厂的 MPP 库太旧，运行时优先加载自己编译的那份（/userdata/mpp_build/lib）
     # -Wl,-rpath,目录：把"运行时先去这个目录找库"写进程序文件，效果和 LD_LIBRARY_PATH 一样，
