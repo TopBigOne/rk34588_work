@@ -29,7 +29,7 @@ RK 平台上的 GStreamer 由三部分组成：
 |---|---|---|---|
 | 1 | 在板子上用起来：`gst-inspect-1.0` 查元素，`gst-launch-1.0` 跑解码、编码 | [doc/1_在板子上用起来.md](doc/1_在板子上用起来.md)、[run_gst_pipelines_on_board.sh](run_gst_pipelines_on_board.sh) | `check` 已上板（2026-12-02）；`decode`、`encode` 两条 gst-launch 还没单独跑 |
 | 2 | 写 GStreamer 应用程序：4 个示例，见下面"示例代码" | [src/](src/)、[run_example_on_board.sh](run_example_on_board.sh) | **2026-12-02 上板全部通过**，结果见下面"上板实测" |
-| 3 | 读 `gstmppdec.c`、`gstmppvideodec.c`：每个回调对应哪个 MPP 调用 | 待写 | |
+| 3 | 读 `gstmppdec.c`、`gstmppvideodec.c`：每个回调对应哪个 MPP 调用 | [doc/3_读mppvideodec源码.md](doc/3_读mppvideodec源码.md) | 2026-12-03 写完，用 gst01 的 `mppdec:5` 日志逐条对过源码 |
 
 ## 示例代码
 
@@ -84,6 +84,8 @@ md5 -q output/gst03_decoded_nv12.yuv /tmp/ffmpeg_30.yuv
 **坑**：不加 `-vsync passthrough` 时 md5 对不上。逐帧比较发现，像素内容完全一样，只是 ffmpeg 的输出整体往后错了一帧，开头多出一帧重复画面。原因是视频流从 0.033 秒开始，ffmpeg 输出 rawvideo 时默认按恒定帧率补帧，把 0 秒到 0.033 秒补了一帧；MPP 解码这边没有问题。
 
 ## 第 3 步的源码地图（行号已核对，SDK 路径 `external/gstreamer-rockchip/gst/rockchipmpp/`）
+
+详细讲解（两个线程、零拷贝、EOS、和 Day 2 对比）见 [doc/3_读mppvideodec源码.md](doc/3_读mppvideodec源码.md)。
 
 | GStreamer 回调 | 位置 | 里面调用的 MPP 接口 |
 |---|---|---|
