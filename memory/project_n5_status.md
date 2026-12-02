@@ -14,7 +14,7 @@ metadata:
 ## 2026-11-29 进度：计划已按上面的决定修订（未提交），代码还没开始
 - 用户定：**留在 `n0_nvr_mosaic` 分支**做 N5，提交前缀 `[oy_n5_mini_nvr]`；U 盘等 M2 录像前再插。
 - `0_计划.md` 改完：输入 = SRS + `FfmpegFrameSource`（重连在 NvrChannel 里自己做），解码 = N10 `MppDecoder` + 新写 `StreamDecodeStage`，预览 = N4 `VideoWidget`；第 9 节有修订汇总。
-- H.265 推流（风险 10）：用用户自己编好的 `/Users/dev/Documents/AV/FFmpeg-6.0/ffmpeg`（6.0 定制版，FLV 的 HEVC 用 codec id 12，SRS 认、SRS 的 RTSP 能出 H265，源码已核对、没实测），第 A 步 2 路 H.264 + 2 路 H.265 一起验证。其他风险：N3 回收会删到别的通道正在录的段（风险 11）；数据库损坏就退出（风险 12）。
+- H.265 推流（风险 10）：用用户自己编好的 `/Users/dev/Documents/AV/third_lib/FFmpeg-6.0/ffmpeg`（6.0 定制版，FLV 的 HEVC 用 codec id 12，SRS 认、SRS 的 RTSP 能出 H265，源码已核对、没实测），第 A 步 2 路 H.264 + 2 路 H.265 一起验证。其他风险：N3 回收会删到别的通道正在录的段（风险 11）；数据库损坏就退出（风险 12）。
 - 板子 11-29 实测：`/userdata` 剩 96 GB，内存 16 GB 无 swap；SRS 只跑过 configure，`objs/srs` 还没编。
 - **下一步：第 A 步**（约 8万～12万 token）：编 SRS → `start_rtsp_sources_on_mac.sh` 推 4 路 H.264 → 板子 `probe` 同时拉 4 路 60 秒，记帧数 / 宽高 / CPU / 断线多久返回 Timeout。用户要先看计划再决定开不开始。
 
