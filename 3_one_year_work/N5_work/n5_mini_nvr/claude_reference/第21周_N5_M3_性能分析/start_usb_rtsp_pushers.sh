@@ -21,7 +21,7 @@
 #      用户自己编的 FFmpeg 6.0 理 → 重编都用 6.0，编完检查确实没有 B 帧
 DATA_DIR=/Users/dev/Documents/AV/rk_test_data
 FFMPEG=/usr/local/ffmpeg/4.4/bin/ffmpeg
-FFMPEG_ENCODER=/Users/dev/Documents/AV/FFmpeg-6.0/ffmpeg
+FFMPEG_ENCODER=/Users/dev/Documents/AV/third_lib/FFmpeg-6.0/ffmpeg
 FFPROBE=/usr/local/ffmpeg/4.4/bin/ffprobe
 STATE_DIR=${STATE_DIR:-/tmp/n5_usb_pushers}
 GENERATED_DIR=$DATA_DIR/n5_generated
