@@ -26,6 +26,11 @@ metadata:
 - **M3 上板通过**：1803 帧，15874 ms，113.6 fps，输出 29806407 字节；ffprobe hevc 1920x1080 1803 帧，ffmpeg 解码 0 报错；跑两次 md5 一致（884ce0a8b38532be4c2c8d22ff04d6a3，第二次 15791 ms）。m3流程.md 的“推断”数字可以换成这些。
 - 用户 11-26 开始在工程根 `src/` 手敲 M1～M3。
 
+## 2026-12-03 用户手敲的 M1 上板通过（工程根 src/，cmake-build-rk3588-debug）
+- 1803/1803/60/60，错误帧 0，读入字节 = 文件大小，总用时 3068 ms。**未提交**。
+- review 时修过的坑：`mpp_init(&decoderCtx)` 多了 `&`（MppCtx 是 void*，编译不报错，运行 ret=-2）；readNextFrame 漏了交出好帧；getErrorFrameCount 返回错字段；漏 limit_config。
+- 剩下的建议项（用户暂不改）：Doxygen 注释、mpp_decoder.h:25 的旧名 frameGroupPtr、多余 `<iostream>`、命名（`_logName`→`requestedLogName`、循环变量 `i`、`decodeStage`→`decodeStagePtr`）。
+
 ## N1～N14
 - 14 份计划都在各自 `claude_reference/0_计划.md`。跨阶段接口以 `3_one_year_work/0_跨阶段接口.md` 为准（N2 的 EncodedFrame/StreamInfo/RtspReceiver，N3 的 Mp4FileWriter 等）。Claude 代做的决定和要买的硬件在 `3_one_year_work/0_计划汇总和待确认.md`，**用户还没过目**。
 - 代码一行都没写（N2 有 6 个被打断的半成品文件）。写代码的通用约定在 `3_one_year_work/0_参考代码编写约定.md`（但用户已改成“只要代码、不要注释和文档”，用前先改这份）。
