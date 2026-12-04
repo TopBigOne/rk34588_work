@@ -4,7 +4,7 @@
 - [提交信息前缀](feedback_commit_msg_prefix.md) — Day 4 起用 "[day4_rga_M1] xxx"（方括号 + 分支名）；以前是 "day3_cam2h264: xxx"
 - [提交后直接 push](feedback_commit_then_push.md) — 2026-11-04 起，用户让提交时，提交完紧接着 push，不 force push
 - [新技术点都写文档](feedback_new_tech_point_doc.md) — 主线上的新命令/概念主动整理成 md 放当天 doc/；随口问的旁支疑问只在聊天里答，不写也不问
-- [Day 2 进度断点](project_day2_status.md) — 2026-10-15：M1～M6 完成，重构代码已验收，用户已读完（b8825fd），下一步 Day 3
+- [Day 2 进度断点](project_day2_status.md) — 2026-10-15：M1～M6 完成，重构代码已验收（b8825fd）；2026-12-04 master 上的版本又重构成类（8f3135e），上板 md5 一致
 - [Day 3 进度断点](project_day3_status.md) — 2026-11-02：day3_mmap M1～M4 代码都已提交，M4 还没上板（11-03 跑）；板子 11-01 洒啤酒在清洗，摄像头已拆下
 - [Day 4 进度断点](project_day4_status.md) — 2026-11-08：M1～M3 都跑通并已提交（9758b47、497a637），代码已重构；下一步 Day 5 转码器
 - [关键文档和位置](reference_rk_work_docs.md) — 速查表、Day 2 文档、板子参考程序、会话记录 jsonl 路径
