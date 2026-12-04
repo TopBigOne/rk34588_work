@@ -21,11 +21,15 @@
 - [Day 7 Qt 开发环境](project_day7_qt_env.md) — 2026-11-17：用工具链里的 Qt 5.15.8 + CLion，moc 等转发到 rk-dev；上板窗口和按钮 OK，还没提交
 - [Qt 播放器计划](project_qt_player_plan.md) — 界面名 TOnePlayer，MPP 硬解 + AAC 软解走 ALSA，全部由 Claude 写；2026-11-19 上板全部通过并提交（含桌面图标、音量键、systemui 对接）；板子上的坑记在里面
 - [Day 6 进度断点](project_day6_status.md) — 2026-11-17：day6_nvr_mosaic 分支的进度（文件未跟踪，随工作区带过来）；Day 6 的 MEMORY.md 改动存在 stash "day6-memory-index-before-day8-switch-20261118"，切回 day6 时 apply
-- [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 音视频研发培养计划.md + 2_nvr_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时
+- [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.md + 2_nvr_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时
 - [每个能力多种技术实现](feedback_multi_tech_per_capability.md) — 2026-11-18：一深多浅，一种手写其他用库，实测对比；主干够用线提到"追问三层"
 - [板子出声前先问](feedback_ask_before_sound.md) — 2026-11-19：喇叭放任何声音（测试滴滴声、带声音播放、解除静音）前先问用户；默认保持静音，用 PCM 比对代替听
 - [Day 9 进度断点](project_day9_status.md) — 2026-11-19：MppPlayer 上板通过（画面+声音+桌面图标+seek）并加了控制栏（进度条/时间/播放暂停/退出），都已提交
-- [N0 和一年计划进度断点](project_n0_status.md) — 2026-11-20：N0 M1～M5 未上板；N3 参考代码全部完成；N10 第 15～17 周（M0～M2）代码写完（未上板、转换脚本没跑），下一步第 18 周 M3
+- [N0 和一年计划进度断点](project_n0_status.md) — N0 M1～M3 已上板；N3、N10 参考代码写完未上板；N9 M1 平台 11-30 起好待接网线上板；N4 参考代码 2026-11-29 写完并上板通过（未提交）；N6 三周参考代码 2026-11-29 写完未上板；N12 三周 2026-11-29 写完，板上回环通过，等网线连 Chrome；N13 2026-11-29 写完并上板通过；N14 写完未上手机；N8 写完（假 IPC 验证）（都未提交）
 - [token 预算](feedback_token_budget.md) — 2026-11-20：不并行开子助手，先估算再做，一次一个阶段，长会话换新会话
 - [RTSP 会用就行](feedback_rtsp_use_only.md) — 2026-11-20：跳过 N1、N2，从 N3 开始；RTSP 用 SRS 7 + libavformat 拉流，不研究协议
 - [默认测试片源](feedback_default_test_media.md) — 2026-11-23：上板测试默认播 /userdata/day8_media/yequ_640x480.mp4；测音画同步才用 sync_test_1080p
+- [N5 进度断点](project_n5_status.md) — 2026-11-29 晚上用户叫停：M1～M3 上板通过并提交（输入走 USB 推流、零拷贝 CPU −17%）；M4 脚本已提交、11-30 Mac 上验证过分析脚本；短验证 / ASan / 24 小时要板子，都还没跑，继续步骤见文件
+- [N7 进度断点](project_n7_status.md) — 2026-11-29：第 33、34 周参考代码写完；M1/M2 上板通过，M3/M4 待上板；未提交
+- [面试题库 AI 线](project_interview_bank_ai_line.md) — 2026-11-30 定好 11 题清单和素材出处（N10 全未上板，板上数字只有 N5 M3）；2026-12-03 周四开写，分两批
+- [提交不加署名行](feedback_no_coauthor_line.md) — 2026-12-03：提交信息不要 Co-Authored-By: Claude 那一行

@@ -187,7 +187,7 @@ mmap(drmFd, offset)                 → CPU 指针
 - 板子上一运行就报 `version GLIBC_2.38 not found`（2026-10-21 写丢帧探针时踩过；GCC_Work/CPP/mmap 交叉编译时也查出来了）。
 - 读文件用 `fgets` / `std::getline`，数字自己解析或用 `std::istringstream`。
   - 编译完可以检查：`aarch64-buildroot-linux-gnu-objdump -T cmake-build-rk3588-debug/day3_mmap | grep GLIBC_2.38`，没有输出才对。
-- 名字按 `rk_work/代码规范.md`：`videoFd`、`dmaBufFd`、`drmFd`、`mmapAddress`、`mapLengthBytes`……
+- 名字按 `rk_work/coding_style.md`：`videoFd`、`dmaBufFd`、`drmFd`、`mmapAddress`、`mapLengthBytes`……
 - mmap 失败返回 `MAP_FAILED`，不是 `NULL`。
 - 每个 mmap 都要 munmap，每个 fd 都要 close，顺序和申请相反。
 

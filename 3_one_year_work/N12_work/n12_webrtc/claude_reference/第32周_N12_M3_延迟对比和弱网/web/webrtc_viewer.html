@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N12 WebRTC 查看器</title>
+<style>
+  :root { --bg:#f6f7f9; --fg:#1d2330; --muted:#6b7385; --card:#fff; --line:#d9dde5; --accent:#1f6feb; --ok:#1a7f37; --bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1218; --fg:#e6e9ef; --muted:#9aa3b5; --card:#181c24; --line:#2a303c; --accent:#4c8dff; --ok:#3fb950; --bad:#f85149; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; font:14px/1.5 -apple-system, "PingFang SC", sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:18px; margin:0 0 12px; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; flex:1 1 360px; min-width:0; }
+  .card h2 { font-size:14px; margin:0 0 8px; color:var(--muted); font-weight:600; }
+  video { width:100%; max-height:70vh; background:#000; border-radius:6px; }
+  textarea { width:100%; height:110px; font:12px/1.4 ui-monospace, Menlo, monospace; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px; }
+  input[type=text] { width:240px; padding:4px 6px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; }
+  button { padding:5px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font:12px/1.6 ui-monospace, Menlo, monospace; }
+  td { border-bottom:1px solid var(--line); padding:2px 4px; }
+  td:first-child { color:var(--muted); width:55%; }
+  #log { height:180px; overflow:auto; font:12px/1.4 ui-monospace, Menlo, monospace; white-space:pre-wrap; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+</style>
+</head>
+<body>
+<h1>N12 WebRTC 查看器（板子发 offer，这个页面回 answer）</h1>
+<div class="row">
+  <div class="card">
+    <h2>方式一：WebSocket 自动交换（先 adb forward tcp:8000 tcp:8000）</h2>
+    <input type="text" id="wsUrl" value="ws://localhost:8000">
+    <button class="primary" id="connectButton">连接</button>
+    <button id="hangupButton">断开</button>
+    <span id="stateText"></span>
+  </div>
+  <div class="card">
+    <h2>方式二：手动复制粘贴（板子 m1 stdin）</h2>
+    <textarea id="offerText" placeholder="把板子打印的 offer（一行 JSON）粘到这里"></textarea>
+    <button id="answerButton">生成 answer</button>
+    <button id="copyJsonButton">复制 answer（JSON 一行）</button>
+    <button id="copySdpButton">复制 answer（多行 SDP）</button>
+    <textarea id="answerText" readonly placeholder="answer 会出现在这里"></textarea>
+  </div>
+</div>
+<div class="row" style="margin-top:16px">
+  <div class="card" style="flex:2 1 520px">
+    <h2>视频（M2 起有画面）</h2>
+    <video id="remoteVideo" autoplay playsinline muted></video>
+  </div>
+  <div class="card">
+    <h2>统计（每秒刷新，来自 getStats）</h2>
+    <table id="statsTable"></table>
+  </div>
+</div>
+<div class="card" style="margin-top:16px">
+  <h2>日志</h2>
+  <div id="log"></div>
+</div>
+<script>
+'use strict';
+let peerConnection = null;
+let webSocket = null;
+let dataChannel = null;
+let statsTimer = null;
+let pingTimer = null;
+let previousInbound = null;
+let lastRttMs = null;
+
+const $ = (id) => document.getElementById(id);
+function log(text, cssClass) {
+  const line = document.createElement('div');
+  line.textContent = new Date().toLocaleTimeString() + '.' + String(Date.now() % 1000).padStart(3, '0') + '  ' + text;
+  if (cssClass) line.className = cssClass;
+  $('log').appendChild(line);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+function waitForIceGatheringComplete(pc) {
+  // 板子不支持 trickle（收集完一次性交换），这边也收集完再发 answer
+  if (pc.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise((resolve) => {
+    const check = () => { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', check); resolve(); } };
+    pc.addEventListener('icegatheringstatechange', check);
+    setTimeout(resolve, 3000); // 最多等 3 秒
+  });
+}
+
+function createPeerConnection() {
+  closePeerConnection();
+  const pc = new RTCPeerConnection({ iceServers: [] }); // 同一个局域网，不用 STUN
+  pc.onconnectionstatechange = () => {
+    $('stateText').textContent = 'connection: ' + pc.connectionState;
+    log('connectionState = ' + pc.connectionState, pc.connectionState === 'connected' ? 'ok' : (pc.connectionState === 'failed' ? 'bad' : ''));
+  };
+  pc.oniceconnectionstatechange = () => log('iceConnectionState = ' + pc.iceConnectionState);
+  pc.ontrack = (event) => {
+    log('收到 track：' + event.track.kind);
+    $('remoteVideo').srcObject = event.streams[0] || new MediaStream([event.track]);
+  };
+  pc.ondatachannel = (event) => {
+    dataChannel = event.channel;
+    dataChannel.onopen = () => {
+      log('DataChannel 打开：' + dataChannel.label, 'ok');
+      pingTimer = setInterval(() => { if (dataChannel.readyState === 'open') dataChannel.send('ping:' + performance.now()); }, 1000);
+    };
+    dataChannel.onmessage = (messageEvent) => {
+      const text = String(messageEvent.data);
+      if (text.startsWith('pong:')) {
+        lastRttMs = performance.now() - parseFloat(text.slice(5));
+      } else {
+        log('DataChannel 收到：' + text);
+      }
+    };
+  };
+  peerConnection = pc;
+  statsTimer = setInterval(updateStats, 1000);
+  return pc;
+}
+
+async function answerOffer(offer) {
+  const pc = createPeerConnection();
+  await pc.setRemoteDescription(offer);
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  await waitForIceGatheringComplete(pc);
+  const candidateCount = (pc.localDescription.sdp.match(/a=candidate:/g) || []).length;
+  log('answer 生成好了：' + candidateCount + ' 个 candidate' + (pc.localDescription.sdp.includes('.local') ? '（含 mDNS .local 地址）' : ''));
+  return pc.localDescription;
+}
+
+function connectWebSocket() {
+  if (webSocket) webSocket.close();
+  webSocket = new WebSocket($('wsUrl').value);
+  webSocket.onopen = () => log('WebSocket 已连上，等板子的 offer');
+  webSocket.onclose = () => log('WebSocket 关闭');
+  webSocket.onerror = () => log('WebSocket 出错：板子程序在跑吗？adb forward 了吗？', 'bad');
+  webSocket.onmessage = async (messageEvent) => {
+    const message = JSON.parse(messageEvent.data);
+    if (message.type !== 'offer') return;
+    log('收到 offer：' + message.sdp.length + ' 字节');
+    const localDescription = await answerOffer(message);
+    webSocket.send(JSON.stringify({ type: localDescription.type, sdp: localDescription.sdp }));
+    log('answer 已发回板子');
+  };
+}
+
+function closePeerConnection() {
+  clearInterval(statsTimer); clearInterval(pingTimer);
+  previousInbound = null; lastRttMs = null;
+  if (dataChannel) { dataChannel.close(); dataChannel = null; }
+  if (peerConnection) { peerConnection.close(); peerConnection = null; }
+}
+
+async function updateStats() {
+  if (!peerConnection) return;
+  const report = await peerConnection.getStats();
+  const rows = [];
+  let inbound = null, selectedPair = null;
+  const byId = new Map();
+  report.forEach((stat) => {
+    byId.set(stat.id, stat);
+    if (stat.type === 'inbound-rtp' && stat.kind === 'video') inbound = stat;
+    if (stat.type === 'transport' && stat.selectedCandidatePairId) selectedPair = stat.selectedCandidatePairId;
+  });
+  if (selectedPair && byId.get(selectedPair)) {
+    const pair = byId.get(selectedPair);
+    const local = byId.get(pair.localCandidateId), remote = byId.get(pair.remoteCandidateId);
+    if (local && remote) rows.push(['选中的 candidate 对', (local.address || local.ip) + ':' + local.port + ' ↔ ' + (remote.address || remote.ip) + ':' + remote.port + ' (' + remote.candidateType + ')']);
+    if (pair.currentRoundTripTime !== undefined) rows.push(['ICE RTT', (pair.currentRoundTripTime * 1000).toFixed(1) + ' ms']);
+  }
+  if (lastRttMs !== null) rows.push(['DataChannel 往返', lastRttMs.toFixed(1) + ' ms']);
+  if (inbound) {
+    const codec = inbound.codecId && byId.get(inbound.codecId);
+    if (codec) rows.push(['codec', codec.mimeType + ' ' + (codec.sdpFmtpLine || '')]);
+    rows.push(['分辨率', (inbound.frameWidth || 0) + ' × ' + (inbound.frameHeight || 0)]);
+    rows.push(['framesPerSecond', inbound.framesPerSecond ?? '-']);
+    if (previousInbound) {
+      const seconds = (inbound.timestamp - previousInbound.timestamp) / 1000;
+      rows.push(['码率', ((inbound.bytesReceived - previousInbound.bytesReceived) * 8 / seconds / 1000).toFixed(0) + ' kbps']);
+    }
+    rows.push(['framesDecoded / framesDropped', inbound.framesDecoded + ' / ' + (inbound.framesDropped ?? 0)]);
+    rows.push(['packetsReceived / packetsLost', inbound.packetsReceived + ' / ' + inbound.packetsLost]);
+    rows.push(['nackCount（发出的 NACK）', inbound.nackCount]);
+    rows.push(['pliCount（发出的 PLI）', inbound.pliCount]);
+    rows.push(['firCount', inbound.firCount]);
+    rows.push(['retransmittedPacketsReceived', inbound.retransmittedPacketsReceived ?? '-']);
+    if (inbound.jitterBufferEmittedCount) rows.push(['平均抖动缓冲', (inbound.jitterBufferDelay / inbound.jitterBufferEmittedCount * 1000).toFixed(1) + ' ms']);
+    rows.push(['freezeCount', inbound.freezeCount ?? '-']);
+    rows.push(['keyFramesDecoded', inbound.keyFramesDecoded ?? '-']);
+    previousInbound = inbound;
+  }
+  $('statsTable').innerHTML = rows.map(([name, value]) => '<tr><td>' + name + '</td><td>' + String(value).replace(/</g, '&lt;') + '</td></tr>').join('');
+}
+
+$('connectButton').onclick = connectWebSocket;
+$('hangupButton').onclick = () => { if (webSocket) webSocket.close(); closePeerConnection(); log('已断开'); };
+$('answerButton').onclick = async () => {
+  let offer;
+  try { offer = JSON.parse($('offerText').value.trim()); } catch (error) { log('offer 不是合法 JSON：' + error.message, 'bad'); return; }
+  const localDescription = await answerOffer(offer);
+  $('answerText').value = JSON.stringify({ type: localDescription.type, sdp: localDescription.sdp });
+  $('answerText').dataset.sdp = localDescription.sdp;
+};
+$('copyJsonButton').onclick = () => navigator.clipboard.writeText($('answerText').value).then(() => log('已复制 JSON 一行'));
+// 多行 SDP 末尾加两个换行：板子那边读到空行就结束
+$('copySdpButton').onclick = () => navigator.clipboard.writeText(($('answerText').dataset.sdp || '').replace(/\r\n/g, '\n') + '\n').then(() => log('已复制多行 SDP（结尾带空行）'));
+</script>
+</body>
+</html>

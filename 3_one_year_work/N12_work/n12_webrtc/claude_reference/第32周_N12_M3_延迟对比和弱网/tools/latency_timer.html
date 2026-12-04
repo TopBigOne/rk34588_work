@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>延迟计时器</title>
+<style>
+  :root { --bg:#ffffff; --fg:#000000; --muted:#555; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000000; --fg:#ffffff; --muted:#aaa; } }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family: Menlo, ui-monospace, monospace; }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+  #clock { font-size:min(16vw, 220px); font-weight:700; letter-spacing:0.02em; font-variant-numeric:tabular-nums; line-height:1; }
+  #hint { margin-top:16px; color:var(--muted); font-size:14px; max-width:720px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div id="clock">00:00.000</div>
+<div id="hint">
+  用法：板子的摄像头对着这个页面拍；Mac 屏幕上同时摆好 ffplay（RTMP）、ffplay（RTSP）、Chrome（WebRTC）三个窗口和这个页面，截一张图。<br>
+  延迟 = 这里显示的时间 − 播放窗口里拍到的时间。每种协议截 5 张取平均。<br>
+  数字每一帧刷新（显示器 60 Hz 时约 16.7 ms 一次），所以读数本身有约 ±17 ms 的误差，摄像头曝光时间也会让数字有点糊。
+</div>
+<script>
+'use strict';
+const clock = document.getElementById('clock');
+function render() {
+  const now = new Date();
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const milliseconds = String(now.getMilliseconds()).padStart(3, '0');
+  clock.textContent = minutes + ':' + seconds + '.' + milliseconds;
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
