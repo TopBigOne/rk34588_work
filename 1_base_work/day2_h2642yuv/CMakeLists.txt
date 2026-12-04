@@ -15,13 +15,24 @@ project(day2_h2642yuv)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# 先写成面条代码，全部在 main.cpp 里；跑通后再拆成 src/ 下的类（和 Day 1 一样）
+# 原来的 mpi_dec_light.cpp + mpi_dec_utils.c 已按职责拆成下面这些类（说明见 src/main.cpp 开头）
 add_executable(day2_h2642yuv
-        src/mpi_dec_light.cpp
-        src/mpi_dec_utils.c
+        src/main.cpp
+        src/source/stream_file_reader.cpp
+        src/decoder/mpp_decoder.cpp
+        src/sink/yuv_file_writer.cpp
+        src/pipeline/decode_loop.cpp
 )
 
-target_compile_options(day2_h2642yuv PRIVATE -Wall -Wextra)
+# #include "decoder/mpp_decoder.h" 这种写法从 src/ 开始找
+target_include_directories(day2_h2642yuv PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# -Wshadow：参数和成员同名时警告（参数统一叫 requestedXxx）
+target_compile_options(day2_h2642yuv PRIVATE -Wall -Wextra -Wshadow)
+
+# std::thread 需要 pthread
+find_package(Threads REQUIRED)
+target_link_libraries(day2_h2642yuv PRIVATE Threads::Threads)
 
 
 # 交叉编译到 RK3588 时，链接 MPP 硬件编解码库
