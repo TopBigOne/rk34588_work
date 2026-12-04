@@ -1,0 +1,16 @@
+# VS Code 里 clangd 的配置（只影响编辑器里的红线 / 黄线，不影响真正的编译）
+#
+# 问题：clangd 用的是 Xcode 自带的 clang，不是交叉编译器，它
+#   1. 默认不去 cmake-build-rk3588-debug/ 找 compile_commands.json → 不知道 include 路径和 sysroot，MPP 头文件全报 not found
+#   2. 不知道 buildroot GCC 的 C++ 标准库（libstdc++）装在哪 → <string>、<chrono> 报 not found
+#
+# 下面两项分别解决这两个问题。路径来自交叉编译器自己的搜索路径（2026-12-04 用 g++ -E -v 查到）：
+#   echo | aarch64-buildroot-linux-gnu-g++ --sysroot=... -x c++ -E -v -
+CompileFlags:
+  # 1. 编译参数从 CMake 生成的 compile_commands.json 里读
+  CompilationDatabase: cmake-build-rk3588-debug
+  # 2. 补上 libstdc++ 的头文件目录（-isystem = 当成系统头文件，里面的警告不显示）
+  Add:
+    - -isystem/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/include/c++/10.4.0
+    - -isystem/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/include/c++/10.4.0/aarch64-buildroot-linux-gnu
+    - -isystem/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/include/c++/10.4.0/backward
