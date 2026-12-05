@@ -54,7 +54,7 @@
 
 ## 本周不学
 
-- RTMP 服务端实现、RTMPS、RTMP 的音频
+- RTMP 服务端实现、RTMPS。音频：FLV 音频 tag（SoundFormat 10 = AAC + AAC sequence header）在 NA M5 的封装对照表里；推流时带上 NA 的 AAC 编码器即可
 - mediaMTX 的内部实现
 
 ## 本周记录（周末填）

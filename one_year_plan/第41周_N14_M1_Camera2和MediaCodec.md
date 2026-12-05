@@ -57,7 +57,7 @@
 
 - Codec2、OMX 框架层（第 47 周探路时再看）
 - Camera HAL（第 48 周探路时再看）
-- 音频采集和编码
+- 音频采集和编码（AudioRecord + MediaCodec AAC）本周不做；原理和板子上的 ALSA + AAC 一样（NA M1、M3）
 
 ## 本周记录（周末填）
 

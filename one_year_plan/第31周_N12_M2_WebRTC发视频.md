@@ -51,7 +51,7 @@
 
 ## 本周不学
 
-- 音频轨（Opus）
+- 音频轨（Opus）本周不加：Opus 编码已在 NA M4（第 04 周）做过，SDP 里 `opus/48000/2` 的意思在 NA M5；要加时给 libdatachannel 再开一个音频 track
 - 拥塞控制算法（GCC）的实现
 - 多个浏览器同时观看（那是 SFU 的事）
 

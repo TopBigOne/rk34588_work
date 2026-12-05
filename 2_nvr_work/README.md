@@ -10,6 +10,8 @@
 > **2026-11-18 更新**：
 > - 统计了 18 份真实 JD，见 [JD分析.md](JD分析.md)。按统计结果，N10 YOLO 检测提进主干，新增 N11～N14，N7 改为可选。
 > - 总纲（目标、六条线、时间安排）在 [../av_rd_training_plan.md](../av_rd_training_plan.md)。每周大约 20 小时。
+>
+> **2026-12-05 更新**：用户指出整份计划只有视频、没有音频，做 NVR/IPC 会有短板（JD 里 5 份点名音频：J03 J04 J05 J06 J13）。新增 **NA 音频**阶段（3 周，放在原来 N1 的第 3～5 周；N1、N2 在 2026-11-20 已定跳过），后面各阶段"不学音频"的地方改成指向 NA。
 
 ---
 
@@ -55,6 +57,7 @@
    | 编码 | MPP 硬件编码（Day 1～6） | x264 软件编码（N6，FFmpeg libavcodec）、Android MediaCodec（N14） | 同码率下的画质（PSNR/SSIM）、CPU 占用 |
    | 存储 | 录像分段、索引、循环覆盖（N3） | MP4 / fMP4 用 libavformat 写；TS 在 N7 手写 | 断电后能不能播、seek 速度 |
    | AI | YOLO 后处理（NMS）、接进流水线（N10） | RKNN 推理用官方库；YOLOv5 和 YOLOv8 两个模型 | 推理耗时、检测效果、NPU 单核和多核 |
+   | 音频编码 | G.711 编解码、ADTS 头、音频 PTS（NA） | AAC 用 FFmpeg aac 编码器、Opus 用 libopus；降噪和回声消除用 webrtc-audio-processing | 码率、帧长、延迟、编码耗时、主观音质 |
 
 ---
 
@@ -66,8 +69,9 @@
 | 阶段 | 工程 | 一句话 | 对应 JD | 估计 |
 |:---:|---|---|---|:---:|
 | N0 | （收尾 Day 6、Day 8） | 4 路拼图上屏；读懂播放器的音视频同步 | 拼接、音画同步 | 3～5 天 |
-| **N1** | `n1_rtsp_server` | 自己写 RTSP 服务端，把 H.264/H.265 发出去（板子当 IPC） | RTSP/RTP | 2 周 |
-| **N2** | `n2_rtsp_client` | 自己写 RTSP 客户端，拉流 → RTP 解包 → MPP 解码（NVR 接入） | 接入、拉流、解码 | 1.5 周 |
+| **NA** | `na_audio` | 麦克风采集 → G.711/AAC/Opus 编码 → 和视频一起封装、推流 → 音画同步；降噪和回声消除（2026-12-05 新增） | 音频（5 份）、音画同步 | 3 周 |
+| ~~N1~~ | `n1_rtsp_server` | 自己写 RTSP 服务端，把 H.264/H.265 发出去（板子当 IPC） | RTSP/RTP | 2 周 |
+| ~~N2~~ | `n2_rtsp_client` | 自己写 RTSP 客户端，拉流 → RTP 解包 → MPP 解码（NVR 接入） | 接入、拉流、解码 | 1.5 周 |
 | **N3** | `n3_recorder` | 拉到的流不解码，按时间分段存成 MP4，建索引，空间满了循环覆盖 | **存储** | 2 周 |
 | N4 | `n4_playback` | 按时间查录像 → 解码 → 显示，支持拖动和倍速 | 播放、卡顿 | 1.5 周 |
 | **N5** | `n5_mini_nvr` | 把 N2、N3、N10 整合成 4 路 NVR，跑 24 小时，用 perf 找瓶颈 | 性能、稳定性、资源占用 | 2 周 |
@@ -88,7 +92,7 @@
 
 | 顺序 | 阶段 | 做完得到什么 |
 |:---:|---|---|
-| 1 | N0 → **N1 → N2 → N3 → N10 → N5** | **mini NVR v1**：4 路接入、录像、预览、YOLO 检测。**做完开始投 1～3 年的岗位** |
+| 1 | N0 → **NA → N3 → N10 → N5**（N1、N2 在 2026-11-20 定跳过，RTSP 用 SRS + libavformat） | **mini NVR v1**：4 路接入、录像、预览、YOLO 检测。**做完开始投 1～3 年的岗位** |
 | 2 | **N6** → N11 → N7（可选）→ N12 | **mini IPC**：编码调优 + 多协议输出，附一份传输协议延迟对比报告 |
 | 3 | N13 → N9 / N8 → N4 → N14 | 补齐摄像头链路、国标、回放、Android |
 
@@ -113,7 +117,30 @@
 
 ---
 
-### N1 `n1_rtsp_server`：自己写 RTSP 服务端（2 周）
+### NA `na_audio`：音频采集、编码、封装和同步（3 周）
+
+**一句话**：IPC 几乎都带麦克风，NVR 拉进来的流有音频，GB28181 要语音对讲。这一阶段把音频从采集到同步走一遍：麦克风 → PCM → G.711 / AAC / Opus → 和视频一起封装、推流 → 音画同步 → 降噪和回声消除。
+
+| 里程碑 | 周 | 做什么 | 验收 |
+|---|:---:|---|---|
+| M1 ALSA 采集和 PCM | 3 | 硬件链路（麦克风 → ES8388 → I2S → RK3588）；`snd_pcm_readi` 采集；手写 WAV 头；overrun 故障注入 | 10 秒 16 kHz 单声道 WAV = 320044 字节，Mac 上能听到人声 |
+| M2 重采样和 G.711 | 3 | swresample 改采样率、声道、格式（S16 ↔ FLTP）；**手写 G.711 A-law / μ-law** | 和 FFmpeg `pcm_alaw` / `pcm_mulaw` 逐字节一致 |
+| M3 AAC 和 ADTS | 4 | FFmpeg aac 编码（凑 1024 个样本、冲干净编码器）；**手写 ADTS 头和解析器**；ADTS ↔ ASC；前置填充 | `.aac` 能播，自己解析出的帧数 = ffprobe |
+| M4 Opus 和三种编码对比 | 4 | libopus 20 ms 一帧；G.711 / AAC / Opus 比码率、帧长、延迟、耗时、音质 | 对比表 |
+| M5 音视频封装、传输、同步 | 5 | 音频 PTS 和时钟漂移；`Mp4FileWriter` 加音频轨（双轨 MP4）；拍手测试；推 SRS 看音频 SDP、RTP 时间戳、RTCP SR；MP4 / FLV / TS / PS / RTP 的音频封装对照表 | 两轨时长差 < 100 ms；拍手偏差 ±100 ms 以内 |
+| M6 对讲和 3A | 5 | webrtc-audio-processing：降噪（录好的文件）、回声消除（要放声音，先问用户）；半双工和全双工 | 降噪前后对比；AEC 做了就附数据 |
+
+- **新技术点（够用线以内）**：采样率、位深、声道、交错和平面；ALSA 的 hw_params、period、buffer、overrun/underrun；WAV 格式；重采样；G.711 的压扩；AAC 帧（1024 样本）、AAC-LC、ADTS 和 ASC、前置填充；Opus 的帧长和 VOIP 模式；音频 PTS 和声卡时钟漂移；音频 RTP 时间戳按采样率走、静态 PT（0 = PCMU、8 = PCMA）、`mpeg4-generic` 和 `opus/48000/2`；RTCP SR 跨流同步；音画同步的可察觉范围（ITU-R BT.1359）、以音频为主时钟；AEC 的参考信号、ANS、AGC；I2S 和音频 Codec 芯片是干什么的。
+- **不学**：AAC、Opus 的编码算法；AEC、降噪的算法；音频驱动、I2S 时序、Codec 寄存器；ALSA 插件（dmix、dsnoop）；NetEQ 抖动缓冲和 PLC 的实现（只要知道作用）；MP3。
+- **板子（2026-12-05 实测）**：采集用 card 3 `rockchip-es8388`（`hw:3,0`），录 2 秒峰值 825、RMS 73，有麦克风信号；HDMI 输入是 card 2。sysroot 有 asound、swresample、avcodec（带 aac 编码器）、opus、opusenc、webrtc_audio_processing；板子上没有 libopusenc 和 libwebrtc_audio_processing，要推过去；没有 libfdk_aac。
+- **后面的阶段怎么用上**：N3 录像要带声音时直接用 M5 的双轨 `Mp4FileWriter`（IPC 的 G.711 先转 AAC）；N4 回放带音频时主时钟改成音频；N9 PS 里放 G.711A（stream_type 0x90）、语音对讲用 M2 和 M6；N11 / N7 的 FLV 音频 tag 照 M5 对照表；N12 WebRTC 加 Opus track 用 M4。
+- **对应 JD**：J04"配合调音频 Codec"、J05"AAC、I2S"、J06"音频前处理 AEC/ANS"、J13"Opus/AAC"（见 [JD分析.md](JD分析.md)）。
+- **复用**：Day 8 播放器的 ALSA 播放和 AAC 解码（反方向）、`media_clock`；Day 4 的摄像头 + MppEncoder；N3 的 `Mp4FileWriter`。
+- **资料**：alsa-lib `test/pcm.c`；FFmpeg 示例 `resampling_audio.c`、`encode_audio.c`、`transcode_aac.c`、`muxing.c`；ITU-T G.711；ISO/IEC 14496-3（ADTS、ASC）；RFC 6716（Opus）、RFC 3550 / 3551 / 3640 / 7587。
+
+---
+
+### N1 `n1_rtsp_server`：自己写 RTSP 服务端（2 周，2026-11-20 定跳过）
 
 **一句话**：不用 live555，自己写一个 RTSP 服务端，把 H.264/H.265 码流发出去，ffplay/VLC 能看。这就是一台 IPC 在网络上做的事情。
 
@@ -131,7 +158,7 @@
 
 ---
 
-### N2 `n2_rtsp_client`：自己写 RTSP 客户端（1.5 周）
+### N2 `n2_rtsp_client`：自己写 RTSP 客户端（1.5 周，2026-11-20 定跳过）
 
 **一句话**：NVR 接入 IPC 时扮演的是**客户端**。连上 N1 的服务端 → 拉流 → 把 RTP 包还原成完整的 NAL → 送进 MPP 解码。
 
@@ -374,6 +401,7 @@ JD 2 额外对应：N9（GB28181）、N10（RKNN，“解码 → 推理 → 后�
 | 多种传输协议 | N1、N11、N12 | 实现 RTSP（自研）、RTMP、WebRTC 三种输出，并对比端到端延迟 |
 | 编码原理、x264 | N6 | 对比 MPP 硬编与 x264 软编；分析 QP、参考帧结构（smart GOP）对码率和画质的影响 |
 | Sensor/ISP/V4L2 | N13、Day 3～4 | 熟悉 sensor → MIPI → ISP → V4L2 链路，基于 V4L2 + DMA-BUF 实现零拷贝采集编码 |
+| 音频（J03 J04 J05 J06 J13，2026-12-05 加） | NA | 基于 ALSA 实现音频采集，G.711 自研编解码、AAC/Opus 编码；H.264 + AAC 音视频同步封装与推流，拍手测试音画偏差 xx ms；集成 WebRTC APM 做降噪和回声消除 |
 
 ---
 
@@ -406,8 +434,9 @@ JD 2 额外对应：N9（GB28181）、N10（RKNN，“解码 → 推理 → 后�
 | 阶段 | 状态 | 完成日期 | 备注 |
 |---|:---:|---|---|
 | N0 收尾 Day 6、Day 8 | ⬜ | | Day 6 M3 未上板、M4 未写；Day 8 未上板 |
-| N1 rtsp_server | ⬜ | | |
-| N2 rtsp_client | ⬜ | | |
+| NA na_audio | ⬜ | | 2026-12-05 新增，第 3～5 周 |
+| N1 rtsp_server | ⏭ | | 2026-11-20 定跳过 |
+| N2 rtsp_client | ⏭ | | 2026-11-20 定跳过 |
 | N3 recorder | ⬜ | | |
 | N4 playback | ⬜ | | |
 | N5 mini_nvr | ⬜ | | |

@@ -36,7 +36,7 @@
 | 性能、内存泄漏、稳定性 | 5 | J01 J02 J04 J06 J17 | N5 |
 | WebRTC | 5 | J04 J06 J13 J14 J17 | 没有（多是会议、医疗、机器人岗位） |
 | 封装/存储（MP4/TS、录像） | 5 | J01 J02 J04 J09 J12 | N3 |
-| 音频（AAC/Opus/采集/AEC） | 5 | J03 J04 J05 J06 J13 | Day 8 有 AAC 软解 |
+| 音频（AAC/Opus/采集/AEC） | 5 | J03 J04 J05 J06 J13 | Day 8 有 AAC 软解；2026-12-05 新增 NA 阶段补采集、G.711/AAC/Opus、音画同步、AEC |
 | GStreamer | 4 | J06 J12 J14 J15 | 只在 Day 6 M4 用一下 |
 | RTMP | 4 | J04 J07 J10 J13 | 没有 |
 | 码控、GOP、编码参数 | 3 | J03 J04 J16 | N6 |
