@@ -9,7 +9,7 @@ metadata:
 - 一年计划的工程放 `3_one_year_work/NX_work/nX_xxx/`（N0～N14），周计划在 `one_year_plan/第XX周_*.md`。周计划、README 里写的 `2_nvr_work/nX_xxx/` 作废。
 - 每个阶段工程下有 `claude_reference/`：Claude 的参考实现，**要提交**（2026-11-20 用户先说不提交，同日改成要提交；`.gitignore` 只忽略 `build/`、`build-*/`）。里面按周分子目录（名字 = 周计划文件名），每个周目录是能单独编译的完整快照。没有阶段的 12 周放 `99_other_work/claude_reference/`。
 - 用户自己的代码写在工程根的 `src/`；用户 CLion 建的 `CMakeLists.txt`、`main.cpp`、`.clang-format` 不动。
-- 分支 `n0_nvr_mosaic`（用户建，初始提交 ecea121），提交前缀 `[oy_n0_nvr_mosaic]`；后面阶段 `[oy_nX_xxx]`。
+- 分支 `one_year/n0_nvr_mosaic`（用户建，初始提交 ecea121；2026-12-03 从 `n0_nvr_mosaic` 改名，远程旧分支已删），提交前缀 `[oy_n0_nvr_mosaic]`；后面阶段 `[oy_nX_xxx]`。
 - 用户 2026-11-20 说：参考代码**先只要代码**，注释和技术方案等学到那个阶段再补。
 
 ## N0 n0_nvr_mosaic
