@@ -7,7 +7,8 @@
 #   ADB_SERIAL=xxxx     同时连了多台 adb 设备时，指定板子的序列号（adb devices 第一列）
 
 BIN_NAME=n0_nvr_mosaic
-BUILD_DIR=cmake-build-rk3588-debug
+# CMakeLists.txt 在 src/ 里，CLion 生成的编译目录跟着在 src/ 下面；放在别处时用 BUILD_DIR=目录 指定
+BUILD_DIR=${BUILD_DIR:-src/cmake-build-rk3588-debug}
 REMOTE_DIR=/tmp/CLion/run
 # 板子 /usr/lib 里出厂的 librockchip_mpp 太旧（缺 mpp_buffer_sync_begin_f 等函数），
 # 运行时优先加载自己编译的 MPP 库（rk_code/external/mpp 编出来、放在板子上的那份）
