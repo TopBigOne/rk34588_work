@@ -4,28 +4,28 @@ project(n0_nvr_mosaic)
 set(CMAKE_CXX_STANDARD 20)
 
 add_executable(n0_nvr_mosaic main.cpp
-        src/common/log.h
-        src/common/mpp_utils.h
-        src/common/time_utils.h
-        src/pipeline/decode_stage.cpp
-        src/pipeline/decode_stage.h
-        src/app/m1_decode_channels.cpp
-        src/app/m1_decode_channels.h
-        src/rga/rga_compositor.cpp
-        src/rga/rga_compositor.h
-        src/pipeline/mosaic_compose_stage.cpp
-        src/pipeline/mosaic_compose_stage.h
-        src/encoder/mpp_encoder.cpp
-        src/encoder/mpp_encoder.h
-        src/app/m3_encode_mosaic.cpp
-        src/app/m3_encode_mosaic.h
-        src/source/stream_file_reader.cpp
-        src/source/stream_file_reader.h
-        src/decoder/mpp_decoder.cpp
-        src/decoder/mpp_decoder.h
-        src/app/app_config.h)
+        common/log.h
+        common/mpp_utils.h
+        common/time_utils.h
+        pipeline/decode_stage.cpp
+        pipeline/decode_stage.h
+        app/m1_decode_channels.cpp
+        app/m1_decode_channels.h
+        rga/rga_compositor.cpp
+        rga/rga_compositor.h
+        pipeline/mosaic_compose_stage.cpp
+        pipeline/mosaic_compose_stage.h
+        encoder/mpp_encoder.cpp
+        encoder/mpp_encoder.h
+        app/m3_encode_mosaic.cpp
+        app/m3_encode_mosaic.h
+        source/stream_file_reader.cpp
+        source/stream_file_reader.h
+        decoder/mpp_decoder.cpp
+        decoder/mpp_decoder.h
+        app/app_config.h)
 
-target_include_directories(n0_nvr_mosaic PRIVATE src)
+target_include_directories(n0_nvr_mosaic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 if (CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
     # 链接 MPP 库：rockchip_mpp → 链接器参数 -lrockchip_mpp → 在 sysroot 里找 librockchip_mpp.so
