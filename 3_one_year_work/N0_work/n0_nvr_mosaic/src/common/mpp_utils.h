@@ -39,6 +39,13 @@ struct FileCloser {
 };
 using FilePtr = std::unique_ptr<FILE, FileCloser>;
 
+struct MppBufferDeleter {
+    void operator()(MppBuffer buffer) const {
+        mpp_buffer_put(buffer);
+    }
+};
+using MppBufferPtr = std::unique_ptr<void, MppBufferDeleter>;
+
 struct MppBufferGroupDeleter {
     void operator()(MppBufferGroup bufferGroup) const {
         mpp_buffer_group_put(bufferGroup);

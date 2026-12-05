@@ -97,7 +97,7 @@ bool MppDecoder::handleInfoChange(MppFrame infoChangeFrame) {
         MPP_CHECK(mpp_buffer_group_get_internal(&rawBufferGroup, MPP_BUFFER_TYPE_DRM), false);
         bufferGroupPtr.reset(rawBufferGroup);
     }
-    MPP_CHECK(mpp_buffer_group_limit_config(bufferGroupPtr.get(),frameBufSize,kFrameBufferCount),false);
+    MPP_CHECK(mpp_buffer_group_limit_config(bufferGroupPtr.get(), frameBufSize, kFrameBufferCount), false);
     // step 3:
     // MPP_DEC_SET_EXT_BUF_GROUP: set external buffer group to mpp decoder
     MPP_CHECK(decoderApi->control(decoderCtx, MPP_DEC_SET_EXT_BUF_GROUP, bufferGroupPtr.get()), false);
