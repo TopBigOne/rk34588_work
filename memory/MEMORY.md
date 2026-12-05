@@ -23,7 +23,7 @@
 - [Day 6 进度断点](project_day6_status.md) — 2026-11-17：day6_nvr_mosaic 分支的进度（文件未跟踪，随工作区带过来）；Day 6 的 MEMORY.md 改动存在 stash "day6-memory-index-before-day8-switch-20261118"，切回 day6 时 apply
 - [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.md + 2_nvr_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时
 - [每个能力多种技术实现](feedback_multi_tech_per_capability.md) — 2026-11-18：一深多浅，一种手写其他用库，实测对比；主干够用线提到"追问三层"
-- [板子出声前先问](feedback_ask_before_sound.md) — 2026-11-19：喇叭放任何声音（测试滴滴声、带声音播放、解除静音）前先问用户；默认保持静音，用 PCM 比对代替听
+- [板子出声前先问](feedback_ask_before_sound.md) — 2026-11-19：喇叭放任何声音（测试滴滴声、带声音播放、解除静音）前先问用户；默认保持静音，用 PCM 比对代替听；例外：2026-12-05、12-06 两天可以直接放，12-07 起恢复先问
 - [Day 9 进度断点](project_day9_status.md) — 2026-11-19：MppPlayer 上板通过（画面+声音+桌面图标+seek）并加了控制栏（进度条/时间/播放暂停/退出），都已提交
 - [N0 和一年计划进度断点](project_n0_status.md) — N0 M1～M3 已上板；N3、N10 参考代码写完未上板；N9 M1 平台 11-30 起好待接网线上板；N4 参考代码 2026-11-29 写完并上板通过（未提交）；N6 三周参考代码 2026-11-29 写完未上板；N12 三周 2026-11-29 写完，板上回环通过，等网线连 Chrome；N13 2026-11-29 写完并上板通过；N14 写完未上手机；N8 写完（假 IPC 验证）（都未提交）
 - [token 预算](feedback_token_budget.md) — 2026-11-20：不并行开子助手，先估算再做，一次一个阶段，长会话换新会话
@@ -33,3 +33,5 @@
 - [N7 进度断点](project_n7_status.md) — 2026-11-29：第 33、34 周参考代码写完；M1/M2 上板通过，M3/M4 待上板；未提交
 - [面试题库 AI 线](project_interview_bank_ai_line.md) — 2026-11-30 定好 11 题清单和素材出处（N10 全未上板，板上数字只有 N5 M3）；2026-12-03 周四开写，分两批
 - [提交不加署名行](feedback_no_coauthor_line.md) — 2026-12-03：提交信息不要 Co-Authored-By: Claude 那一行
+- [NA 音频阶段](project_na_audio.md) — 2026-12-05 新增，第 3～5 周（原 N1 位置），计划已写未提交；ES8388 麦克风 hw:3,0 有信号；参考代码未写
+- [音频不能缺](feedback_audio_not_missing.md) — 2026-12-05：计划、阶段、面试题里音频技术点都要有；"不学"要指向 NA
