@@ -40,6 +40,8 @@ add_executable(n0_nvr_mosaic main.cpp
         pipeline/encode/encode_stage.cpp
         sync/master_clock.cpp
         sync/master_clock.h
+        app/channel_helpers.cpp
+        app/channel_helpers.h
 )
 
 target_include_directories(n0_nvr_mosaic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
