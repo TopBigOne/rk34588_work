@@ -69,15 +69,31 @@ bool MppEncoder::init(const EncoderConfig& reqConfig) {
 }
 
 bool MppEncoder::getHeader(std::vector<uint8_t>& header) {
-    // todo 实际NVR 和IPC项目中，这个head大小，真的合适吗？ 会不会太大？
+    // 第 1 步 准备一块空间，给编码器写码流头
+    // headerBuffer：我们自己申请的一块临时内存，64 KB，编码器把码流头拷到这里。
+    // 大小合不合适：码流头（H.264 是 SPS + PPS，H.265 多一个 VPS）一般只有几十到一百多字节（推断，
+    // 上板打印 header.size() 核对），64 KB 是留足余量，不会不够。它是局部变量，函数返回就释放，
+    // 每路编码器启动时只调用一次，所以 NVR、IPC 里开多路也不会长期占内存；真正留下来的只有 header 里那几十字节
     std::vector<uint8_t> headerBuffer(64 * 1024);
     MppPacket packet = nullptr;
+    // mpp_packet_init：把我们的内存包装成 MppPacket（只记下地址和大小，不拷贝、不另外申请内存），
+    // 所以 headerBuffer 必须活得比 packet 久：packetPtr 后定义、先析构，满足这个要求
     MPP_CHECK(mpp_packet_init(&packet, headerBuffer.data(), headerBuffer.size()), false);
     MppPacketPtr packetPtr(packet);
-    // 有效长度清0；
+    // 有效数据长度清 0：init 后 length 默认等于整块大小，清 0 表示"里面还没有数据"，编码器从开头往里写
     mpp_packet_set_length(packetPtr.get(), 0);
-    // todo ：MPP_ENC_GET_HDR_SYNC，这一行是干嘛的，解决了什么问题
+
+    // 第 2 步 让编码器把码流头写进 packet
+    // MPP_ENC_GET_HDR_SYNC：control 命令，字面意思是"同步地取码流头（header）"。
+    // 编码器按前面 MPP_ENC_SET_CFG 设好的参数生成 VPS/SPS/PPS，拷进我们给的 packet，
+    // control 返回时数据已经拷完（这就是 SYNC 的意思），线程安全。必须在 SET_CFG 之后调用。
+    // 解决的问题：解码器要先拿到 SPS/PPS（宽高、profile 等）才能解后面的帧，所以码流文件开头要先写一份；
+    // 以后做 RTSP 时，SDP 里也要放它。
+    // 为什么不用旧命令 MPP_ENC_GET_EXTRA_INFO：旧命令返回的是 MPP 内部的 packet，多线程时可能
+    // 正被别的 control 改写，不安全，官方文档标为不推荐（见《MPP 开发参考》3.5.2 节 MPP_ENC_GET_HDR_SYNC 一条）
     MPP_CHECK(encoderApi->control(encoderCtx, MPP_ENC_GET_HDR_SYNC, packetPtr.get()), false);
+
+    // 第 3 步 把有效的那几十字节拷进 header（pos 是数据开头，length 是编码器写进去的字节数）
     const uint8_t* headerStart = static_cast<const uint8_t*>(mpp_packet_get_pos(packetPtr.get()));
     header.assign(headerStart, headerStart + mpp_packet_get_length(packetPtr.get()));
     return true;
@@ -104,7 +120,7 @@ bool MppEncoder::encode(MppBuffer frameBuffer, EncodedPacket& packet, bool isInp
     MPP_CHECK(encoderApi->encode_put_frame(encoderCtx, f), false);
     framePtr.reset(); // 释放
     // step 3:
-    MppPacket encodePacket;
+    MppPacket encodePacket = nullptr;
     MPP_CHECK(encoderApi->encode_get_packet(encoderCtx, &encodePacket), false);
     if (!encodePacket) {
         return true;

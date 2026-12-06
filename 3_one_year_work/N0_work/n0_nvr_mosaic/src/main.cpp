@@ -15,5 +15,4 @@ int main(int argc, char** argv) {
     }
     LOGE(kTag, "用法：%s m1 | m2 | m3 | m4 | m5test | m5 | m5screen", argv[0]);
     return 1;
-    return 1;
 }

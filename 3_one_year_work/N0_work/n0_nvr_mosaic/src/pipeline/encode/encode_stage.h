@@ -2,11 +2,30 @@
 // Created by DEV on 2026/12/5.
 //
 
-#ifndef N0_NVR_MOSAIC_ENCODE_STAGE_H
-#define N0_NVR_MOSAIC_ENCODE_STAGE_H
+#pragma once
+#include "common/nv12_picture.h"
+#include "encoder/mpp_encoder.h"
+#include "sink/stream_file_writer.h"
+#include <cstdint>
 
 
-class encode_stage {};
+class EncodeStage {
 
+public:
+    bool open(const EncoderConfig &config, const char* outputPath);
+    bool encodePicture(const Nv12Picture& picture);
+    bool drainEncoder();
+    int getEncodedFrameCount() const {
+        return encodedFrameCount;
+    }
+    int64_t getOutputBytes() const{
+        return writer.getWrittenBytes();
+    }
 
-#endif // N0_NVR_MOSAIC_ENCODE_STAGE_H
+private:
+    static constexpr int kDrainTryCount = 30;
+    StreamFileWriter writer;
+    MppEncoder encoder;
+    EncodedPacket encodedPacket;
+    int encodedFrameCount = 0;
+};
