@@ -63,6 +63,10 @@ bool MppEncoder::init(const EncoderConfig& reqConfig) {
     }
     // step 6:
     MPP_CHECK(encoderApi->control(encoderCtx, MPP_ENC_SET_CFG, encoderCfg), false);
+    // MPP_ENC_HEADER_MODE_EACH_IDR：字面意思是"每个 IDR 帧前都带一份码流头（VPS/SPS/PPS）"。
+    // 作用：推流时客户端从任意一个 I 帧开始拉流也能解。
+    // 第 1 帧不会和 getHeader 写的那份重复：MPP_ENC_GET_HDR_SYNC 会记下"头已被取走"，
+    // 第 1 个 IDR 就不再带头（mpp_enc_impl.cpp:1007、:1540）。2026-12-08 实测：31 个 IDR，各带一份头
     MppEncHeaderMode headerMode = MPP_ENC_HEADER_MODE_EACH_IDR;
     MPP_CHECK((encoderApi->control(encoderCtx, MPP_ENC_SET_HEADER_MODE, &headerMode)), false);
     return true;
@@ -71,8 +75,8 @@ bool MppEncoder::init(const EncoderConfig& reqConfig) {
 bool MppEncoder::getHeader(std::vector<uint8_t>& header) {
     // 第 1 步 准备一块空间，给编码器写码流头
     // headerBuffer：我们自己申请的一块临时内存，64 KB，编码器把码流头拷到这里。
-    // 大小合不合适：码流头（H.264 是 SPS + PPS，H.265 多一个 VPS）一般只有几十到一百多字节（推断，
-    // 上板打印 header.size() 核对），64 KB 是留足余量，不会不够。它是局部变量，函数返回就释放，
+    // 大小合不合适：码流头（H.264 是 SPS + PPS，H.265 多一个 VPS）一般只有几十到一百多字节（2026-12-08
+    // 上板实测 H.265 是 83 字节），64 KB 是留足余量，不会不够。它是局部变量，函数返回就释放，
     // 每路编码器启动时只调用一次，所以 NVR、IPC 里开多路也不会长期占内存；真正留下来的只有 header 里那几十字节
     std::vector<uint8_t> headerBuffer(64 * 1024);
     MppPacket packet = nullptr;
