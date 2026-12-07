@@ -2,11 +2,11 @@
 // Created by DEV on 2026/11/26.
 //
 
-#ifndef N0_NVR_MOSAIC_RGA_COMPOSITOR_H
-#define N0_NVR_MOSAIC_RGA_COMPOSITOR_H
 
+/**
+ *用RGA 往一张大图里贴画面：把一帧缩放后贴进指定的格子
+ */
+#pragma once
+#include "common/nv12_picture.h"
 
-class rga_compositor {};
-
-
-#endif // N0_NVR_MOSAIC_RGA_COMPOSITOR_H
+bool resizeNv12IntoRectByRga(const Nv12Picture& picture, const Nv12Picture& dstPicture, const PictureRect& dstRect);

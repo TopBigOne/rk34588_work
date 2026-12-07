@@ -18,6 +18,10 @@ class DecodeStage {
 public:
     bool open(const char* streamPath, MppCodingType codingType, const char* logName);
 
+    void setPtsFrameRate(int framePerSecond) {
+        ptsFrameRate = framePerSecond;
+    }
+
     ReadFrameResult readNextFrame(MppFramePtr& frame);
 
     int getDecodedFrameCount() const {
@@ -42,4 +46,5 @@ private:
     bool isOutputEos      = false;
     int decodedFrameCount = 0;
     int errorFrameCount   = 0;
+    int ptsFrameRate      = 0; // 按照这个帧率打时间戳
 };

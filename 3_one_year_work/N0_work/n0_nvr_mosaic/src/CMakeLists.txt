@@ -11,19 +11,38 @@ add_executable(n0_nvr_mosaic main.cpp
         pipeline/decode_stage.h
         app/m1_decode_channels.cpp
         app/m1_decode_channels.h
+        app/m2_compose_mosaic.h
+        app/m2_compose_mosaic.cpp
+        app/m3_encode_mosaic.cpp
+        app/m3_encode_mosaic.h
         rga/rga_compositor.cpp
         rga/rga_compositor.h
         pipeline/mosaic_compose_stage.cpp
         pipeline/mosaic_compose_stage.h
         encoder/mpp_encoder.cpp
         encoder/mpp_encoder.h
-        app/m3_encode_mosaic.cpp
-        app/m3_encode_mosaic.h
         source/stream_file_reader.cpp
         source/stream_file_reader.h
         decoder/mpp_decoder.cpp
         decoder/mpp_decoder.h
-        app/app_config.h)
+        app/app_config.h
+        common/nv12_picture.cpp
+        common/nv12_picture.h
+        pipeline/DecodeChannel.cpp
+        pipeline/DecodeChannel.h
+        pipeline/frame_queue.cpp
+        pipeline/frame_queue.h
+        sink/nv12_file_writer.cpp
+        sink/nv12_file_writer.h
+        sink/stream_file_writer.cpp
+        sink/stream_file_writer.h
+        pipeline/encode/encode_stage.h
+        pipeline/encode/encode_stage.cpp
+        sync/master_clock.cpp
+        sync/master_clock.h
+        app/channel_helpers.cpp
+        app/channel_helpers.h
+)
 
 target_include_directories(n0_nvr_mosaic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
