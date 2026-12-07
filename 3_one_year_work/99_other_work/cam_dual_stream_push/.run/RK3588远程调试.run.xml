@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="RK3588远程调试" type="CLion_Remote" version="1" remoteCommand="localhost:2345" symbolFile="$PROJECT_DIR$/cmake-build-rk3588-debug/cam_dual_stream_push" sysroot="/Users/dev/rk-toolchain/board-sysroot">
+    <debugger kind="GDB" isBundled="true" />
+    <method v="2">
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="板子启动gdbserver" run_configuration_type="ShConfigurationType" />
+    </method>
+  </configuration>
+</component>
