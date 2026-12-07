@@ -35,3 +35,4 @@
 - [提交不加署名行](feedback_no_coauthor_line.md) — 2026-12-03：提交信息不要 Co-Authored-By: Claude 那一行
 - [NA 音频阶段](project_na_audio.md) — 2026-12-05 新增，第 3～5 周（原 N1 位置），计划已写未提交；ES8388 麦克风 hw:3,0 有信号；参考代码未写
 - [音频不能缺](feedback_audio_not_missing.md) — 2026-12-05：计划、阶段、面试题里音频技术点都要有；"不学"要指向 NA
+- [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-03：分支 day10_mpp_GStreamer，三步主线都完成并提交（4 个示例上板通过、读 mppvideodec 源码对过板上日志）；2026-12-07 已合并到 master；下一步从“以后再挖”挑

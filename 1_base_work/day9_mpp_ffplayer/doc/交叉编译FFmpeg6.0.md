@@ -24,7 +24,7 @@ ffplay 6.0 用了不少 4.4 里没有的接口。只算播放器代码（不算 
 
 | 项 | 值 |
 |---|---|
-| 版本 | FFmpeg 6.0（`ffversion.h` 里写的是 `6.0.2`），源码是本机 `/Users/dev/Documents/AV/FFmpeg-6.0` 的 HEAD（`638687b56c`，带本地定制补丁） |
+| 版本 | FFmpeg 6.0（`ffversion.h` 里写的是 `6.0.2`），源码是本机 `/Users/dev/Documents/AV/third_lib/FFmpeg-6.0` 的 HEAD（`638687b56c`，带本地定制补丁） |
 | 编译器 | 正点原子工具链 `gcc 10.4.0 (Buildroot -g8f917de0)`，在 OrbStack 的 rk-dev 里跑 |
 | 源码副本 | `/Users/dev/rk-toolchain/ffmpeg6-src`（编译目录 `build-aarch64/`） |
 | 安装目录（Mac 上） | `/Users/dev/rk-toolchain/ffmpeg6-rk3588`（`include/` 1.4 MB，`lib/` 131 MB） |
@@ -76,7 +76,7 @@ cd 1_base_work/day9_mpp_ffplayer
 
 ```bash
 mkdir -p /Users/dev/rk-toolchain/ffmpeg6-src
-(cd /Users/dev/Documents/AV/FFmpeg-6.0 && git archive HEAD) | tar -x -C /Users/dev/rk-toolchain/ffmpeg6-src
+(cd /Users/dev/Documents/AV/third_lib/FFmpeg-6.0 && git archive HEAD) | tar -x -C /Users/dev/rk-toolchain/ffmpeg6-src
 ```
 
 **为什么不直接用原来的源码目录**：那个目录之前给 Mac 编过（SimpleFFPlay6.0 用的 `install_macos`），源码目录里留着 configure 生成的 `config.h`。FFmpeg 的 configure 有一条规定：源码目录里有 `config.h` 时，不允许在别的目录（out-of-tree）编译，会报

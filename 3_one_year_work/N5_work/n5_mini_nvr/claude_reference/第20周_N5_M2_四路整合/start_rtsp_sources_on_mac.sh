@@ -18,7 +18,7 @@
 SRS_DIR=/Users/dev/Documents/AV/srs/trunk
 DATA_DIR=/Users/dev/Documents/AV/rk_test_data
 FFMPEG_H264=/usr/local/ffmpeg/4.4/bin/ffmpeg
-FFMPEG_H265=/Users/dev/Documents/AV/FFmpeg-6.0/ffmpeg
+FFMPEG_H265=/Users/dev/Documents/AV/third_lib/FFmpeg-6.0/ffmpeg
 STATE_DIR=${STATE_DIR:-/tmp/n5_rtsp_sources}   # pid 和日志
 GENERATED_DIR=$DATA_DIR/n5_generated            # 转出来的 H.265 片子（只转一次）
 

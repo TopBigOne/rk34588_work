@@ -1,0 +1,4 @@
+# 编译目录（CLion / 运行脚本生成）
+cmake-build-*/
+# 从板子拉回来的 .yuv、.h264 文件
+output/

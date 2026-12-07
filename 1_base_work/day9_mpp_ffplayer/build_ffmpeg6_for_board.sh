@@ -18,7 +18,7 @@
 
 set -e
 
-FFMPEG_SOURCE_REPO=/Users/dev/Documents/AV/FFmpeg-6.0
+FFMPEG_SOURCE_REPO=/Users/dev/Documents/AV/third_lib/FFmpeg-6.0
 FFMPEG6_SOURCE_DIR=/Users/dev/rk-toolchain/ffmpeg6-src
 FFMPEG6_INSTALL_DIR=/Users/dev/rk-toolchain/ffmpeg6-rk3588
 RK_TOOLCHAIN_ROOT=/Users/dev/rk-toolchain/atk-dlrk3588-toolchain
