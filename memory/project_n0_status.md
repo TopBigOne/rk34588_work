@@ -25,7 +25,10 @@ metadata:
 - M1：1803/1803/60/60，错误帧 0，总用时 2948 ms。M2：每路贴入 = 解出，1803 张大图，7277 ms，247.8 张/秒，队列最多 4 帧。
 - **M3 上板通过**：1803 帧，15874 ms，113.6 fps，输出 29806407 字节；ffprobe hevc 1920x1080 1803 帧，ffmpeg 解码 0 报错；跑两次 md5 一致（884ce0a8b38532be4c2c8d22ff04d6a3，第二次 15791 ms）。m3流程.md 的“推断”数字可以换成这些。
 - 用户 11-26 开始在工程根 `src/` 手敲 M1～M3。
-- 2026-12-08：用户手敲的 M3（EncodeStage + m3_encode_mosaic）review 后改完并上板通过：1803 帧，114.6 fps，29806407 字节，两次 md5 一致 884ce0a8…，实测数字已补进 doc/m3流程.md 6.2 节；代码和文档都还没提交。下一步 M4。
+- 2026-12-08：用户手敲的 M3（EncodeStage + m3_encode_mosaic）review 后改完并上板通过：1803 帧，114.6 fps，29806407 字节，两次 md5 一致 884ce0a8…，实测数字已补进 doc/m3流程.md 6.2 节；代码和文档都还没提交。下一步 M4。（之后已提交：c9442b4、386e2c6、948c29b）
+- 2026-12-08：用户手敲的 M4 review 后提交并 push：代码 59357bb（函数按用户要求改名 `runM4EncodeMosaicToFifo`，注释写明上屏的是另一个进程 gst-launch-1.0；文件名仍是 m4_show_mosaic），脚本 6d80093（`run_m4_on_board_with_mac.sh`，编译目录改成 cmake-build-rk3588-debug）。交叉编译 0 警告，**未上板**。下一步：上板看屏幕、记播放秒数、`GST_SINK=waylandsinkxxx` 验证不卡死，实测填进 doc/m4流程.md 第 6 节、脚本第 10 行状态同步改。
+- 2026-12-08～09：按 coding_style.md 6.1 大批改名（fillNv12Picture、paintNv12PictureToBlack、composeMosaicByClock、decode_channel.cpp、drawn/dropped/repeatedFrameCount 等），规范补了 3.12～3.17。用户手敲 M5 写完（MasterClock 和参考逐字一致、DecodeStage 打 pts、main 接 m5test/m5/m5screen），交叉编译 0 警告；新增 doc/pts时间戳计算.md；make_m5_inputs.sh 复制到工程根并跑过（两文件 md5 和板子一致：02bf6cf6…、4fdbbdedf…）。**2026-12-09 m5test 上板 12 条全过**。改名、M5 代码、文档都**未提交**。下一步：m5 → 回归 m2、m3 md5 → m5screen（用户看屏幕），M4 也还没上板。
+- 2026-12-09 更新：M4 上板（用时 60048 ms，gst 按正常速度播，FIFO 背压拖成实时；屏幕画面待用户确认）；m5 上板 1804 张 60185 ms，数字和 m5流程.md 推算对上（已补进文档 1.1、1.2、6.2）；改名后回归 m2（两次 md5 3b22d207… 一致，6220800 字节）、m3（md5 884ce0a8… 和基线一致）通过。新建工程根 README.md（M1～M5 总表）。全部**未提交**。剩：m5screen 用户看屏幕、M4 屏幕确认。
 
 ## 2026-12-03 用户手敲的 M1 上板通过（工程根 src/，cmake-build-rk3588-debug）
 - 1803/1803/60/60，错误帧 0，读入字节 = 文件大小，总用时 3068 ms。**未提交**。

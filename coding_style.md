@@ -1,6 +1,6 @@
 # rk_work 代码规范：命名要让入门者一眼看懂
 
-> 适用于 rk_work 下所有 RK3588 项目代码（day1_yuv2h264、day2_h2642yuv、day3_cam2h264 以及以后的每一天）。
+> 适用于 rk_work 下所有 RK3588 项目代码（1_base_work 的每一天、3_one_year_work 的 N0～N14）。
 > 不管是用户手写的代码，还是 Claude 生成的代码，都按这份规范来。
 > 格式（缩进、空格、对齐）交给各工程的 `.clang-format`，这份规范只管**名字**和**注释**。
 
@@ -176,6 +176,68 @@ decoderApi->decode_put_packet(decoderCtx, packetPtr.get());   // 传给 MPP API 
 - 成员也一样：`MppBufferGroupPtr frameGroupPtr;`、`FilePtr filePtr;`
 - 返回智能指针的函数名不用加 `Ptr`（`allocNv12Buffer`），接住返回值的变量加：`MppBufferPtr nv12BufPtr = allocNv12Buffer(...);`
 - 裸句柄（`MppFrame`、`MppPacket`、`FILE*`）不加 `Ptr`
+- 拼写：是 `Ptr`（pointer），不是 `Prt`。2026-12-08 N0 里出现过 `channelPrt`、`mosaicGroupPrt`；一组智能指针用复数 `channelPtrs`
+
+### 3.12 动词表：同一个动词，全工程只表示一种动作
+
+2026-12-08 用户定。函数名的第一个词决定了读的人怎么猜它的行为，所以每个动词的意思固定下来：
+
+| 动词 | 只表示 | 例子 | 不要用来表示 |
+|---|---|---|---|
+| `make` | 算出一个值或描述并返回，**不申请资源** | `makeAlignedNv12Picture`（只算宽高、stride，没有 buffer） | 申请内存 |
+| `alloc` | 申请内存 / buffer，返回值**要释放**（一般是智能指针） | `allocNv12Buffer` | 只算数 |
+| `fill` | 往**输出参数的字段**里填值，不碰像素 | `fillNv12Picture`（buffer、宽高从解码帧里读出来） | 改像素 |
+| `paint` | 改**像素内容** | `paintNv12PictureToBlack` | 填字段 |
+| `compose` | 把几路画面拼成一张大图 | `composeNextMosaic`、`composeMosaicByClock` | |
+| `get` | 返回一个值，**没有副作用** | `getMosaicPicture`、`getPositionUs` | 打印、会改状态的操作 |
+| `print` | 只打印，不返回信息 | `printCameraInfo` | |
+| `read` / `write` | 从文件、流、设备读 / 写字节 | `StreamFileReader`、`StreamFileWriter` | 从结构体里取字段（那是 `get` / `fill`） |
+| `open` / `close` | 拿到 / 交还一个要配对释放的东西（文件、设备、编解码器） | `EncodeStage::open` | |
+| `run` | 一个里程碑或一整条流水线的入口，返回 `0` / `1` | `runM3EncodeMosaic`、`runMosaicEncodePipeline` | 一个小步骤 |
+
+新动词第一次出现时，在这张表里加一行。
+
+### 3.13 函数名只说它自己做的事，不说整个系统的目的
+
+| 不好 | 好 | 为什么 |
+|---|---|---|
+| `runM4ShowMosaic()` | `runM4EncodeMosaicToFifo()` | 函数本身只把码流写进 FIFO，上屏是另一个进程 gst-launch-1.0 做的。名字写 `Show`，读的人会以为直接运行它就能看到画面 |
+| `describeDecodeFrame()` | `fillNv12Picture()` | “describe”说不出它对谁做了什么；实际是往 `Nv12Picture` 里填字段 |
+
+系统的目的（这个里程碑要让画面上屏）写在 `@note` 或文档里，不写进函数名。
+
+### 3.14 一个词在全工程只有一个意思
+
+| 词 | 在本项目里的意思 | 反例 |
+|---|---|---|
+| `Aligned` | 宽高对齐到 16（`makeAlignedNv12Picture`） | `composeAlignedMosaic` 想说“4 路按主时钟时间对齐”，入门者会以为是拼一张宽高对齐过的图 → 改成 `composeMosaicByClock` |
+| `ByClock` | 由主时钟决定节奏 | |
+| `To` | 做完以后变成什么、送到哪 | `paintNv12PictureToBlack`（变成黑的）、`EncodeMosaicToFifo`（送进 FIFO）。不要用 `To` 表示“格式转换”，除非真的拷贝、转换了像素 |
+
+起名前先在工程里搜一下这个词，已经有别的意思就换一个。
+
+### 3.15 名字要和数据的来源用同一个词，并带上状态
+
+| 不好 | 好 | 为什么 |
+|---|---|---|
+| `nowUs` | `clockPositionUs` | 值来自 `masterClock.getPositionUs()`，用同一个词 `Position`；`now` 分不清是系统时间还是主时钟 |
+| `decodeFrame`（参数） | `decodedFrame` | `decode` 是动词，`decoded` 才说明这一帧已经解码好了（3.1） |
+
+### 3.16 文件名跟着里面最主要的东西
+
+- 一个类一个文件：文件名是类名的 `snake_case`。`class MosaicComposeStage` → `mosaic_compose_stage.cpp`
+- 里程碑入口：`app/mN_做什么.cpp`，和入口函数说同一件事。`composeMosaicByClock` 为主的 M5 → `m5_mosaic_by_clock.cpp`
+- 拼写错了的文件名（如 `m5_aligined_mosaic`）发现就改，用 `git mv`，同时改 CMakeLists 和 `#include`
+
+### 3.17 起名自查：交出去之前逐条问
+
+1. **只看名字、不看函数体**，入门者会不会猜错它做了什么？（3.13）
+2. 动词在 3.12 的表里是这个意思吗？会不会和工程里另一个函数的动词撞意思？（`fill` 填字段 vs `paint` 改像素）
+3. 名字里的每个词，在工程里还有没有别的意思？（3.14）
+4. 带了状态、单位吗？和数据来源是同一个词吗？（3.1、3.2、3.15）
+5. 拼写对吗？（`Ptr` 不是 `Prt`，`aligned` 不是 `aligined`）全工程 `grep` 一遍旧名字，确认改干净了
+
+名字长一点没关系，但不要为了“说全”把参数已经说清的信息再写进函数名：`fillNv12Picture(decodedFrame, picture)` 比 `fillNv12PictureFromDecodedFrame(...)` 好，“从解码帧来”参数名已经说了。
 
 ---
 
@@ -215,3 +277,53 @@ decoderApi->decode_put_packet(decoderCtx, packetPtr.get());   // 传给 MPP API 
 **文档**：描述当前代码的文档（面试会问的问题、dma_buf_fd给了谁、程序里怎么找到摄像头节点 第 5 节等）已同步改名和行号。记录当时情况的文档（验证M3代码、链接错误undefined_reference、C++小坑和常见写法、具体编码day3_cam2h264的流程）保留原来的名字，因为它们引用的是当时的代码。
 
 Day 1、Day 2 的代码已经提交、验证过，**不回头改**。只在复制到新的一天时顺手改。
+
+---
+
+## 6. N0（`3_one_year_work/N0_work/n0_nvr_mosaic/src/`）的改名记录
+
+### 6.1 2026-12-08 已改（用户确认，交叉编译通过）
+
+| 原来 | 改成 | 违反哪条 |
+|---|---|---|
+| `runM4ShowMosaic` | `runM4EncodeMosaicToFifo` | 3.13 |
+| `describeDecodeFrame(MppFrame decodeFrame, …)` | `fillNv12Picture(MppFrame decodedFrame, …)` | 3.12、3.13、3.15 |
+| `fillNv12PictureBlack` | `paintNv12PictureToBlack` | 3.12（`fill` 已经表示填字段） |
+| `composeAlignedMosaic(…, int64_t nowUs)` | `composeMosaicByClock(…, int64_t clockPositionUs)` | 3.14、3.15 |
+| 参数 `channelPrt`、成员 `mosaicGroupPrt` | `channelPtrs`、`mosaicGroupPtr` | 3.11 |
+| 文件 `app/m5_aligined_mosaic.cpp/.h` | `app/m5_mosaic_by_clock.cpp/.h` | 3.16 |
+| 文件 `pipeline/DecodeChannel.cpp/.h` | `pipeline/decode_channel.cpp/.h`（`git mv`） | 2、3.16 |
+| `MosaicComposeStage` 成员 `drawFrameCount`、`dropFrameCount`、`repeatFrameCount`（方法叫 `getDrawnFrameCount`、`getDroppedFrameCount`、`getRepeatFrameCount`） | 成员和方法用同一个词：`drawnFrameCount`、`droppedFrameCount`、`repeatedFrameCount`，方法 `getRepeatedFrameCount` | 3.6、3.1 |
+| `MosaicComposeStage` 成员 `isChannelEnd`、`composeMosaicCount`，方法 `getComposeMosaicCount` | `isChannelEnded`、`composedMosaicCount`、`getComposedMosaicCount` | 3.1、3.4 |
+| `composeNextMosaic` 局部变量 `hasDrawAnyCell` | `hasDrawnAnyCell` | 3.4 |
+| `MosaicComposeStage::open` 参数 `reqColumnCount`、`reqRowCount` | `requestedColumnCount`、`requestedRowCount` | 2（参数叫 `requestedXxx`）、3.8（`req` 不在白名单） |
+| `m5_mosaic_by_clock.cpp` 的 `openAlignedChannels`、`runAlignedComposeEncodeLoop` | `openChannelsWithTimestamps`、`runComposeByClockEncodeLoop` | 3.14、3.13 |
+| `MasterClock::sleepUtilPositionUs` | `sleepUntilPositionUs` | 3.17（拼写；自测 `m5_self_test.cpp` 里本来就写的 `Until`） |
+
+### 6.2 还没改（M5 正在写，用户写完再定）
+
+| 位置 | 现在 | 建议 | 违反哪条 |
+|---|---|---|---|
+| `app/app_config.h` | `struct AlignedChannelInput` | 说清它比 `ChannelInput` 多了什么，如 `TimedChannelInput`（多了帧率和人为停顿） | 3.14 |
+| `app/m5_mosaic_by_clock.h` | `runAlignedMosaicPipeline`、`runM5AlignedMosaic`、`runM5AlignedMosaicOnScreen` | 去掉 `Aligned`，和文件名一致用 `ByClock`；`OnScreen` 那个按 3.13 说它自己做的事（写进 FIFO） | 3.13、3.14 |
+
+---
+
+## 7. Shell 脚本
+
+### 7.1 变量后面紧跟中文时，写成 `${变量}`
+
+2026-12-09 用户定。
+
+```sh
+echo "运行 $MILESTONE，输出到 FIFO"     # ❌ Mac 上打印成“运行 ��输出到 FIFO”
+echo "运行 ${MILESTONE}，输出到 FIFO"   # ✅ 运行 m5screen，输出到 FIFO
+```
+
+**为什么**：shell 靠“下一个字符不能出现在变量名里”来判断变量名到哪结束。中文全角字符（`，`、`）`、`；`）在 UTF-8 里占 3 个字节，Mac 的 `/bin/sh` 会把其中一部分字节也算进变量名，去找一个不存在的变量，展开成空，剩下的半个字符就成了乱码。花括号把变量名的边界写死，就不用 shell 去猜。
+
+2026-12-09 实测：`run_m4_on_board_with_mac.sh` 第 72 行的 `$MILESTONE，`、`（$GST_SINK）` 打印成 `n0_nvr_mosaic ��输出经 FIFO 交给 gst 显示（��`；改成 `${MILESTONE}`、`${GST_SINK}` 后正常。
+
+- 跑在板子上的那段脚本（`BOARD_SCRIPT` 里用 `\$` 转义的变量）也一样，写成 `\${APP_RET}；`。这次板子上的 shell 没出问题，但换一个 shell 就可能出错
+- 变量后面是空格、ASCII 标点（`/`、`.`、`"`）时不会出错，可以不加；拿不准就加
+- 检查办法：`LC_ALL=C grep -nE '\$[A-Za-z_]+[^ -~]' 脚本.sh`，查出来的就是变量后面紧跟非 ASCII 字符的地方

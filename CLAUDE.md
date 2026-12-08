@@ -26,6 +26,8 @@ RK3588 MPP 学习项目。代码在 Mac 上用 CLion 交叉编译，放到板子
 
 新写的运行或调试脚本也一样默认走 USB/adb。
 
+shell 脚本里变量后面紧跟中文（全角逗号、括号等）时写成 `${变量}`，否则 Mac 的 `/bin/sh` 会打印乱码（2026-12-09 实测，见 `coding_style.md` 7.1）。
+
 ## MPP 官方开发参考文档
 
 `rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md`（Rockchip 官方的《MPP 开发参考》）
@@ -125,6 +127,11 @@ RK3588 MPP 学习项目。代码在 Mac 上用 CLion 交叉编译，放到板子
 - **固定用词**：第几个用 `Index`，一共几个用 `Count`，字节数用 `Bytes` / `Size` / `Length`；不用 `idx`、`num`、`cnt`、`n`
 - **bool 用 `is` / `has` / `can` / `should` 开头**：`isStreaming`、`hasCamera`；不用否定名字（`notReady`）
 - **函数名说实话**：只打印不返回的叫 `printXxx`，不叫 `getXxx`；不用 `process`、`handle`、`doWork` 这类空泛的名字
+- **函数名只说自己做的事**（2026-12-08 用户定）：不说整个系统的目的。`runM4EncodeMosaicToFifo`，不叫 `runM4ShowMosaic`（上屏是 gst 做的）
+- **动词表**（2026-12-08 用户定，完整表见 `coding_style.md` 3.12）：`make` 只算不申请、`alloc` 申请要释放、`fill` 填输出参数的字段、`paint` 改像素、`get` 无副作用地返回值、`read`/`write` 读写文件和流、`run` 里程碑入口
+- **一个词全工程一个意思**：`Aligned` 只表示宽高对齐到 16；按主时钟对齐叫 `ByClock`。起名前先在工程里搜这个词
+- **名字和数据来源用同一个词**：值来自 `getPositionUs()` 的参数叫 `clockPositionUs`，不叫 `nowUs`
+- **文件名跟着里面最主要的东西**：类文件是类名的 snake_case；里程碑入口 `app/mN_做什么.cpp`
 - **参数不和成员同名**：私有成员不加 `_`，参数要是和成员同名，`chunkSizeBytes = chunkSizeBytes;` 就成了参数自己赋给自己，成员一直是 0，编译还不报错。参数统一叫 `requestedXxx`（`requestedChunkSizeBytes`、`requestedConfig`）；CMake 加 `-Wshadow`，同名时编译器会警告
 - **MPP、V4L2、RGA 的 API 名字保持原样**（`mpp_create`、`decode_get_frame`），只有我们自己写的函数用驼峰
 - **同一个东西全工程一个名字**：`struct v4l2_buffer` 变量统一叫 `v4l2Buf`；文件描述符以 `Fd` 结尾（`videoFd`、`dmaFd`）
@@ -146,7 +153,7 @@ RK3588 MPP 学习项目。代码在 Mac 上用 CLion 交叉编译，放到板子
 
 **变量命名**
 - 名字说**它是什么、从哪来**，能和同一段代码里相似的东西区分开：`mmapAddress`（mmap 的返回值）、`dmaBufFd`（EXPBUF 写回的 fd），不用 `cpuAddr`、`ptr`、`result` 这种放哪都成立的词
-- 写完把名字单独拿出来问一句：**只看名字、不看上下文，入门者会不会猜错？** 会猜错就换
+- 写完把名字单独拿出来问一句：**只看名字、不看上下文，入门者会不会猜错？** 会猜错就换。再按 `coding_style.md` 3.17 的五条自查（会不会猜错、动词对不对、词有没有别的意思、状态单位来源、拼写和 grep 旧名）
 
 **注释**
 - **先写字面意思，再写作用**：先说这个字段 / 值本身是什么（和头文件、官方文档的说法一致），再说它在这里起什么作用。不能只写引申出来的作用，否则读的人会把作用当成定义
