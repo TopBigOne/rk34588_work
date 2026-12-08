@@ -2,7 +2,7 @@
 // Created by DEV on 2026/12/6.
 //
 #pragma once
-#include "pipeline/DecodeChannel.h"
+#include "pipeline/decode_channel.h"
 #include "pipeline/mosaic_compose_stage.h"
 #include <memory>
 #include <vector>

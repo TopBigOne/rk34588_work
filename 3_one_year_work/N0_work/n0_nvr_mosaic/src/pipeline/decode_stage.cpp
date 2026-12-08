@@ -39,6 +39,16 @@ ReadFrameResult DecodeStage::readNextFrame(MppFramePtr& decodedFramePtr) {
                 continue;
             }
             if (mpp_frame_get_buffer(rawFrame)) {
+                if (ptsFrameRate>0) {
+                    //: ptsUs = 帧序号 × 1000000 ÷ 帧率
+                    // 第几帧（从 0 开始）× 每帧多少微秒。decodedFrameCount 还没 ++，正好就是这一帧的序号
+                    // 先乘后除，并且用 int64_t：60 fps 那路 3606 帧，最后一帧序号 3605，3605 × 1000000 ≈ 36 亿，超过 int 的上限（约 21 亿）
+                    const int64_t ptsUs = static_cast<int64_t>(decodedFrameCount) * 1000000 / ptsFrameRate;
+                    // mpp_frame_set_pts：把时间戳写进 MppFrame 的 pts 字段（RK_S64）。
+                    // MPP 不规定单位，由打时间戳的人定，这里用微秒；拼图线程在 tryPopIfDue 里用 mpp_frame_get_pts 读出来
+                    mpp_frame_set_pts(rawFrame, ptsUs);
+
+                }
                 decodedFrameCount++;
                 decodedFramePtr = std::move(outputFramePtr);
                 return ReadFrameResult::Frame;

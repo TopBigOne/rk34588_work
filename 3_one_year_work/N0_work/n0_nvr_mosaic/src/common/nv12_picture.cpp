@@ -47,14 +47,16 @@ MppBufferPtr allocNv12Buffer(MppBufferGroup bufferGroup, Nv12Picture& picture) {
 }
 
 /**
- * 把解码帧描述成Nv12Picture
- * @param decodeFrame
- * @param picture
- * @return
+ * @brief 用解码好的帧填 Nv12Picture：buffer、宽高、stride 都从帧里读出来
+ * @param decodedFrame [in] 解码器交出来的一帧（mpp_frame 句柄），必须带 buffer，不能是只带 EOS 的空帧
+ * @param picture [out] 填好的画面描述；返回 false 时内容不确定，不要用
+ * @return true = 成功；false = 帧不是 NV12（MPP_FMT_YUV420SP），或者帧里没有 buffer（原因已经打印）
+ * @note 不拷贝像素：picture.mppBuf 直接指向解码帧原来的那块 buffer。
+ *       picture 不负责释放这块 buffer，它跟着解码帧走，帧释放（mpp_frame_deinit）以后 picture 就不能再用
  */
-bool describeDecodeFrame(MppFrame decodeFrame, Nv12Picture& picture) {
+bool fillNv12Picture(MppFrame decodedFrame, Nv12Picture& picture) {
     // step 1: 查格式
-    auto frameFmt    = mpp_frame_get_fmt(decodeFrame);
+    auto frameFmt    = mpp_frame_get_fmt(decodedFrame);
     const int pixFmt = frameFmt & MPP_FRAME_FMT_MASK;
     if (pixFmt != MPP_FMT_YUV420SP) {
         LOGE(kTag, "解码帧不是 NV12：fmt = 0x%x", static_cast<unsigned>(frameFmt));
@@ -62,25 +64,27 @@ bool describeDecodeFrame(MppFrame decodeFrame, Nv12Picture& picture) {
     }
 
     // step 2: 取buffer
-    auto frameBuffer = mpp_frame_get_buffer(decodeFrame);
+    auto frameBuffer = mpp_frame_get_buffer(decodedFrame);
     if (!frameBuffer) {
         LOGE(kTag, "解码帧没有 buffer（只带 EOS 的空帧不该走到这里）");
         return false;
     }
     picture.mppBuf    = frameBuffer;
-    picture.width     = static_cast<int>(mpp_frame_get_width(decodeFrame));
-    picture.height    = static_cast<int>(mpp_frame_get_height(decodeFrame));
-    picture.verStride = static_cast<int>(mpp_frame_get_ver_stride(decodeFrame));
-    picture.horStride = static_cast<int>(mpp_frame_get_hor_stride(decodeFrame));
+    picture.width     = static_cast<int>(mpp_frame_get_width(decodedFrame));
+    picture.height    = static_cast<int>(mpp_frame_get_height(decodedFrame));
+    picture.verStride = static_cast<int>(mpp_frame_get_ver_stride(decodedFrame));
+    picture.horStride = static_cast<int>(mpp_frame_get_hor_stride(decodedFrame));
     return true;
 }
 
 /**
- *  用CPU 把整张画面涂黑
- * @param picture
- * @return
+ * @brief 用 CPU 把整张 NV12 画面的像素涂黑：Y 平面写 16，UV 平面写 128
+ * @param picture [in] 要涂黑的画面；picture.mppBuf 必须已经有 buffer。函数改的是 buffer 里的像素，picture 的字段不变
+ * @return true = 成功；false = mpp_buffer_get_ptr 拿不到 CPU 地址（原因已经打印）
+ * @note 写的范围是 horStride × verStride 的 Y 平面，加上紧跟在后面、大小为它一半的 UV 平面，stride 留白的部分也一起涂黑。
+ *       CPU 写之前调 mpp_buffer_sync_begin、写之后调 mpp_buffer_sync_end，让 RGA、编码器这些硬件读到 CPU 刚写的内容
  */
-bool fillNv12PictureBlack(const Nv12Picture& picture) {
+bool paintNv12PictureToBlack(const Nv12Picture& picture) {
     auto* frameStart = static_cast<uint8_t*>(mpp_buffer_get_ptr(picture.mppBuf));
     if (!frameStart) {
         LOGE(kTag, "mpp_buffer_get_ptr 失败");

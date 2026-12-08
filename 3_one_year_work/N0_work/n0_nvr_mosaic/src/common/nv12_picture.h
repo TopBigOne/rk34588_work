@@ -46,16 +46,18 @@ Nv12Picture makeAlignedNv12Picture(int width, int height);
 MppBufferPtr allocNv12Buffer(MppBufferGroup bufferGroup,  Nv12Picture &picture);
 
 /**
- * 把解码帧描述成Nv12Picture
- * @param decodeFrame
- * @param picture
- * @return
+ * @brief 用解码好的帧填 Nv12Picture：buffer、宽高、stride 都从帧里读出来
+ * @param decodedFrame [in] 解码器交出来的一帧，必须带 buffer，不能是只带 EOS 的空帧
+ * @param picture [out] 填好的画面描述；返回 false 时内容不确定，不要用
+ * @return true = 成功；false = 帧不是 NV12，或者帧里没有 buffer（原因已经打印）
+ * @note 不拷贝像素：picture.mppBuf 直接指向解码帧原来的那块 buffer，不负责释放；帧释放以后 picture 就不能再用
  */
-bool describeDecodeFrame(MppFrame decodeFrame, Nv12Picture& picture);
+bool fillNv12Picture(MppFrame decodedFrame, Nv12Picture& picture);
 
 /**
- * 用CPU把画面涂黑
- * @param picture
- * @return
+ * @brief 用 CPU 把整张 NV12 画面的像素涂黑：Y 平面写 16，UV 平面写 128
+ * @param picture [in] 要涂黑的画面；picture.mppBuf 必须已经有 buffer。函数改的是 buffer 里的像素，picture 的字段不变
+ * @return true = 成功；false = mpp_buffer_get_ptr 拿不到 CPU 地址（原因已经打印）
+ * @note 和 fillNv12Picture 不同：那个只填 Nv12Picture 的字段，不碰像素；这个改的是像素
  */
-bool fillNv12PictureBlack(const Nv12Picture& picture);
+bool paintNv12PictureToBlack(const Nv12Picture& picture);

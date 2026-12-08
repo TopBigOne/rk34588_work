@@ -8,7 +8,7 @@
 #include "app/channel_helpers.h"
 #include "common/log.h"
 #include "common/time_utils.h"
-#include "pipeline/DecodeChannel.h"
+#include "pipeline/decode_channel.h"
 #include "pipeline/encode/encode_stage.h"
 #include "pipeline/mosaic_compose_stage.h"
 #include <memory>
@@ -83,7 +83,7 @@ int runMosaicEncodePipeline(const char* outputPath, const char* tag) {
     // 第 7 步 打印结果
     const bool isChannelsOk = printAllChannelResult(channelPtrs, composeStage, tag);
     const int encodedFrameCount = encodeStage.getEncodedFrameCount();
-    LOGI(tag, "拼了 %d 张大图，编码 %d 帧，用时 %.0f ms，%.1f fps", composeStage.getComposeMosaicCount(),
+    LOGI(tag, "拼了 %d 张大图，编码 %d 帧，用时 %.0f ms，%.1f fps", composeStage.getComposedMosaicCount(),
          encodedFrameCount, elapsedMs, elapsedMs > 0 ? encodedFrameCount * 1000.0 / elapsedMs : 0.0);
     LOGI(tag, "输出 %lld 字节（%s）", static_cast<long long>(encodeStage.getOutputBytes()), outputPath);
     if (!isComposeEncodeOk || !isChannelsOk) {

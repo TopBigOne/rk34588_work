@@ -1,7 +1,7 @@
 //
 // Created by DEV on 2026/12/4.
 //
-#include "pipeline/DecodeChannel.h"
+#include "pipeline/decode_channel.h"
 
 #include <common/log.h>
 #include <unistd.h>

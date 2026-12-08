@@ -8,7 +8,7 @@
 #include "channel_helpers.h"
 #include "common/log.h"
 #include "common/time_utils.h"
-#include "pipeline/DecodeChannel.h"
+#include "pipeline/decode_channel.h"
 #include "pipeline/mosaic_compose_stage.h"
 #include "sink/nv12_file_writer.h"
 #include <memory>
@@ -50,7 +50,7 @@ static bool runComposeLoop(std::vector<std::unique_ptr<DecodeChannel>>& channelP
             abortAllChannel(channelPtrs);
             return false;
         }
-        int mosaicIndex = composeStage.getComposeMosaicCount() - 1;
+        int mosaicIndex = composeStage.getComposedMosaicCount() - 1;
         if (isSnapshotMosaic(mosaicIndex)) {
             if (!writer.writePicture(composeStage.getMosaicPicture())) {
                 abortAllChannel(channelPtrs);
@@ -100,7 +100,7 @@ int runM2ComposeMosaic() {
     const double elapsedMs = getNowMs() - startMs;
     // step 6:
     const bool isChannelsOk = printAllChannelResult(channelPtrs, composeStage, kTag);
-    int composedMosaicCount = composeStage.getComposeMosaicCount();
+    int composedMosaicCount = composeStage.getComposedMosaicCount();
     LOGI(kTag, "拼了 %d 张大图，用时 %.0f ms，%.1f 张/秒", composedMosaicCount, elapsedMs,
         elapsedMs > 0 ? composedMosaicCount * 1000.0 / elapsedMs : 0.0);
     LOGI(kTag, "存了 %d 张大图到 %s", snapshotFileWriter.getWrittenFrameCount(), kM2SnapshotPath);

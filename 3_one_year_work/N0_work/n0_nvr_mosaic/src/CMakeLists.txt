@@ -28,8 +28,8 @@ add_executable(n0_nvr_mosaic main.cpp
         app/app_config.h
         common/nv12_picture.cpp
         common/nv12_picture.h
-        pipeline/DecodeChannel.cpp
-        pipeline/DecodeChannel.h
+        pipeline/decode_channel.cpp
+        pipeline/decode_channel.h
         pipeline/frame_queue.cpp
         pipeline/frame_queue.h
         sink/nv12_file_writer.cpp
@@ -44,6 +44,10 @@ add_executable(n0_nvr_mosaic main.cpp
         app/channel_helpers.h
         app/m4_show_mosaic.cpp
         app/m4_show_mosaic.h
+        app/m5_self_test.cpp
+        app/m5_self_test.h
+        app/m5_mosaic_by_clock.cpp
+        app/m5_mosaic_by_clock.h
 )
 
 target_include_directories(n0_nvr_mosaic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
