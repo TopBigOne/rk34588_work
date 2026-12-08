@@ -66,8 +66,8 @@ done
 wait \$APP_PID; APP_RET=\$?
 wait \$GST_PID
 rm -f $FIFO_PATH
-echo \"[run_m4] 程序返回 \$APP_RET；gst 日志在 $GST_LOG\"
+echo \"[run_m4] 程序返回 \${APP_RET}；gst 日志在 $GST_LOG\"
 exit \$APP_RET
 "
-echo "=== 通过 USB 在板子上运行 $BIN_NAME $MILESTONE，输出经 FIFO 交给 gst 显示（$GST_SINK） ==="
+echo "=== 通过 USB 在板子上运行 $BIN_NAME ${MILESTONE}，输出经 FIFO 交给 gst 显示（${GST_SINK}） ==="
 exec $ADB shell "$BOARD_SCRIPT" < /dev/null
