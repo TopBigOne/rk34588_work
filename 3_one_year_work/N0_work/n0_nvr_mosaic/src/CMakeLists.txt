@@ -42,6 +42,8 @@ add_executable(n0_nvr_mosaic main.cpp
         sync/master_clock.h
         app/channel_helpers.cpp
         app/channel_helpers.h
+        app/m4_show_mosaic.cpp
+        app/m4_show_mosaic.h
 )
 
 target_include_directories(n0_nvr_mosaic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
