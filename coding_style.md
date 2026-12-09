@@ -191,7 +191,8 @@ decoderApi->decode_put_packet(decoderCtx, packetPtr.get());   // 传给 MPP API 
 | `compose` | 把几路画面拼成一张大图 | `composeNextMosaic`、`composeMosaicByClock` | |
 | `get` | 返回一个值，**没有副作用** | `getMosaicPicture`、`getPositionUs` | 打印、会改状态的操作 |
 | `print` | 只打印，不返回信息 | `printCameraInfo` | |
-| `read` / `write` | 从文件、流、设备读 / 写字节 | `StreamFileReader`、`StreamFileWriter` | 从结构体里取字段（那是 `get` / `fill`） |
+| `read` / `write` | 从文件、流、设备读 / 写字节 | `StreamFileReader::readChunk`、`StreamFileWriter::writeBytes` | 从结构体里取字段（那是 `get` / `fill`）；**产出解码后的画面**（那是 `decode`，见 3.14 的 `Frame`）。`read` 的宾语只能是 `Chunk`、`Packet`、`Bytes` |
+| `decode` / `encode` | 驱动编解码器干活：为了交出一帧（或编完一张），中间可能读好几块、送好几次 | `DecodeStage::decodeNextFrame`、`EncodeStage::encodePicture` | 只从编解码器取走现成的结果（那是 `take`） |
 | `open` / `close` | 拿到 / 交还一个要配对释放的东西（文件、设备、编解码器） | `EncodeStage::open` | |
 | `run` | 一个里程碑或一整条流水线的入口，返回 `0` / `1` | `runM3EncodeMosaic`、`runMosaicEncodePipeline` | 一个小步骤 |
 | `put` / `take` | 把数据交给编解码器 / 从编解码器取走（取走后归调用者，编解码器那边就没了），和 MPP 的 `decode_put_packet`、`decode_get_frame` 对应 | `MppDecoder::putPacket`、`MppDecoder::takeFrame`、`MppEncoder::takeStreamHeader` | 没有副作用的读取（那是 `get`） |
@@ -214,6 +215,11 @@ decoderApi->decode_put_packet(decoderCtx, packetPtr.get());   // 传给 MPP API 
 | `Aligned` | 宽高对齐到 16（`makeAlignedNv12Picture`） | `composeAlignedMosaic` 想说“4 路按主时钟时间对齐”，入门者会以为是拼一张宽高对齐过的图 → 改成 `composeMosaicByClock` |
 | `ByClock` | 由主时钟决定节奏 | |
 | `To` | 做完以后变成什么、送到哪 | `paintNv12PictureToBlack`（变成黑的）、`EncodeMosaicToFifo`（送进 FIFO）。不要用 `To` 表示“格式转换”，除非真的拷贝、转换了像素 |
+| `Chunk` | 从文件里按固定大小读出来的一块字节，**不管帧边界**（可能是半帧，也可能有好几帧） | `StreamFileReader::readChunk`、`pendingChunk` | |
+| `Packet` | **压缩码流**（H.264 / H.265 数据），对应 `MppPacket`、FFmpeg 的 `AVPacket` | `MppDecoder::putPacket`、`encodedPacket` | 叫成 `Frame`。以后从 libavformat 拉流，`av_read_frame` 每次给的一整帧压缩数据也是 `Packet`，那一层叫 `readNextPacket`，不跟着 FFmpeg 叫 `readFrame` |
+| `Frame` | **解码后的画面**，对应 `MppFrame`、FFmpeg 的 `AVFrame`。只能从解码器出来 | `MppDecoder::takeFrame`、`DecodeStage::decodeNextFrame`、`decodedFramePtr`、`FrameQueue` | `readNextFrame`：`read` 读出来的是 `Chunk` / `Packet`，不可能是 `Frame`，入门者会以为“从文件读一帧”，看不出里面在解码（2026-12-09 用户指出） |
+
+**数据每经过一层，名字跟着它变成的东西走**：文件里读出 `Chunk` → 包成 `Packet` 送进解码器 → 解码器吐出 `Frame` → 拼成 `Mosaic` → 编码成 `Packet` → 写进文件。起名时先问：这一层手里的数据**实际是**这条链上的哪一个？
 
 起名前先在工程里搜一下这个词，已经有别的意思就换一个。
 
@@ -237,6 +243,7 @@ decoderApi->decode_put_packet(decoderCtx, packetPtr.get());   // 传给 MPP API 
 3. 名字里的每个词，在工程里还有没有别的意思？（3.14）
 4. 带了状态、单位吗？和数据来源是同一个词吗？（3.1、3.2、3.15）
 5. 拼写对吗？（`Ptr` 不是 `Prt`，`aligned` 不是 `aligined`）全工程 `grep` 一遍旧名字，确认改干净了
+6. 处理音视频数据的函数：宾语是 `Chunk` / `Packet` / `Frame` / `Mosaic` 里的哪一个？和这一层手里的数据**实际**一致吗？动词能配这个宾语吗？（3.14；`read` 配不了 `Frame`）
 
 名字长一点没关系，但不要为了“说全”把参数已经说清的信息再写进函数名：`fillNv12Picture(decodedFrame, picture)` 比 `fillNv12PictureFromDecodedFrame(...)` 好，“从解码帧来”参数名已经说了。
 
