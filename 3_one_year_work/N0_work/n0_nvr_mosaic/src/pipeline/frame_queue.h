@@ -27,8 +27,8 @@ enum class PopResult {
 
 /** tryPopIfDue() 的结果（M5 起）。和 PopResult 分开：M1～M4 用的阻塞 pop 一点不改 */
 enum class TryPopResult {
-    Frame,       // 队首那一帧到点了（时间戳 ≤ nowUs），已经取出来
-    NotDue,      // 队首有帧，但还没到点（时间戳 > nowUs），没取
+    Frame,       // 队首那一帧到点了（时间戳 ≤ clockPositionUs），已经取出来
+    NotDue,      // 队首有帧，但还没到点（时间戳 > clockPositionUs），没取
     Empty,       // 队列暂时是空的，生产者还会再放
     EndOfStream, // 生产者调用过 closeInput，而且队列也空了
     Aborted,     // 有一方出错调用了 abort
@@ -64,13 +64,13 @@ public:
     PopResult pop(MppFramePtr &framePtr);
 
     /**
-     * @brief 不阻塞地取一帧：只有队首那一帧的时间戳 ≤ nowUs（到点了）才取出来（M5 起）
-     * @param[in]  nowUs     主时钟现在的位置，单位微秒
+     * @brief 不阻塞地取一帧：只有队首那一帧的时间戳 ≤ clockPositionUs（到点了）才取出来（M5 起）
+     * @param[in]  clockPositionUs  主时钟现在的位置，单位微秒（masterClock.getPositionUs()）
      * @param[out] framePtr  取到的帧，所有权交给调用方；只有返回 TryPopResult::Frame 时才有效
      * @return Frame = 取到；NotDue = 队首没到点；Empty = 暂时没帧；EndOfStream = 帧都取完了；Aborted = 被叫停
      * @note 不等待，马上返回。时间戳用 mpp_frame_get_pts 读，由解码段按帧率打上（DecodeStage::setPtsFrameRate）
      */
-    TryPopResult tryPopIfDue(int64_t nowUs, MppFramePtr &framePtr);
+    TryPopResult tryPopIfDue(int64_t clockPositionUs, MppFramePtr &framePtr);
 
     /**
      * @brief 生产者说"不会再 push 了"

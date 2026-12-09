@@ -143,7 +143,7 @@ int runAlignedMosaicPipeline(const char* outputPath, const char* tag) {
     }
     LOGI(tag, "拼了 %d 张大图，编码 %d 帧，用时 %.0f ms（实时速度，预期约 60000 ms）", composeStage.getComposedMosaicCount(),
          encodeStage.getEncodedFrameCount(), elapsedMs);
-    LOGI(tag, "输出 %lld 字节（%s）", static_cast<long long>(encodeStage.getOutputBytes()), outputPath);
+    LOGI(tag, "输出 %lld 字节（%s）", static_cast<long long>(encodeStage.getWrittenBytes()), outputPath);
     if (!isComposeEncodeOk || !isChannelsOk) {
         LOGE(tag, "失败：拼图编码%s，通道%s", isComposeEncodeOk ? "正常" : "出错", isChannelsOk ? "正常" : "不正常");
         return 1;

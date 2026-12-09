@@ -25,12 +25,12 @@ static void runDecodeThread(DecodeStage& decodeStage, ChannelDecodeResult& resul
     const double startMs = getNowMs();
     while (true) {
         MppFramePtr framePtr;
-        ReadFrameResult readFrameResult = decodeStage.readNextFrame(framePtr);
-        if (readFrameResult == ReadFrameResult::EndOfStream) {
+        DecodeFrameResult decodeFrameResult = decodeStage.decodeNextFrame(framePtr);
+        if (decodeFrameResult == DecodeFrameResult::EndOfStream) {
             result.isDecodeOk = true;
             break;
         }
-        if (readFrameResult == ReadFrameResult::Error) {
+        if (decodeFrameResult == DecodeFrameResult::Error) {
             result.isDecodeOk = false;
             break;
         }
@@ -80,7 +80,7 @@ int runM1DecodeChannels() {
             result.isDecodeOk ? "解完" : "出错",
             decodeStage.getDecodedFrameCount(),
             decodeStage.getErrorFrameCount(),
-            static_cast<long long>(decodeStage.getInputBytes()),
+            static_cast<long long>(decodeStage.getReadBytes()),
             result.elapsedMs);
 
         if (!result.isDecodeOk || decodeStage.getErrorFrameCount() > 0) {

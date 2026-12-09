@@ -50,8 +50,8 @@ void MasterClock::sleepUntilPositionUs(int64_t targetPositionUs) const {
  * @note timespec 有两个字段：tv_sec 秒、tv_nsec 纳秒（0～999999999），合起来才是完整的时间
  */
 int64_t MasterClock::getMonotonicNowUs() {
-    timespec now{};
+    timespec monotonicTime{}; // {}：所有字段先清 0
     // CLOCK_MONOTONIC：只往前走的时钟；返回 0 = 成功（这个时钟在 Linux 上总是可用，不检查返回值）
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    return static_cast<int64_t>(now.tv_sec) * 1000000 + now.tv_nsec / 1000;
+    clock_gettime(CLOCK_MONOTONIC, &monotonicTime);
+    return static_cast<int64_t>(monotonicTime.tv_sec) * 1000000 + monotonicTime.tv_nsec / 1000;
 }
