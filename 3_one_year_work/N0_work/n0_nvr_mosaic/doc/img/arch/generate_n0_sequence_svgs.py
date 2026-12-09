@@ -356,49 +356,92 @@ def build_m3(path):
 
 
 def build_m4(path):
-    s = Seq("M4 时序图：同一条 M3 流水线，输出换成 FIFO，gst 从另一头读出来硬解、上屏",
-            "代码只多了 runM4EncodeMosaicToFifo（一行：runMosaicEncodePipeline(kM4FifoPath)）；新东西在脚本 run_m4_on_board_with_mac.sh 和 FIFO",
-            "数据：我们的程序写 Packet（H.265 码流）的字节 → FIFO → filesrc 读出字节 → h265parse 切成 Packet → mppvideodec 解成 Frame → 上屏",
+    """M4 自己画全：不引用别的里程碑的图（2026-12-10 用户定，见 memory/feedback_svg_single_milestone.md）"""
+    s = Seq("M4 时序图：程序把大图编成 H.265 写进 FIFO，gst 从另一头读出来硬解、显示到屏幕",
+            "源码 app/m4_show_mosaic.cpp：runM4EncodeMosaicToFifo → runMosaicEncodePipeline(kM4FifoPath)；脚本 run_m4_on_board_with_mac.sh；两个进程同时跑",
+            "数据：4 路文件 → 解码成 Frame → FrameQueue → RGA 贴成 Mosaic → 编码成 Packet（H.265）→ 字节写进 FIFO → filesrc 读字节 → h265parse 切帧 → mppvideodec 硬解 → 上屏",
             [("A", "运行脚本", "run_m4_on_board_with_mac.sh", "#e8e8e8"),
-             ("B", "gst-launch-1.0", "h265parse → mppvideodec", "#eef6ee"),
-             ("C", "FIFO", "/tmp/n0_mosaic.fifo", "#e3eefa"),
-             ("D", "StreamFileWriter", "在 EncodeStage 里", "#e0f4f4"),
-             ("E", "我们的程序", "runMosaicEncodePipeline", "#fdf0e0"),
-             ("F", "屏幕", "waylandsink → weston", "#f6e3e3")],
-            width=1380, lane_gap=200)
-    s.section("① 准备（板子上，脚本通过 adb shell 执行）")
-    s.msg("A", "C", "rm -f；mkfifo /tmp/n0_mosaic.fifo")
-    s.self_note("C", "命名管道：一头写、一头读，数据不落盘")
-    s.msg("A", "B", "后台起 gst-launch-1.0 filesrc location=FIFO ! h265parse ! mppvideodec ! waylandsink")
-    s.msg("B", "C", "以读方式打开 FIFO")
-    s.self_note("C", "还没有写的一方：读端在 open 里等")
-    s.msg("A", "E", "后台起程序（参数 m4）")
-    s.self_note("E", "openAllChannels、composeStage.open（同 M3）")
-    s.msg("E", "D", "encodeStage.open → writer.open(kM4FifoPath)")
-    s.msg("D", "C", "fopen(\"wb\")")
-    s.self_note("C", "两头都打开了，双方的 open 才返回")
-    s.msg("D", "C", "writeBytes(码流头)")
-    s.msg("C", "B", "读到 VPS / SPS / PPS", ret=True)
+             ("B", "屏幕", "weston", "#f6e3e3"),
+             ("C", "gst-launch-1.0", "读 FIFO、切帧、硬解、上屏", "#eef6ee"),
+             ("D", "FIFO", "/tmp/n0_mosaic.fifo", "#e3eefa"),
+             ("E", "EncodeStage", "MppEncoder + StreamFileWriter", "#fde8d8"),
+             ("F", "主线程", "runMosaicEncodePipeline", "#e8e8e8"),
+             ("G", "MosaicComposeStage", "每次交出一张 Mosaic（用 RGA）", "#f3ecf9"),
+             ("H", "FrameQueue", "排的是 Frame，每路最多 4 个", "#e3eefa"),
+             ("I", "chN 解码线程", "DecodeChannel::runDecodeLoop", "#eef6ee")],
+            width=1640, lane_gap=178)
 
-    s.section("② 运行：程序写、gst 读，两个进程同时跑")
-    s.loop_start("loop：每张大图")
-    s.self_note("E", "拼一张、编一张 —— 同 M3 时序图 ②③")
-    s.msg("E", "D", "encodePicture 里的 writeBytes")
-    s.msg("D", "C", "write encodedPacket 的字节（H.265 码流）")
-    s.msg("C", "B", "filesrc 读出字节（不管帧边界）", ret=True)
-    s.self_note("B", "h265parse 按帧边界切成 Packet → mppvideodec 硬解成 Frame")
-    s.msg("B", "F", "waylandsink 把 Frame 交给 weston 显示")
-    s.self_note("C", "gst 按正常速度播，读得慢；FIFO 写满后 write 阻塞（背压）")
-    s.self_note("E", "实测（2026-12-09）：1803 帧用时 60048 ms，程序被拖成实时速度")
+    s.section("⓪ Mac 上（脚本前半段）")
+    s.self_note("A", "cmake --build 交叉编译 → adb push 到板子 /tmp/CLion/run → adb shell 执行下面这段板子上的脚本")
+
+    s.section("① 板子上准备：建 FIFO，先起 gst，再起我们的程序")
+    s.msg("A", "D", "rm -f；mkfifo /tmp/n0_mosaic.fifo")
+    s.self_note("D", "命名管道：一个进程写、另一个进程读，数据不落盘")
+    s.msg("A", "C", "后台起 gst-launch-1.0 filesrc location=FIFO ! h265parse ! mppvideodec ! waylandsink")
+    s.self_note("C", "XDG_RUNTIME_DIR=/var/run、WAYLAND_DISPLAY=wayland-0：找到 weston；日志写进 /tmp/n0_gst.log")
+    s.msg("C", "D", "filesrc 以读方式打开 FIFO")
+    s.self_note("D", "还没有写的一方：读端卡在 open 里等")
+    s.msg("A", "F", "后台起程序：n0_nvr_mosaic m4（LD_LIBRARY_PATH=/userdata/mpp_build/lib）")
+    s.self_note("A", "之后每秒查一次两个进程：gst 先退出了，就杀掉程序（不然程序会永远卡在打开 FIFO 上）")
+
+    s.section("② 程序打开（主线程，按代码顺序）")
+    s.msg("F", "I", "openAllChannels：4 路各 new DecodeChannel(i, 4) 再 open")
+    s.self_note("I", "fopen(\"rb\")，每次读 64 KB；mpp_create、mpp_init(DEC)、split_parse = 1", side="left")
+    s.msg("F", "G", "composeStage.open(1920, 1080, 2 列, 2 行, 4 路)")
+    s.self_note("G", "从 DRM 组申请一块大图 buffer（stride 1920×1088），整张涂黑")
+    s.msg("F", "E", "encodeStage.open(encoderConfig, kM4FifoPath)")
+    s.self_note("E", "宽高、stride 取大图的；mpp_create、mpp_init(ENC, HEVC)，CBR 4 Mbps、30 fps、GOP 60")
+    s.msg("E", "D", "StreamFileWriter：fopen(\"wb\") 打开 FIFO")
+    s.self_note("D", "读、写两头都打开了，双方的 open 才返回")
+    s.msg("E", "D", "writeBytes(码流头 VPS / SPS / PPS)")
+    s.msg("D", "C", "filesrc 读到码流头", ret=True)
+    s.msg("F", "I", "std::thread × 4：channel.runDecodeLoop()")
+
+    s.section("③ 解码线程：生产者（4 个线程同时跑）")
+    s.loop_start("loop：runDecodeLoop，直到 EndOfStream 或出错")
+    s.self_note("I", "decodeNextFrame：先取帧 decode_get_frame（不阻塞）→ 没有就读 64 KB → decode_put_packet", side="left")
+    s.self_note("I", "第一次遇到 info change：建 DRM buffer 组（最多 24 块）；没进展就 usleep 1 ms", side="left")
+    s.msg("I", "H", "push(decodedFramePtr)")
+    s.self_note("H", "已经排了 4 帧就睡着等（notFull），主线程取走一帧才放得进", side="left")
     s.loop_end()
 
-    s.section("③ 结束")
-    s.self_note("E", "drainEncoder，写完最后的码流（同 M3 ④）")
-    s.msg("D", "C", "fclose（EncodeStage 析构时）")
-    s.msg("C", "B", "读到 EOF → 发 EOS，播放结束、gst 退出", ret=True)
-    s.msg("E", "A", "程序退出", ret=True)
-    s.msg("B", "A", "gst 退出", ret=True)
-    s.self_note("A", "脚本一直盯着两个进程：gst 起不来时会停掉程序（否则程序永远卡在 fopen）")
+    s.section("④ 主线程每圈拼一张、编一张、写进 FIFO；gst 同时在另一头读、解、显示")
+    s.loop_start("loop：直到 AllChannelsEnded")
+    s.msg("F", "G", "composeNextMosaic(channelPtrs)")
+    s.loop_start("loop：ch0～ch3 依次，已经结束的路跳过（格子停在最后一帧）", color="#b0662c")
+    s.msg("G", "H", "pop（队列空了就睡着等 notEmpty）")
+    s.msg("H", "G", "Frame", ret=True)
+    s.self_note("G", "fillNv12Picture → RGA improcess(IM_SYNC)：缩成 960×540 写进大图的这个格子 → 帧析构，buffer 还给解码器", side="left")
+    s.loop_end()
+    s.msg("G", "F", "Mosaic", ret=True)
+    s.msg("F", "E", "encodePicture(composeStage.getMosaicPicture())")
+    s.self_note("E", "encode_put_frame 阻塞到硬件读完大图；encode_get_packet 阻塞到这一帧编完")
+    s.msg("E", "D", "writeBytes：把这一帧的 H.265 码流字节写进 FIFO")
+    s.self_note("D", "管道容量 65536 字节（man 7 pipe）；写满了 write 就阻塞，等 gst 读走一些")
+    s.msg("D", "C", "filesrc 读出字节（不管帧边界）", ret=True)
+    s.self_note("C", "h265parse 按帧边界切成帧 → mppvideodec 硬解成画面", side="left")
+    s.msg("C", "B", "waylandsink 把画面交给 weston 显示")
+    s.msg("E", "F", "true", ret=True)
+    s.self_note("F", "大图 buffer 只有一块：encodePicture 返回时编码器已经读完，下一圈才再往里贴")
+    s.loop_end()
+    s.gap("背压：gst 按正常速度播 → FIFO 满 → write 阻塞 → 拼图停 → 队列满 → 解码线程停在 push。实测 2026-12-09：1803 帧用时 60048 ms ≈ 1803 ÷ 30 fps")
+
+    s.section("⑤ 结束")
+    s.msg("I", "H", "EndOfStream → closeInput()")
+    s.msg("G", "H", "pop")
+    s.msg("H", "G", "EndOfStream（队列也空了）", ret=True)
+    s.msg("G", "F", "4 路都结束：AllChannelsEnded", ret=True)
+    s.msg("F", "E", "drainEncoder：送 EOS，最多 30 次，取出剩下的码流")
+    s.msg("E", "D", "writeBytes（最后的码流）")
+    s.msg("F", "I", "join 4 个线程")
+    s.self_note("F", "打印：拼了几张、编了几帧、写了多少字节")
+    s.msg("E", "D", "函数返回、EncodeStage 析构：FilePtr 自动 fclose，关掉写端")
+    s.msg("D", "C", "filesrc 读到 EOF", ret=True)
+    s.self_note("C", "发 EOS：播完最后一帧，gst 退出", side="left")
+    s.msg("F", "A", "程序退出（返回码）", ret=True)
+    s.msg("C", "A", "gst 退出", ret=True)
+    s.self_note("A", "rm -f FIFO；打印程序返回码，gst 日志在 /tmp/n0_gst.log")
+    s.gap("出错时：拼图或编码出错 → abortAllChannels 叫醒卡在 push / pop 里的解码线程，join 才不会卡死；gst 起不来 → 脚本杀掉程序")
     s.render(path)
 
 
