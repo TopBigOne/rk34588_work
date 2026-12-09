@@ -1,0 +1,16 @@
+---
+name: project-n1-status
+description: N1 自写 RTSP 服务端：2026-12-10 用户决定开始做（推翻 11-20 的“跳过 N1”），四周参考代码已写完并提交、Mac 上测过，未上板
+metadata:
+  type: project
+---
+
+2026-12-10 用户说“我要开始 N1 的 work 了”，让 Claude 补齐 `3_one_year_work/N1_work/n1_rtsp_server/claude_reference/` 下第 03～06 周四个快照（M1 信令、M2 RTP 打包、M3 H.265 + 摄像头、M4 多客户端 + 故障注入）。
+
+**Why:** 11-20 曾定“RTSP 不自己写、跳过 N1/N2”（见 [[feedback-rtsp-use-only]]），现在用户改主意要做 N1。
+
+**How to apply:**
+- 状态（2026-12-10）：四个周目录交叉编译、Mac 编译都是 0 警告；Mac 上跑服务端 + `tools/check_rtp_stream.py`/ffmpeg 测过（数字见 `claude_reference/1_实现记录.md`）。**没上板；2026-12-10 已提交并 push**，用户自己的工程在 `n1_rtsp_server/` 根目录，Claude 不动。
+- 待上板清单在 `1_实现记录.md`“没验证的”一节：板上整体、MPP 编的 out_720p.h265、摄像头延迟、ffplay 保活 OPTIONS、PAUSE、VLC RTCP、live555 抓包对照。
+- 架构和计划的偏差（StreamSender 用回调、HubSubscriberSource、故障注入在 common 层等）也在 `1_实现记录.md`。
+- 提交前缀 `[oy_n1_rtsp_server]`（2026-12-10 用户定）。周计划第 03～06 周的“⏭ 跳过”已改成进行中 / 未开始（2026-12-10）。
