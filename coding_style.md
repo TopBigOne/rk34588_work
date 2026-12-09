@@ -194,6 +194,7 @@ decoderApi->decode_put_packet(decoderCtx, packetPtr.get());   // 传给 MPP API 
 | `read` / `write` | 从文件、流、设备读 / 写字节 | `StreamFileReader`、`StreamFileWriter` | 从结构体里取字段（那是 `get` / `fill`） |
 | `open` / `close` | 拿到 / 交还一个要配对释放的东西（文件、设备、编解码器） | `EncodeStage::open` | |
 | `run` | 一个里程碑或一整条流水线的入口，返回 `0` / `1` | `runM3EncodeMosaic`、`runMosaicEncodePipeline` | 一个小步骤 |
+| `put` / `take` | 把数据交给编解码器 / 从编解码器取走（取走后归调用者，编解码器那边就没了），和 MPP 的 `decode_put_packet`、`decode_get_frame` 对应 | `MppDecoder::putPacket`、`MppDecoder::takeFrame`、`MppEncoder::takeStreamHeader` | 没有副作用的读取（那是 `get`） |
 
 新动词第一次出现时，在这张表里加一行。
 
@@ -299,6 +300,26 @@ Day 1、Day 2 的代码已经提交、验证过，**不回头改**。只在复�
 | `MosaicComposeStage::open` 参数 `reqColumnCount`、`reqRowCount` | `requestedColumnCount`、`requestedRowCount` | 2（参数叫 `requestedXxx`）、3.8（`req` 不在白名单） |
 | `m5_mosaic_by_clock.cpp` 的 `openAlignedChannels`、`runAlignedComposeEncodeLoop` | `openChannelsWithTimestamps`、`runComposeByClockEncodeLoop` | 3.14、3.13 |
 | `MasterClock::sleepUtilPositionUs` | `sleepUntilPositionUs` | 3.17（拼写；自测 `m5_self_test.cpp` 里本来就写的 `Until`） |
+
+### 6.1.1 2026-12-09 补注释第 1 阶段（`common/`、`source/`、`decoder/`、`encoder/`、`rga/`、`sink/`）已改
+
+用户授权改模糊的名字，交叉编译 0 警告（只补注释和改名，没上板）。
+
+| 原来 | 改成 | 违反哪条 |
+|---|---|---|
+| `MppDecoder::init(codingType, requestLogName)` | `MppDecoder::open(codingType, requestedLogName)` | 3.12（`open` 表示拿到要配对释放的编解码器）、2（参数叫 `requestedXxx`） |
+| `MppDecoder::feed(data, sizeBytes, isEos)`，`enum FeedResult { Sent, … }` | `putPacket(packetData, packetSizeBytes, isEos)`，`enum PutPacketResult { Accepted, Full, Error }` | 3.12（和 `decode_put_packet` 对应）；`Sent` 说不清"解码器收下了" |
+| `MppDecoder::getFrame(outputFramePtr)`，`enum GetFrameResult { Frame, None, … }` | `takeFrame(decodedFramePtr)`，`enum TakeFrameResult { GotFrame, NoFrameYet, Error }` | 3.12（`get` 不能有副作用，取走帧是副作用）、3.15 |
+| `MppDecoder::handleInfoChange` | `prepareBufferGroupForInfoChange` | 3.5（不用 `handle`） |
+| `MppEncoder::init(reqConfig)` | `MppEncoder::open(requestedConfig)` | 3.12、2 |
+| `MppEncoder::getHeader(header)` | `takeStreamHeader(streamHeader)` | 3.12（`MPP_ENC_GET_HDR_SYNC` 会记下"头已被取走"，有副作用） |
+| `MppEncoder::encode` 的参数 `packet`，局部变量 `frame`、`f`、`encodePacket`、`length`、`bpsMin` | `encodedPacket`、`rawFrame`、`rawPacket`、`packetLengthBytes`、`minBps` | 3.1、3.10 |
+| `MppEncoder` 没用到的成员 `logName`，多余的 `#include "decoder/mpp_decoder.h"` | 删掉 | — |
+| `rga_compositor.cpp` 的 `wrapNv12Picture`、`toImRect`、`isCompressOk` | `makeRgaBuffer`、`makeImRect`、`isResizeOk` | 3.12（只算不申请用 `make`）、3.6（做的是缩放，不是压缩） |
+| `nv12_picture.cpp` 的 `frameFmt`、`pixFmt` | `frameFormat`、`pixelFormat` | 3.8（`fmt` 不在白名单） |
+| `stream_file_reader.cpp` 的 `readSizeBytes` | `chunkReadBytes` | 3.1 |
+
+文件名 `rga_compositor` 没改（"合成器"说得通，m1、m2流程.md 大量引用）。
 
 ### 6.2 还没改（M5 正在写，用户写完再定）
 

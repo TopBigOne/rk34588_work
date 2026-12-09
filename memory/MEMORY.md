@@ -25,7 +25,7 @@
 - [每个能力多种技术实现](feedback_multi_tech_per_capability.md) — 2026-11-18：一深多浅，一种手写其他用库，实测对比；主干够用线提到"追问三层"
 - [板子出声前先问](feedback_ask_before_sound.md) — 2026-11-19：喇叭放任何声音（测试滴滴声、带声音播放、解除静音）前先问用户；默认保持静音，用 PCM 比对代替听；例外：2026-12-05、12-06 两天可以直接放，12-07 起恢复先问
 - [Day 9 进度断点](project_day9_status.md) — 2026-11-19：MppPlayer 上板通过（画面+声音+桌面图标+seek）并加了控制栏（进度条/时间/播放暂停/退出），都已提交
-- [N0 和一年计划进度断点](project_n0_status.md) — N0 M1～M3 已上板；N3、N10 参考代码写完未上板；N9 M1 平台 11-30 起好待接网线上板；N4 参考代码 2026-11-29 写完并上板通过（未提交）；N6 三周参考代码 2026-11-29 写完未上板；N12 三周 2026-11-29 写完，板上回环通过，等网线连 Chrome；N13 2026-11-29 写完并上板通过；N14 写完未上手机；N8 写完（假 IPC 验证）（都未提交）
+- [N0 和一年计划进度断点](project_n0_status.md) — N0 M1～M5 已上板并提交（2026-12-09），src 补注释 + 改名分 3 阶段（不上板）：第 1 阶段已提交，第 2 阶段进行中；N3、N10 参考代码写完未上板；N9 M1 平台 11-30 起好待接网线上板；N4 参考代码 2026-11-29 写完并上板通过（未提交）；N6 三周参考代码 2026-11-29 写完未上板；N12 三周 2026-11-29 写完，板上回环通过，等网线连 Chrome；N13 2026-11-29 写完并上板通过；N14 写完未上手机；N8 写完（假 IPC 验证）（都未提交）
 - [token 预算](feedback_token_budget.md) — 2026-11-20：不并行开子助手，先估算再做，一次一个阶段，长会话换新会话
 - [RTSP 会用就行](feedback_rtsp_use_only.md) — 2026-11-20：跳过 N1、N2，从 N3 开始；RTSP 用 SRS 7 + libavformat 拉流，不研究协议
 - [默认测试片源](feedback_default_test_media.md) — 2026-11-23：上板测试默认播 /userdata/day8_media/yequ_640x480.mp4；测音画同步才用 sync_test_1080p
@@ -35,3 +35,4 @@
 - [提交不加署名行](feedback_no_coauthor_line.md) — 2026-12-03：提交信息不要 Co-Authored-By: Claude 那一行
 - [NA 音频阶段](project_na_audio.md) — 2026-12-05 新增，第 3～5 周（原 N1 位置），计划已写未提交；ES8388 麦克风 hw:3,0 有信号；参考代码未写
 - [音频不能缺](feedback_audio_not_missing.md) — 2026-12-05：计划、阶段、面试题里音频技术点都要有；"不学"要指向 NA
+- [板子屏幕截图](reference_board_screenshot.md) — 2026-12-09：kmsgrab --crtc 137 抓 BGRA → ffmpeg 转 PNG，上屏验收 Claude 自己看；weston-screenshooter 不能用
