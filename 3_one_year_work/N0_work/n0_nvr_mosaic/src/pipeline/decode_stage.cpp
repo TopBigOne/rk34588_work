@@ -9,7 +9,7 @@
 static const char* const kTag = "DecodeStage";
 bool DecodeStage::open(const char* streamPath, MppCodingType codingType, const char* _logName) {
     this->logName = _logName;
-    return reader.open(streamPath) && decoder.init(codingType, _logName);
+    return reader.open(streamPath) && decoder.open(codingType, _logName);
 }
 
 ReadFrameResult DecodeStage::readNextFrame(MppFramePtr& decodedFramePtr) {
@@ -20,13 +20,13 @@ ReadFrameResult DecodeStage::readNextFrame(MppFramePtr& decodedFramePtr) {
 
         MppFramePtr outputFramePtr;
         // step 1:
-        auto frameResult = decoder.getFrame(outputFramePtr);
+        auto frameResult = decoder.takeFrame(outputFramePtr);
         // step 1-1:
-        if (frameResult == GetFrameResult::Error) {
+        if (frameResult == TakeFrameResult::Error) {
             return ReadFrameResult::Error;
         }
         // step 1-2:
-        if (frameResult == GetFrameResult::Frame) {
+        if (frameResult == TakeFrameResult::GotFrame) {
             auto rawFrame = outputFramePtr.get();
             if (mpp_frame_get_eos(rawFrame)) {
                 isOutputEos = true;
@@ -67,12 +67,12 @@ ReadFrameResult DecodeStage::readNextFrame(MppFramePtr& decodedFramePtr) {
 
         // step 3:送进解码器
         if (hasPendingChunk) {
-            auto feedResult = decoder.feed(pendingChunk.data(), pendingChunk.size(), isInputEos);
-            if (feedResult == FeedResult::Error) {
+            auto feedResult = decoder.putPacket(pendingChunk.data(), pendingChunk.size(), isInputEos);
+            if (feedResult == PutPacketResult::Error) {
                 return ReadFrameResult::Error;
             }
 
-            if (feedResult == FeedResult::Sent) {
+            if (feedResult == PutPacketResult::Accepted) {
                 hasPendingChunk = false;
                 continue;
             }

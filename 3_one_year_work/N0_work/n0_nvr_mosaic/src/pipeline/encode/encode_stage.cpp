@@ -13,11 +13,11 @@ bool EncodeStage::open(const EncoderConfig& config, const char* outputPath) {
     if (!writer.open(outputPath)) {
         return false;
     }
-    if (!encoder.init(config)) {
+    if (!encoder.open(config)) {
         return false;
     }
     std::vector<uint8_t> header;
-    if (!encoder.getHeader(header)) {
+    if (!encoder.takeStreamHeader(header)) {
         return false;
     }
     LOGI(kTag, "码流头 %zu 字节", header.size());
