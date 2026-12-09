@@ -1,0 +1,444 @@
+#!/usr/bin/env python3
+"""生成 n0_nvr_mosaic 的 M1～M5 五张时序图 SVG（n0_m1_sequence.svg ～ n0_m5_sequence.svg）。
+
+用法（在 n0_nvr_mosaic 目录下）：
+    python3 doc/img/arch/generate_n0_sequence_svgs.py doc/img/arch
+
+改图：每张图的内容在 build_m1 ～ build_m5 里，按时间顺序写，一行一个动作：
+    s.section(文字)                      浅蓝横条，把过程分段
+    s.msg(从哪列, 到哪列, 文字, ret=True) 箭头；ret=True 是返回值（灰色虚线）
+    s.self_note(哪列, 文字, side="left")  黄色便签，这一列自己做的事；默认放在生命线右边
+    s.gap(文字)                          灰色小字，表示省略了几圈
+    s.loop_start(文字) / s.loop_end()   循环框，可以嵌套
+列名、副标题、颜色在 Seq(...) 的 lanes 里；名字按 coding_style.md 3.14 用 Chunk / Packet / Frame / Mosaic。
+
+改完要渲染检查有没有文字重叠、出框（Mac 上用 Chrome，宽高写 SVG 第一行里的 width、height）：
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu \\
+        --hide-scrollbars --window-size=宽,高 --screenshot=out.png "file://$PWD/doc/img/arch/n0_m1_sequence.svg"
+"""
+import sys
+from html import escape
+
+FONT = "PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+
+
+def text_width(text, size):
+    return sum(size if ord(ch) > 127 else size * 0.6 for ch in text)
+
+
+class Seq:
+    def __init__(self, title, subtitle, dataflow, lanes, width, lane_gap):
+        self.title, self.subtitle, self.dataflow = title, subtitle, dataflow
+        self.width = width
+        self.lanes = {}
+        self.lane_names = []
+        for index, (key, line1, line2, color) in enumerate(lanes):
+            x = 110 + index * lane_gap
+            self.lanes[key] = (x, line1, line2, color)
+            self.lane_names.append(key)
+        self.body = []
+        self.back = []  # 画在最底层：区段底色、循环框
+        self.y = 174
+        self.loop_stack = []
+
+    def lx(self, key):
+        return self.lanes[key][0]
+
+    def label(self, x, y, text, size=13, color="#222", anchor="start", bold=False, bg=True):
+        w = text_width(text, size)
+        left = x if anchor == "start" else (x - w / 2 if anchor == "middle" else x - w)
+        if bg:
+            self.body.append(f'<rect x="{left - 3:.0f}" y="{y - size:.0f}" width="{w + 6:.0f}" height="{size + 5}" fill="#ffffff"/>')
+        weight = ' font-weight="bold"' if bold else ""
+        self.body.append(f'<text x="{x:.0f}" y="{y:.0f}" font-size="{size}" text-anchor="{anchor}" fill="{color}"{weight}>{escape(text)}</text>')
+
+    def msg(self, src, dst, text, ret=False):
+        self.y += 34
+        x1, x2 = self.lx(src), self.lx(dst)
+        color = "#888" if ret else "#2c6fb0"
+        dash = ' stroke-dasharray="6,4"' if ret else ""
+        marker = "arrowGray" if ret else "arrow"
+        end = x2
+        self.body.append(f'<line x1="{x1}" y1="{self.y}" x2="{end}" y2="{self.y}" stroke="{color}" stroke-width="1.6"{dash} marker-end="url(#{marker})"/>')
+        left = min(x1, x2)
+        self.label(left + 8, self.y - 6, text, color="#555" if ret else "#222")
+
+    def self_note(self, key, text, side="right"):
+        self.y += 30
+        x = self.lx(key)
+        w = text_width(text, 12) + 12
+        left = x + 10 if side == "right" else x - 10 - w
+        self.body.append(f'<rect x="{left:.0f}" y="{self.y - 15}" width="{w:.0f}" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>')
+        self.body.append(f'<text x="{left + 6:.0f}" y="{self.y + 1}" font-size="12" fill="#5a4500">{escape(text)}</text>')
+
+    def gap(self, text):
+        self.y += 30
+        self.label(self.width / 2, self.y, text, size=12, color="#888", anchor="middle")
+
+    def section(self, text):
+        self.y += 44
+        self.back.append(f'<rect x="10" y="{self.y - 20}" width="{self.width - 20}" height="28" fill="#eef3f9"/>')
+        self.body.append(f'<text x="22" y="{self.y}" font-size="14" font-weight="bold" fill="#1f4e79">{escape(text)}</text>')
+
+    def loop_start(self, text, color="#7a5ea8"):
+        self.y += 36
+        self.loop_stack.append((self.y - 18, text, color))
+
+    def loop_end(self):
+        self.y += 14
+        top, text, color = self.loop_stack.pop()
+        depth = len(self.loop_stack)
+        left, right = 24 + depth * 10, self.width - 24 - depth * 10
+        self.back.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{self.y - top}" fill="none" stroke="{color}" stroke-width="1.4" rx="4"/>')
+        w = text_width(text, 12) + 14
+        self.back.append(f'<path d="M{left},{top} h{w:.0f} v16 l-8,8 h-{w - 8:.0f} z" fill="{color}"/>')
+        self.back.append(f'<text x="{left + 6}" y="{top + 16}" font-size="12" fill="#ffffff" font-weight="bold">{escape(text)}</text>')
+
+    def render(self, path):
+        height = self.y + 40
+        out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{height}" viewBox="0 0 {self.width} {height}" font-family="{FONT}">',
+               f'<rect x="0" y="0" width="{self.width}" height="{height}" fill="#ffffff"/>',
+               '<defs>',
+               '<marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2c6fb0"/></marker>',
+               '<marker id="arrowGray" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>',
+               '</defs>',
+               f'<text x="{self.width / 2}" y="32" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">{escape(self.title)}</text>',
+               f'<text x="{self.width / 2}" y="56" font-size="13" text-anchor="middle" fill="#555">{escape(self.subtitle)}</text>',
+               f'<text x="{self.width / 2}" y="80" font-size="13" font-weight="bold" text-anchor="middle" fill="#a0522d">{escape(self.dataflow)}</text>']
+        out += self.back
+        for key in self.lane_names:
+            x, line1, line2, color = self.lanes[key]
+            out.append(f'<line x1="{x}" y1="148" x2="{x}" y2="{height - 20}" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>')
+            out.append(f'<rect x="{x - 95}" y="100" width="190" height="48" rx="6" fill="{color}" stroke="#666"/>')
+            out.append(f'<text x="{x}" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">{escape(line1)}</text>')
+            out.append(f'<text x="{x}" y="139" font-size="10.5" text-anchor="middle" fill="#444">{escape(line2)}</text>')
+        out += self.body
+        out.append('</svg>')
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(out) + "\n")
+
+
+def build_m1(path):
+    s = Seq("M1 时序图：一路解码从 open 到结束",
+            "4 路各走一遍这张图，互不相干；源码 app/m1_decode_channels.cpp、pipeline/decode_stage.cpp、decoder/mpp_decoder.cpp、source/stream_file_reader.cpp",
+            "数据：文件 →（read）Chunk：64 KB 字节，不管帧边界 →（put）Packet：压缩码流 MppPacket →（解码器吐出）Frame：解码后的画面 MppFrame",
+            [("A", "主线程", "runM1DecodeChannels", "#e8e8e8"),
+             ("B", "chN 解码线程", "decodeChannelToEnd", "#eef6ee"),
+             ("C", "DecodeStage", "decodeNextFrame：交出一个 Frame", "#e3eefa"),
+             ("D", "StreamFileReader", "readChunk：读出 Chunk", "#f3ecf9"),
+             ("E", "MppDecoder", "收 Packet，吐 Frame", "#fdf0e0"),
+             ("F", "MPP 库", "硬件解码器", "#f6e3e3")],
+            width=1360, lane_gap=200)
+    s.section("① 打开（主线程里，ch0～ch3 依次做）")
+    s.msg("A", "C", "open(streamPath, codingType, \"chN\")")
+    s.msg("C", "D", "reader.open(streamPath)")
+    s.self_note("D", "fopen(\"rb\")；chunkSizeBytes = 64 KB")
+    s.msg("C", "E", "decoder.open(codingType)")
+    s.msg("E", "F", "mpp_create")
+    s.msg("E", "F", "mpp_init(MPP_CTX_DEC, codingType)")
+    s.msg("E", "F", "control SET_CFG：split_parse = 1")
+    s.self_note("F", "解码器自己找帧边界", side="right")
+    s.msg("C", "A", "true", ret=True)
+    s.self_note("A", "4 路都 open 成功才往下走；有一路失败就 return 1")
+
+    s.section("② 起线程")
+    s.msg("A", "B", "std::thread × 4")
+    s.self_note("A", "主线程 join，等 4 个线程都结束（这期间什么都不做）")
+
+    s.section("③ 解码（在 chN 线程里）：decodeNextFrame 每调用一次交出一帧")
+    s.loop_start("loop：直到 EndOfStream 或 Error")
+    s.msg("B", "C", "decodeNextFrame(decodedFramePtr)")
+    s.loop_start("loop：decodeNextFrame 里的 while(true)，每圈 (a) 先取 → (b) 再读 → (c) 再送", color="#b0662c")
+    s.msg("C", "E", "(a) takeFrame")
+    s.msg("E", "F", "decode_get_frame（不阻塞）")
+    s.msg("F", "E", "nullptr", ret=True)
+    s.msg("E", "C", "NoFrameYet", ret=True)
+    s.msg("C", "D", "(b) readChunk")
+    s.self_note("D", "fread 一块 64 KB：可能是半帧，也可能有好几帧")
+    s.msg("D", "C", "Chunk，isLastChunk = false", ret=True)
+    s.msg("C", "E", "(c) putPacket(chunk, isEos = false)")
+    s.self_note("E", "mpp_packet_init：把 Chunk 包成 MppPacket（压缩码流，不拷贝）", side="left")
+    s.msg("E", "F", "decode_put_packet（MPP 拷走一份）")
+    s.msg("F", "E", "MPP_OK / MPP_ERR_BUFFER_FULL", ret=True)
+    s.msg("E", "C", "Accepted / Full", ret=True)
+    s.self_note("C", "Full：usleep 1 ms，下一圈重送同一块")
+    s.gap("…… (a)(b)(c) 转几圈，MPP 解析到 SPS ……")
+    s.msg("C", "E", "(a) takeFrame")
+    s.msg("E", "F", "decode_get_frame")
+    s.msg("F", "E", "info change 帧：宽高、stride、buf_size，没有画面", ret=True)
+    s.self_note("E", "prepareBufferGroupForInfoChange：建 DRM buffer 组，最多 24 块", side="left")
+    s.msg("E", "F", "control MPP_DEC_SET_EXT_BUF_GROUP")
+    s.msg("E", "F", "control MPP_DEC_SET_INFO_CHANGE_READY")
+    s.msg("E", "F", "decode_get_frame（continue 再取）")
+    s.msg("F", "E", "nullptr", ret=True)
+    s.msg("E", "C", "NoFrameYet", ret=True)
+    s.gap("…… 继续 (b)(c) 送码流，硬件开始真正解码 ……")
+    s.msg("C", "E", "(a) takeFrame")
+    s.msg("E", "F", "decode_get_frame")
+    s.msg("F", "E", "MppFrame：解码后的画面（buffer 在 DRM 组里）", ret=True)
+    s.msg("E", "C", "GotFrame（交出 Frame）", ret=True)
+    s.self_note("C", "查 eos / errinfo / discard（错误帧跳过、计数）/ 有没有 buffer")
+    s.self_note("C", "M5 才打 pts；decodedFrameCount++；跳出 while")
+    s.loop_end()
+    s.msg("C", "B", "Frame（decodedFramePtr）", ret=True)
+    s.self_note("B", "M1 不用这帧：decodedFramePtr 析构 → buffer 还回解码器的组")
+    s.loop_end()
+
+    s.section("④ 码流结束")
+    s.msg("C", "D", "readChunk")
+    s.msg("D", "C", "读不满 64 KB → isLastChunk = true", ret=True)
+    s.msg("C", "E", "putPacket(chunk, isEos = true)")
+    s.self_note("E", "mpp_packet_set_eos，再 decode_put_packet")
+    s.gap("…… 解码器把缓存的帧全部吐出来，最后一帧带 eos 标志 ……")
+    s.msg("E", "C", "GotFrame（带 eos 标志）", ret=True)
+    s.self_note("C", "isOutputEos = true；这帧有画面就照常交出去")
+    s.msg("B", "C", "decodeNextFrame（下一次调用）")
+    s.msg("C", "B", "EndOfStream", ret=True)
+    s.self_note("B", "isDecodeEndedOk = true，记下用时，线程函数返回")
+    s.msg("B", "A", "线程结束（join 返回）", ret=True)
+
+    s.section("⑤ 打印、析构（主线程）")
+    s.self_note("A", "打印每路：getDecodedFrameCount / getErrorFrameCount / getReadBytes")
+    s.msg("A", "C", "函数返回：unique_ptr 析构 DecodeStage")
+    s.msg("C", "E", "~MppDecoder")
+    s.msg("E", "F", "mpp_dec_cfg_deinit、mpp_destroy")
+    s.self_note("E", "之后成员 bufferGroupPtr 析构，放掉 buffer 组", side="left")
+    s.msg("C", "D", "~StreamFileReader：关文件")
+    s.render(path)
+
+
+def decode_thread_part(s, extra_notes=()):
+    """M2～M5 共用：解码线程（生产者）往队列里放帧"""
+    s.loop_start("loop：4 个解码线程各跑一份 runDecodeLoop，和主线程同时跑")
+    s.self_note("A", "decodeStage.decodeNextFrame —— 就是 M1 时序图 ③ 那一整段")
+    for note in extra_notes:
+        s.self_note("A", note)
+    s.msg("A", "B", "push(std::move(decodedFramePtr))")
+    s.self_note("B", "已经排了 4 帧就等（notFull），主线程取走一帧才放得进")
+    s.loop_end()
+
+
+def build_m2(path):
+    s = Seq("M2 时序图：4 个解码线程 → 4 个队列 → 主线程用 RGA 拼 2×2 大图",
+            "新出场：DecodeChannel（DecodeStage + 队列 + 线程）、FrameQueue、MosaicComposeStage、RGA、Nv12FileWriter；源码 app/m2_compose_mosaic.cpp",
+            "数据：每路解出 Frame（解码后的画面）→ 排进 FrameQueue → RGA 缩放贴成一张 Mosaic（2×2 大图，NV12）→ 第 30、300 张存成 .yuv",
+            [("A", "chN 解码线程", "DecodeChannel::runDecodeLoop", "#eef6ee"),
+             ("B", "FrameQueue", "排的是 Frame，每路最多 4 个", "#e3eefa"),
+             ("C", "主线程", "runM2ComposeMosaic", "#e8e8e8"),
+             ("D", "MosaicComposeStage", "每次交出一张 Mosaic", "#f3ecf9"),
+             ("E", "RGA", "resizeNv12IntoRectByRga", "#fdf0e0"),
+             ("F", "Nv12FileWriter", "存 NV12 原始数据", "#f6e3e3")],
+            width=1380, lane_gap=200)
+    s.section("① 打开（主线程）")
+    s.msg("C", "A", "openAllChannels：new DecodeChannel(i, 4) 再 open")
+    s.self_note("A", "里面就是 DecodeStage::open，同 M1 时序图 ①")
+    s.msg("C", "D", "composeStage.open(1920, 1080, 2 列, 2 行, 4 路)")
+    s.self_note("D", "从 DRM 组申请一块大图 buffer（stride 1920×1088），涂黑")
+    s.msg("C", "F", "snapshotFileWriter.open(kM2SnapshotPath)")
+    s.self_note("F", "fopen(\"wb\")", side="left")
+    s.msg("C", "A", "std::thread × 4：channel.runDecodeLoop()")
+
+    s.section("② 解码线程：生产者")
+    decode_thread_part(s)
+
+    s.section("③ 主线程：消费者，每圈拼一张大图")
+    s.loop_start("loop：直到 AllChannelsEnded")
+    s.msg("C", "D", "composeNextMosaic(channelPtrs)")
+    s.loop_start("loop：ch0～ch3 依次，已经结束的路跳过", color="#b0662c")
+    s.msg("D", "B", "pop（队列空了就等 notEmpty）")
+    s.msg("B", "D", "Frame（所有权从队列交给拼图段）", ret=True)
+    s.self_note("D", "fillNv12Picture：从帧里读出 buffer、宽高、stride，不拷像素")
+    s.msg("D", "E", "resize 到格子 getCellRect(channelIndex)")
+    s.self_note("E", "同步：返回时已经贴完")
+    s.self_note("D", "drawnFrameCount++；帧析构 → buffer 还回那一路解码器的组")
+    s.loop_end()
+    s.msg("D", "C", "Mosaic（composedMosaicCount++）", ret=True)
+    s.self_note("C", "第 30、300 张才存（kM2SnapshotMosaicIndexes）")
+    s.msg("C", "F", "writePicture(mosaicPicture)")
+    s.loop_end()
+
+    s.section("④ 结束")
+    s.msg("A", "B", "解出 EndOfStream → closeInput()")
+    s.msg("B", "D", "pop → EndOfStream", ret=True)
+    s.self_note("D", "这一路标记结束，格子停在最后一帧")
+    s.gap("…… 4 路都 EndOfStream：这一圈一个格子都没贴 ……")
+    s.msg("D", "C", "AllChannelsEnded", ret=True)
+    s.msg("C", "A", "join 4 个线程")
+    s.self_note("C", "checkAndPrintChannelResults：每路贴进的帧数 = 解出的帧数 才算通过", side="left")
+    s.gap("出错时：abortAllChannels → 每个队列 abort，叫醒卡在 push / pop 里的线程，大家都退出，join 才不会卡死")
+    s.render(path)
+
+
+def build_m3(path):
+    s = Seq("M3 时序图：拼一张、编一张，写进 mosaic.h265",
+            "新出场：EncodeStage（编码 + 写文件）、MppEncoder、StreamFileWriter；拼图段一行不改；源码 app/m3_encode_mosaic.cpp、pipeline/encode/encode_stage.cpp",
+            "数据：Mosaic（大图，NV12）→ 包成 MppFrame 送进编码器 → 吐出 Packet：H.265 压缩码流 MppPacket →（write）字节写进 mosaic.h265",
+            [("A", "chN 解码线程", "DecodeChannel（同 M2）", "#eef6ee"),
+             ("B", "FrameQueue", "每路一个（同 M2）", "#e3eefa"),
+             ("C", "主线程", "runMosaicEncodePipeline", "#e8e8e8"),
+             ("D", "MosaicComposeStage", "拼图（同 M2）", "#f3ecf9"),
+             ("E", "EncodeStage", "编码 + 写文件", "#fdf0e0"),
+             ("F", "MppEncoder", "收大图 Frame，吐 Packet", "#f6e3e3"),
+             ("G", "StreamFileWriter", "writeBytes：写字节", "#e0f4f4")],
+            width=1540, lane_gap=200)
+    s.section("① 打开（主线程）")
+    s.msg("C", "A", "openAllChannels（同 M2）")
+    s.msg("C", "D", "composeStage.open（同 M2）")
+    s.self_note("C", "encoderConfig 的宽高、stride 直接取大图的（1920×1080，stride 1920×1088）")
+    s.msg("C", "E", "encodeStage.open(encoderConfig, outputPath)")
+    s.msg("E", "G", "writer.open(outputPath)")
+    s.self_note("G", "fopen(\"wb\")")
+    s.msg("E", "F", "encoder.open(config)")
+    s.self_note("F", "mpp_create、mpp_init(ENC, HEVC)、设 prep / rc(CBR) / codec", side="left")
+    s.msg("E", "F", "takeStreamHeader")
+    s.self_note("F", "control MPP_ENC_GET_HDR_SYNC")
+    s.msg("F", "E", "码流头 Packet（VPS / SPS / PPS）", ret=True)
+    s.msg("E", "G", "writeBytes(码流头)：写在文件最前面")
+    s.msg("C", "A", "std::thread × 4：runDecodeLoop")
+
+    s.section("② 解码线程：生产者（同 M2）")
+    decode_thread_part(s)
+
+    s.section("③ 主线程：每圈拼一张、编一张")
+    s.loop_start("loop：直到 AllChannelsEnded")
+    s.msg("C", "D", "composeNextMosaic(channelPtrs)")
+    s.self_note("D", "4 路各 pop 一帧、RGA 贴进格子 —— 同 M2 时序图 ③")
+    s.msg("D", "C", "Mosaic", ret=True)
+    s.msg("C", "E", "encodePicture(mosaicPicture)")
+    s.msg("E", "F", "encode(mosaicPicture.mppBuf, encodedPacket, false)")
+    s.self_note("F", "大图 buffer 包成 MppFrame（编码器的输入是 Frame，不拷像素）", side="left")
+    s.self_note("F", "encode_put_frame：阻塞到硬件读完大图", side="left")
+    s.self_note("F", "encode_get_packet：阻塞到这一帧编完，取出 MppPacket，拷出码流", side="left")
+    s.msg("F", "E", "encodedPacket（H.265 压缩码流）", ret=True)
+    s.msg("E", "G", "writeBytes(encodedPacket.data)")
+    s.self_note("C", "大图 buffer 只有一块：encodePicture 返回后，下一圈才能再往里贴")
+    s.loop_end()
+
+    s.section("④ 结束：排空编码器")
+    s.msg("D", "C", "AllChannelsEnded（4 路都 EndOfStream，同 M2 ④）", ret=True)
+    s.msg("C", "E", "drainEncoder")
+    s.loop_start("loop：最多 kDrainTryCount = 30 次", color="#b0662c")
+    s.msg("E", "F", "encode(nullptr, encodedPacket, isEos = true)")
+    s.msg("F", "E", "剩下的码流；最后一包带 EOS 标志", ret=True)
+    s.msg("E", "G", "writeBytes")
+    s.loop_end()
+    s.msg("C", "A", "join 4 个线程")
+    s.self_note("C", "打印：拼了几张、编了几帧、写了多少字节")
+    s.self_note("C", "析构顺序和创建相反：EncodeStage（mpp_destroy、fclose）→ 拼图段 → 4 路通道")
+    s.render(path)
+
+
+def build_m4(path):
+    s = Seq("M4 时序图：同一条 M3 流水线，输出换成 FIFO，gst 从另一头读出来硬解、上屏",
+            "代码只多了 runM4EncodeMosaicToFifo（一行：runMosaicEncodePipeline(kM4FifoPath)）；新东西在脚本 run_m4_on_board_with_mac.sh 和 FIFO",
+            "数据：我们的程序写 Packet（H.265 码流）的字节 → FIFO → filesrc 读出字节 → h265parse 切成 Packet → mppvideodec 解成 Frame → 上屏",
+            [("A", "运行脚本", "run_m4_on_board_with_mac.sh", "#e8e8e8"),
+             ("B", "gst-launch-1.0", "h265parse → mppvideodec", "#eef6ee"),
+             ("C", "FIFO", "/tmp/n0_mosaic.fifo", "#e3eefa"),
+             ("D", "StreamFileWriter", "在 EncodeStage 里", "#e0f4f4"),
+             ("E", "我们的程序", "runMosaicEncodePipeline", "#fdf0e0"),
+             ("F", "屏幕", "waylandsink → weston", "#f6e3e3")],
+            width=1380, lane_gap=200)
+    s.section("① 准备（板子上，脚本通过 adb shell 执行）")
+    s.msg("A", "C", "rm -f；mkfifo /tmp/n0_mosaic.fifo")
+    s.self_note("C", "命名管道：一头写、一头读，数据不落盘")
+    s.msg("A", "B", "后台起 gst-launch-1.0 filesrc location=FIFO ! h265parse ! mppvideodec ! waylandsink")
+    s.msg("B", "C", "以读方式打开 FIFO")
+    s.self_note("C", "还没有写的一方：读端在 open 里等")
+    s.msg("A", "E", "后台起程序（参数 m4）")
+    s.self_note("E", "openAllChannels、composeStage.open（同 M3）")
+    s.msg("E", "D", "encodeStage.open → writer.open(kM4FifoPath)")
+    s.msg("D", "C", "fopen(\"wb\")")
+    s.self_note("C", "两头都打开了，双方的 open 才返回")
+    s.msg("D", "C", "writeBytes(码流头)")
+    s.msg("C", "B", "读到 VPS / SPS / PPS", ret=True)
+
+    s.section("② 运行：程序写、gst 读，两个进程同时跑")
+    s.loop_start("loop：每张大图")
+    s.self_note("E", "拼一张、编一张 —— 同 M3 时序图 ②③")
+    s.msg("E", "D", "encodePicture 里的 writeBytes")
+    s.msg("D", "C", "write encodedPacket 的字节（H.265 码流）")
+    s.msg("C", "B", "filesrc 读出字节（不管帧边界）", ret=True)
+    s.self_note("B", "h265parse 按帧边界切成 Packet → mppvideodec 硬解成 Frame")
+    s.msg("B", "F", "waylandsink 把 Frame 交给 weston 显示")
+    s.self_note("C", "gst 按正常速度播，读得慢；FIFO 写满后 write 阻塞（背压）")
+    s.self_note("E", "实测（2026-12-09）：1803 帧用时 60048 ms，程序被拖成实时速度")
+    s.loop_end()
+
+    s.section("③ 结束")
+    s.self_note("E", "drainEncoder，写完最后的码流（同 M3 ④）")
+    s.msg("D", "C", "fclose（EncodeStage 析构时）")
+    s.msg("C", "B", "读到 EOF → 发 EOS，播放结束、gst 退出", ret=True)
+    s.msg("E", "A", "程序退出", ret=True)
+    s.msg("B", "A", "gst 退出", ret=True)
+    s.self_note("A", "脚本一直盯着两个进程：gst 起不来时会停掉程序（否则程序永远卡在 fopen）")
+    s.render(path)
+
+
+def build_m5(path):
+    s = Seq("M5 时序图：4 路不同帧率，按主时钟拼图（早了等、晚了丢）",
+            "新出场：MasterClock、pts（DecodeStage 打）、FrameQueue::tryPopIfDue、composeMosaicByClock；源码 app/m5_mosaic_by_clock.cpp",
+            "数据：每个 Frame 带 pts（微秒）→ 排进 FrameQueue → 到点（pts ≤ 主时钟位置）才取出 → 每拍贴成一张 Mosaic → 编码成 Packet",
+            [("A", "chN 解码线程", "DecodeChannel::runDecodeLoop", "#eef6ee"),
+             ("B", "FrameQueue", "每路一个，最多排 4 帧", "#e3eefa"),
+             ("C", "主线程", "runMosaicByClockEncodePipeline", "#e8e8e8"),
+             ("D", "MasterClock", "start 那一刻 = 0，单位微秒", "#e0f4f4"),
+             ("E", "MosaicComposeStage", "按时钟挑 Frame 拼 Mosaic", "#f3ecf9"),
+             ("F", "EncodeStage", "编码 + 写文件（同 M3）", "#fdf0e0")],
+            width=1380, lane_gap=200)
+    s.section("① 打开（主线程）")
+    s.msg("C", "A", "openChannelsWithTimestamps：按 kM5ChannelInputs 建 4 路")
+    s.self_note("A", "ch0 30 fps、ch1 15 fps、ch2 60 fps、ch3 30 fps（第 300 帧前停 2 秒）")
+    s.self_note("A", "setPtsFrameRate(fps)：DecodeStage 给每帧打 pts = 序号 × 1000000 / fps")
+    s.self_note("A", "setDecodeStall(帧序号, 毫秒)：只有 ch3 设了")
+    s.msg("C", "E", "composeStage.open（同 M2）")
+    s.msg("C", "F", "encodeStage.open（同 M3，fps 用拼图节拍 30）")
+    s.msg("C", "A", "std::thread × 4：runDecodeLoop")
+
+    s.section("② 解码线程：生产者（同 M2，多了打 pts 和人为停顿）")
+    decode_thread_part(s, extra_notes=("ch3：第 300 帧放进队列之前 usleep 2 秒",))
+
+    s.section("③ 主线程第一张：照旧阻塞拼，然后主时钟开始走")
+    s.msg("C", "E", "composeNextMosaic（等 4 路都有第 0 帧，pts 都是 0）")
+    s.msg("E", "C", "Mosaic", ret=True)
+    s.msg("C", "F", "encodePicture")
+    s.msg("C", "D", "masterClock.start()")
+    s.self_note("D", "记下 CLOCK_MONOTONIC 读数，这一刻位置 = 0")
+
+    s.section("④ 主线程第 k 拍（k = 1, 2, 3 …）：每 1/30 秒拼一张")
+    s.loop_start("loop：直到 AllChannelsEnded")
+    s.msg("C", "D", "sleepUntilPositionUs(k × 1000000 / 30)")
+    s.self_note("D", "早了就睡（每拍 33333 微秒），从 0 算，不累加误差")
+    s.msg("C", "D", "getPositionUs()")
+    s.msg("D", "C", "clockPositionUs（醒来后的实际位置）", ret=True)
+    s.msg("C", "E", "composeMosaicByClock(channelPtrs, clockPositionUs)")
+    s.loop_start("loop：ch0～ch3 依次", color="#b0662c")
+    s.loop_start("loop：把到点的帧都取出来", color="#4e9a3a")
+    s.msg("E", "B", "tryPopIfDue(clockPositionUs)（不等）")
+    s.self_note("B", "只看队首：pts ≤ clockPositionUs 才取", side="left")
+    s.msg("B", "E", "Frame / NotDue / Empty / EndOfStream", ret=True)
+    s.self_note("E", "又取到一帧：手里那帧作废，droppedFrameCount++（晚了就丢）", side="left")
+    s.loop_end()
+    s.self_note("E", "有到点的帧：RGA 贴进格子，drawnFrameCount++", side="left")
+    s.self_note("E", "一帧都没到点（NotDue / Empty）：格子不动，repeatedFrameCount++", side="left")
+    s.loop_end()
+    s.msg("E", "C", "Mosaic", ret=True)
+    s.msg("C", "F", "encodePicture（同 M3）")
+    s.loop_end()
+    s.gap("每路的效果：ch0 每拍换新帧；ch1 每帧显示两拍；ch2 每拍到点两帧，丢旧的；ch3 停的 2 秒里格子重复，恢复后积压的帧丢掉追上时钟")
+
+    s.section("⑤ 结束（同 M3 ④）")
+    s.msg("E", "C", "AllChannelsEnded", ret=True)
+    s.msg("C", "F", "drainEncoder")
+    s.msg("C", "A", "join 4 个线程")
+    s.self_note("C", "每路打印：解出 / 显示 / 重复 / 丢弃；不再要求“贴进的帧数 = 解出的帧数”", side="left")
+    s.render(path)
+
+
+if __name__ == "__main__":
+    out_dir = sys.argv[1]
+    build_m1(f"{out_dir}/n0_m1_sequence.svg")
+    build_m2(f"{out_dir}/n0_m2_sequence.svg")
+    build_m3(f"{out_dir}/n0_m3_sequence.svg")
+    build_m4(f"{out_dir}/n0_m4_sequence.svg")
+    build_m5(f"{out_dir}/n0_m5_sequence.svg")
