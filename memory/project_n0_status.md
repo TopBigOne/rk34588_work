@@ -19,6 +19,7 @@ metadata:
 - M5 输入已生成在 `/Users/dev/Documents/AV/rk_test_data/`：n0_ch1_15fps.h264 902 帧、n0_ch2_60fps.h264 3606 帧（`-vf fps` 会因裸码流时间戳乱生成几百 MB，改用 setpts 按帧号）；还没 adb push。
 - 文档：`doc/m1流程.md`、`m2流程.md`（Day 6 底稿迁移，实测数字是 Day 6 的）、`m3流程.md`（247 行，未上板）、`m4流程.md`、`m5流程.md`（2026-11-20 写完，未上板，数字都标“推断”，第 6 节留了实测记录模板；m5 配图 `doc/img/m5/m5_clock_timeline.svg`，Chrome 渲染检查过）。用户还没看过 m4、m5 文档，也没提交。
 - 第 01、02 周计划已改成 n0 路径；第 02 周加了 M5，删了 Day 8 上板（11-19 已通过）。
+- 2026-12-09 加 M1～M5 时序图（`doc/img/arch/n0_m1～m5_sequence.svg`，按 src 画；生成脚本 `doc/img/arch/generate_n0_sequence_svgs.py`），m1流程.md 新增 2.8 节（类分工、里程碑用到谁、快照 / src 改名对照）。说明文字里的旧名字改成 src 的，完整代码一节仍是快照原文；其他没涉及改名的行号还是快照的，没统一核对。coding_style.md 加了 Chunk / Packet / Frame 命名规则。提交 338b397、23bfd30、aabe6fd，已 push 到 origin/master。
 
 ## 2026-11-26 上板实测（第 01 周参考代码，build 目录）
 - 从 day9_mpp_ffplayer 切回 n0_nvr_mosaic 分支开始 N0 学习。板子 adb 序列号 3a6aff9a20ba7de4（ATK-DLRK3588）。
