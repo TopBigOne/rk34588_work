@@ -339,10 +339,25 @@ Day 1、Day 2 的代码已经提交、验证过，**不回头改**。只在复�
 | `EncodeStage::drainEncoder` 的循环变量 `i`、`open` 的 `header` | `drainTryIndex`、`streamHeader` | 3.9 |
 | `MasterClock::getMonotonicNowUs` 的局部变量 `now` | `monotonicTime` | 3.10 |
 
-### 6.2 还没改（M5 正在写，用户写完再定）
+### 6.1.3 2026-12-09 补注释第 3 阶段（`app/`、`main.cpp`）已改
 
-| 位置 | 现在 | 建议 | 违反哪条 |
-|---|---|---|---|
+交叉编译 0 警告，没上板。原来 6.2 节"还没改"的两条在这里改完了。
+
+| 原来 | 改成 | 违反哪条 |
+|---|---|---|
+| `struct AlignedChannelInput`，字段 `framePerSecond` | `TimedChannelInput`（比 `ChannelInput` 多了帧率和人为停顿），字段 `fps` | 3.14、3.8 |
+| `runAlignedMosaicPipeline`、`runM5AlignedMosaic`、`runM5AlignedMosaicOnScreen` | `runMosaicByClockEncodePipeline`、`runM5MosaicByClock`、`runM5MosaicByClockToFifo` | 3.13（函数只写 FIFO，上屏是 gst 做的）、3.14 |
+| `openAllChannel`、`abortAllChannel` | `openAllChannels`、`abortAllChannels`（m2流程.md 本来就是复数） | 3.17（拼写） |
+| `printAllChannelResult`（打印并返回是否正常） | `checkAndPrintChannelResults` | 3.5（`print` 只打印、不返回信息） |
+| m1 的 `runDecodeThread`、`ChannelDecodeResult::isDecodeOk`、`results`、`decodeStage`（unique_ptr）、循环变量 `i` | `decodeChannelToEnd`、`isDecodeEndedOk`、`channelResults`、`decodeStagePtr`、`channelIndex` | 3.12（`run` 只用于里程碑入口）、3.11、3.9 |
+| m2 的 `runComposeLoop(…, writer)` | `runComposeSnapshotLoop(…, snapshotFileWriter)` | 3.5（还负责存图） |
+| m3 的 `decodeChannel`、`decodeChannelRef` | `channelPtr`、`channel`（和 m2、m5 统一） | 3.6、3.11 |
+| m5 的 `auto channelInput`（拷贝）、`auto mosaicPicture`（拷贝） | `const TimedChannelInput&`、`const Nv12Picture&` | — |
+| m5_self_test 的 `makeFrameWithPts`、`frame`、`clock`、`framePtr`，说明文字里的 `nowUs` | `allocFrameWithPts`（申请了 MppFrame，要释放）、`rawFrame`、`masterClock`、`poppedFramePtr`、`clockPositionUs` | 3.12、3.15 |
+
+注释改准的两处：`main.cpp` 写"不写时默认 m3"，代码默认是 m5；`m4_show_mosaic.cpp` 写"快放（推断，待上板）"，换成 2026-12-09 实测（60048 ms，按正常速度播）。
+
+---|---|---|---|
 | `app/app_config.h` | `struct AlignedChannelInput` | 说清它比 `ChannelInput` 多了什么，如 `TimedChannelInput`（多了帧率和人为停顿） | 3.14 |
 | `app/m5_mosaic_by_clock.h` | `runAlignedMosaicPipeline`、`runM5AlignedMosaic`、`runM5AlignedMosaicOnScreen` | 去掉 `Aligned`，和文件名一致用 `ByClock`；`OnScreen` 那个按 3.13 说它自己做的事（写进 FIFO） | 3.13、3.14 |
 
