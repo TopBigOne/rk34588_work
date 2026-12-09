@@ -20,12 +20,12 @@
 - [每个知识点划够用线](feedback_learning_depth_line.md) — 2026-11-13：标准是“不懂它能不能看懂眼前的 MPP 代码”；线外只给一句结论，记进“以后再挖”清单
 - [Day 7 Qt 开发环境](project_day7_qt_env.md) — 2026-11-17：用工具链里的 Qt 5.15.8 + CLion，moc 等转发到 rk-dev；上板窗口和按钮 OK，还没提交
 - [Qt 播放器计划](project_qt_player_plan.md) — 界面名 TOnePlayer，MPP 硬解 + AAC 软解走 ALSA，全部由 Claude 写；2026-11-19 上板全部通过并提交（含桌面图标、音量键、systemui 对接）；板子上的坑记在里面
-- [Day 6 进度断点](project_day6_status.md) — 2026-11-17：day6_nvr_mosaic 分支的进度（文件未跟踪，随工作区带过来）；Day 6 的 MEMORY.md 改动存在 stash "day6-memory-index-before-day8-switch-20261118"，切回 day6 时 apply
+- [Day 6 进度断点](project_day6_status.md) — 2026-12-09 已删除 1_base_work/day6_nvr_mosaic，并进 N0（代码看 n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/）；以下是 2026-11-17 的历史
 - [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.md + 2_nvr_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时
 - [每个能力多种技术实现](feedback_multi_tech_per_capability.md) — 2026-11-18：一深多浅，一种手写其他用库，实测对比；主干够用线提到"追问三层"
 - [板子出声前先问](feedback_ask_before_sound.md) — 2026-11-19：喇叭放任何声音（测试滴滴声、带声音播放、解除静音）前先问用户；默认保持静音，用 PCM 比对代替听；例外：2026-12-05、12-06 两天可以直接放，12-07 起恢复先问
 - [Day 9 进度断点](project_day9_status.md) — 2026-11-25：MppPlayer 上板通过并有控制栏；新增播放器队列文档 + 流水线 SVG、格式化提交；flv 还没上板实测
-- [N0 和一年计划进度断点](project_n0_status.md) — N0 M1～M3 已上板；N3、N10 参考代码写完未上板；N9 M1 平台 11-30 起好待接网线上板；N4 参考代码 2026-11-29 写完并上板通过（未提交）；N6 三周参考代码 2026-11-29 写完未上板；N12 三周 2026-11-29 写完，板上回环通过，等网线连 Chrome；N13 2026-11-29 写完并上板通过；N14 写完未上手机；N8 写完（假 IPC 验证）（都未提交）
+- [N0 和一年计划进度断点](project_n0_status.md) — N0 M1～M5 已上板并提交（2026-12-09），src 补注释 + 改名分 3 阶段（不上板）：3 个阶段都写完并提交（2026-12-09）；N3、N10 参考代码写完未上板；N9 M1 平台 11-30 起好待接网线上板；N4 参考代码 2026-11-29 写完并上板通过（未提交）；N6 三周参考代码 2026-11-29 写完未上板；N12 三周 2026-11-29 写完，板上回环通过，等网线连 Chrome；N13 2026-11-29 写完并上板通过；N14 写完未上手机；N8 写完（假 IPC 验证）（都未提交）
 - [token 预算](feedback_token_budget.md) — 2026-11-20：不并行开子助手，先估算再做，一次一个阶段，长会话换新会话
 - [RTSP 会用就行](feedback_rtsp_use_only.md) — 2026-11-20：跳过 N1、N2，从 N3 开始；RTSP 用 SRS 7 + libavformat 拉流，不研究协议
 - [默认测试片源](feedback_default_test_media.md) — 2026-11-23：上板测试默认播 /userdata/day8_media/yequ_640x480.mp4；测音画同步才用 sync_test_1080p
@@ -36,3 +36,4 @@
 - [NA 音频阶段](project_na_audio.md) — 2026-12-05 新增，第 3～5 周（原 N1 位置），计划已写未提交；ES8388 麦克风 hw:3,0 有信号；参考代码未写
 - [音频不能缺](feedback_audio_not_missing.md) — 2026-12-05：计划、阶段、面试题里音频技术点都要有；"不学"要指向 NA
 - [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-03：分支 day10_mpp_GStreamer，三步主线都完成并提交（4 个示例上板通过、读 mppvideodec 源码对过板上日志）；2026-12-07 已合并到 master；下一步从“以后再挖”挑
+- [板子屏幕截图](reference_board_screenshot.md) — 2026-12-09：kmsgrab --crtc 137 抓 BGRA → ffmpeg 转 PNG，上屏验收 Claude 自己看；weston-screenshooter 不能用

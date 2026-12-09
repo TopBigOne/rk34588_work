@@ -63,12 +63,12 @@ PopResult FrameQueue::pop(MppFramePtr &framePtr) {
 
 /**
  * @brief 不阻塞地取一帧，队首到点了才取
- * @param[in]  nowUs     主时钟现在的位置，单位微秒
+ * @param[in]  clockPositionUs  主时钟现在的位置，单位微秒
  * @param[out] framePtr  取到的帧
  * @return Frame / NotDue / Empty / EndOfStream / Aborted
  * @note 只“看”队首：帧是按时间戳从小到大排进来的，队首没到点，后面的更不会到点
  */
-TryPopResult FrameQueue::tryPopIfDue(int64_t nowUs, MppFramePtr &framePtr) {
+TryPopResult FrameQueue::tryPopIfDue(int64_t clockPositionUs, MppFramePtr &framePtr) {
     std::unique_lock<std::mutex> lock(mutex); // 不 wait，只是为了安全地读写 frames
     if (isAborted) {
         return TryPopResult::Aborted;
@@ -78,7 +78,7 @@ TryPopResult FrameQueue::tryPopIfDue(int64_t nowUs, MppFramePtr &framePtr) {
     }
     // mpp_frame_get_pts：读这一帧的时间戳（RK_S64），单位由打时间戳的人定，这里是微秒
     const int64_t frontPtsUs = mpp_frame_get_pts(frames.front().get());
-    if (frontPtsUs > nowUs) {
+    if (frontPtsUs > clockPositionUs) {
         return TryPopResult::NotDue;
     }
     framePtr = std::move(frames.front());

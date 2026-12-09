@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../common/mpp_utils.h" // FilePtr
+#include "common/mpp_utils.h" // FilePtr
 #include <cstddef> // size_t
 #include <cstdint> // uint8_t、int64_t
 #include <vector>
