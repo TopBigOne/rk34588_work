@@ -62,7 +62,7 @@ Day 6 M2 抓了第 30、300 张大图，转成 PNG 检查过：ch3 画面不斜�
 1. **CPU 逐行拷**：每行只拷前 `width` 个字节，跳过后面补的空位。Y 平面拷 `height` 行，UV 平面拷 `height / 2` 行。
 2. **让 RGA 拷**：源用带 stride 的描述，目标用紧凑的描述（stride = 宽度），RGA 一次就搬好。
 
-Day 6 写 NV12 文件用的是第 1 种（`day6_nvr_mosaic/claude_reference/src/sink/nv12_file_writer.cpp` 第 41～57 行：先 `mpp_buffer_sync_begin`，Y 平面逐行拷、UV 平面从 `horStride × verStride` 处开始逐行拷，最后 `sync_end`）。
+Day 6 写 NV12 文件用的是第 1 种（`n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/sink/nv12_file_writer.cpp` 第 41～57 行：先 `mpp_buffer_sync_begin`，Y 平面逐行拷、UV 平面从 `horStride × verStride` 处开始逐行拷，最后 `sync_end`）。
 
 </details>
 
@@ -76,8 +76,8 @@ Day 6 写 NV12 文件用的是第 1 种（`day6_nvr_mosaic/claude_reference/src/
 
 ## 依据
 
-- [Day 6 m1流程.md](../../../../../1_base_work/day6_nvr_mosaic/day6编码流程/m1流程.md) 第 209～214 行
-- [Day 6 m2流程.md](../../../../../1_base_work/day6_nvr_mosaic/day6编码流程/m2流程.md) 第 85、100 行
+- [Day 6 m1流程.md](../../../../../3_one_year_work/N0_work/n0_nvr_mosaic/doc/m1流程.md) 第 212～217 行
+- [Day 6 m2流程.md](../../../../../3_one_year_work/N0_work/n0_nvr_mosaic/doc/m2流程.md) 第 89、104 行
 - [Day 4 NV12 内存排布](../../../../../1_base_work/day4_rga/doc/0_base_NV12内存排布.md)
 - [N5 rga_compositor.cpp](../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/rga/rga_compositor.cpp) 第 29～33 行：`wrapbuffer_handle` 最后两个参数就是 horStride、verStride
 

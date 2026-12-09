@@ -62,7 +62,7 @@
 
 ## 依据
 
-- [Day 6 m2流程.md](../../../../../1_base_work/day6_nvr_mosaic/day6编码流程/m2流程.md) 第 109 行、第 313～314 行
+- [Day 6 m2流程.md](../../../../../3_one_year_work/N0_work/n0_nvr_mosaic/doc/m2流程.md) 第 118～122 行、第 326～327 行
 - RGA FAQ：`rk_code/external/linux-rga/docs/Rockchip_FAQ_RGA_CN.md`（Day 6 记录的是第 1442 行，Q4.5）；第 897～899 行（Q1.9，大内存时 swiotlb 变慢）；第 926 行附近有日志 `RGA2 only support under 4G memory!`
 
 ## 容易答错的地方

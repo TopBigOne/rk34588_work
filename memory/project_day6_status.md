@@ -1,9 +1,15 @@
 ---
 name: project-day6-status
-description: 2026-11-17：Day 6 day6_nvr_mosaic 设计已定（4 路解码 → RGA 拼 2×2 → H.265），参考代码 M1、M2 上板通过，M3 代码写完未编译，M4 未写，m1～m4 文档还没开始写
+description: 2026-12-09 已删除 1_base_work/day6_nvr_mosaic，内容全部并进 N0（代码 = n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/，文档 = n0_nvr_mosaic/doc/）；下面是 2026-11-17 的历史记录
 metadata:
   type: project
 ---
+
+## 2026-12-09：目录已删除，并进 N0
+- 用户同意删掉 `1_base_work/day6_nvr_mosaic/`（git rm）。逐个比对过：Day 6 的 claude_reference 和 `3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/` 只差工程名和注释，行号一致；m1/m2流程.md 在 N0 的 `doc/` 里有改进版；图片一样；根目录的 main.cpp 只是 Hello World。
+- 唯一只有 Day 6 有的 snap_1.png、snap_2.png 挪到了 `n0_nvr_mosaic/doc/img/m2/`。
+- 其他文档里引用 Day 6 的路径（N1/N2/N5/N6/N8～N11/N13 的 0_计划.md、one_year_plan 第 08/09/16/17/19/20 周、第 49 周面试题 3 篇）都改成了指向 N0 第01周快照和 N0 的 doc/，文档行号也重新核对过。
+- 以后说"Day 6 的代码"，就到 N0 第01周快照里找。下面的路径都是历史路径。
 
 ## 用户定的事（2026-11-17）
 - 名字 `day6_nvr_mosaic`（目录、分支都用它，提交前缀 `[day6_nvr_mosaic]`）。2026-11-18 用户建好分支，从 day5_transcoder 的 3be7d7b 分出。
