@@ -446,62 +446,86 @@ def build_m4(path):
 
 
 def build_m5(path):
-    s = Seq("M5 时序图：4 路不同帧率，按主时钟拼图（早了等、晚了丢）",
-            "新出场：MasterClock、pts（DecodeStage 打）、FrameQueue::tryPopIfDue、composeMosaicByClock；源码 app/m5_mosaic_by_clock.cpp",
-            "数据：每个 Frame 带 pts（微秒）→ 排进 FrameQueue → 到点（pts ≤ 主时钟位置）才取出 → 每拍贴成一张 Mosaic → 编码成 Packet",
+    """M5 自己画全：不引用别的里程碑的图（2026-12-10 用户定，见 memory/feedback_svg_single_milestone.md）"""
+    s = Seq("M5 时序图：4 路不同帧率，按主时钟每 1/30 秒拼一张（早了等、晚了丢）",
+            "源码 app/m5_mosaic_by_clock.cpp、sync/master_clock.cpp、pipeline/frame_queue.cpp（tryPopIfDue）、pipeline/mosaic_compose_stage.cpp（composeMosaicByClock）",
+            "数据：文件 → 解码成 Frame，打上 pts（微秒）→ 排进 FrameQueue → 到点（pts ≤ 主时钟位置）才取出 → RGA 贴成 Mosaic → 编码成 Packet（H.265）→ mosaic_m5.h265",
             [("A", "chN 解码线程", "DecodeChannel::runDecodeLoop", "#eef6ee"),
-             ("B", "FrameQueue", "每路一个，最多排 4 帧", "#e3eefa"),
-             ("C", "主线程", "runMosaicByClockEncodePipeline", "#e8e8e8"),
-             ("D", "MasterClock", "start 那一刻 = 0，单位微秒", "#e0f4f4"),
-             ("E", "MosaicComposeStage", "按时钟挑 Frame 拼 Mosaic", "#f3ecf9"),
-             ("F", "EncodeStage", "编码 + 写文件（同 M3）", "#fdf0e0")],
-            width=1380, lane_gap=200)
-    s.section("① 打开（主线程）")
-    s.msg("C", "A", "openChannelsWithTimestamps：按 kM5ChannelInputs 建 4 路")
-    s.self_note("A", "ch0 30 fps、ch1 15 fps、ch2 60 fps、ch3 30 fps（第 300 帧前停 2 秒）")
-    s.self_note("A", "setPtsFrameRate(fps)：DecodeStage 给每帧打 pts = 序号 × 1000000 / fps")
-    s.self_note("A", "setDecodeStall(帧序号, 毫秒)：只有 ch3 设了")
-    s.msg("C", "E", "composeStage.open（同 M2）")
-    s.msg("C", "F", "encodeStage.open（同 M3，fps 用拼图节拍 30）")
-    s.msg("C", "A", "std::thread × 4：runDecodeLoop")
+             ("B", "FrameQueue", "排的是带 pts 的 Frame，最多 4 个", "#e3eefa"),
+             ("C", "MosaicComposeStage", "按时钟挑 Frame 拼 Mosaic", "#f3ecf9"),
+             ("D", "RGA", "resizeNv12IntoRectByRga", "#fdf0e0"),
+             ("E", "主线程", "runMosaicByClockEncodePipeline", "#e8e8e8"),
+             ("F", "MasterClock", "start 那一刻 = 0，单位微秒", "#e0f4f4"),
+             ("G", "EncodeStage", "MppEncoder + StreamFileWriter", "#fde8d8")],
+            width=1420, lane_gap=195)
 
-    s.section("② 解码线程：生产者（同 M2，多了打 pts 和人为停顿）")
-    decode_thread_part(s, extra_notes=("ch3：第 300 帧放进队列之前 usleep 2 秒",))
+    s.section("① 打开（主线程，按代码顺序）")
+    s.msg("E", "A", "openChannelsWithTimestamps：按 kM5ChannelInputs 建 4 路，new DecodeChannel(i, 4) 再 open")
+    s.self_note("A", "fopen(\"rb\")，每次读 64 KB；mpp_create、mpp_init(DEC)、split_parse = 1")
+    s.self_note("A", "ch0 aaa.264 30 fps；ch1 15 fps（902 帧）；ch2 60 fps（3606 帧）；ch3 aaa.264 30 fps")
+    s.msg("E", "A", "setPtsFrameRate(fps)：以后每解出一帧都打 pts")
+    s.msg("E", "A", "setDecodeStall(帧序号, 毫秒)：只有 ch3 是 (300, 2000)，其他路 -1 = 不停")
+    s.msg("E", "C", "composeStage.open(1920, 1080, 2 列, 2 行, 4 路)")
+    s.self_note("C", "从 DRM 组申请一块大图 buffer（stride 1920×1088），整张涂黑")
+    s.msg("E", "G", "encodeStage.open(encoderConfig, \"/userdata/av/mosaic_m5.h265\")")
+    s.self_note("G", "宽高、stride 取大图的；H.265，CBR 4 Mbps，fps = 拼图节拍 30，GOP 60；先写码流头", side="left")
+    s.msg("E", "A", "std::thread × 4：channel.runDecodeLoop()")
 
-    s.section("③ 主线程第一张：照旧阻塞拼，然后主时钟开始走")
-    s.msg("C", "E", "composeNextMosaic（等 4 路都有第 0 帧，pts 都是 0）")
-    s.msg("E", "C", "Mosaic", ret=True)
-    s.msg("C", "F", "encodePicture")
-    s.msg("C", "D", "masterClock.start()")
-    s.self_note("D", "记下 CLOCK_MONOTONIC 读数，这一刻位置 = 0")
+    s.section("② 解码线程：生产者（4 个线程同时跑，和主线程也同时跑）")
+    s.loop_start("loop：runDecodeLoop，直到 EndOfStream 或出错")
+    s.self_note("A", "decodeNextFrame：先取帧（不阻塞）→ 没有就读 64 KB → 送包；第一次 info change 时建 24 块 buffer 组")
+    s.self_note("A", "取到一帧：mpp_frame_set_pts(ptsUs)，ptsUs = 帧序号 × 1000000 / fps（ch1 每帧约 66.7 ms，ch2 约 16.7 ms）")
+    s.self_note("A", "ch3：第 300 帧（从 0 数）放进队列之前 usleep 2 秒，模拟这一路卡住")
+    s.msg("A", "B", "push(decodedFramePtr)")
+    s.self_note("B", "已经排了 4 帧就睡着等（notFull），主线程取走一帧才放得进")
+    s.loop_end()
 
-    s.section("④ 主线程第 k 拍（k = 1, 2, 3 …）：每 1/30 秒拼一张")
+    s.section("③ 第一张：阻塞着拼（等 4 路的第一帧都到），拼完主时钟才开始走")
+    s.msg("E", "C", "composeNextMosaic(channelPtrs)")
+    s.self_note("C", "4 路各 pop 一帧（队列空就睡着等，等到 4 路都有 pts = 0 的第一帧）")
+    s.msg("C", "D", "resize × 4：每路贴进自己的格子")
+    s.msg("C", "E", "Mosaic", ret=True)
+    s.msg("E", "G", "encodePicture(composeStage.getMosaicPicture())")
+    s.msg("E", "F", "masterClock.start()")
+    s.self_note("F", "记下 CLOCK_MONOTONIC 的读数，这一刻位置 = 0", side="left")
+    s.self_note("E", "为什么第一张单独拼：解码线程刚起，几路的第一帧还没出来；等齐了再开始计时，开头几拍才不会取到 Empty", side="left")
+
+    s.section("④ 第 k 拍（k = 1, 2, 3 …）：每 1/30 秒拼一张、编一张")
     s.loop_start("loop：直到 AllChannelsEnded")
-    s.msg("C", "D", "sleepUntilPositionUs(k × 1000000 / 30)")
-    s.self_note("D", "早了就睡（每拍 33333 微秒），从 0 算，不累加误差")
-    s.msg("C", "D", "getPositionUs()")
-    s.msg("D", "C", "clockPositionUs（醒来后的实际位置）", ret=True)
-    s.msg("C", "E", "composeMosaicByClock(channelPtrs, clockPositionUs)")
-    s.loop_start("loop：ch0～ch3 依次", color="#b0662c")
-    s.loop_start("loop：把到点的帧都取出来", color="#4e9a3a")
-    s.msg("E", "B", "tryPopIfDue(clockPositionUs)（不等）")
-    s.self_note("B", "只看队首：pts ≤ clockPositionUs 才取", side="left")
-    s.msg("B", "E", "Frame / NotDue / Empty / EndOfStream", ret=True)
-    s.self_note("E", "又取到一帧：手里那帧作废，droppedFrameCount++（晚了就丢）", side="left")
+    s.msg("E", "F", "sleepUntilPositionUs(k × 1000000 / 30)")
+    s.self_note("F", "还没到就 usleep 剩下的微秒数；目标每次从 0 算，不累加误差", side="left")
+    s.msg("E", "F", "getPositionUs()")
+    s.msg("F", "E", "clockPositionUs（醒来后的实际位置）", ret=True)
+    s.msg("E", "C", "composeMosaicByClock(channelPtrs, clockPositionUs)")
+    s.loop_start("loop：ch0～ch3 依次，已经结束的路跳过（格子停在最后一帧）", color="#b0662c")
+    s.loop_start("loop：把到点的帧都取出来，只留最新的", color="#4e9a3a")
+    s.msg("C", "B", "tryPopIfDue(clockPositionUs)（不等）")
+    s.self_note("B", "队列空 → Empty（已 closeInput 就是 EndOfStream）；队首 pts > clockPositionUs → NotDue；否则取出")
+    s.msg("B", "C", "Frame / NotDue / Empty / EndOfStream", ret=True)
+    s.self_note("C", "又取到一帧：手里那帧作废析构，droppedFrameCount++（晚了就丢）")
     s.loop_end()
-    s.self_note("E", "有到点的帧：RGA 贴进格子，drawnFrameCount++", side="left")
-    s.self_note("E", "一帧都没到点（NotDue / Empty）：格子不动，repeatedFrameCount++", side="left")
+    s.msg("C", "D", "有到点的帧：贴进这一路的格子")
+    s.self_note("D", "improcess(IM_SYNC)：缩成 960×540 写进大图 buffer，返回时已写完")
+    s.self_note("C", "贴了：drawnFrameCount++；一帧都没到点：格子不动（buffer 里还是上一拍），repeatedFrameCount++")
     s.loop_end()
-    s.msg("E", "C", "Mosaic", ret=True)
-    s.msg("C", "F", "encodePicture（同 M3）")
+    s.msg("C", "E", "Mosaic", ret=True)
+    s.msg("E", "G", "encodePicture(composeStage.getMosaicPicture())")
+    s.self_note("G", "encode_put_frame、encode_get_packet 都阻塞；码流写进 mosaic_m5.h265", side="left")
     s.loop_end()
-    s.gap("每路的效果：ch0 每拍换新帧；ch1 每帧显示两拍；ch2 每拍到点两帧，丢旧的；ch3 停的 2 秒里格子重复，恢复后积压的帧丢掉追上时钟")
+    s.gap("实测 2026-12-09：ch0 显示 1803；ch1 显示 902、重复 901；ch2 显示 1804、丢弃 1802；ch3 重复 55、丢弃 55；拼 1804 张，60185 ms")
 
-    s.section("⑤ 结束（同 M3 ④）")
-    s.msg("E", "C", "AllChannelsEnded", ret=True)
-    s.msg("C", "F", "drainEncoder")
-    s.msg("C", "A", "join 4 个线程")
-    s.self_note("C", "每路打印：解出 / 显示 / 重复 / 丢弃；不再要求“贴进的帧数 = 解出的帧数”", side="left")
+    s.section("⑤ 结束")
+    s.msg("A", "B", "EndOfStream → closeInput()")
+    s.msg("C", "B", "tryPopIfDue")
+    s.msg("B", "C", "EndOfStream（队列也空了）", ret=True)
+    s.self_note("C", "这一路标记结束；这一拍没有一路还活着时返回 AllChannelsEnded")
+    s.msg("C", "E", "AllChannelsEnded", ret=True)
+    s.msg("E", "G", "drainEncoder：送 EOS，最多 30 次，写完剩下的码流")
+    s.msg("E", "A", "join 4 个线程")
+    s.self_note("E", "每路打印：解出 / 显示 / 重复 / 丢弃；解码出错或有错误帧才算失败", side="left")
+    s.gap("出错时：拼图或编码出错 → abortAllChannels 叫醒卡在 push / pop 里的解码线程，join 才不会卡死")
+    s.gap("m5test：不用码流文件，单独测 MasterClock 和 tryPopIfDue（12 条，2026-12-09 上板全过），先跑它再跑 m5")
+    s.gap("m5screen：同一条流水线，输出写进 FIFO /tmp/n0_mosaic.fifo，运行脚本先起 gst 从另一头读出来上屏")
     s.render(path)
 
 
