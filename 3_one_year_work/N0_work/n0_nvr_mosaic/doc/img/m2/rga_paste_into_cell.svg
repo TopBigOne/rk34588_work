@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="990" viewBox="0 0 1300 990" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 z" fill="#333"/>
+  </marker>
+  <marker id="arrowRed" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 z" fill="#d35400"/>
+  </marker>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="#f2f2f2"/>
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#aaa" stroke-width="2"/>
+  </pattern>
+</defs>
+<rect x="0" y="0" width="1300" height="990" fill="#ffffff"/>
+
+<!-- 标题 -->
+<text x="650" y="34" font-size="21" font-weight="bold" text-anchor="middle" fill="#222">resizeNv12IntoRectByRga：把一路解码帧缩小，写进大图 buffer 里的一个格子</text>
+<text x="650" y="60" font-size="14" text-anchor="middle" fill="#555">以 composeMosaicByClock 里 ch3 这一路为例（mosaic_compose_stage.cpp:159；M2 的 composeNextMosaic 第 97 行是同一个调用）</text>
+
+<!-- 第 1 行左：decodedPicture 结构体 -->
+<rect x="20" y="80" width="400" height="172" rx="6" fill="#eef5ff" stroke="#3b73c4" stroke-width="1.5"/>
+<text x="36" y="104" font-size="15" font-weight="bold" fill="#1d4f91">decodedPicture（Nv12Picture 结构体）</text>
+<text x="36" y="126" font-size="13" fill="#333">只是"描述"，不含像素。fillNv12Picture 从 MppFrame</text>
+<text x="36" y="144" font-size="13" fill="#333">里读出这 5 个字段（第 155 行），不拷贝像素</text>
+<text x="36" y="170" font-size="13" fill="#222">mppBuf  → 解码器内存池里这一帧的 buffer</text>
+<text x="36" y="190" font-size="13" fill="#222">width × height  = 1920 × 1080</text>
+<text x="36" y="210" font-size="13" fill="#222">horStride × verStride = <tspan font-weight="bold">2304</tspan> × 1080</text>
+<text x="36" y="234" font-size="12" fill="#666">（ch3 是 H.265，解码器把宽对齐成 256 的奇数倍 → 2304）</text>
+
+<!-- 第 1 行中：两个容易说错的地方 -->
+<rect x="450" y="80" width="400" height="172" rx="6" fill="#fff6e5" stroke="#d08a00" stroke-width="1.5"/>
+<text x="466" y="104" font-size="15" font-weight="bold" fill="#8a5a00">两个容易说错的地方</text>
+<text x="466" y="128" font-size="13" fill="#c0392b">✗ "把缩放后的值赋给 mosaicPicture"</text>
+<text x="466" y="148" font-size="13" fill="#1e7d32">✓ mosaicPicture 这个结构体不变（参数是 const&amp;），</text>
+<text x="486" y="166" font-size="13" fill="#1e7d32">变的是它的 mppBuf 指向的内存里格子 3 的像素</text>
+<text x="466" y="194" font-size="13" fill="#c0392b">✗ "被缩放的是 mosaicPicture"</text>
+<text x="466" y="214" font-size="13" fill="#1e7d32">✓ 被缩放的是 decodedPicture：1920×1080 → 960×540；</text>
+<text x="486" y="232" font-size="13" fill="#1e7d32">大图不缩放，只有一个格子的像素被覆盖</text>
+
+<!-- 第 1 行右：mosaicPicture 结构体 -->
+<rect x="880" y="80" width="400" height="172" rx="6" fill="#eef5ff" stroke="#3b73c4" stroke-width="1.5"/>
+<text x="896" y="104" font-size="15" font-weight="bold" fill="#1d4f91">mosaicPicture（成员变量，大图的描述）</text>
+<text x="896" y="126" font-size="13" fill="#333">构造时 allocNv12Buffer 申请一次 buffer，</text>
+<text x="896" y="144" font-size="13" fill="#333">之后每一拍都往同一块 buffer 里贴</text>
+<text x="896" y="170" font-size="13" fill="#222">mppBuf  → mosaicBufferPtr 那块（借用，不负责释放）</text>
+<text x="896" y="190" font-size="13" fill="#222">width × height  = 1920 × 1080</text>
+<text x="896" y="210" font-size="13" fill="#222">horStride × verStride = 1920 × <tspan font-weight="bold">1088</tspan></text>
+<text x="896" y="234" font-size="13" font-weight="bold" fill="#c0392b">这 5 个字段在调用前后一个都不变</text>
+
+<!-- 结构体 → buffer 的指向 -->
+<line x1="320" y1="252" x2="320" y2="316" stroke="#3b73c4" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="330" y="286" font-size="12" fill="#3b73c4">mppBuf 指向</text>
+<line x1="1060" y1="252" x2="1060" y2="316" stroke="#3b73c4" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="1070" y="286" font-size="12" fill="#3b73c4">mppBuf 指向</text>
+
+<!-- 第 2 行左：解码帧 buffer -->
+<text x="40" y="306" font-size="14" font-weight="bold" fill="#222">解码帧 buffer（源，RGA 只读）</text>
+<!-- Y 平面：2304×1080，按 0.15 缩小画 -->
+<rect x="40" y="320" width="288" height="162" fill="#cfe3ff" stroke="#3b73c4"/>
+<rect x="328" y="320" width="57.6" height="162" fill="url(#hatch)" stroke="#999"/>
+<text x="184" y="396" font-size="13" text-anchor="middle" fill="#1d4f91">Y 平面：画面 1920 × 1080</text>
+<text x="184" y="414" font-size="12" text-anchor="middle" fill="#1d4f91">（每像素 1 字节亮度）</text>
+<text x="356.8" y="396" font-size="11" text-anchor="middle" fill="#555">stride</text>
+<text x="356.8" y="410" font-size="11" text-anchor="middle" fill="#555">填充</text>
+<!-- UV 平面：540 行 -->
+<rect x="40" y="482" width="288" height="81" fill="#b9d6ff" stroke="#3b73c4"/>
+<rect x="328" y="482" width="57.6" height="81" fill="url(#hatch)" stroke="#999"/>
+<text x="184" y="520" font-size="13" text-anchor="middle" fill="#1d4f91">UV 平面：540 行（U、V 交错）</text>
+<text x="184" y="538" font-size="12" text-anchor="middle" fill="#1d4f91">从第 verStride = 1080 行开始</text>
+<!-- srect -->
+<rect x="37" y="317" width="294" height="249" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,4"/>
+<!-- 尺寸 -->
+<line x1="40" y1="582" x2="328" y2="582" stroke="#333" marker-end="url(#arrow)"/>
+<text x="40" y="598" font-size="12" fill="#333">width 1920（画面宽，RGA 只读这一段）</text>
+<line x1="40" y1="610" x2="385.6" y2="610" stroke="#333" marker-end="url(#arrow)"/>
+<text x="40" y="626" font-size="12" fill="#333">horStride 2304（一行在内存里占的字节数）</text>
+<text x="40" y="650" font-size="13" fill="#c0392b">红虚线 = srect = (0, 0, 1920, 1080)：整帧</text>
+
+<!-- 源 → RGA -->
+<line x1="388" y1="440" x2="447" y2="440" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="404" y="432" font-size="13" fill="#333">读</text>
+
+<!-- 第 2 行中：RGA -->
+<rect x="450" y="300" width="400" height="330" rx="6" fill="#f0f9f0" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="466" y="324" font-size="15" font-weight="bold" fill="#1e6b3e">resizeNv12IntoRectByRga（rga_compositor.cpp）</text>
+<text x="466" y="350" font-size="13" fill="#222">① importbuffer_fd：两块 buffer 的 dma-buf fd 导入 RGA 驱动</text>
+<text x="466" y="374" font-size="13" fill="#222">② wrapbuffer_handle：描述图像，带上各自的 stride</text>
+<text x="486" y="392" font-size="13" fill="#555">源 2304 × 1080，目标 1920 × 1088</text>
+<text x="466" y="416" font-size="13" fill="#222">③ imcheck：格式、对齐、缩放倍数 RGA 支不支持</text>
+<text x="466" y="440" font-size="13" fill="#222">④ improcess(src, dst, {}, srect, drect, {}, IM_SYNC)</text>
+<text x="486" y="458" font-size="13" fill="#555">RGA3 硬件读整帧 → 宽高各缩一半 → 写进 drect</text>
+<text x="486" y="476" font-size="13" fill="#555">Y、UV 两个平面都写；CPU 不碰像素，没有中间拷贝</text>
+<text x="486" y="494" font-size="13" font-weight="bold" fill="#c0392b">IM_SYNC：RGA 写完才返回</text>
+<text x="466" y="518" font-size="13" fill="#222">⑤ releasebuffer_handle：RGA 驱动忘掉这两块内存，</text>
+<text x="486" y="536" font-size="13" fill="#555">内存还归原主人（解码器内存池、拼图段），不释放</text>
+<line x1="466" y1="552" x2="834" y2="552" stroke="#a8d5b8"/>
+<text x="466" y="574" font-size="13" fill="#222">drect 来自 getCellRect(3)：</text>
+<text x="486" y="594" font-size="13" fill="#555">每格 = (1920 / 2) × (1080 / 2) = 960 × 540，&amp; ~1 保证偶数</text>
+<text x="486" y="614" font-size="13" fill="#555">格子 3 = 第 1 行第 1 列（从 0 数）→ 左上角 (960, 540)</text>
+
+<!-- 第 2 行右：大图 buffer，按 0.2 缩小画；Y、UV 在内存里紧挨着，图里分开画 -->
+<text x="860" y="306" font-size="14" font-weight="bold" fill="#222">大图 buffer（目标，RGA 写）</text>
+<!-- Y 平面格子 -->
+<rect x="860" y="320" width="192" height="108" fill="#e6e6e6" stroke="#888"/>
+<rect x="1052" y="320" width="192" height="108" fill="#e6e6e6" stroke="#888"/>
+<rect x="860" y="428" width="192" height="108" fill="#e6e6e6" stroke="#888"/>
+<rect x="1052" y="428" width="192" height="108" fill="#ffcf8f" stroke="#d35400" stroke-width="3"/>
+<text x="956" y="366" font-size="13" text-anchor="middle" fill="#444">格子 0（ch0）</text>
+<text x="956" y="386" font-size="12" text-anchor="middle" fill="#666">不动：保留上次贴的像素</text>
+<text x="1148" y="366" font-size="13" text-anchor="middle" fill="#444">格子 1（ch1）</text>
+<text x="1148" y="386" font-size="12" text-anchor="middle" fill="#666">不动：保留上次贴的像素</text>
+<text x="956" y="474" font-size="13" text-anchor="middle" fill="#444">格子 2（ch2）</text>
+<text x="956" y="494" font-size="12" text-anchor="middle" fill="#666">不动：保留上次贴的像素</text>
+<text x="1148" y="464" font-size="13" font-weight="bold" text-anchor="middle" fill="#a04000">格子 3（ch3）</text>
+<text x="1148" y="484" font-size="12" text-anchor="middle" fill="#a04000">这次只写这里</text>
+<text x="1148" y="504" font-size="12" text-anchor="middle" fill="#a04000">drect = (960, 540, 960, 540)</text>
+<!-- Y 平面多出的 8 行（放大画） -->
+<rect x="860" y="536" width="384" height="6" fill="url(#hatch)" stroke="#999"/>
+<text x="1250" y="335" font-size="12" fill="#555">Y</text>
+<!-- 写入箭头：从 RGA 走 Y、UV 之间的空隙进格子 3 -->
+<polyline points="850,559 1148,559 1148,546" fill="none" stroke="#d35400" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+<text x="990" y="576" font-size="13" font-weight="bold" fill="#d35400">写（只写格子 3）</text>
+<!-- UV 平面格子：行数是 Y 的一半 -->
+<rect x="860" y="580" width="192" height="54" fill="#e6e6e6" stroke="#888"/>
+<rect x="1052" y="580" width="192" height="54" fill="#e6e6e6" stroke="#888"/>
+<rect x="860" y="634" width="192" height="54" fill="#e6e6e6" stroke="#888"/>
+<rect x="1052" y="634" width="192" height="54" fill="#ffcf8f" stroke="#d35400" stroke-width="3"/>
+<text x="1148" y="660" font-size="12" text-anchor="middle" fill="#a04000">格子 3 的 UV 也一起写</text>
+<text x="1148" y="676" font-size="11" text-anchor="middle" fill="#a04000">(960, 270) 起，960 × 270</text>
+<text x="956" y="612" font-size="11" text-anchor="middle" fill="#666">格子 0 的 UV</text>
+<text x="1148" y="612" font-size="11" text-anchor="middle" fill="#666">格子 1 的 UV</text>
+<text x="956" y="666" font-size="11" text-anchor="middle" fill="#666">格子 2 的 UV</text>
+<rect x="860" y="688" width="384" height="4" fill="url(#hatch)" stroke="#999"/>
+<text x="1250" y="595" font-size="12" fill="#555">UV</text>
+<!-- 大图的说明 -->
+<text x="860" y="712" font-size="12" fill="#333">Y 平面 1088 行 = 画面 1080 行 + 8 行填充（斜线，图里放大画）</text>
+<text x="860" y="730" font-size="12" fill="#333">UV 平面从第 verStride = 1088 行开始，共 544 行（内存里紧挨着 Y）</text>
+<text x="860" y="748" font-size="12" fill="#333">UV 行数是 Y 的一半，所以格子 3 在 UV 里从第 270 行起</text>
+<text x="860" y="766" font-size="12" fill="#333">整块 = 1920 × 1088 × 3 / 2 = 3,133,440 字节</text>
+
+<!-- 第 3 行：返回以后 -->
+<text x="20" y="802" font-size="15" font-weight="bold" fill="#222">函数返回以后（按时间顺序）</text>
+<rect x="20" y="816" width="390" height="112" rx="6" fill="#fafafa" stroke="#888"/>
+<text x="36" y="840" font-size="13" font-weight="bold" fill="#222">1. 返回 true</text>
+<text x="36" y="862" font-size="13" fill="#333">格子 3 的 Y、UV 像素已经写好</text>
+<text x="36" y="882" font-size="13" fill="#333">（IM_SYNC：RGA 做完才返回）</text>
+<line x1="410" y1="872" x2="447" y2="872" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="450" y="816" width="400" height="112" rx="6" fill="#fafafa" stroke="#888"/>
+<text x="466" y="840" font-size="13" font-weight="bold" fill="#222">2. 这一路处理完，latestDueFramePtr 析构</text>
+<text x="466" y="862" font-size="13" fill="#333">解码帧 buffer 还给解码器内存池，可以被下一帧复用</text>
+<text x="466" y="882" font-size="13" fill="#333">RGA 已经读完，所以这时还回去是安全的</text>
+<line x1="850" y1="872" x2="877" y2="872" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="880" y="816" width="400" height="112" rx="6" fill="#fafafa" stroke="#888"/>
+<text x="896" y="840" font-size="13" font-weight="bold" fill="#222">3. 4 路都轮完 → 返回 ComposeResult::Mosaic</text>
+<text x="896" y="862" font-size="13" fill="#333">m5_mosaic_by_clock.cpp:80：</text>
+<text x="896" y="880" font-size="13" fill="#333">encodePicture(composeStage.getMosaicPicture())</text>
+<text x="896" y="900" font-size="13" fill="#333">getMosaicPicture() 返回的是描述（const&amp;），编码器</text>
+<text x="896" y="918" font-size="13" fill="#333">按 mppBuf 读的就是这同一块大图 buffer，没有拷贝</text>
+<text x="20" y="956" font-size="13" fill="#555">这一拍没有到点帧的路不调用 RGA：它的格子保留上一拍的像素，只记一次 repeatedFrameCount++（第 164 行）。</text>
+<text x="20" y="976" font-size="13" fill="#555">图里各部分按比例缩小画（源 × 0.15，大图 × 0.2），只有大图 Y 平面多出的 8 行为了看得见放大了。</text>
+</svg>
