@@ -1,144 +1,187 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1734" viewBox="0 0 1380 1734" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
-<rect x="0" y="0" width="1380" height="1734" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="2242" viewBox="0 0 1420 2242" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+<rect x="0" y="0" width="1420" height="2242" fill="#ffffff"/>
 <defs>
 <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2c6fb0"/></marker>
 <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
 </defs>
-<text x="690.0" y="32" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">M5 时序图：4 路不同帧率，按主时钟拼图（早了等、晚了丢）</text>
-<text x="690.0" y="56" font-size="13" text-anchor="middle" fill="#555">新出场：MasterClock、pts（DecodeStage 打）、FrameQueue::tryPopIfDue、composeMosaicByClock；源码 app/m5_mosaic_by_clock.cpp</text>
-<text x="690.0" y="80" font-size="13" font-weight="bold" text-anchor="middle" fill="#a0522d">数据：每个 Frame 带 pts（微秒）→ 排进 FrameQueue → 到点（pts ≤ 主时钟位置）才取出 → 每拍贴成一张 Mosaic → 编码成 Packet</text>
-<rect x="10" y="198" width="1360" height="28" fill="#eef3f9"/>
-<rect x="10" y="468" width="1360" height="28" fill="#eef3f9"/>
-<rect x="24" y="506" width="1332" height="156" fill="none" stroke="#7a5ea8" stroke-width="1.4" rx="4"/>
-<path d="M24,506 h374 v16 l-8,8 h-366 z" fill="#7a5ea8"/>
-<text x="30" y="522" font-size="12" fill="#ffffff" font-weight="bold">loop：4 个解码线程各跑一份 runDecodeLoop，和主线程同时跑</text>
-<rect x="10" y="686" width="1360" height="28" fill="#eef3f9"/>
-<rect x="10" y="896" width="1360" height="28" fill="#eef3f9"/>
-<rect x="44" y="1172" width="1292" height="160" fill="none" stroke="#4e9a3a" stroke-width="1.4" rx="4"/>
-<path d="M44,1172 h163 v16 l-8,8 h-155 z" fill="#4e9a3a"/>
-<text x="50" y="1188" font-size="12" fill="#ffffff" font-weight="bold">loop：把到点的帧都取出来</text>
-<rect x="34" y="1136" width="1312" height="270" fill="none" stroke="#b0662c" stroke-width="1.4" rx="4"/>
-<path d="M34,1136 h141 v16 l-8,8 h-133 z" fill="#b0662c"/>
-<text x="40" y="1152" font-size="12" fill="#ffffff" font-weight="bold">loop：ch0～ch3 依次</text>
-<rect x="24" y="934" width="1332" height="554" fill="none" stroke="#7a5ea8" stroke-width="1.4" rx="4"/>
-<path d="M24,934 h201 v16 l-8,8 h-193 z" fill="#7a5ea8"/>
-<text x="30" y="950" font-size="12" fill="#ffffff" font-weight="bold">loop：直到 AllChannelsEnded</text>
-<rect x="10" y="1542" width="1360" height="28" fill="#eef3f9"/>
-<line x1="110" y1="148" x2="110" y2="1714" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
+<text x="710.0" y="32" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">M5 时序图：4 路不同帧率，按主时钟每 1/30 秒拼一张（早了等、晚了丢）</text>
+<text x="710.0" y="56" font-size="13" text-anchor="middle" fill="#555">源码 app/m5_mosaic_by_clock.cpp、sync/master_clock.cpp、pipeline/frame_queue.cpp（tryPopIfDue）、pipeline/mosaic_compose_stage.cpp（composeMosaicByClock）</text>
+<text x="710.0" y="80" font-size="13" font-weight="bold" text-anchor="middle" fill="#a0522d">数据：文件 → 解码成 Frame，打上 pts（微秒）→ 排进 FrameQueue → 到点（pts ≤ 主时钟位置）才取出 → RGA 贴成 Mosaic → 编码成 Packet（H.265）→ mosaic_m5.h265</text>
+<rect x="10" y="198" width="1400" height="28" fill="#eef3f9"/>
+<rect x="10" y="566" width="1400" height="28" fill="#eef3f9"/>
+<rect x="24" y="604" width="1372" height="186" fill="none" stroke="#7a5ea8" stroke-width="1.4" rx="4"/>
+<path d="M24,604 h314 v16 l-8,8 h-306 z" fill="#7a5ea8"/>
+<text x="30" y="620" font-size="12" fill="#ffffff" font-weight="bold">loop：runDecodeLoop，直到 EndOfStream 或出错</text>
+<rect x="10" y="814" width="1400" height="28" fill="#eef3f9"/>
+<rect x="10" y="1118" width="1400" height="28" fill="#eef3f9"/>
+<rect x="44" y="1394" width="1332" height="160" fill="none" stroke="#4e9a3a" stroke-width="1.4" rx="4"/>
+<path d="M44,1394 h235 v16 l-8,8 h-227 z" fill="#4e9a3a"/>
+<text x="50" y="1410" font-size="12" fill="#ffffff" font-weight="bold">loop：把到点的帧都取出来，只留最新的</text>
+<rect x="34" y="1358" width="1352" height="304" fill="none" stroke="#b0662c" stroke-width="1.4" rx="4"/>
+<path d="M34,1358 h369 v16 l-8,8 h-361 z" fill="#b0662c"/>
+<text x="40" y="1374" font-size="12" fill="#ffffff" font-weight="bold">loop：ch0～ch3 依次，已经结束的路跳过（格子停在最后一帧）</text>
+<rect x="24" y="1156" width="1372" height="618" fill="none" stroke="#7a5ea8" stroke-width="1.4" rx="4"/>
+<path d="M24,1156 h201 v16 l-8,8 h-193 z" fill="#7a5ea8"/>
+<text x="30" y="1172" font-size="12" fill="#ffffff" font-weight="bold">loop：直到 AllChannelsEnded</text>
+<rect x="10" y="1828" width="1400" height="28" fill="#eef3f9"/>
+<line x1="110" y1="148" x2="110" y2="2222" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
 <rect x="15" y="100" width="190" height="48" rx="6" fill="#eef6ee" stroke="#666"/>
 <text x="110" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">chN 解码线程</text>
 <text x="110" y="139" font-size="10.5" text-anchor="middle" fill="#444">DecodeChannel::runDecodeLoop</text>
-<line x1="310" y1="148" x2="310" y2="1714" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
-<rect x="215" y="100" width="190" height="48" rx="6" fill="#e3eefa" stroke="#666"/>
-<text x="310" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">FrameQueue</text>
-<text x="310" y="139" font-size="10.5" text-anchor="middle" fill="#444">每路一个，最多排 4 帧</text>
-<line x1="510" y1="148" x2="510" y2="1714" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
-<rect x="415" y="100" width="190" height="48" rx="6" fill="#e8e8e8" stroke="#666"/>
-<text x="510" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">主线程</text>
-<text x="510" y="139" font-size="10.5" text-anchor="middle" fill="#444">runMosaicByClockEncodePipeline</text>
-<line x1="710" y1="148" x2="710" y2="1714" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
-<rect x="615" y="100" width="190" height="48" rx="6" fill="#e0f4f4" stroke="#666"/>
-<text x="710" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">MasterClock</text>
-<text x="710" y="139" font-size="10.5" text-anchor="middle" fill="#444">start 那一刻 = 0，单位微秒</text>
-<line x1="910" y1="148" x2="910" y2="1714" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
-<rect x="815" y="100" width="190" height="48" rx="6" fill="#f3ecf9" stroke="#666"/>
-<text x="910" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">MosaicComposeStage</text>
-<text x="910" y="139" font-size="10.5" text-anchor="middle" fill="#444">按时钟挑 Frame 拼 Mosaic</text>
-<line x1="1110" y1="148" x2="1110" y2="1714" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
-<rect x="1015" y="100" width="190" height="48" rx="6" fill="#fdf0e0" stroke="#666"/>
-<text x="1110" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">EncodeStage</text>
-<text x="1110" y="139" font-size="10.5" text-anchor="middle" fill="#444">编码 + 写文件（同 M3）</text>
-<text x="22" y="218" font-size="14" font-weight="bold" fill="#1f4e79">① 打开（主线程）</text>
-<line x1="510" y1="252" x2="110" y2="252" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="115" y="233" width="425" height="18" fill="#ffffff"/>
-<text x="118" y="246" font-size="13" text-anchor="start" fill="#222">openChannelsWithTimestamps：按 kM5ChannelInputs 建 4 路</text>
-<rect x="120" y="267" width="478" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="126" y="283" font-size="12" fill="#5a4500">ch0 30 fps、ch1 15 fps、ch2 60 fps、ch3 30 fps（第 300 帧前停 2 秒）</text>
-<rect x="120" y="297" width="497" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="126" y="313" font-size="12" fill="#5a4500">setPtsFrameRate(fps)：DecodeStage 给每帧打 pts = 序号 × 1000000 / fps</text>
-<rect x="120" y="327" width="298" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="126" y="343" font-size="12" fill="#5a4500">setDecodeStall(帧序号, 毫秒)：只有 ch3 设了</text>
-<line x1="510" y1="376" x2="910" y2="376" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="357" width="201" height="18" fill="#ffffff"/>
-<text x="518" y="370" font-size="13" text-anchor="start" fill="#222">composeStage.open（同 M2）</text>
-<line x1="510" y1="410" x2="1110" y2="410" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="391" width="326" height="18" fill="#ffffff"/>
-<text x="518" y="404" font-size="13" text-anchor="start" fill="#222">encodeStage.open（同 M3，fps 用拼图节拍 30）</text>
-<line x1="510" y1="444" x2="110" y2="444" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="115" y="425" width="243" height="18" fill="#ffffff"/>
-<text x="118" y="438" font-size="13" text-anchor="start" fill="#222">std::thread × 4：runDecodeLoop</text>
-<text x="22" y="488" font-size="14" font-weight="bold" fill="#1f4e79">② 解码线程：生产者（同 M2，多了打 pts 和人为停顿）</text>
-<rect x="120" y="539" width="408" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="126" y="555" font-size="12" fill="#5a4500">decodeStage.decodeNextFrame —— 就是 M1 时序图 ③ 那一整段</text>
-<rect x="120" y="569" width="262" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="126" y="585" font-size="12" fill="#5a4500">ch3：第 300 帧放进队列之前 usleep 2 秒</text>
-<line x1="110" y1="618" x2="310" y2="618" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="115" y="599" width="256" height="18" fill="#ffffff"/>
-<text x="118" y="612" font-size="13" text-anchor="start" fill="#222">push(std::move(decodedFramePtr))</text>
-<rect x="320" y="633" width="336" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="326" y="649" font-size="12" fill="#5a4500">已经排了 4 帧就等（notFull），主线程取走一帧才放得进</text>
-<text x="22" y="706" font-size="14" font-weight="bold" fill="#1f4e79">③ 主线程第一张：照旧阻塞拼，然后主时钟开始走</text>
-<line x1="510" y1="740" x2="910" y2="740" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="721" width="375" height="18" fill="#ffffff"/>
-<text x="518" y="734" font-size="13" text-anchor="start" fill="#222">composeNextMosaic（等 4 路都有第 0 帧，pts 都是 0）</text>
-<line x1="910" y1="774" x2="510" y2="774" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
-<rect x="515" y="755" width="53" height="18" fill="#ffffff"/>
-<text x="518" y="768" font-size="13" text-anchor="start" fill="#555">Mosaic</text>
-<line x1="510" y1="808" x2="1110" y2="808" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="789" width="107" height="18" fill="#ffffff"/>
-<text x="518" y="802" font-size="13" text-anchor="start" fill="#222">encodePicture</text>
-<line x1="510" y1="842" x2="710" y2="842" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="823" width="154" height="18" fill="#ffffff"/>
-<text x="518" y="836" font-size="13" text-anchor="start" fill="#222">masterClock.start()</text>
-<rect x="720" y="857" width="283" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="726" y="873" font-size="12" fill="#5a4500">记下 CLOCK_MONOTONIC 读数，这一刻位置 = 0</text>
-<text x="22" y="916" font-size="14" font-weight="bold" fill="#1f4e79">④ 主线程第 k 拍（k = 1, 2, 3 …）：每 1/30 秒拼一张</text>
-<line x1="510" y1="986" x2="710" y2="986" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="967" width="308" height="18" fill="#ffffff"/>
-<text x="518" y="980" font-size="13" text-anchor="start" fill="#222">sleepUntilPositionUs(k × 1000000 / 30)</text>
-<rect x="720" y="1001" width="312" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="726" y="1017" font-size="12" fill="#5a4500">早了就睡（每拍 33333 微秒），从 0 算，不累加误差</text>
-<line x1="510" y1="1050" x2="710" y2="1050" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="1031" width="123" height="18" fill="#ffffff"/>
-<text x="518" y="1044" font-size="13" text-anchor="start" fill="#222">getPositionUs()</text>
-<line x1="710" y1="1084" x2="510" y2="1084" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
-<rect x="515" y="1065" width="253" height="18" fill="#ffffff"/>
-<text x="518" y="1078" font-size="13" text-anchor="start" fill="#555">clockPositionUs（醒来后的实际位置）</text>
-<line x1="510" y1="1118" x2="910" y2="1118" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="1099" width="396" height="18" fill="#ffffff"/>
-<text x="518" y="1112" font-size="13" text-anchor="start" fill="#222">composeMosaicByClock(channelPtrs, clockPositionUs)</text>
-<line x1="910" y1="1224" x2="310" y2="1224" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="315" y="1205" width="276" height="18" fill="#ffffff"/>
-<text x="318" y="1218" font-size="13" text-anchor="start" fill="#222">tryPopIfDue(clockPositionUs)（不等）</text>
-<rect x="41" y="1239" width="259" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="47" y="1255" font-size="12" fill="#5a4500">只看队首：pts ≤ clockPositionUs 才取</text>
-<line x1="310" y1="1288" x2="910" y2="1288" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
-<rect x="315" y="1269" width="287" height="18" fill="#ffffff"/>
-<text x="318" y="1282" font-size="13" text-anchor="start" fill="#555">Frame / NotDue / Empty / EndOfStream</text>
-<rect x="523" y="1303" width="377" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="529" y="1319" font-size="12" fill="#5a4500">又取到一帧：手里那帧作废，droppedFrameCount++（晚了就丢）</text>
-<rect x="605" y="1347" width="295" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="611" y="1363" font-size="12" fill="#5a4500">有到点的帧：RGA 贴进格子，drawnFrameCount++</text>
-<rect x="475" y="1377" width="425" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="481" y="1393" font-size="12" fill="#5a4500">一帧都没到点（NotDue / Empty）：格子不动，repeatedFrameCount++</text>
-<line x1="910" y1="1440" x2="510" y2="1440" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
-<rect x="515" y="1421" width="53" height="18" fill="#ffffff"/>
-<text x="518" y="1434" font-size="13" text-anchor="start" fill="#555">Mosaic</text>
-<line x1="510" y1="1474" x2="1110" y2="1474" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="1455" width="170" height="18" fill="#ffffff"/>
-<text x="518" y="1468" font-size="13" text-anchor="start" fill="#222">encodePicture（同 M3）</text>
-<rect x="307" y="1506" width="767" height="17" fill="#ffffff"/>
-<text x="690" y="1518" font-size="12" text-anchor="middle" fill="#888">每路的效果：ch0 每拍换新帧；ch1 每帧显示两拍；ch2 每拍到点两帧，丢旧的；ch3 停的 2 秒里格子重复，恢复后积压的帧丢掉追上时钟</text>
-<text x="22" y="1562" font-size="14" font-weight="bold" fill="#1f4e79">⑤ 结束（同 M3 ④）</text>
-<line x1="910" y1="1596" x2="510" y2="1596" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
-<rect x="515" y="1577" width="131" height="18" fill="#ffffff"/>
-<text x="518" y="1590" font-size="13" text-anchor="start" fill="#555">AllChannelsEnded</text>
-<line x1="510" y1="1630" x2="1110" y2="1630" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="515" y="1611" width="100" height="18" fill="#ffffff"/>
-<text x="518" y="1624" font-size="13" text-anchor="start" fill="#222">drainEncoder</text>
-<line x1="510" y1="1664" x2="110" y2="1664" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
-<rect x="115" y="1645" width="100" height="18" fill="#ffffff"/>
-<text x="118" y="1658" font-size="13" text-anchor="start" fill="#222">join 4 个线程</text>
-<rect x="42" y="1679" width="458" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
-<text x="48" y="1695" font-size="12" fill="#5a4500">每路打印：解出 / 显示 / 重复 / 丢弃；不再要求“贴进的帧数 = 解出的帧数”</text>
+<line x1="305" y1="148" x2="305" y2="2222" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="210" y="100" width="190" height="48" rx="6" fill="#e3eefa" stroke="#666"/>
+<text x="305" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">FrameQueue</text>
+<text x="305" y="139" font-size="10.5" text-anchor="middle" fill="#444">排的是带 pts 的 Frame，最多 4 个</text>
+<line x1="500" y1="148" x2="500" y2="2222" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="405" y="100" width="190" height="48" rx="6" fill="#f3ecf9" stroke="#666"/>
+<text x="500" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">MosaicComposeStage</text>
+<text x="500" y="139" font-size="10.5" text-anchor="middle" fill="#444">按时钟挑 Frame 拼 Mosaic</text>
+<line x1="695" y1="148" x2="695" y2="2222" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="600" y="100" width="190" height="48" rx="6" fill="#fdf0e0" stroke="#666"/>
+<text x="695" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">RGA</text>
+<text x="695" y="139" font-size="10.5" text-anchor="middle" fill="#444">resizeNv12IntoRectByRga</text>
+<line x1="890" y1="148" x2="890" y2="2222" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="795" y="100" width="190" height="48" rx="6" fill="#e8e8e8" stroke="#666"/>
+<text x="890" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">主线程</text>
+<text x="890" y="139" font-size="10.5" text-anchor="middle" fill="#444">runMosaicByClockEncodePipeline</text>
+<line x1="1085" y1="148" x2="1085" y2="2222" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="990" y="100" width="190" height="48" rx="6" fill="#e0f4f4" stroke="#666"/>
+<text x="1085" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">MasterClock</text>
+<text x="1085" y="139" font-size="10.5" text-anchor="middle" fill="#444">start 那一刻 = 0，单位微秒</text>
+<line x1="1280" y1="148" x2="1280" y2="2222" stroke="#bbb" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="1185" y="100" width="190" height="48" rx="6" fill="#fde8d8" stroke="#666"/>
+<text x="1280" y="120" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">EncodeStage</text>
+<text x="1280" y="139" font-size="10.5" text-anchor="middle" fill="#444">MppEncoder + StreamFileWriter</text>
+<text x="22" y="218" font-size="14" font-weight="bold" fill="#1f4e79">① 打开（主线程，按代码顺序）</text>
+<line x1="890" y1="252" x2="110" y2="252" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="115" y="233" width="677" height="18" fill="#ffffff"/>
+<text x="118" y="246" font-size="13" text-anchor="start" fill="#222">openChannelsWithTimestamps：按 kM5ChannelInputs 建 4 路，new DecodeChannel(i, 4) 再 open</text>
+<rect x="120" y="267" width="492" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="126" y="283" font-size="12" fill="#5a4500">fopen(&quot;rb&quot;)，每次读 64 KB；mpp_create、mpp_init(DEC)、split_parse = 1</text>
+<rect x="120" y="297" width="588" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="126" y="313" font-size="12" fill="#5a4500">ch0 aaa.264 30 fps；ch1 15 fps（902 帧）；ch2 60 fps（3606 帧）；ch3 aaa.264 30 fps</text>
+<line x1="890" y1="346" x2="110" y2="346" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="115" y="327" width="323" height="18" fill="#ffffff"/>
+<text x="118" y="340" font-size="13" text-anchor="start" fill="#222">setPtsFrameRate(fps)：以后每解出一帧都打 pts</text>
+<line x1="890" y1="380" x2="110" y2="380" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="115" y="361" width="521" height="18" fill="#ffffff"/>
+<text x="118" y="374" font-size="13" text-anchor="start" fill="#222">setDecodeStall(帧序号, 毫秒)：只有 ch3 是 (300, 2000)，其他路 -1 = 不停</text>
+<line x1="890" y1="414" x2="500" y2="414" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="505" y="395" width="365" height="18" fill="#ffffff"/>
+<text x="508" y="408" font-size="13" text-anchor="start" fill="#222">composeStage.open(1920, 1080, 2 列, 2 行, 4 路)</text>
+<rect x="510" y="429" width="398" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="516" y="445" font-size="12" fill="#5a4500">从 DRM 组申请一块大图 buffer（stride 1920×1088），整张涂黑</text>
+<line x1="890" y1="478" x2="1280" y2="478" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="895" y="459" width="490" height="18" fill="#ffffff"/>
+<text x="898" y="472" font-size="13" text-anchor="start" fill="#222">encodeStage.open(encoderConfig, &quot;/userdata/av/mosaic_m5.h265&quot;)</text>
+<rect x="740" y="493" width="530" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="746" y="509" font-size="12" fill="#5a4500">宽高、stride 取大图的；H.265，CBR 4 Mbps，fps = 拼图节拍 30，GOP 60；先写码流头</text>
+<line x1="890" y1="542" x2="110" y2="542" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="115" y="523" width="321" height="18" fill="#ffffff"/>
+<text x="118" y="536" font-size="13" text-anchor="start" fill="#222">std::thread × 4：channel.runDecodeLoop()</text>
+<text x="22" y="586" font-size="14" font-weight="bold" fill="#1f4e79">② 解码线程：生产者（4 个线程同时跑，和主线程也同时跑）</text>
+<rect x="120" y="637" width="665" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="126" y="653" font-size="12" fill="#5a4500">decodeNextFrame：先取帧（不阻塞）→ 没有就读 64 KB → 送包；第一次 info change 时建 24 块 buffer 组</text>
+<rect x="120" y="667" width="727" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="126" y="683" font-size="12" fill="#5a4500">取到一帧：mpp_frame_set_pts(ptsUs)，ptsUs = 帧序号 × 1000000 / fps（ch1 每帧约 66.7 ms，ch2 约 16.7 ms）</text>
+<rect x="120" y="697" width="427" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="126" y="713" font-size="12" fill="#5a4500">ch3：第 300 帧（从 0 数）放进队列之前 usleep 2 秒，模拟这一路卡住</text>
+<line x1="110" y1="746" x2="305" y2="746" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="115" y="727" width="170" height="18" fill="#ffffff"/>
+<text x="118" y="740" font-size="13" text-anchor="start" fill="#222">push(decodedFramePtr)</text>
+<rect x="315" y="761" width="360" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="321" y="777" font-size="12" fill="#5a4500">已经排了 4 帧就睡着等（notFull），主线程取走一帧才放得进</text>
+<text x="22" y="834" font-size="14" font-weight="bold" fill="#1f4e79">③ 第一张：阻塞着拼（等 4 路的第一帧都到），拼完主时钟才开始走</text>
+<line x1="890" y1="868" x2="500" y2="868" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="505" y="849" width="240" height="18" fill="#ffffff"/>
+<text x="508" y="862" font-size="13" text-anchor="start" fill="#222">composeNextMosaic(channelPtrs)</text>
+<rect x="510" y="883" width="425" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="516" y="899" font-size="12" fill="#5a4500">4 路各 pop 一帧（队列空就睡着等，等到 4 路都有 pts = 0 的第一帧）</text>
+<line x1="500" y1="932" x2="695" y2="932" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="505" y="913" width="219" height="18" fill="#ffffff"/>
+<text x="508" y="926" font-size="13" text-anchor="start" fill="#222">resize × 4：每路贴进自己的格子</text>
+<line x1="500" y1="966" x2="890" y2="966" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="505" y="947" width="53" height="18" fill="#ffffff"/>
+<text x="508" y="960" font-size="13" text-anchor="start" fill="#555">Mosaic</text>
+<line x1="890" y1="1000" x2="1280" y2="1000" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="895" y="981" width="365" height="18" fill="#ffffff"/>
+<text x="898" y="994" font-size="13" text-anchor="start" fill="#222">encodePicture(composeStage.getMosaicPicture())</text>
+<line x1="890" y1="1034" x2="1085" y2="1034" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="895" y="1015" width="154" height="18" fill="#ffffff"/>
+<text x="898" y="1028" font-size="13" text-anchor="start" fill="#222">masterClock.start()</text>
+<rect x="780" y="1049" width="295" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="786" y="1065" font-size="12" fill="#5a4500">记下 CLOCK_MONOTONIC 的读数，这一刻位置 = 0</text>
+<rect x="273" y="1079" width="607" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="279" y="1095" font-size="12" fill="#5a4500">为什么第一张单独拼：解码线程刚起，几路的第一帧还没出来；等齐了再开始计时，开头几拍才不会取到 Empty</text>
+<text x="22" y="1138" font-size="14" font-weight="bold" fill="#1f4e79">④ 第 k 拍（k = 1, 2, 3 …）：每 1/30 秒拼一张、编一张</text>
+<line x1="890" y1="1208" x2="1085" y2="1208" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="895" y="1189" width="308" height="18" fill="#ffffff"/>
+<text x="898" y="1202" font-size="13" text-anchor="start" fill="#222">sleepUntilPositionUs(k × 1000000 / 30)</text>
+<rect x="708" y="1223" width="367" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="714" y="1239" font-size="12" fill="#5a4500">还没到就 usleep 剩下的微秒数；目标每次从 0 算，不累加误差</text>
+<line x1="890" y1="1272" x2="1085" y2="1272" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="895" y="1253" width="123" height="18" fill="#ffffff"/>
+<text x="898" y="1266" font-size="13" text-anchor="start" fill="#222">getPositionUs()</text>
+<line x1="1085" y1="1306" x2="890" y2="1306" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="895" y="1287" width="253" height="18" fill="#ffffff"/>
+<text x="898" y="1300" font-size="13" text-anchor="start" fill="#555">clockPositionUs（醒来后的实际位置）</text>
+<line x1="890" y1="1340" x2="500" y2="1340" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="505" y="1321" width="396" height="18" fill="#ffffff"/>
+<text x="508" y="1334" font-size="13" text-anchor="start" fill="#222">composeMosaicByClock(channelPtrs, clockPositionUs)</text>
+<line x1="500" y1="1446" x2="305" y2="1446" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="310" y="1427" width="276" height="18" fill="#ffffff"/>
+<text x="313" y="1440" font-size="13" text-anchor="start" fill="#222">tryPopIfDue(clockPositionUs)（不等）</text>
+<rect x="315" y="1461" width="667" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="321" y="1477" font-size="12" fill="#5a4500">队列空 → Empty（已 closeInput 就是 EndOfStream）；队首 pts &gt; clockPositionUs → NotDue；否则取出</text>
+<line x1="305" y1="1510" x2="500" y2="1510" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="310" y="1491" width="287" height="18" fill="#ffffff"/>
+<text x="313" y="1504" font-size="13" text-anchor="start" fill="#555">Frame / NotDue / Empty / EndOfStream</text>
+<rect x="510" y="1525" width="401" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="516" y="1541" font-size="12" fill="#5a4500">又取到一帧：手里那帧作废析构，droppedFrameCount++（晚了就丢）</text>
+<line x1="500" y1="1588" x2="695" y2="1588" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="505" y="1569" width="188" height="18" fill="#ffffff"/>
+<text x="508" y="1582" font-size="13" text-anchor="start" fill="#222">有到点的帧：贴进这一路的格子</text>
+<rect x="705" y="1603" width="430" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="711" y="1619" font-size="12" fill="#5a4500">improcess(IM_SYNC)：缩成 960×540 写进大图 buffer，返回时已写完</text>
+<rect x="510" y="1633" width="617" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="516" y="1649" font-size="12" fill="#5a4500">贴了：drawnFrameCount++；一帧都没到点：格子不动（buffer 里还是上一拍），repeatedFrameCount++</text>
+<line x1="500" y1="1696" x2="890" y2="1696" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="505" y="1677" width="53" height="18" fill="#ffffff"/>
+<text x="508" y="1690" font-size="13" text-anchor="start" fill="#555">Mosaic</text>
+<line x1="890" y1="1730" x2="1280" y2="1730" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="895" y="1711" width="365" height="18" fill="#ffffff"/>
+<text x="898" y="1724" font-size="13" text-anchor="start" fill="#222">encodePicture(composeStage.getMosaicPicture())</text>
+<rect x="797" y="1745" width="473" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="803" y="1761" font-size="12" fill="#5a4500">encode_put_frame、encode_get_packet 都阻塞；码流写进 mosaic_m5.h265</text>
+<rect x="293" y="1792" width="834" height="17" fill="#ffffff"/>
+<text x="710" y="1804" font-size="12" text-anchor="middle" fill="#888">实测 2026-12-09：ch0 显示 1803；ch1 显示 902、重复 901；ch2 显示 1804、丢弃 1802；ch3 重复 55、丢弃 55；拼 1804 张，60185 ms</text>
+<text x="22" y="1848" font-size="14" font-weight="bold" fill="#1f4e79">⑤ 结束</text>
+<line x1="110" y1="1882" x2="305" y2="1882" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="115" y="1863" width="214" height="18" fill="#ffffff"/>
+<text x="118" y="1876" font-size="13" text-anchor="start" fill="#222">EndOfStream → closeInput()</text>
+<line x1="500" y1="1916" x2="305" y2="1916" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="310" y="1897" width="92" height="18" fill="#ffffff"/>
+<text x="313" y="1910" font-size="13" text-anchor="start" fill="#222">tryPopIfDue</text>
+<line x1="305" y1="1950" x2="500" y2="1950" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="310" y="1931" width="183" height="18" fill="#ffffff"/>
+<text x="313" y="1944" font-size="13" text-anchor="start" fill="#555">EndOfStream（队列也空了）</text>
+<rect x="510" y="1965" width="386" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="516" y="1981" font-size="12" fill="#5a4500">这一路标记结束；这一拍没有一路还活着时返回 AllChannelsEnded</text>
+<line x1="500" y1="2014" x2="890" y2="2014" stroke="#888" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="505" y="1995" width="131" height="18" fill="#ffffff"/>
+<text x="508" y="2008" font-size="13" text-anchor="start" fill="#555">AllChannelsEnded</text>
+<line x1="890" y1="2048" x2="1280" y2="2048" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="895" y="2029" width="344" height="18" fill="#ffffff"/>
+<text x="898" y="2042" font-size="13" text-anchor="start" fill="#222">drainEncoder：送 EOS，最多 30 次，写完剩下的码流</text>
+<line x1="890" y1="2082" x2="110" y2="2082" stroke="#2c6fb0" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="115" y="2063" width="100" height="18" fill="#ffffff"/>
+<text x="118" y="2076" font-size="13" text-anchor="start" fill="#222">join 4 个线程</text>
+<rect x="479" y="2097" width="401" height="22" rx="3" fill="#fff8dc" stroke="#d9b84a"/>
+<text x="485" y="2113" font-size="12" fill="#5a4500">每路打印：解出 / 显示 / 重复 / 丢弃；解码出错或有错误帧才算失败</text>
+<rect x="409" y="2130" width="601" height="17" fill="#ffffff"/>
+<text x="710" y="2142" font-size="12" text-anchor="middle" fill="#888">出错时：拼图或编码出错 → abortAllChannels 叫醒卡在 push / pop 里的解码线程，join 才不会卡死</text>
+<rect x="378" y="2160" width="664" height="17" fill="#ffffff"/>
+<text x="710" y="2172" font-size="12" text-anchor="middle" fill="#888">m5test：不用码流文件，单独测 MasterClock 和 tryPopIfDue（12 条，2026-12-09 上板全过），先跑它再跑 m5</text>
+<rect x="402" y="2190" width="616" height="17" fill="#ffffff"/>
+<text x="710" y="2202" font-size="12" text-anchor="middle" fill="#888">m5screen：同一条流水线，输出写进 FIFO /tmp/n0_mosaic.fifo，运行脚本先起 gst 从另一头读出来上屏</text>
 </svg>
