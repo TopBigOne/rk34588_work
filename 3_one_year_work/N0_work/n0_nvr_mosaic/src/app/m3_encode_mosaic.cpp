@@ -63,6 +63,12 @@ int runMosaicEncodePipeline(const char* outputPath, const char* tag) {
     }
 
     // 第 3 步 打开编码段。编码器的 stride 必须和大图 buffer 的实际排布一样（1920x1088），直接从大图取
+    // 这里只读 width、height、horStride、verStride 这 4 个"排布"字段，不读像素（还一张都没拼）。
+    // 它们只在 composeStage.open() 里赋值（mosaic_compose_stage.cpp:46-47），open 失败上面已经 return；
+    // 之后谁也改不了：getMosaicPicture() 返回 const&，resizeNv12IntoRectByRga 的参数也是 const&，
+    // 所以这里读到的值 = 以后每次 encodePicture 时大图 buffer 的实际排布。
+    // 像素对不对由拼图循环保证：RGA 失败时 composeNextMosaic 返回 Error，runComposeEncodeLoop 直接叫停，
+    // 拼了一半的大图走不到 encodePicture（见 doc/img/m2/rga_paste_into_cell.svg）
     const Nv12Picture& mosaicPicture = composeStage.getMosaicPicture();
     EncoderConfig encoderConfig;
     encoderConfig.width      = mosaicPicture.width;

@@ -93,6 +93,15 @@ public:
      */
     size_t getMaxQueuedFrameCount() const;
 
+    /**
+     * @brief 队列里现在排着几帧
+     * @return 帧数，0 ～ 容量（capacityFrameCount）
+     * @note 加锁读，读的那一刻是准的；但锁一放开，另一个线程马上可能 push 或 pop，返回值就过时了。
+     *       所以只能用来打日志、看队列堆了多少，不能拿它来决定"有帧就去 pop"（那样两步之间可能被别人改掉），
+     *       取帧要用 pop / tryPopIfDue 自己的返回值判断
+     */
+    size_t getSize() const;
+
 private:
     const size_t capacityFrameCount;  // 最多排几帧
     mutable std::mutex mutex;         // 保护下面所有成员；mutable：const 函数里也要能加锁

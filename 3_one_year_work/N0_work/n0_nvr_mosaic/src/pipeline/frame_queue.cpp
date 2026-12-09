@@ -124,3 +124,14 @@ size_t FrameQueue::getMaxQueuedFrameCount() const {
     std::lock_guard<std::mutex> lock(mutex);
     return maxQueuedFrameCount;
 }
+
+/**
+ * @brief 队列里现在排着几帧
+ * @return 帧数
+ * @note 解码线程在 push、拼图线程在 pop，都会改 frames；不加锁读 size() 是数据竞争（结果不可预料），所以也要加锁。
+ *       const 函数里能加锁，是因为 mutex 声明成了 mutable
+ */
+size_t FrameQueue::getSize() const {
+    std::lock_guard<std::mutex> lock(mutex); // lock_guard：构造时加锁，函数返回时析构、自动解锁
+    return frames.size(); // deque::size()：现在有几个元素，也就是排着几帧
+}

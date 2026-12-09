@@ -19,7 +19,7 @@ static const char* const kTag = "Main";
  */
 int main(int argc, char** argv) {
     // argc > 1 才有 argv[1]；没写参数时 argv[1] 是 nullptr，不能直接拿去 strcmp
-    const char* milestoneName = argc > 1 ? argv[1] : "m5";
+    const char* milestoneName = argc > 1 ? argv[1] : "m3";
     // strcmp：两个字符串相同时返回 0（不是 true），所以写 == 0
     if (strcmp(milestoneName, "m1") == 0) {
         return runM1DecodeChannels();

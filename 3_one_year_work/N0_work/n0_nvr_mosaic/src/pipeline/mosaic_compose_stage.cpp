@@ -61,7 +61,7 @@ bool MosaicComposeStage::open(
 }
 
 /**
- * @brief 拼下一张大图：每一路阻塞地取 1 帧，贴进自己的格子
+ * @brief 拼下一张大图：每一路阻塞地从FrameQueue取 1 帧，贴进自己的格子
  * @param[in,out] channelPtrs  各路解码通道
  * @return Mosaic / AllChannelsEnded / Aborted / Error，含义见头文件
  * @note 每一路：第 1 步 从队列取一帧（会等）；第 2 步 填画面描述；第 3 步 RGA 缩放贴进格子。
@@ -155,6 +155,11 @@ ComposeResult MosaicComposeStage::composeMosaicByClock(
             if (!fillNv12Picture(latestDueFramePtr.get(), decodedPicture)) {
                 return ComposeResult::Error;
             }
+            // RGA 把解码帧（decodedPicture）缩放成格子大小，写进大图 buffer 里这一路的格子。
+            // 只改这一个格子里的像素，别的格子保持上一次贴的画面；mosaicPicture 这个结构体本身不变（参数是 const&），
+            // 变的是它的 mppBuf 指向的那块内存。RGA 是同步的，返回时已经写完：
+            // 外面的 composeStage.getMosaicPicture() 拿到的就是这块 buffer，交给编码器编码
+            // 图：doc/img/m2/rga_paste_into_cell.svg
             if (!resizeNv12IntoRectByRga(decodedPicture, mosaicPicture, getCellRect(channelIndex))) {
                 return ComposeResult::Error;
             }

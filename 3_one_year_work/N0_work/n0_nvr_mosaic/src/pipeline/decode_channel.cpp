@@ -4,9 +4,14 @@
 #include "pipeline/decode_channel.h"
 
 #include "common/log.h"
+#include <pthread.h>
+#include <set>
+#include <sys/syscall.h> // SYS_gettid：gettid 系统调用的编号
 #include <unistd.h> // usleep
+#include <unistd.h> // syscall
 #include <utility> // std::move
 
+static const char* const kTag = "DecodeChannel";
 /**
  * @brief 构造一路通道
  * @param[in] requestedChannelIndex             第几路
@@ -35,6 +40,13 @@ bool DecodeChannel::open(const char* streamPath, MppCodingType codingType) {
  * @note 第 1 步 解一帧；第 2 步 按设置人为停顿；第 3 步 放进队列
  */
 void DecodeChannel::runDecodeLoop() {
+    LOGD(kTag, "%s", "runDecodeLoop");
+    const int setNameRet = pthread_setname_np(pthread_self(), logName.c_str());
+    if (setNameRet != 0) {
+        LOGW(kTag, "给线程起名失败，错误码 %d", setNameRet);
+    }
+    const long decodeThreadTid = syscall(SYS_gettid);
+    LOGI(kTag, "        解码线程名称:%s, TID : %ld", logName.c_str(), decodeThreadTid);
     while (true) {
         // 第 1 步 解一帧。解完了 → 告诉队列"不会再放了"；出错 → 叫停整个流程
         MppFramePtr decodedFramePtr;
@@ -61,5 +73,7 @@ void DecodeChannel::runDecodeLoop() {
             isDecodeLoopEndedOk = false;
             return;
         }
+        size_t qSize = frameQueue.getSize();
+       // LOGI(kTag, "        队列大小 %lu", qSize);
     }
 }

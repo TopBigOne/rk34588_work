@@ -57,15 +57,30 @@ static im_rect makeImRect(const PictureRect& rect) {
 }
 
 /**
- * @brief 用 RGA 把 srcPicture 整帧缩放后写进 dstPicture 的 dstRect 位置
+ * @brief 用 RGA 把 srcPicture 整帧缩放后，写进 dstPicture.mppBuf 那块内存里 dstRect 的范围（Y、UV 都写）
  * @param[in] srcPicture  源画面
  * @param[in] dstPicture  目标大图
  * @param[in] dstRect     大图里的格子
  * @return true = 成功；false = 失败
  * @note 第 1 步 导入两块 buffer；第 2 步 描述图像和矩形；第 3 步 imcheck；第 4 步 improcess；第 5 步 释放 handle。
- *       第 3、4 步失败也要走到第 5 步，所以没有提前 return
+ *       第 3、4 步失败也要走到第 5 步，所以没有提前 return。
+ *       dstPicture 结构体本身不变（const&），变的只是 dstRect 范围内的像素；IM_SYNC，返回时已经写完。
+ *       图：doc/img/m2/rga_paste_into_cell.svg
+ *
+ *
+ *┌─────────────┬─────────────┐
+ *│  格子 0      │  格子 1      │
+ *│  ← ch0 贴    │  ← ch1 贴    │
+ *├─────────────┼─────────────┤
+ *│  格子 2      │  格子 3      │
+ *│  ← ch2 贴    │  ← ch3 贴    │
+ *└─────────────┴─────────────┘
+ *
+ *
  */
 bool resizeNv12IntoRectByRga(const Nv12Picture& srcPicture, const Nv12Picture& dstPicture, const PictureRect& dstRect) {
+    LOGD(kTag, "resizeNv12IntoRectByRga");
+    LOGI(kTag, "                         (x,y)=%d,%d", dstRect.x, dstRect.y);
     // 第 1 步 两块 buffer 都导入 RGA。有一块失败就把另一块已导入的释放掉
     const rga_buffer_handle_t srcHandle = importMppBufferToRga(srcPicture.mppBuf);
     const rga_buffer_handle_t dstHandle = importMppBufferToRga(dstPicture.mppBuf);
@@ -88,7 +103,8 @@ bool resizeNv12IntoRectByRga(const Nv12Picture& srcPicture, const Nv12Picture& d
     const im_rect dstImRect     = makeImRect(dstRect);
 
     // 第 3 步 imcheck：先检查格式、对齐、缩放倍数这些参数 RGA 支不支持，不动硬件。
-    // 注意它成功时返回 IM_STATUS_NOERROR（= 2），和 improcess 成功时的 IM_STATUS_SUCCESS（= 1）不是同一个值（im2d_type.h:276～277）
+    // 注意它成功时返回 IM_STATUS_NOERROR（= 2），和 improcess 成功时的 IM_STATUS_SUCCESS（=
+    // 1）不是同一个值（im2d_type.h:276～277）
     bool isResizeOk             = false;
     const IM_STATUS checkStatus = imcheck(srcImage, dstImage, srcImRect, dstImRect);
     if (checkStatus != IM_STATUS_NOERROR) {
