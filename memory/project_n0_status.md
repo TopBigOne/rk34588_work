@@ -36,7 +36,7 @@ metadata:
   3. 第 4 层：`app/`、`main.cpp`（约 900 行）
   规则：CLAUDE.md 的“注释”和“知识点逐行注释”（每个函数 Doxygen 四项写全，MPP/RGA/Linux/C++ 知识点逐行讲，先字面意思再作用，没核对的写“推断”）；命名按 `coding_style.md` 3.12～3.17（动词表、只说自己做的事、一词一义、来源同词、自查五条）和 6.2 遗留（`AlignedChannelInput`、`runAlignedMosaicPipeline`、`runM5AlignedMosaic`、`runM5AlignedMosaicOnScreen` 去掉 Aligned）。已知还要改的小名字：`DecodeChannel::setDecodeStatus(reqIsDecodeOk)`、`DecodeStage::open` 参数 `_logName`、`framePerSecond`→`fps`/`framesPerSecond`。改名后同步 coding_style.md 第 6 节、README.md、m5流程.md 里引用的名字；代码 / 文档分开提交。
 
-- **2026-12-09 第 1 阶段（common/source/decoder/encoder/rga/sink）注释 + 改名写完**，交叉编译 0 警告，不上板（用户说写注释不用上板）。改名清单记在 coding_style.md 6.1.1，动词表加了 put/take。调用处只改了 decode_stage.cpp、encode_stage.cpp 的方法名（第 2 阶段的注释没动）。已提交：代码 53734b3，文档另一个提交。2026-12-09 同日开始第 2 阶段（pipeline/、sync/）。
+- **2026-12-09 第 1 阶段（common/source/decoder/encoder/rga/sink）注释 + 改名写完**，交叉编译 0 警告，不上板（用户说写注释不用上板）。改名清单记在 coding_style.md 6.1.1，动词表加了 put/take。调用处只改了 decode_stage.cpp、encode_stage.cpp 的方法名（第 2 阶段的注释没动）。已提交：代码 53734b3，文档另一个提交。2026-12-09 同日第 2 阶段（pipeline/、sync/）也写完：交叉编译 0 警告，改名清单在 coding_style.md 6.1.2，pts时间戳计算.md 同步了新名字，m5流程.md 引用的是 claude_reference 的代码、只在第 7 行对照说明里补了改名；**未提交**。app/ 里剩下的 isDecodeOk、framePerSecond、m5_self_test 的 nowUs 留给第 3 阶段。
 
 ## 2026-12-03 用户手敲的 M1 上板通过（工程根 src/，cmake-build-rk3588-debug）
 - 1803/1803/60/60，错误帧 0，读入字节 = 文件大小，总用时 3068 ms。**未提交**。

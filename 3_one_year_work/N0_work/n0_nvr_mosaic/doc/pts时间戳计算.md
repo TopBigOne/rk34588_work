@@ -1,6 +1,6 @@
 # 给解码帧打时间戳：ptsUs 怎么算
 
-> M5 的知识点。代码在 `src/pipeline/decode_stage.cpp` 的 `DecodeStage::readNextFrame`（第 42～50 行），2026-12-09 写入。
+> M5 的知识点。代码在 `src/pipeline/decode_stage.cpp` 的 `DecodeStage::decodeNextFrame`（第 62～70 行；2026-12-09 补注释时从 readNextFrame 改名），2026-12-09 写入。
 > 主时钟和每一格的规则见 [m5流程.md](m5流程.md) 4.2～4.5 节；本篇只讲这一行公式。
 
 ## 0. 学完能回答的问题
@@ -14,15 +14,15 @@
 ## 1. 代码
 
 ```cpp
-// src/pipeline/decode_stage.cpp，readNextFrame 里，确认这一帧带画面以后
+// src/pipeline/decode_stage.cpp，decodeNextFrame 里，确认这一帧带画面以后
 if (mpp_frame_get_buffer(rawFrame)) {
     if (ptsFrameRate > 0) {   // M1～M4 不调 setPtsFrameRate，ptsFrameRate 保持 0，不打，行为不变
         const int64_t ptsUs = static_cast<int64_t>(decodedFrameCount) * 1000000 / ptsFrameRate;
         mpp_frame_set_pts(rawFrame, ptsUs);
     }
     decodedFrameCount++;
-    decodedFramePtr = std::move(outputFramePtr);
-    return ReadFrameResult::Frame;
+    decodedFramePtr = std::move(takenFramePtr);
+    return DecodeFrameResult::Frame;
 }
 ```
 

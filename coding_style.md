@@ -321,6 +321,24 @@ Day 1、Day 2 的代码已经提交、验证过，**不回头改**。只在复�
 
 文件名 `rga_compositor` 没改（"合成器"说得通，m1、m2流程.md 大量引用）。
 
+### 6.1.2 2026-12-09 补注释第 2 阶段（`pipeline/`、`sync/`）已改
+
+交叉编译 0 警告，没上板。
+
+| 原来 | 改成 | 违反哪条 |
+|---|---|---|
+| `DecodeStage::readNextFrame(frame)`，`enum ReadFrameResult` | `decodeNextFrame(decodedFramePtr)`，`enum DecodeFrameResult` | 3.12（`read` 只表示读文件、流的字节，这个函数还解码）、3.11 |
+| `DecodeStage::open` 的参数 `_logName` | `requestedLogName` | 2 |
+| `DecodeStage::getInputBytes`、`EncodeStage::getOutputBytes` | `getReadBytes`、`getWrittenBytes` | 3.15（和数据来源 `StreamFileReader::getReadBytes`、`StreamFileWriter::getWrittenBytes` 同词） |
+| `setPtsFrameRate(framePerSecond)`（DecodeStage、DecodeChannel） | 参数 `fps` | 3.8（`fps` 在白名单） |
+| `DecodeChannel` 构造参数 `queueCapacity` | `requestedQueueCapacityFrameCount` | 2、3.3 |
+| `DecodeChannel::setDecodeStatus(reqIsDecodeOk)`，成员 `isDecodeOk` | 删掉 setter（只有 `runDecodeLoop` 自己用），成员改 `isDecodeLoopEndedOk`；对外的 `isDecodeLoopOk()` 不变 | 3.8（`req`）、3.5 |
+| `FrameQueue::tryPopIfDue(nowUs, …)` | `tryPopIfDue(clockPositionUs, …)` | 3.15 |
+| `composeNextMosaic` 的 `decodeChannel`（其实是 unique_ptr）、`mppFramePtr`、`decodePicture`；`composeMosaicByClock` 的 `decodeNv12Picture`；`open` 的 `rawGroup` | `channelPtr`、`decodedFramePtr`、`decodedPicture`、`decodedPicture`、`rawMosaicGroup` | 3.11、3.15、3.1 |
+| `DecodeStage` 的 `outputFramePtr`、`frameResult`、`feedResult` | `takenFramePtr`、`takeFrameResult`、`putPacketResult` | 3.6（和第 1 阶段的 `takeFrame`、`putPacket` 同词） |
+| `EncodeStage::drainEncoder` 的循环变量 `i`、`open` 的 `header` | `drainTryIndex`、`streamHeader` | 3.9 |
+| `MasterClock::getMonotonicNowUs` 的局部变量 `now` | `monotonicTime` | 3.10 |
+
 ### 6.2 还没改（M5 正在写，用户写完再定）
 
 | 位置 | 现在 | 建议 | 违反哪条 |
