@@ -270,61 +270,88 @@ def build_m2(path):
 
 
 def build_m3(path):
-    s = Seq("M3 时序图：拼一张、编一张，写进 mosaic.h265",
-            "新出场：EncodeStage（编码 + 写文件）、MppEncoder、StreamFileWriter；拼图段一行不改；源码 app/m3_encode_mosaic.cpp、pipeline/encode/encode_stage.cpp",
-            "数据：Mosaic（大图，NV12）→ 包成 MppFrame 送进编码器 → 吐出 Packet：H.265 压缩码流 MppPacket →（write）字节写进 mosaic.h265",
-            [("A", "chN 解码线程", "DecodeChannel（同 M2）", "#eef6ee"),
-             ("B", "FrameQueue", "每路一个（同 M2）", "#e3eefa"),
+    """M3 自己画全：不引用别的里程碑的图（2026-12-10 用户定，见 memory/feedback_svg_single_milestone.md）"""
+    s = Seq("M3 时序图：4 个解码线程放帧，主线程拼一张、编一张，写进 mosaic.h265",
+            "源码 app/m3_encode_mosaic.cpp、pipeline/decode_channel.cpp、pipeline/mosaic_compose_stage.cpp、pipeline/encode/encode_stage.cpp、encoder/mpp_encoder.cpp",
+            "数据：文件 →（读 64 KB）Chunk → 解码成 Frame → 排进 FrameQueue → RGA 贴成 Mosaic（2×2 大图，NV12）→ 编码成 Packet（H.265）→ 写进 mosaic.h265",
+            [("A", "chN 解码线程", "DecodeChannel::runDecodeLoop", "#eef6ee"),
+             ("B", "FrameQueue", "排的是 Frame，每路最多 4 个", "#e3eefa"),
              ("C", "主线程", "runMosaicEncodePipeline", "#e8e8e8"),
-             ("D", "MosaicComposeStage", "拼图（同 M2）", "#f3ecf9"),
-             ("E", "EncodeStage", "编码 + 写文件", "#fdf0e0"),
-             ("F", "MppEncoder", "收大图 Frame，吐 Packet", "#f6e3e3"),
-             ("G", "StreamFileWriter", "writeBytes：写字节", "#e0f4f4")],
-            width=1540, lane_gap=200)
-    s.section("① 打开（主线程）")
-    s.msg("C", "A", "openAllChannels（同 M2）")
-    s.msg("C", "D", "composeStage.open（同 M2）")
+             ("D", "MosaicComposeStage", "每次交出一张 Mosaic", "#f3ecf9"),
+             ("E", "RGA", "resizeNv12IntoRectByRga", "#fdf0e0"),
+             ("F", "EncodeStage", "编码 + 写文件", "#fde8d8"),
+             ("G", "MppEncoder", "收 Mosaic，吐 Packet", "#f6e3e3"),
+             ("H", "StreamFileWriter", "writeBytes：写字节", "#e0f4f4")],
+            width=1560, lane_gap=190)
+
+    s.section("① 打开（主线程，按代码顺序）")
+    s.msg("C", "A", "openAllChannels：new DecodeChannel(i, 4) 再 open(streamPath, codingType)，ch0～ch3")
+    s.self_note("A", "fopen(\"rb\")，每次读 64 KB；mpp_create、mpp_init(DEC)、split_parse = 1（解码器自己找帧边界）")
+    s.self_note("C", "4 路都 open 成功才往下走；有一路失败就 return 1")
+    s.msg("C", "D", "composeStage.open(1920, 1080, 2 列, 2 行, 4 路)")
+    s.self_note("D", "从 DRM 组申请一块大图 buffer（stride 1920×1088），整张涂黑")
     s.self_note("C", "encoderConfig 的宽高、stride 直接取大图的（1920×1080，stride 1920×1088）")
-    s.msg("C", "E", "encodeStage.open(encoderConfig, outputPath)")
-    s.msg("E", "G", "writer.open(outputPath)")
-    s.self_note("G", "fopen(\"wb\")")
-    s.msg("E", "F", "encoder.open(config)")
-    s.self_note("F", "mpp_create、mpp_init(ENC, HEVC)、设 prep / rc(CBR) / codec", side="left")
-    s.msg("E", "F", "takeStreamHeader")
-    s.self_note("F", "control MPP_ENC_GET_HDR_SYNC")
-    s.msg("F", "E", "码流头 Packet（VPS / SPS / PPS）", ret=True)
-    s.msg("E", "G", "writeBytes(码流头)：写在文件最前面")
-    s.msg("C", "A", "std::thread × 4：runDecodeLoop")
+    s.msg("C", "F", "encodeStage.open(encoderConfig, \"/userdata/av/mosaic.h265\")")
+    s.msg("F", "H", "writer.open(outputPath)")
+    s.self_note("H", "fopen(\"wb\")", side="left")
+    s.msg("F", "G", "encoder.open(config)")
+    s.self_note("G", "mpp_create、mpp_init(ENC, HEVC)；prep 宽高 stride、rc CBR 4 Mbps、30 fps、GOP 60", side="left")
+    s.msg("F", "G", "takeStreamHeader")
+    s.self_note("G", "control MPP_ENC_GET_HDR_SYNC", side="left")
+    s.msg("G", "F", "码流头 Packet（VPS / SPS / PPS）", ret=True)
+    s.msg("F", "H", "writeBytes(码流头)：写在文件最前面")
+    s.msg("C", "A", "std::thread × 4：channel.runDecodeLoop()")
 
-    s.section("② 解码线程：生产者（同 M2）")
-    decode_thread_part(s)
+    s.section("② 解码线程：生产者（4 个线程同时跑，和主线程也同时跑）")
+    s.loop_start("loop：runDecodeLoop，直到 EndOfStream 或出错")
+    s.self_note("A", "decodeStage.decodeNextFrame：每圈 先取帧 decode_get_frame（不阻塞）→ 没有就读 64 KB → decode_put_packet")
+    s.self_note("A", "  第一次取到 info change：建 DRM buffer 组（最多 24 块），SET_EXT_BUF_GROUP、INFO_CHANGE_READY")
+    s.self_note("A", "  这一圈什么进展都没有：usleep 1 ms 再来；取到一帧画面就交出来")
+    s.msg("A", "B", "push(std::move(decodedFramePtr))")
+    s.self_note("B", "已经排了 4 帧就睡着等（notFull），主线程取走一帧才放得进")
+    s.loop_end()
 
-    s.section("③ 主线程：每圈拼一张、编一张")
+    s.section("③ 主线程：每圈拼一张、编一张（runComposeEncodeLoop 里的 while (true)）")
     s.loop_start("loop：直到 AllChannelsEnded")
     s.msg("C", "D", "composeNextMosaic(channelPtrs)")
-    s.self_note("D", "4 路各 pop 一帧、RGA 贴进格子 —— 同 M2 时序图 ③")
-    s.msg("D", "C", "Mosaic", ret=True)
-    s.msg("C", "E", "encodePicture(mosaicPicture)")
-    s.msg("E", "F", "encode(mosaicPicture.mppBuf, encodedPacket, false)")
-    s.self_note("F", "大图 buffer 包成 MppFrame（编码器的输入是 Frame，不拷像素）", side="left")
-    s.self_note("F", "encode_put_frame：阻塞到硬件读完大图", side="left")
-    s.self_note("F", "encode_get_packet：阻塞到这一帧编完，取出 MppPacket，拷出码流", side="left")
-    s.msg("F", "E", "encodedPacket（H.265 压缩码流）", ret=True)
-    s.msg("E", "G", "writeBytes(encodedPacket.data)")
-    s.self_note("C", "大图 buffer 只有一块：encodePicture 返回后，下一圈才能再往里贴")
+    s.loop_start("loop：ch0～ch3 依次，已经结束的路跳过（格子停在最后一帧）", color="#b0662c")
+    s.msg("D", "B", "pop（队列空了就睡着等 notEmpty）")
+    s.msg("B", "D", "Frame（所有权从队列交给拼图段）", ret=True)
+    s.self_note("D", "fillNv12Picture：从帧里读出 buffer、宽高、stride，不拷像素")
+    s.msg("D", "E", "resize 到格子 getCellRect(channelIndex)")
+    s.self_note("E", "improcess(IM_SYNC)：缩成 960×540 写进大图 buffer 的这个格子，返回时已写完")
+    s.self_note("D", "drawnFrameCount++；帧析构 → buffer 还回那一路解码器的组")
+    s.loop_end()
+    s.msg("D", "C", "Mosaic（composedMosaicCount++）", ret=True)
+    s.msg("C", "F", "encodePicture(composeStage.getMosaicPicture())")
+    s.msg("F", "G", "encode(mosaicPicture.mppBuf, encodedPacket, false)")
+    s.self_note("G", "大图 buffer 包成 MppFrame（不拷像素）", side="left")
+    s.self_note("G", "encode_put_frame：阻塞到硬件读完大图", side="left")
+    s.self_note("G", "encode_get_packet：阻塞到这一帧编完，拷出码流", side="left")
+    s.msg("G", "F", "encodedPacket（H.265 压缩码流）", ret=True)
+    s.msg("F", "H", "writeBytes(encodedPacket.data)")
+    s.msg("F", "C", "true", ret=True)
+    s.self_note("C", "大图 buffer 只有一块：encodePicture 返回时编码器已经读完，下一圈才再往里贴")
     s.loop_end()
 
-    s.section("④ 结束：排空编码器")
-    s.msg("D", "C", "AllChannelsEnded（4 路都 EndOfStream，同 M2 ④）", ret=True)
-    s.msg("C", "E", "drainEncoder")
-    s.loop_start("loop：最多 kDrainTryCount = 30 次", color="#b0662c")
-    s.msg("E", "F", "encode(nullptr, encodedPacket, isEos = true)")
-    s.msg("F", "E", "剩下的码流；最后一包带 EOS 标志", ret=True)
-    s.msg("E", "G", "writeBytes")
+    s.section("④ 结束：4 路都解完，排空编码器")
+    s.self_note("A", "decodeNextFrame：读到文件末尾 → 送带 EOS 的包 → 解码器吐完缓存的帧")
+    s.msg("A", "B", "EndOfStream → closeInput()（不会再放帧了）")
+    s.self_note("A", "线程函数返回")
+    s.msg("D", "B", "pop")
+    s.msg("B", "D", "EndOfStream（队列也空了）", ret=True)
+    s.self_note("D", "这一路标记结束；4 路都结束时，这一圈一个格子都没贴")
+    s.msg("D", "C", "AllChannelsEnded", ret=True)
+    s.msg("C", "F", "drainEncoder")
+    s.loop_start("loop：最多 kDrainTryCount = 30 次，拿到带 EOS 标志的包就停", color="#b0662c")
+    s.msg("F", "G", "encode(nullptr, encodedPacket, isEos = true)")
+    s.msg("G", "F", "剩下的码流；最后一包带 EOS 标志", ret=True)
+    s.msg("F", "H", "writeBytes")
     s.loop_end()
     s.msg("C", "A", "join 4 个线程")
-    s.self_note("C", "打印：拼了几张、编了几帧、写了多少字节")
-    s.self_note("C", "析构顺序和创建相反：EncodeStage（mpp_destroy、fclose）→ 拼图段 → 4 路通道")
+    s.self_note("C", "checkAndPrintChannelResults；打印：拼了几张、编了几帧、写了多少字节")
+    s.self_note("C", "析构和创建顺序相反：EncodeStage（mpp_destroy、fclose）→ 拼图段 → 4 路通道")
+    s.gap("出错时：拼图返回 Error / Aborted 或 encodePicture 失败 → abortAllChannels：每个队列 abort，叫醒卡在 push / pop 里的线程，join 才不会卡死")
     s.render(path)
 
 
