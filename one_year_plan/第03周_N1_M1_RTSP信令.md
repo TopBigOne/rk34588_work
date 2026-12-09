@@ -3,7 +3,7 @@
 > **所属**：Q1 · [N1 n1_rtsp_server：自己写 RTSP 服务端](../2_nvr_work/README.md) ｜ [← 第 02 周](第02周_N0_M4和M5上板.md) ｜ [第 04 周 →](第04周_N1_M2_RTP打包.md) ｜ [概览](../one_year_plan.md)
 > **投入**：主线约 15 小时，并行约 5 小时（20 小时是上限，不是指标）
 > **细化程度**：详细
-> **状态**：⏭ 跳过（2026-11-20 用户定：RTSP 只要会用，不手写 N1、N2）。**这一周改做 NA 音频，见 [第03周_NA_M1M2_采集PCM和G711.md](第03周_NA_M1M2_采集PCM和G711.md)**
+> **状态**：🔄 进行中（2026-12-10 用户定：恢复手写 N1，不再跳过；11-20 的“跳过”作废）。参考代码：`3_one_year_work/N1_work/n1_rtsp_server/claude_reference/第03周_N1_M1_RTSP信令/`（2026-12-10 写完，Mac 上测过，未上板）
 
 ## 本周目标
 
@@ -21,7 +21,7 @@
 
 - N0 完成（第 01、02 周）。
 - Claude 已写好 N1 的**架构文档**（目录、分层、类的职责）和 `m1流程.md`，参考实现在 N1 工程的 `claude_reference/` 里上板跑过。架构要你先认可。
-- 工程目录：`2_nvr_work/n1_rtsp_server/`；分支 `n1_rtsp_server`，提交前缀 `[n1_rtsp_server_M1]`。
+- 工程目录：`3_one_year_work/N1_work/n1_rtsp_server/`；提交前缀 `[oy_n1_rtsp_server]`（2026-12-10 用户定）。
 - 端口转发：`adb forward tcp:8554 tcp:8554`（Mac 上普通用户不能监听 1024 以下端口，Day 5 也是这么做的）。
 
 ## 主线任务
