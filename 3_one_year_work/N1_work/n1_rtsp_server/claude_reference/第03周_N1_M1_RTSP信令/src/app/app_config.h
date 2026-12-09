@@ -1,0 +1,19 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+// 板子上监听的端口。live555 占 554，N1 用 8554，M4 抓包对照时两个服务能同时跑
+constexpr uint16_t kRtspPort = 8554;
+
+// SDP 和 RTP 头里的 payload type：96～127 是动态类型，具体编码由 SDP 的 a=rtpmap 说明
+constexpr uint8_t kPayloadType = 96;
+
+// 默认输入文件（板子上）
+constexpr const char *kDefaultH264FilePath = "/userdata/av/aaa.264";
+
+// M1 只从文件开头找 SPS/PPS，读 1 MB 足够（aaa.264 第一个 IDR 前就有 SPS/PPS）
+constexpr size_t kParameterSetSearchBytes = 1024 * 1024;
+
+// 回复里 Session 头带的超时（秒）。FFmpeg 默认也是 60
+constexpr int kSessionTimeoutSeconds = 60;
