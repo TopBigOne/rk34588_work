@@ -15,13 +15,13 @@
 
 <!-- 标题 -->
 <text x="650" y="34" font-size="21" font-weight="bold" text-anchor="middle" fill="#222">resizeNv12IntoRectByRga：把一路解码帧缩小，写进大图 buffer 里的一个格子</text>
-<text x="650" y="60" font-size="14" text-anchor="middle" fill="#555">以 composeMosaicByClock 里 ch3 这一路为例（mosaic_compose_stage.cpp:159；M2 的 composeNextMosaic 第 97 行是同一个调用）</text>
+<text x="650" y="60" font-size="14" text-anchor="middle" fill="#555">以 ch3 这一路为例：composeNextMosaic 每一圈对 4 路各调用一次（mosaic_compose_stage.cpp:97），这里画的是 ch3 那一次</text>
 
 <!-- 第 1 行左：decodedPicture 结构体 -->
 <rect x="20" y="80" width="400" height="172" rx="6" fill="#eef5ff" stroke="#3b73c4" stroke-width="1.5"/>
 <text x="36" y="104" font-size="15" font-weight="bold" fill="#1d4f91">decodedPicture（Nv12Picture 结构体）</text>
 <text x="36" y="126" font-size="13" fill="#333">只是"描述"，不含像素。fillNv12Picture 从 MppFrame</text>
-<text x="36" y="144" font-size="13" fill="#333">里读出这 5 个字段（第 155 行），不拷贝像素</text>
+<text x="36" y="144" font-size="13" fill="#333">里读出这 5 个字段（第 92 行），不拷贝像素</text>
 <text x="36" y="170" font-size="13" fill="#222">mppBuf  → 解码器内存池里这一帧的 buffer</text>
 <text x="36" y="190" font-size="13" fill="#222">width × height  = 1920 × 1080</text>
 <text x="36" y="210" font-size="13" fill="#222">horStride × verStride = <tspan font-weight="bold">2304</tspan> × 1080</text>
@@ -41,7 +41,7 @@
 <rect x="880" y="80" width="400" height="172" rx="6" fill="#eef5ff" stroke="#3b73c4" stroke-width="1.5"/>
 <text x="896" y="104" font-size="15" font-weight="bold" fill="#1d4f91">mosaicPicture（成员变量，大图的描述）</text>
 <text x="896" y="126" font-size="13" fill="#333">构造时 allocNv12Buffer 申请一次 buffer，</text>
-<text x="896" y="144" font-size="13" fill="#333">之后每一拍都往同一块 buffer 里贴</text>
+<text x="896" y="144" font-size="13" fill="#333">之后每一圈都往同一块 buffer 里贴</text>
 <text x="896" y="170" font-size="13" fill="#222">mppBuf  → mosaicBufferPtr 那块（借用，不负责释放）</text>
 <text x="896" y="190" font-size="13" fill="#222">width × height  = 1920 × 1080</text>
 <text x="896" y="210" font-size="13" fill="#222">horStride × verStride = 1920 × <tspan font-weight="bold">1088</tspan></text>
@@ -106,11 +106,11 @@
 <rect x="860" y="428" width="192" height="108" fill="#e6e6e6" stroke="#888"/>
 <rect x="1052" y="428" width="192" height="108" fill="#ffcf8f" stroke="#d35400" stroke-width="3"/>
 <text x="956" y="366" font-size="13" text-anchor="middle" fill="#444">格子 0（ch0）</text>
-<text x="956" y="386" font-size="12" text-anchor="middle" fill="#666">不动：保留上次贴的像素</text>
+<text x="956" y="386" font-size="12" text-anchor="middle" fill="#666">这次调用不碰它</text>
 <text x="1148" y="366" font-size="13" text-anchor="middle" fill="#444">格子 1（ch1）</text>
-<text x="1148" y="386" font-size="12" text-anchor="middle" fill="#666">不动：保留上次贴的像素</text>
+<text x="1148" y="386" font-size="12" text-anchor="middle" fill="#666">这次调用不碰它</text>
 <text x="956" y="474" font-size="13" text-anchor="middle" fill="#444">格子 2（ch2）</text>
-<text x="956" y="494" font-size="12" text-anchor="middle" fill="#666">不动：保留上次贴的像素</text>
+<text x="956" y="494" font-size="12" text-anchor="middle" fill="#666">这次调用不碰它</text>
 <text x="1148" y="464" font-size="13" font-weight="bold" text-anchor="middle" fill="#a04000">格子 3（ch3）</text>
 <text x="1148" y="484" font-size="12" text-anchor="middle" fill="#a04000">这次只写这里</text>
 <text x="1148" y="504" font-size="12" text-anchor="middle" fill="#a04000">drect = (960, 540, 960, 540)</text>
@@ -146,16 +146,16 @@
 <text x="36" y="882" font-size="13" fill="#333">（IM_SYNC：RGA 做完才返回）</text>
 <line x1="410" y1="872" x2="447" y2="872" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
 <rect x="450" y="816" width="400" height="112" rx="6" fill="#fafafa" stroke="#888"/>
-<text x="466" y="840" font-size="13" font-weight="bold" fill="#222">2. 这一路处理完，latestDueFramePtr 析构</text>
+<text x="466" y="840" font-size="13" font-weight="bold" fill="#222">2. 这一路处理完，decodedFramePtr 析构</text>
 <text x="466" y="862" font-size="13" fill="#333">解码帧 buffer 还给解码器内存池，可以被下一帧复用</text>
 <text x="466" y="882" font-size="13" fill="#333">RGA 已经读完，所以这时还回去是安全的</text>
 <line x1="850" y1="872" x2="877" y2="872" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
 <rect x="880" y="816" width="400" height="112" rx="6" fill="#fafafa" stroke="#888"/>
 <text x="896" y="840" font-size="13" font-weight="bold" fill="#222">3. 4 路都轮完 → 返回 ComposeResult::Mosaic</text>
-<text x="896" y="862" font-size="13" fill="#333">m5_mosaic_by_clock.cpp:80：</text>
-<text x="896" y="880" font-size="13" fill="#333">encodePicture(composeStage.getMosaicPicture())</text>
-<text x="896" y="900" font-size="13" fill="#333">getMosaicPicture() 返回的是描述（const&amp;），编码器</text>
-<text x="896" y="918" font-size="13" fill="#333">按 mppBuf 读的就是这同一块大图 buffer，没有拷贝</text>
-<text x="20" y="956" font-size="13" fill="#555">这一拍没有到点帧的路不调用 RGA：它的格子保留上一拍的像素，只记一次 repeatedFrameCount++（第 164 行）。</text>
+<text x="896" y="862" font-size="13" fill="#333">m2_compose_mosaic.cpp:52：第 30、300 张时</text>
+<text x="896" y="880" font-size="13" fill="#333">writePicture(composeStage.getMosaicPicture())</text>
+<text x="896" y="900" font-size="13" fill="#333">CPU 用 mpp_buffer_get_ptr 读这同一块大图 buffer，</text>
+<text x="896" y="918" font-size="13" fill="#333">每行只写 1920 字节，存进 mosaic_m2_snapshots.yuv</text>
+<text x="20" y="956" font-size="13" fill="#555">已经解完的路不调用 RGA：第 74 行 isChannelEnded 为 true 就跳过，它的格子停在最后一帧（ch2、ch3 只有 60 帧，第 300 张时就停着）。</text>
 <text x="20" y="976" font-size="13" fill="#555">图里各部分按比例缩小画（源 × 0.15，大图 × 0.2），只有大图 Y 平面多出的 8 行为了看得见放大了。</text>
 </svg>
