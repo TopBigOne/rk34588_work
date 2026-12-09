@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="636" viewBox="0 0 1240 636" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+<rect x="0" y="0" width="1240" height="636" fill="#ffffff"/>
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2c6fb0"/></marker>
+<marker id="arrowGray" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+</defs>
+<text x="620.0" y="32" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">M2 数据流：4 个解码线程放帧，主线程用 RGA 拼 2×2 大图，抽两张存成 .yuv</text>
+<text x="620.0" y="56" font-size="13" text-anchor="middle" fill="#555">每一路一个线程、一个解码器、一个最多排 4 帧的队列；主线程每拼一张，从 4 个队列各取一帧</text>
+<rect x="20" y="100" width="450" height="104" rx="8" fill="#eef6ee" stroke="#4e9a3a"/>
+<text x="34" y="122" font-size="13" text-anchor="start" fill="#2f6b22" font-weight="bold">ch0 · 解码线程 0</text>
+<text x="34" y="144" font-size="12" text-anchor="start" fill="#333">aaa.264（H.264 1920×1080，1803 帧）</text>
+<rect x="34" y="158" width="210" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="139" y="179" font-size="12" text-anchor="middle" fill="#222">DecodeStage → MppDecoder</text>
+<line x1="246" y1="174" x2="284" y2="174" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="265" y="167" font-size="10" text-anchor="middle" fill="#888">push</text>
+<rect x="290" y="158" width="136" height="32" rx="5" fill="#ffffff" stroke="#2c6fb0"/>
+<rect x="298" y="164" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="324" y="164" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="350" y="164" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="376" y="164" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<text x="412" y="179" font-size="10" text-anchor="middle" fill="#2c6fb0">≤4</text>
+<text x="358" y="151" font-size="11" text-anchor="middle" fill="#2c6fb0">FrameQueue</text>
+<rect x="20" y="216" width="450" height="104" rx="8" fill="#eef6ee" stroke="#4e9a3a"/>
+<text x="34" y="238" font-size="13" text-anchor="start" fill="#2f6b22" font-weight="bold">ch1 · 解码线程 1</text>
+<text x="34" y="260" font-size="12" text-anchor="start" fill="#333">out_720p.h265（H.265 1280×720，1803 帧）</text>
+<rect x="34" y="274" width="210" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="139" y="295" font-size="12" text-anchor="middle" fill="#222">DecodeStage → MppDecoder</text>
+<line x1="246" y1="290" x2="284" y2="290" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="265" y="283" font-size="10" text-anchor="middle" fill="#888">push</text>
+<rect x="290" y="274" width="136" height="32" rx="5" fill="#ffffff" stroke="#2c6fb0"/>
+<rect x="298" y="280" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="324" y="280" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="350" y="280" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="376" y="280" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<text x="412" y="295" font-size="10" text-anchor="middle" fill="#2c6fb0">≤4</text>
+<text x="358" y="267" font-size="11" text-anchor="middle" fill="#2c6fb0">FrameQueue</text>
+<rect x="20" y="332" width="450" height="104" rx="8" fill="#eef6ee" stroke="#4e9a3a"/>
+<text x="34" y="354" font-size="13" text-anchor="start" fill="#2f6b22" font-weight="bold">ch2 · 解码线程 2</text>
+<text x="34" y="376" font-size="12" text-anchor="start" fill="#333">main_1080p.h264（H.264 1920×1080，60 帧）</text>
+<rect x="34" y="390" width="210" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="139" y="411" font-size="12" text-anchor="middle" fill="#222">DecodeStage → MppDecoder</text>
+<line x1="246" y1="406" x2="284" y2="406" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="265" y="399" font-size="10" text-anchor="middle" fill="#888">push</text>
+<rect x="290" y="390" width="136" height="32" rx="5" fill="#ffffff" stroke="#2c6fb0"/>
+<rect x="298" y="396" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="324" y="396" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="350" y="396" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="376" y="396" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<text x="412" y="411" font-size="10" text-anchor="middle" fill="#2c6fb0">≤4</text>
+<text x="358" y="383" font-size="11" text-anchor="middle" fill="#2c6fb0">FrameQueue</text>
+<rect x="20" y="448" width="450" height="104" rx="8" fill="#eef6ee" stroke="#4e9a3a"/>
+<text x="34" y="470" font-size="13" text-anchor="start" fill="#2f6b22" font-weight="bold">ch3 · 解码线程 3</text>
+<text x="34" y="492" font-size="12" text-anchor="start" fill="#333">out.h265（H.265 1920×1080，stride 2304，60 帧）</text>
+<rect x="34" y="506" width="210" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="139" y="527" font-size="12" text-anchor="middle" fill="#222">DecodeStage → MppDecoder</text>
+<line x1="246" y1="522" x2="284" y2="522" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="265" y="515" font-size="10" text-anchor="middle" fill="#888">push</text>
+<rect x="290" y="506" width="136" height="32" rx="5" fill="#ffffff" stroke="#2c6fb0"/>
+<rect x="298" y="512" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="324" y="512" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="350" y="512" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<rect x="376" y="512" width="22" height="20" rx="0" fill="#cfe0f3" stroke="#2c6fb0"/>
+<text x="412" y="527" font-size="10" text-anchor="middle" fill="#2c6fb0">≤4</text>
+<text x="358" y="499" font-size="11" text-anchor="middle" fill="#2c6fb0">FrameQueue</text>
+<line x1="426" y1="174" x2="516" y2="250" stroke="#2c6fb0" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="426" y1="290" x2="516" y2="286" stroke="#2c6fb0" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="426" y1="406" x2="516" y2="322" stroke="#2c6fb0" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="426" y1="522" x2="516" y2="358" stroke="#2c6fb0" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="430" y="146" font-size="10" text-anchor="start" fill="#2c6fb0">pop</text>
+<rect x="520" y="100" width="290" height="452" rx="8" fill="#fff4e0" stroke="#d08a3a"/>
+<text x="665.0" y="124" font-size="14" text-anchor="middle" fill="#8a5a1c" font-weight="bold">主线程</text>
+<text x="665.0" y="143" font-size="11" text-anchor="middle" fill="#555">runM2ComposeMosaic</text>
+<text x="665.0" y="162" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">MosaicComposeStage</text>
+<text x="665.0" y="181" font-size="12" text-anchor="middle" fill="#333">composeNextMosaic()</text>
+<text x="665.0" y="200" font-size="11" text-anchor="middle" fill="#555">ch0～ch3 各 pop 一帧（空了就等）</text>
+<text x="665.0" y="219" font-size="11" text-anchor="middle" fill="#555">RGA improcess 缩成 960×540 贴进格子</text>
+<text x="665.0" y="238" font-size="11" text-anchor="middle" fill="#555">帧析构 → buffer 还回那一路解码器</text>
+<text x="665.0" y="257" font-size="4" text-anchor="middle" fill="#555"></text>
+<rect x="565.0" y="272" width="200" height="112" rx="0" fill="#ffffff" stroke="#8a5a1c"/>
+<line x1="665.0" y1="272" x2="665.0" y2="384" stroke="#8a5a1c"/>
+<line x1="565.0" y1="328.0" x2="765.0" y2="328.0" stroke="#8a5a1c"/>
+<text x="615.0" y="305.0" font-size="13" text-anchor="middle" fill="#222">ch0</text>
+<text x="715.0" y="305.0" font-size="13" text-anchor="middle" fill="#222">ch1</text>
+<text x="615.0" y="361.0" font-size="13" text-anchor="middle" fill="#222">ch2</text>
+<text x="715.0" y="361.0" font-size="13" text-anchor="middle" fill="#222">ch3</text>
+<text x="665.0" y="404" font-size="11" text-anchor="middle" fill="#555">大图 1920×1080（stride 1920×1088）</text>
+<text x="665.0" y="423" font-size="11" text-anchor="middle" fill="#555">只有一块 buffer，每张都在上面改</text>
+<text x="665.0" y="442" font-size="11" text-anchor="middle" fill="#555">某一路解完：不再 pop，格子停在最后一帧</text>
+<text x="665.0" y="461" font-size="11" text-anchor="middle" fill="#555">4 路都解完：返回 AllChannelsEnded</text>
+<rect x="860" y="100" width="360" height="130" rx="8" fill="#f3eefa" stroke="#7a5ab0"/>
+<text x="1040.0" y="124" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">Nv12FileWriter</text>
+<text x="1040.0" y="143" font-size="12" text-anchor="middle" fill="#333">只存第 30、300 张（isSnapshotMosaic）</text>
+<text x="1040.0" y="162" font-size="11" text-anchor="middle" fill="#555">mpp_buffer_get_ptr 拿 CPU 地址</text>
+<text x="1040.0" y="181" font-size="11" text-anchor="middle" fill="#555">Y 写 1080 行；UV 从第 1088 行起写 540 行</text>
+<text x="1040.0" y="200" font-size="11" text-anchor="middle" fill="#555">每张 3110400 字节，不带文件头</text>
+<line x1="1040.0" y1="234" x2="1040.0" y2="256" stroke="#7a5ab0" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="860" y="260" width="360" height="110" rx="8" fill="#ffffff" stroke="#7a5ab0" stroke-dasharray="6,4"/>
+<text x="1040.0" y="284" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">/userdata/av/mosaic_m2_snapshots.yuv</text>
+<text x="1040.0" y="303" font-size="12" text-anchor="middle" fill="#333">2 张，一共 6220800 字节</text>
+<text x="1040.0" y="322" font-size="11" text-anchor="middle" fill="#555">拉回 Mac，ffmpeg 转成 PNG 看</text>
+<text x="1040.0" y="341" font-size="11" text-anchor="middle" fill="#555">第 30 张 4 路都在动；第 300 张 ch2、ch3 已停</text>
+<line x1="814" y1="165.0" x2="856" y2="165.0" stroke="#7a5ab0" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="620.0" y="582" font-size="12" text-anchor="middle" fill="#555">队列是缓冲：解码线程放满 4 帧就等，主线程取空了就等，两边谁快谁等</text>
+<text x="620.0" y="604" font-size="12" text-anchor="middle" fill="#a0522d">2026-11-17 上板实测：拼 1803 张，7164 ms（251.7 张/秒）；每一路 贴进大图的帧数 = 解出的帧数（1803 / 1803 / 60 / 60），一帧不丢</text>
+</svg>

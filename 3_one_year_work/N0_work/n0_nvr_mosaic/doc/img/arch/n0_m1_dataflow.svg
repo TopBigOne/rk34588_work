@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="614" viewBox="0 0 1240 614" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+<rect x="0" y="0" width="1240" height="614" fill="#ffffff"/>
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2c6fb0"/></marker>
+<marker id="arrowGray" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+</defs>
+<text x="620.0" y="32" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">M1 数据流：4 个线程各解一路，解出的帧只计数</text>
+<text x="620.0" y="56" font-size="13" text-anchor="middle" fill="#555">每一路一个线程、一个 DecodeStage（StreamFileReader 读文件 + MppDecoder 解码）；4 路互不相干，主线程只负责起线程、等结束、打印</text>
+<rect x="20" y="100" width="450" height="104" rx="8" fill="#eef6ee" stroke="#4e9a3a"/>
+<text x="34" y="122" font-size="13" text-anchor="start" fill="#2f6b22" font-weight="bold">ch0 · 线程 0：decodeChannelToEnd</text>
+<text x="34" y="144" font-size="12" text-anchor="start" fill="#333">aaa.264（H.264 1920×1080，1803 帧）</text>
+<rect x="34" y="158" width="130" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="99" y="179" font-size="12" text-anchor="middle" fill="#222">StreamFileReader</text>
+<line x1="166" y1="174" x2="216" y2="174" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="191" y="167" font-size="10" text-anchor="middle" fill="#888">Chunk</text>
+<rect x="220" y="158" width="100" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="270" y="179" font-size="12" text-anchor="middle" fill="#222">MppDecoder</text>
+<line x1="322" y1="174" x2="356" y2="174" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="339" y="167" font-size="10" text-anchor="middle" fill="#888">Frame</text>
+<text x="362" y="170" font-size="11" text-anchor="start" fill="#555">计数后析构</text>
+<text x="362" y="186" font-size="11" text-anchor="start" fill="#555">buffer 还回组</text>
+<line x1="516" y1="152.0" x2="474" y2="152.0" stroke="#888" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="20" y="216" width="450" height="104" rx="8" fill="#eef6ee" stroke="#4e9a3a"/>
+<text x="34" y="238" font-size="13" text-anchor="start" fill="#2f6b22" font-weight="bold">ch1 · 线程 1：decodeChannelToEnd</text>
+<text x="34" y="260" font-size="12" text-anchor="start" fill="#333">out_720p.h265（H.265 1280×720，1803 帧）</text>
+<rect x="34" y="274" width="130" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="99" y="295" font-size="12" text-anchor="middle" fill="#222">StreamFileReader</text>
+<line x1="166" y1="290" x2="216" y2="290" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="191" y="283" font-size="10" text-anchor="middle" fill="#888">Chunk</text>
+<rect x="220" y="274" width="100" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="270" y="295" font-size="12" text-anchor="middle" fill="#222">MppDecoder</text>
+<line x1="322" y1="290" x2="356" y2="290" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="339" y="283" font-size="10" text-anchor="middle" fill="#888">Frame</text>
+<text x="362" y="286" font-size="11" text-anchor="start" fill="#555">计数后析构</text>
+<text x="362" y="302" font-size="11" text-anchor="start" fill="#555">buffer 还回组</text>
+<line x1="516" y1="268.0" x2="474" y2="268.0" stroke="#888" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="20" y="332" width="450" height="104" rx="8" fill="#eef6ee" stroke="#4e9a3a"/>
+<text x="34" y="354" font-size="13" text-anchor="start" fill="#2f6b22" font-weight="bold">ch2 · 线程 2：decodeChannelToEnd</text>
+<text x="34" y="376" font-size="12" text-anchor="start" fill="#333">main_1080p.h264（H.264 1920×1080，60 帧）</text>
+<rect x="34" y="390" width="130" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="99" y="411" font-size="12" text-anchor="middle" fill="#222">StreamFileReader</text>
+<line x1="166" y1="406" x2="216" y2="406" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="191" y="399" font-size="10" text-anchor="middle" fill="#888">Chunk</text>
+<rect x="220" y="390" width="100" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="270" y="411" font-size="12" text-anchor="middle" fill="#222">MppDecoder</text>
+<line x1="322" y1="406" x2="356" y2="406" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="339" y="399" font-size="10" text-anchor="middle" fill="#888">Frame</text>
+<text x="362" y="402" font-size="11" text-anchor="start" fill="#555">计数后析构</text>
+<text x="362" y="418" font-size="11" text-anchor="start" fill="#555">buffer 还回组</text>
+<line x1="516" y1="384.0" x2="474" y2="384.0" stroke="#888" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="20" y="448" width="450" height="104" rx="8" fill="#eef6ee" stroke="#4e9a3a"/>
+<text x="34" y="470" font-size="13" text-anchor="start" fill="#2f6b22" font-weight="bold">ch3 · 线程 3：decodeChannelToEnd</text>
+<text x="34" y="492" font-size="12" text-anchor="start" fill="#333">out.h265（H.265 1920×1080，stride 2304，60 帧）</text>
+<rect x="34" y="506" width="130" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="99" y="527" font-size="12" text-anchor="middle" fill="#222">StreamFileReader</text>
+<line x1="166" y1="522" x2="216" y2="522" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="191" y="515" font-size="10" text-anchor="middle" fill="#888">Chunk</text>
+<rect x="220" y="506" width="100" height="32" rx="5" fill="#ffffff" stroke="#4e9a3a"/>
+<text x="270" y="527" font-size="12" text-anchor="middle" fill="#222">MppDecoder</text>
+<line x1="322" y1="522" x2="356" y2="522" stroke="#888" stroke-width="2" marker-end="url(#arrowGray)"/>
+<text x="339" y="515" font-size="10" text-anchor="middle" fill="#888">Frame</text>
+<text x="362" y="518" font-size="11" text-anchor="start" fill="#555">计数后析构</text>
+<text x="362" y="534" font-size="11" text-anchor="start" fill="#555">buffer 还回组</text>
+<line x1="516" y1="500.0" x2="474" y2="500.0" stroke="#888" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowGray)"/>
+<rect x="520" y="100" width="290" height="452" rx="8" fill="#fff4e0" stroke="#d08a3a"/>
+<text x="665.0" y="126" font-size="14" text-anchor="middle" fill="#8a5a1c" font-weight="bold">主线程</text>
+<text x="665.0" y="147" font-size="12" text-anchor="middle" fill="#333">runM1DecodeChannels</text>
+<text x="665.0" y="168" font-size="8" text-anchor="middle" fill="#555"></text>
+<text x="665.0" y="189" font-size="12" text-anchor="middle" fill="#333">① 4 路依次 open</text>
+<text x="665.0" y="210" font-size="11" text-anchor="middle" fill="#555">fopen(&quot;rb&quot;)、mpp_create、mpp_init</text>
+<text x="665.0" y="231" font-size="11" text-anchor="middle" fill="#555">split_parse = 1：解码器自己找帧边界</text>
+<text x="665.0" y="252" font-size="11" text-anchor="middle" fill="#555">有一路失败就 return 1</text>
+<text x="665.0" y="273" font-size="8" text-anchor="middle" fill="#555"></text>
+<text x="665.0" y="294" font-size="12" text-anchor="middle" fill="#333">② 起 4 个线程（std::thread）</text>
+<text x="665.0" y="315" font-size="11" text-anchor="middle" fill="#555">每个线程跑 decodeChannelToEnd</text>
+<text x="665.0" y="336" font-size="8" text-anchor="middle" fill="#555"></text>
+<text x="665.0" y="357" font-size="12" text-anchor="middle" fill="#333">③ join：等 4 个线程都结束</text>
+<text x="665.0" y="378" font-size="11" text-anchor="middle" fill="#555">这期间主线程什么都不做</text>
+<text x="665.0" y="399" font-size="8" text-anchor="middle" fill="#555"></text>
+<text x="665.0" y="420" font-size="12" text-anchor="middle" fill="#333">④ 每路打印一行</text>
+<text x="665.0" y="441" font-size="11" text-anchor="middle" fill="#555">正常帧、错误帧、读入字节、用时</text>
+<text x="665.0" y="462" font-size="11" text-anchor="middle" fill="#555">有一路出错或错误帧 &gt; 0 就 return 1</text>
+<text x="495.0" y="144.0" font-size="10" text-anchor="middle" fill="#888">起 / join</text>
+<rect x="860" y="100" width="360" height="210" rx="8" fill="#f3eefa" stroke="#7a5ab0"/>
+<text x="1040.0" y="124" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">每一路线程里一圈一圈做</text>
+<text x="1040.0" y="143" font-size="12" text-anchor="middle" fill="#333">① 取帧 decode_get_frame（不阻塞）</text>
+<text x="1040.0" y="162" font-size="12" text-anchor="middle" fill="#333">② 没有帧：fread 一块 64 KB 的 Chunk</text>
+<text x="1040.0" y="181" font-size="12" text-anchor="middle" fill="#333">③ decode_put_packet 送进解码器</text>
+<text x="1040.0" y="200" font-size="11" text-anchor="middle" fill="#555">一块可能是半帧，也可能有好几帧</text>
+<text x="1040.0" y="219" font-size="11" text-anchor="middle" fill="#555">第一次取到 info change：建 DRM buffer 组</text>
+<text x="1040.0" y="238" font-size="11" text-anchor="middle" fill="#555">（每块 buf_size，最多 24 块）</text>
+<text x="1040.0" y="257" font-size="11" text-anchor="middle" fill="#555">读到文件末尾：送带 EOS 的包，取完剩下的帧</text>
+<rect x="860" y="340" width="360" height="190" rx="8" fill="#ffffff" stroke="#7a5ab0" stroke-dasharray="6,4"/>
+<text x="1040.0" y="364" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">没有输出文件，只有日志</text>
+<text x="1040.0" y="383" font-size="11" text-anchor="middle" fill="#555">2026-11-23 上板实测</text>
+<text x="1040.0" y="402" font-size="12" text-anchor="middle" fill="#333">ch0 aaa.264：1803 帧，58449590 字节，2856 ms</text>
+<text x="1040.0" y="421" font-size="12" text-anchor="middle" fill="#333">ch1 out_720p.h265：1803 帧，2268 ms</text>
+<text x="1040.0" y="440" font-size="12" text-anchor="middle" fill="#333">ch2 main_1080p.h264：60 帧，225 ms</text>
+<text x="1040.0" y="459" font-size="12" text-anchor="middle" fill="#333">ch3 out.h265：60 帧，214 ms</text>
+<text x="1040.0" y="478" font-size="12" text-anchor="middle" fill="#333">4 路全部结束，总用时 2856 ms</text>
+<text x="1040.0" y="497" font-size="11" text-anchor="middle" fill="#555">错误帧都是 0；帧数和 ffprobe 数的一致</text>
+<text x="620.0" y="582" font-size="12" text-anchor="middle" fill="#a0522d">数据：文件 →（fread 64 KB）Chunk →（包成 MppPacket 送进解码器）Packet →（硬件解码）Frame → 计数后马上析构，不往别处送</text>
+</svg>
