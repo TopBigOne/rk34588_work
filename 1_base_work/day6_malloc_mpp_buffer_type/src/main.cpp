@@ -15,6 +15,7 @@
 // 环境变量：
 //   PLAYER_ALSA_DEVICE=plughw:1,0      指定声卡（默认 "default"）
 //   PLAYER_SCREENSHOT_PATH=/tmp/a.png  调试用：播放器启动 3 秒后把窗口截图存到这里
+//   SYSTEMUI_APP_NAME=buffertest       从正点原子桌面 BufferTest 图标启动时由 board/start_buffertest.sh 设置：设了才请桌面藏起来
 //
 #include <QApplication>
 #include <QTimer>
@@ -22,10 +23,12 @@
 #include <cstdlib>    // atoi、getenv
 #include <cstring>    // strcmp、strncmp
 #include <functional> // std::function
+#include <memory>     // std::unique_ptr
 
 #include "app/m1_decode_video_to_nv12.h"
 #include "app/m3_play_audio_only.h"
 #include "ui/player_window.h"
+#include "ui/systemui_client.h"
 #include "video/frame_buffer_mode/frame_buffer_mode.h"
 
 // 匿名命名空间（namespace 后面不写名字）：里面的常量和函数只在本文件里能用，别的 .cpp 看不见。
@@ -163,9 +166,23 @@ int main(int argc, char **argv) {
         });
     }
 
+    // 从正点原子桌面图标启动时（启动脚本设了 SYSTEMUI_APP_NAME），请桌面 systemui 藏起来，不然它的全屏窗口
+    // 会盖住播放器（见 ui/systemui_client.h）。用 run 脚本从 adb 启动时不设：systemui 不知道有这个程序，
+    // 藏起来以后程序退出它也不会自己回来，屏幕就空了
+    const char *systemUiAppName = getenv("SYSTEMUI_APP_NAME");
+    std::unique_ptr<SystemUiClient> systemUiClientPtr; // 不从桌面启动时是空的
+    if (systemUiAppName) {
+        systemUiClientPtr = std::make_unique<SystemUiClient>(QString::fromLocal8Bit(systemUiAppName));
+        systemUiClientPtr->requestHideDesktop();
+    }
+
     // exec()：进入事件循环，quit() 被调用（点了退出）后返回
     const int exitCode = app.exec();
-    // 先停播放（声音立刻停、声卡关掉）
+    // 先停播放（声音立刻停、声卡关掉），再请桌面显示回来（反过来的话，请桌面显示后还要转 300 ms 事件循环，
+    // 这段时间声音一直在播，day8 2026-11-19 踩过）
     playerWindow.stopPlayback();
+    if (systemUiClientPtr) {
+        systemUiClientPtr->requestShowDesktopBeforeExit(); // 退出前请桌面重新显示
+    }
     return exitCode;
 }

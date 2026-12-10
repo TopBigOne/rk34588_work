@@ -5,6 +5,7 @@
 #include <QVBoxLayout>
 
 #include "ui/buffer_mode_dialog.h"
+#include "ui/video_file_dialog.h"
 
 /**
  * @brief 构造
@@ -17,6 +18,7 @@ PlayerWindow::PlayerWindow(QWidget *parent) : QWidget(parent) {
     videoWidget = new VideoWidget(this);
     statsLabel = new QLabel(this);
     bufferModeButton = new QPushButton(this);
+    videoFileButton = new QPushButton(QStringLiteral("选择视频"), this);
     playPauseButton = new QPushButton(QStringLiteral("暂停"), this);
     positionSlider = new TouchSeekSlider(this); // 横向进度条，按哪里跳哪里（见 touch_seek_slider.h）
     timeLabel = new QLabel(QStringLiteral("00:00 / 00:00"), this);
@@ -27,14 +29,16 @@ PlayerWindow::PlayerWindow(QWidget *parent) : QWidget(parent) {
     // 触摸屏上手指点按钮：按钮做高一点、字大一点。
     // 文字颜色、背景色要写明：窗口的样式表 background-color: black 会传给所有子控件，按钮背景也变成黑的，
     // 而按钮文字默认是黑色 → 黑底黑字，只看得见边框（2026-11-19 上板截图发现）。
-    // 字设成白色，背景用深灰 #333333 和窗口的黑色区分开；按下时（:pressed）变成更浅的灰，手指按下去有反馈
+    // 字设成白色，背景用深灰 #333333 和窗口的黑色区分开；按下时（:pressed）变成更浅的灰，手指按下去有反馈。
+    // padding: 0 24px：文字左右各留 24px（上下 0），不然「内存配置：半内部分配」的字贴着边框（2026-12-10 上板截图）
     const QString buttonStyle = QStringLiteral(
-            "QPushButton { font-size: 36px; min-height: 96px; min-width: 160px; color: white;"
+            "QPushButton { font-size: 36px; min-height: 96px; min-width: 160px; padding: 0 24px; color: white;"
             " background-color: #333333; border: 2px solid #888888; border-radius: 12px; }"
             "QPushButton:pressed { background-color: #555555; }");
     playPauseButton->setStyleSheet(buttonStyle);
     exitButton->setStyleSheet(buttonStyle);
     bufferModeButton->setStyleSheet(buttonStyle);
+    videoFileButton->setStyleSheet(buttonStyle);
     timeLabel->setStyleSheet(QStringLiteral("font-size: 32px; color: white;"));
     // 统计用等宽字体（monospace），几行数字上下对得齐
     statsLabel->setStyleSheet(QStringLiteral("font-size: 26px; color: #7FD67F; font-family: monospace;"));
@@ -48,21 +52,27 @@ PlayerWindow::PlayerWindow(QWidget *parent) : QWidget(parent) {
     positionSlider->setMinimumHeight(96);
     setStyleSheet(QStringLiteral("background-color: black;"));
 
-    // 第 2 步 布局：竖着排（画面在上，占掉所有多余空间；控制条、状态栏在下）
+    // 第 2 步 布局：竖着排（最上面一排是统计和两个按钮；中间是画面，占掉所有多余空间；控制条、状态栏在下）
+    auto *topButtonLayout = new QVBoxLayout; // 右上角两个按钮，竖着排：内存配置在上，选择视频在下
+    topButtonLayout->addWidget(bufferModeButton);
+    topButtonLayout->addWidget(videoFileButton);
+    topButtonLayout->addStretch(1); // 统计文字比两个按钮高时，多出来的高度放在按钮下面，按钮贴着顶
+
+    auto *topLayout = new QHBoxLayout; // 统计（左，占满多余宽度）+ 两个按钮（右上角）
+    topLayout->setContentsMargins(16, 16, 16, 0);
+    topLayout->addWidget(statsLabel, 1, Qt::AlignTop);
+    topLayout->addLayout(topButtonLayout);
+
     auto *controlLayout = new QHBoxLayout; // 一排控制按钮，横着排
     controlLayout->addWidget(playPauseButton);
     controlLayout->addWidget(positionSlider, 1); // 第二个参数 1 = 伸展系数：多余的宽度都给进度条
     controlLayout->addWidget(timeLabel);
     controlLayout->addWidget(exitButton);
 
-    auto *bufferModeLayout = new QHBoxLayout; // 统计（左，占满多余宽度）+ 内存配置按钮（右）
-    bufferModeLayout->addWidget(statsLabel, 1);
-    bufferModeLayout->addWidget(bufferModeButton, 0, Qt::AlignTop);
-
     auto *mainLayout = new QVBoxLayout(this); // 传 this：这个布局管理整个窗口
     mainLayout->setContentsMargins(0, 0, 0, 16);
+    mainLayout->addLayout(topLayout);
     mainLayout->addWidget(videoWidget, 1); // 伸展系数 1：多余的高度都给画面
-    mainLayout->addLayout(bufferModeLayout);
     mainLayout->addLayout(controlLayout);
     mainLayout->addWidget(statusLabel);
 
@@ -75,6 +85,7 @@ PlayerWindow::PlayerWindow(QWidget *parent) : QWidget(parent) {
         }
     });
     connect(bufferModeButton, &QPushButton::clicked, this, &PlayerWindow::handleBufferModeClicked);
+    connect(videoFileButton, &QPushButton::clicked, this, &PlayerWindow::handleVideoFileClicked);
     connect(playPauseButton, &QPushButton::clicked, this, &PlayerWindow::handlePlayPauseClicked);
     connect(positionSlider, &QSlider::sliderReleased, this, &PlayerWindow::handleSliderReleased);
     connect(positionSlider, &QSlider::sliderMoved, this, &PlayerWindow::handleSliderMoved);
@@ -208,6 +219,53 @@ void PlayerWindow::restartWithBufferMode(FrameBufferModeKind newBufferModeKind) 
     // 第 4 步 暂停状态保持不变
     playerController->setPaused(wasPaused);
     playPauseButton->setText(wasPaused ? QStringLiteral("播放") : QStringLiteral("暂停"));
+}
+
+/**
+ * @brief 点了「选择视频」
+ * @return 无
+ * @note exec()：弹出模态弹窗，关掉才返回。点「取消」或选的就是正在播的文件：什么都不做
+ */
+void PlayerWindow::handleVideoFileClicked() {
+    VideoFileDialog dialog(openedFilePath, this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return; // 取消：弹窗已经关掉，接着播原来的
+    }
+    const QString selectedFilePath = dialog.getSelectedFilePath();
+    if (selectedFilePath.isEmpty() || selectedFilePath == openedFilePath) {
+        return; // 没选，或者没换
+    }
+    restartWithVideoFile(selectedFilePath);
+}
+
+/**
+ * @brief 换一个视频文件从头播放
+ * @param[in] newFilePath  新文件的完整路径
+ * @return 无
+ * @note 第 1 步 delete 旧 controller（和 restartWithBufferMode 第 2 步一样：停线程、销毁解码器）；
+ *       第 2 步 新建 controller，用现在的内存配置从 0 打开新文件；第 3 步 进度条换成新文件的总长，按钮回到"暂停"
+ */
+void PlayerWindow::restartWithVideoFile(const QString &newFilePath) {
+    // 第 1 步
+    delete playerController;
+    playerController = nullptr;
+
+    // 第 2 步 内存配置、要不要声音都保持不变
+    createPlayerController();
+    QString errorMessage;
+    if (!playerController->openFile(newFilePath, isAudioEnabled, currentBufferModeKind, 0, errorMessage)) {
+        statusLabel->setText(errorMessage);
+        return;
+    }
+    openedFilePath = newFilePath; // 之后换内存配置时重新打开的是这个新文件
+
+    // 第 3 步
+    isPlaybackFinished = false;
+    const int durationMs = static_cast<int>(playerController->getDurationUs() / 1000);
+    positionSlider->setRange(0, durationMs);
+    positionSlider->setValue(0);
+    playPauseButton->setText(QStringLiteral("暂停"));
+    statusLabel->setText(newFilePath + (isAudioEnabled ? QString() : QStringLiteral("（不播声音）")));
 }
 
 /**

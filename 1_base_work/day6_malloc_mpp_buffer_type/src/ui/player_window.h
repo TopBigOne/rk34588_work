@@ -111,6 +111,13 @@ private slots:
      */
     void handleBufferModeClicked();
 
+    /**
+     * @brief 点了「选择视频」按钮：弹出正在播的文件所在目录的视频列表，选了别的文件就从头播它
+     * @return 无
+     * @note 弹窗是模态的；点「取消」只关弹窗，原来的视频接着播
+     */
+    void handleVideoFileClicked();
+
 private:
     /**
      * @brief 新建一个 PlayerController 并连好它的信号
@@ -129,6 +136,14 @@ private:
     void restartWithBufferMode(FrameBufferModeKind newBufferModeKind);
 
     /**
+     * @brief 换视频文件：删掉旧的 PlayerController，新建一个用现在的内存配置从头播新文件
+     * @param[in] newFilePath  新文件的完整路径
+     * @return 无
+     * @note 打开失败时状态栏显示原因，openedFilePath 不变
+     */
+    void restartWithVideoFile(const QString &newFilePath);
+
+    /**
      * @brief 把内存统计排成几行文字显示出来
      * @return 无
      * @note refreshProgress 里每 200 ms 调用一次
@@ -145,7 +160,8 @@ private:
     PlayerController *playerController = nullptr; // 播放器总控（子对象；换内存配置时我们自己 delete 再 new）
     VideoWidget *videoWidget;           // 画面
     QLabel *statsLabel;                 // 内存统计（几行文字）
-    QPushButton *bufferModeButton;      // 「内存配置：xxx」，点了弹出 4 种配置
+    QPushButton *bufferModeButton;      // 「内存配置：xxx」，点了弹出 4 种配置（右上角）
+    QPushButton *videoFileButton;       // 「选择视频」，点了弹出视频文件列表（在内存配置按钮下面）
     QPushButton *playPauseButton;       // 播放 / 暂停 / 重播
     TouchSeekSlider *positionSlider;    // 进度条，单位毫秒（按哪里跳哪里，适合手指）
     QLabel *timeLabel;                  // "当前 / 总长"
