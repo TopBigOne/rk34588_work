@@ -1,11 +1,11 @@
 ---
 name: project-nvr-phase
-description: 2026-11-18 起下一阶段的主线是基于 RK3588 做 mini NVR，计划在 JD_Doc/README.md（N0～N10），Claude 重点辅导
+description: 2026-11-18 起下一阶段的主线是基于 RK3588 做 mini NVR，计划在 3_one_year_work/README.md（N0～N10），Claude 重点辅导
 metadata:
   type: project
 ---
 
-2026-11-18 用户明确：下一阶段 Claude 要**重点辅导用户基于 RK3588 做 NVR 相关开发**。计划全文在 `rk_work/JD_Doc/README.md`，以它为准（进度看第 8 节，查 SDK 看第 9 节）。
+2026-11-18 用户明确：下一阶段 Claude 要**重点辅导用户基于 RK3588 做 NVR 相关开发**。计划全文在 `rk_work/3_one_year_work/README.md`，以它为准（进度看第 8 节，查 SDK 看第 9 节）。
 
 **Why:** 用户要从 Android App 开发转到音视频编解码 + 流媒体，主攻安防 NVR 岗位（对照真实 JD 定的，见 `~/Documents/AV/openedv/Tone_rk358/doc/音视频全栈_学习路线与知识地图.md` 0.4 节）。Day 1～8 的基础已移到 `1_base_work/`；差距是协议没自己实现过、没做过存储、没系统做过码控、没用过 perf。最后要整理成求职作品。
 
@@ -22,4 +22,4 @@ metadata:
 - **按周执行**：`rk_work/one_year_plan.md`（概览 + 第 7 节进度表）+ `one_year_plan/第NN周_*.md` 共 52 份（39b0df0）。第 1 周 = 2026-11-23。用户说"开始第 N 周"时：先核对上周、更新进度表，再把本周任务拆成 2～3 小时一块；第 25～52 周是草案，开始前细化。代码由谁写的 C 方案（主干用户写核心，浅的部分 Claude 写）**用户还没确认**。
 - 用户定：每周约 20 小时（主线 15 + 并行 5）；Android 先用手机；Camera HAL 先不学，N13 后再定；不加 LVGL。
 - 2026-11-18 状态：所有阶段 ⬜，N0 未开始（Day 6 M3 未上板、M4 未写；Day 8 未上板）。
-- 2026-12-10：`2_nvr_work/` 改名为 `JD_Doc/`，以后放求职相关文档（README.md、JD分析.md 已随目录移动，各处引用已改）。
+- 2026-12-10：`2_nvr_work/` 改名为 `JD_Doc/`，以后放求职相关文档（JD分析.md 在里面）；同日 README.md（N0～N14 计划）挪到 `3_one_year_work/README.md`。各处引用已改。

@@ -13,4 +13,4 @@ metadata:
 - 状态（2026-12-10）：四个周目录交叉编译、Mac 编译都是 0 警告；Mac 上跑服务端 + `tools/check_rtp_stream.py`/ffmpeg 测过（数字见 `claude_reference/1_实现记录.md`）。**没上板；2026-12-10 已提交并 push**，用户自己的工程在 `n1_rtsp_server/` 根目录，Claude 不动。
 - 待上板清单在 `1_实现记录.md`“没验证的”一节：板上整体、MPP 编的 out_720p.h265、摄像头延迟、ffplay 保活 OPTIONS、PAUSE、VLC RTCP、live555 抓包对照。
 - 架构和计划的偏差（StreamSender 用回调、HubSubscriberSource、故障注入在 common 层等）也在 `1_实现记录.md`。
-- 提交前缀 `[oy_n1_rtsp_server]`（2026-12-10 用户定）。周计划第 03～06 周的“⏭ 跳过”已改成进行中 / 未开始（2026-12-10）。
+- 提交前缀 `[oy_n1_rtsp_server]`（2026-12-10 用户定）。2026-12-10 从 master（222a0e5）建分支 `oy_n1_rtsp_server_m1`，用户开始学第 03 周 M1。周计划第 03～06 周的“⏭ 跳过”已改成进行中 / 未开始（2026-12-10）。

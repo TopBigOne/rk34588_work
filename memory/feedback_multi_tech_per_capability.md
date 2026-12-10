@@ -12,5 +12,5 @@ metadata:
 **How to apply:**
 - 每个能力点：一种手写（核心代码用户写），其他用成熟库（libdatachannel、FFmpeg、RKNN 官方库），重点讲清和手写那种的区别。
 - 同一场景下的实测对比（延迟、CPU、画质、文件大小）是用户要的，不受 [[feedback-stay-on-codec-transport]] 里"不主动做 A/B"的限制。
-- 对照表在 `JD_Doc/README.md` 第 2 节原则 6。
+- 对照表在 `3_one_year_work/README.md` 第 2 节原则 6。
 - 主干知识点的够用线提高到"面试连续追问三层答得上"，主干以外仍按 [[feedback-learning-depth-line]]。
