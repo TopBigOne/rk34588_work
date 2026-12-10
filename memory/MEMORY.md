@@ -21,7 +21,7 @@
 - [Day 7 Qt 开发环境](project_day7_qt_env.md) — 2026-11-17：用工具链里的 Qt 5.15.8 + CLion，moc 等转发到 rk-dev；上板窗口和按钮 OK，还没提交
 - [Qt 播放器计划](project_qt_player_plan.md) — 界面名 TOnePlayer，MPP 硬解 + AAC 软解走 ALSA，全部由 Claude 写；2026-11-19 上板全部通过并提交（含桌面图标、音量键、systemui 对接）；板子上的坑记在里面
 - [Day 6 进度断点](project_day6_status.md) — 2026-12-09 已删除 1_base_work/day6_nvr_mosaic，并进 N0（代码看 n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/）；以下是 2026-11-17 的历史
-- [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.md + JD_Doc/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时
+- [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.md + 3_one_year_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时
 - [每个能力多种技术实现](feedback_multi_tech_per_capability.md) — 2026-11-18：一深多浅，一种手写其他用库，实测对比；主干够用线提到"追问三层"
 - [板子出声前先问](feedback_ask_before_sound.md) — 2026-11-19：喇叭放任何声音（测试滴滴声、带声音播放、解除静音）前先问用户；默认保持静音，用 PCM 比对代替听；例外：2026-12-05、12-06 两天可以直接放，12-07 起恢复先问
 - [Day 9 进度断点](project_day9_status.md) — 2026-11-25：MppPlayer 上板通过并有控制栏；新增播放器队列文档 + 流水线 SVG、格式化提交；flv 还没上板实测
