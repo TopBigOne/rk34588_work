@@ -27,7 +27,7 @@
 <text x="208.4" y="247" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">这一步还不分配任何帧内存：解码器要先从码流里解析出宽高</text>
 <rect x="20" y="272" width="450" height="171" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
 <text x="32" y="291" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">MppVideoDecoder::init  mpp_video_decoder.cpp</text>
-<text x="32" y="312" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr =                  :23</text>
+<text x="32" y="312" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr =                  :26</text>
 <text x="32" y="331" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">    createFrameBufferMode(kind)</text>
 <text x="32" y="350" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">  → new PureInternalFrameBufferMode</text>
 <text x="32" y="369" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">  只 new 策略对象，不开设备、不分配内存</text>
@@ -44,19 +44,19 @@
 <text x="34" y="496" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="16" fill="white" text-anchor="start" font-weight="bold" xml:space="preserve">阶段 2  info change：准备帧内存</text>
 <text x="329.99999999999994" y="496" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">我们什么都不给，解码器自己建组、自己分配</text>
 <rect x="20" y="521" width="450" height="133" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
-<text x="32" y="540" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">handleInfoChange  mpp_video_decoder.cpp:142</text>
+<text x="32" y="540" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">handleInfoChange  mpp_video_decoder.cpp:145</text>
 <text x="32" y="561" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">getFrame 取到 info change 帧（没有画面）</text>
 <text x="32" y="580" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">读宽、高、stride、buf_size（一帧要多大）</text>
-<text x="32" y="599" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr-&gt;setUpFrameBuffers  :164</text>
+<text x="32" y="599" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr-&gt;setUpFrameBuffers  :167</text>
 <text x="32" y="618" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">  父类定的 5 步，具体怎么做交给子类 ↓</text>
-<text x="32" y="637" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">control(INFO_CHANGE_READY)            :175</text>
+<text x="32" y="637" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">control(INFO_CHANGE_READY)            :178</text>
 <rect x="20" y="670" width="450" height="152" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="3.2"/>
 <text x="32" y="689" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">子类 PureInternalFrameBufferMode</text>
 <text x="32" y="710" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">internal/pure_internal_frame_buffer_mode.cpp</text>
 <text x="32" y="729" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">③ createGroup:  outputGroup = nullptr :58</text>
 <text x="32" y="748" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">④ setUpGroupMemory:  什么都不做</text>
 <text x="32" y="767" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">⑤ 父类：组是空的 → 不交组</text>
-<text x="32" y="786" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">     if (frameGroupPtr)  frame_buffer_mode.cpp:49</text>
+<text x="32" y="786" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">     if (frameGroupPtr)  frame_buffer_mode.cpp:52</text>
 <text x="32" y="805" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">不建组、不调 SET_EXT_BUF_GROUP</text>
 <rect x="540" y="521" width="430" height="114" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="3.2"/>
 <text x="552" y="540" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">没有组就自己建  mpp_dec_normal.cpp:574～577</text>
@@ -152,13 +152,13 @@
 <text x="32" y="1443" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">句柄背后就是阶段 3 那块 buffer 的 fd</text>
 <rect x="20" y="1476" width="450" height="133" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
 <text x="32" y="1495" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">RGA  rga_color_converter.cpp</text>
-<text x="32" y="1516" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">importbuffer_fd(帧 fd)               :39</text>
-<text x="32" y="1535" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">make_shared&lt;vector&gt;(宽×高×4)        :31</text>
-<text x="32" y="1554" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">importbuffer_virtualaddr(vector地址) :41</text>
-<text x="32" y="1573" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">improcess(..., IM_SYNC)              :86</text>
+<text x="32" y="1516" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">importbuffer_fd(帧 fd)               :42</text>
+<text x="32" y="1535" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">make_shared&lt;vector&gt;(宽×高×4)        :34</text>
+<text x="32" y="1554" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">importbuffer_virtualaddr(vector地址) :44</text>
+<text x="32" y="1573" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">improcess(..., IM_SYNC)              :89</text>
 <text x="32" y="1592" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">NV12 → RGBA，同时缩放到窗口大小</text>
 <rect x="20" y="1625" width="450" height="76" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
-<text x="32" y="1644" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">交给界面  player_controller.cpp:237</text>
+<text x="32" y="1644" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">交给界面  player_controller.cpp:240</text>
 <text x="32" y="1665" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">QImage(vector 地址, 宽, 高, ...)</text>
 <text x="32" y="1684" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">QImage 不复制，只是包一层，引用同一块内存</text>
 <rect x="20" y="1717" width="450" height="76" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
@@ -213,11 +213,11 @@
 <text x="557.2000000000003" y="1922" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">播放路径从不 mmap 帧 buffer；只有 m1 要 CPU 读像素</text>
 <rect x="20" y="1947" width="450" height="152" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="3.2"/>
 <text x="32" y="1966" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">writeCompactNv12  m1_decode_video_to_nv12.cpp</text>
-<text x="32" y="1987" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">ptr = mpp_buffer_get_ptr(buffer)       :61</text>
-<text x="32" y="2006" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">syncDmaBufForCpuRead(fd, START)        :73</text>
-<text x="32" y="2025" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">  ioctl(fd, DMA_BUF_IOCTL_SYNC, ...)   :37</text>
+<text x="32" y="1987" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">ptr = mpp_buffer_get_ptr(buffer)       :64</text>
+<text x="32" y="2006" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">syncDmaBufForCpuRead(fd, START)        :76</text>
+<text x="32" y="2025" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">  ioctl(fd, DMA_BUF_IOCTL_SYNC, ...)   :40</text>
 <text x="32" y="2044" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">fwrite(ptr + 行 × horStride, width)</text>
-<text x="32" y="2063" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">syncDmaBufForCpuRead(fd, END)          :89</text>
+<text x="32" y="2063" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">syncDmaBufForCpuRead(fd, END)          :92</text>
 <text x="32" y="2082" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#c62828" text-anchor="start" xml:space="preserve">fwrite 把像素复制到文件：这里本来就要 CPU 读</text>
 <rect x="540" y="1947" width="430" height="95" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="1.4"/>
 <text x="552" y="1966" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">mpp_buffer_get_ptr</text>
@@ -264,10 +264,10 @@
 <text x="32" y="2364" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">解码器下一帧可以再用它</text>
 <rect x="20" y="2397" width="450" height="114" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="3.2"/>
 <text x="32" y="2416" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">~MppVideoDecoder  mpp_video_decoder.cpp</text>
-<text x="32" y="2437" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mpp_destroy(ctx)                      :251</text>
-<text x="32" y="2456" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr-&gt;releaseFrameBuffers() :254</text>
+<text x="32" y="2437" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mpp_destroy(ctx)                      :254</text>
+<text x="32" y="2456" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr-&gt;releaseFrameBuffers() :257</text>
 <text x="32" y="2475" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">  没有组、没有自己分配的内存 → 什么都不做</text>
-<text x="32" y="2494" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr.reset()            :255</text>
+<text x="32" y="2494" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr.reset()            :258</text>
 <rect x="540" y="2286" width="430" height="95" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="3.2"/>
 <text x="552" y="2305" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">mpp_destroy 里放掉解码器自己的组</text>
 <text x="552" y="2326" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">每块 buffer：dec_total（mpp_buffer_impl.cpp:302～303）</text>

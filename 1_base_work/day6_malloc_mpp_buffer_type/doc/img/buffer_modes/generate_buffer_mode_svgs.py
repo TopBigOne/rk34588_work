@@ -362,7 +362,7 @@ def mono(text, color="#222"):
 def build_stage_create(mode_class_name):
     stage = Stage("阶段 1  创建解码器", "这一步还不分配任何帧内存：解码器要先从码流里解析出宽高")
     stage.add(Box("app_init", "app", "MppVideoDecoder::init  mpp_video_decoder.cpp", [
-        mono("frameBufferModePtr =                  :23"),
+        mono("frameBufferModePtr =                  :26"),
         mono("    createFrameBufferMode(kind)"),
         ("  → new " + mode_class_name, GOOD),
         "  只 new 策略对象，不开设备、不分配内存",
@@ -422,13 +422,13 @@ def build_stage_play(buffer_text, extra_verdict=None):
         "句柄背后就是阶段 3 那块 buffer 的 fd",
     ]))
     stage.add(Box("app_rga", "app", "RGA  rga_color_converter.cpp", [
-        mono("importbuffer_fd(帧 fd)               :39"),
-        mono("make_shared<vector>(宽×高×4)        :31"),
-        mono("importbuffer_virtualaddr(vector地址) :41"),
-        mono("improcess(..., IM_SYNC)              :86"),
+        mono("importbuffer_fd(帧 fd)               :42"),
+        mono("make_shared<vector>(宽×高×4)        :34"),
+        mono("importbuffer_virtualaddr(vector地址) :44"),
+        mono("improcess(..., IM_SYNC)              :89"),
         "NV12 → RGBA，同时缩放到窗口大小",
     ]))
-    stage.add(Box("app_qimage", "app", "交给界面  player_controller.cpp:237", [
+    stage.add(Box("app_qimage", "app", "交给界面  player_controller.cpp:240", [
         mono("QImage(vector 地址, 宽, 高, ...)"),
         ("QImage 不复制，只是包一层，引用同一块内存", GOOD),
     ]))
@@ -479,11 +479,11 @@ def build_stage_mmap(mmap_text_lines, cache_lines):
     stage = Stage("阶段 5  m1 路径：CPU 读像素写 NV12 文件（这里才用到 mmap）",
                   "播放路径从不 mmap 帧 buffer；只有 m1 要 CPU 读像素")
     stage.add(Box("app_m1", "app", "writeCompactNv12  m1_decode_video_to_nv12.cpp", [
-        mono("ptr = mpp_buffer_get_ptr(buffer)       :61"),
-        mono("syncDmaBufForCpuRead(fd, START)        :73"),
-        mono("  ioctl(fd, DMA_BUF_IOCTL_SYNC, ...)   :37"),
+        mono("ptr = mpp_buffer_get_ptr(buffer)       :64"),
+        mono("syncDmaBufForCpuRead(fd, START)        :76"),
+        mono("  ioctl(fd, DMA_BUF_IOCTL_SYNC, ...)   :40"),
         mono("fwrite(ptr + 行 × horStride, width)"),
-        mono("syncDmaBufForCpuRead(fd, END)          :89"),
+        mono("syncDmaBufForCpuRead(fd, END)          :92"),
         ("fwrite 把像素复制到文件：这里本来就要 CPU 读", BAD),
     ], strong=True))
     stage.add(Box("mpp_get_ptr", "mpp", "mpp_buffer_get_ptr", [
@@ -532,12 +532,12 @@ FOOTNOTES = [
 # 配置 1：纯内部分配
 # ---------------------------------------------------------------------------------------------
 def build_handle_info_change_box():
-    return Box("app_info", "app", "handleInfoChange  mpp_video_decoder.cpp:142", [
+    return Box("app_info", "app", "handleInfoChange  mpp_video_decoder.cpp:145", [
         "getFrame 取到 info change 帧（没有画面）",
         "读宽、高、stride、buf_size（一帧要多大）",
-        mono("frameBufferModePtr->setUpFrameBuffers  :164"),
+        mono("frameBufferModePtr->setUpFrameBuffers  :167"),
         "  父类定的 5 步，具体怎么做交给子类 ↓",
-        mono("control(INFO_CHANGE_READY)            :175"),
+        mono("control(INFO_CHANGE_READY)            :178"),
     ])
 
 
@@ -550,7 +550,7 @@ def build_mode1(path):
         mono("③ createGroup:  outputGroup = nullptr :58"),
         mono("④ setUpGroupMemory:  什么都不做"),
         mono("⑤ 父类：组是空的 → 不交组"),
-        mono("     if (frameGroupPtr)  frame_buffer_mode.cpp:49"),
+        mono("     if (frameGroupPtr)  frame_buffer_mode.cpp:52"),
         ("不建组、不调 SET_EXT_BUF_GROUP", GOOD),
     ], strong=True))
     prepare.add(Box("mpp_group", "mpp", "没有组就自己建  mpp_dec_normal.cpp:574～577", [
@@ -602,10 +602,10 @@ def build_mode1(path):
          "buffer 引用计数 −1 → 回到解码器内部组的空闲列表",
          "解码器下一帧可以再用它"],
         [Box("app_destroy", "app", "~MppVideoDecoder  mpp_video_decoder.cpp", [
-            mono("mpp_destroy(ctx)                      :251"),
-            mono("frameBufferModePtr->releaseFrameBuffers() :254"),
+            mono("mpp_destroy(ctx)                      :254"),
+            mono("frameBufferModePtr->releaseFrameBuffers() :257"),
             "  没有组、没有自己分配的内存 → 什么都不做",
-            mono("frameBufferModePtr.reset()            :255"),
+            mono("frameBufferModePtr.reset()            :258"),
         ], strong=True),
          Box("mpp_destroy", "mpp", "mpp_destroy 里放掉解码器自己的组", [
              "每块 buffer：dec_total（mpp_buffer_impl.cpp:302～303）",
@@ -661,7 +661,7 @@ def build_mode2(path):
         mono("④ setUpGroupMemory:"),
         mono("     limit_config(组, buf_size, 24)   :72"),
         mono("⑤ 父类：control(SET_EXT_BUF_GROUP, 组)"),
-        mono("                  frame_buffer_mode.cpp:50"),
+        mono("                  frame_buffer_mode.cpp:53"),
         "组的句柄存在父类的 frameGroupPtr，归我们",
     ], strong=True))
     prepare.add(Box("mpp_allocator", "mpp", "选分配器  mpp_allocator.cpp:170～171", [
@@ -712,12 +712,12 @@ def build_mode2(path):
          "buffer 引用计数 −1 → 回到我们这个组的空闲列表",
          "解码器下一帧可以再用它"],
         [Box("app_destroy", "app", "~MppVideoDecoder  mpp_video_decoder.cpp", [
-            mono("mpp_destroy(ctx)                      :251"),
-            mono("frameBufferModePtr->releaseFrameBuffers() :254"),
+            mono("mpp_destroy(ctx)                      :254"),
+            mono("frameBufferModePtr->releaseFrameBuffers() :257"),
             mono("  frameGroupPtr.reset() = group_put(组)"),
-            mono("                  frame_buffer_mode.cpp:62"),
+            mono("                  frame_buffer_mode.cpp:65"),
             "  releaseSelfAllocatedMemory：父类默认，空的",
-            mono("frameBufferModePtr.reset()            :255"),
+            mono("frameBufferModePtr.reset()            :258"),
             "顺序：解码器先停用 buffer，再放组",
         ], strong=True),
          Box("mpp_group_put", "mpp", "group_put 里释放每一块", [
@@ -768,7 +768,7 @@ def build_external_prepare(allocator_box, kernel_box, mode_note):
     prepare.add(build_handle_info_change_box())
     prepare.add(Box("app_group", "app", "③ createGroup  中间类 ExternalFrameBufferMode", [
         "external/external_frame_buffer_mode.cpp", "两种外部配置共用这一层",
-        mono("group_get_external(&组, EXT_DMA)       :37"),
+        mono("group_get_external(&组, EXT_DMA)       :40"),
         "外部组自己不分配内存，只登记别人给的 buffer",
     ], strong=True))
     prepare.add(allocator_box)
@@ -776,11 +776,11 @@ def build_external_prepare(allocator_box, kernel_box, mode_note):
         "24 次：",
         mono("info.type = EXT_DMA;  info.fd = fd[i];"),
         mono("info.ptr = NULL;  info.size = buf_size;"),
-        mono("mpp_buffer_commit(组, &info)           :85"),
+        mono("mpp_buffer_commit(组, &info)           :88"),
     ], strong=True))
     prepare.add(Box("app_ready", "app", "⑤ 交给解码器", [
-        mono("SET_EXT_BUF_GROUP   frame_buffer_mode.cpp:50"),
-        mono("INFO_CHANGE_READY   mpp_video_decoder.cpp:175"),
+        mono("SET_EXT_BUF_GROUP   frame_buffer_mode.cpp:53"),
+        mono("INFO_CHANGE_READY   mpp_video_decoder.cpp:178"),
     ]))
     prepare.add(Box("mpp_group", "mpp", "建外部组", [
         "mode = MPP_BUFFER_EXTERNAL",
@@ -833,12 +833,12 @@ def build_external_release(extra_app_line, kernel_lines):
          "buffer 引用计数 −1 → 回到外部组的空闲列表",
          "解码器下一帧可以再用它（还是那 24 块之一）"],
         [Box("app_destroy", "app", "~MppVideoDecoder  mpp_video_decoder.cpp", [
-            mono("① mpp_destroy(ctx)                    :251"),
-            mono("② frameBufferModePtr->releaseFrameBuffers() :254"),
-            mono("     group_put(组)     frame_buffer_mode.cpp:62"),
+            mono("① mpp_destroy(ctx)                    :254"),
+            mono("② frameBufferModePtr->releaseFrameBuffers() :257"),
+            mono("     group_put(组)     frame_buffer_mode.cpp:65"),
             mono("     close(fd) × 24"),
-            mono("         external_frame_buffer_mode.cpp:98"),
-            mono("③ frameBufferModePtr.reset()          :255"),
+            mono("         external_frame_buffer_mode.cpp:101"),
+            mono("③ frameBufferModePtr.reset()          :258"),
             extra_app_line,
             ("顺序不能反：先让 MPP 不再引用，再 close fd", BAD),
         ], strong=True),
@@ -859,13 +859,13 @@ def build_mode3(path):
     allocator_box = Box("app_alloc", "app", "④-1/2 子类 ExternalDmaHeapFrameBufferMode", [
         "external/external_dma_heap_frame_buffer_mode.cpp",
         "openAllocatorDeviceIfNeeded：",
-        mono("open(\"/dev/dma_heap/system-uncached\",    :74"),
+        mono("open(\"/dev/dma_heap/system-uncached\",    :77"),
         mono("     O_RDONLY | O_CLOEXEC)"),
         "打不开再试 /dev/dma_heap/system",
         "allocOneDmaBuf × 24（中间类循环调）：",
         mono("data.len = buf_size;"),
         mono("data.fd_flags = O_RDWR | O_CLOEXEC;"),
-        mono("ioctl(heapFd, DMA_HEAP_IOCTL_ALLOC, &data) :105"),
+        mono("ioctl(heapFd, DMA_HEAP_IOCTL_ALLOC, &data) :108"),
         "→ data.fd 就是一块 dma-buf 的 fd",
         "24 个 fd 存在中间类的 dmaBufFds，归我们",
     ], strong=True)
@@ -877,7 +877,7 @@ def build_mode3(path):
         "但读得慢",
     ])
     prepare = build_external_prepare(allocator_box, kernel_box, "我们自己向内核要 24 块 dma-buf，commit 给 MPP")
-    release = build_external_release(mono("   heapFd：子类析构时 close  :21"),
+    release = build_external_release(mono("   heapFd：子类析构时 close  :24"),
                                      ["dma-buf 没有引用了", "内核回收物理页"])
     stages = [build_stage_create(MODE_CLASS), prepare,
               build_stage_decode("从外部组里拿（就是我们 commit 的 24 块之一）", "我们分配的 24 块之一"),
@@ -895,11 +895,11 @@ def build_mode3(path):
               release]
     identity = [
         ("代码里是哪个类", "ExternalDmaHeapFrameBufferMode：只实现“开哪个设备、怎么拿一块 fd”；建组、commit、close 在中间类 ExternalFrameBufferMode"),
-        ("组谁建", "我们（mpp_buffer_group_get_external，类型 EXT_DMA，external_frame_buffer_mode.cpp:37），句柄在父类 frameGroupPtr"),
+        ("组谁建", "我们（mpp_buffer_group_get_external，类型 EXT_DMA，external_frame_buffer_mode.cpp:40），句柄在父类 frameGroupPtr"),
         ("内存谁分配", "我们：ioctl(/dev/dma_heap/system-uncached, DMA_HEAP_IOCTL_ALLOC)，MPP 不参与"),
         ("CPU 缓存", "不带缓存（system-uncached）；打不开改用 system 时带缓存，CPU 读前必须同步"),
         ("块数", "固定 24 块，info change 时一次分配完"),
-        ("fd 谁 close", "我们（ExternalFrameBufferMode，external_frame_buffer_mode.cpp:98），父类流程保证在 group_put 之后"),
+        ("fd 谁 close", "我们（ExternalFrameBufferMode，external_frame_buffer_mode.cpp:101），父类流程保证在 group_put 之后"),
         ("算进 total_now", "不算（外部 commit 的不算），所以界面上“MPP 内部组总量”明显变小"),
         ("零拷贝", "VPU → RGA → QImage 零拷贝；显示到屏幕不是；m1 用 mmap 读像素，再 fwrite 复制到文件"),
         ("优点 / 缺点", "内存完全由我们管：块数、heap 都能选 / 要多写代码，释放顺序要自己保证"),
@@ -914,15 +914,15 @@ def build_mode4(path):
     allocator_box = Box("app_alloc", "app", "④-1/2 子类 ExternalDrmDumbFrameBufferMode", [
         "external/external_drm_dumb_frame_buffer_mode.cpp",
         "openAllocatorDeviceIfNeeded：",
-        mono("open(\"/dev/dri/card0\", O_RDWR|O_CLOEXEC) :73"),
+        mono("open(\"/dev/dri/card0\", O_RDWR|O_CLOEXEC) :76"),
         "allocOneDmaBuf × 24，每次 3 个 ioctl：",
-        mono("a. MODE_CREATE_DUMB                    :103"),
+        mono("a. MODE_CREATE_DUMB                    :106"),
         mono("   width=4096 bpp=8"),
         mono("   height=buf_size÷4096（向上取整）"),
         "   → GEM handle（card0 里的编号，不是 fd）",
-        mono("b. PRIME_HANDLE_TO_FD                  :113"),
+        mono("b. PRIME_HANDLE_TO_FD                  :116"),
         mono("   flags = DRM_CLOEXEC | DRM_RDWR → fd"),
-        mono("c. MODE_DESTROY_DUMB                   :120"),
+        mono("c. MODE_DESTROY_DUMB                   :123"),
         "   放掉 handle；内存由 dma-buf fd 撑着",
         "24 个 fd 存在中间类的 dmaBufFds，归我们",
     ], strong=True)
@@ -933,7 +933,7 @@ def build_mode4(path):
     ])
     prepare = build_external_prepare(allocator_box, kernel_box,
                                      "我们从显示驱动要 24 块 dumb buffer，导出成 dma-buf fd，commit 给 MPP")
-    release = build_external_release(mono("   drmCardFd：子类析构时 close  :23"),
+    release = build_external_release(mono("   drmCardFd：子类析构时 close  :26"),
                                      ["dma-buf 没有引用了，GEM", "对象也没有 handle 了 →", "内核回收内存"])
     stages = [build_stage_create(MODE_CLASS), prepare,
               build_stage_decode("从外部组里拿（就是我们 commit 的 24 块之一）", "我们分配的 24 块之一"),
@@ -953,11 +953,11 @@ def build_mode4(path):
               release]
     identity = [
         ("代码里是哪个类", "ExternalDrmDumbFrameBufferMode：只实现“开哪个设备、怎么拿一块 fd”；建组、commit、close 在中间类 ExternalFrameBufferMode"),
-        ("组谁建", "我们（mpp_buffer_group_get_external，类型 EXT_DMA，external_frame_buffer_mode.cpp:37），句柄在父类 frameGroupPtr"),
+        ("组谁建", "我们（mpp_buffer_group_get_external，类型 EXT_DMA，external_frame_buffer_mode.cpp:40），句柄在父类 frameGroupPtr"),
         ("内存谁分配", "我们：DRM_IOCTL_MODE_CREATE_DUMB（/dev/dri/card0），再 PRIME 导出成 dma-buf fd"),
         ("CPU 缓存", "由 rockchip DRM 驱动决定，没核对；所以 m1 读之前照样 DMA_BUF_IOCTL_SYNC"),
         ("块数", "固定 24 块，info change 时一次分配完；每块按 4096 字节一行取整，比 buf_size 稍大"),
-        ("fd 谁 close", "我们（ExternalFrameBufferMode，external_frame_buffer_mode.cpp:98），父类流程保证在 group_put 之后"),
+        ("fd 谁 close", "我们（ExternalFrameBufferMode，external_frame_buffer_mode.cpp:101），父类流程保证在 group_put 之后"),
         ("算进 total_now", "不算（外部 commit 的不算），所以界面上“MPP 内部组总量”明显变小"),
         ("零拷贝", "VPU → RGA → QImage 零拷贝；显示到屏幕不是；m1 用 mmap 读像素，再 fwrite 复制到文件"),
         ("优点 / 缺点", "内存来自显示驱动，最容易接上零拷贝显示 / 理解和使用最难，要懂 DRM 的 GEM、PRIME"),
