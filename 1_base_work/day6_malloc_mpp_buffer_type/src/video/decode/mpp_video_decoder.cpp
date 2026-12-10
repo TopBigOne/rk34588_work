@@ -194,7 +194,7 @@ void MppVideoDecoder::updateFrameBufferStats(MppFrame outputFrame) {
 
     // 第 2 步 组的数字：
     //   mpp_buffer_group_usage   组里所有 buffer 的大小加起来（字节）
-    //   mpp_buffer_group_unused  组里现在空闲（没被解码器或我们拿着）的块数
+    //   mpp_buffer_group_unused  内部组返回 上限 − 正在用的块数（还能再拿几块）；外部组返回真正空闲的块数
     //   纯内部配置没有组（getFrameGroup 是 nullptr），这几个数都是 0
     int groupBufferCount = 0;
     int groupUnusedCount = 0;

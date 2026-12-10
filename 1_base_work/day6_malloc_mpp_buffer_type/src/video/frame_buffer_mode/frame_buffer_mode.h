@@ -218,7 +218,7 @@ struct FrameBufferStats {
     size_t frameBufferSizeBytes = 0;    // 一帧 buffer 要多大（info change 帧上的 buf_size）
     int groupLimitCount = 0;            // FrameBufferMode::getGroupLimitCount
     int groupBufferCount = 0;           // 组里现在一共有几块 buffer（纯内部拿不到组，是 0）
-    int groupUnusedCount = 0;           // 组里现在空闲的块数（纯内部是 0）
+    int groupUnusedCount = 0;           // mpp_buffer_group_unused：内部组 = 上限 − 正在用，外部组 = 空闲块数
     size_t groupUsageBytes = 0;         // 组里所有 buffer 加起来多少字节（mpp_buffer_group_usage；纯内部是 0）
     int distinctOutputBufferCount = 0;  // 解出来的帧里一共见过几块不同的 buffer（4 种配置都能统计，纯内部就靠它看解码器分配了几块）
     size_t externalAllocatedBytes = 0;  // FrameBufferMode::getExternalAllocatedBytes

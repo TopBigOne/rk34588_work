@@ -235,10 +235,15 @@ void PlayerWindow::refreshFrameBufferStats() {
     if (stats.modeKind == FrameBufferModeKind::PureInternal) {
         text += QStringLiteral("交给解码器的组：没有（解码器自己建，看不到）\n");
     } else {
-        text += QStringLiteral("交给解码器的组：%1 块（上限 %2），空闲 %3 块，共 %4\n")
+        // mpp_buffer_group_unused 对两种组算法不同（rk_code/external/mpp/mpp/base/mpp_buffer.cpp 第 394～400 行）：
+        //   内部组（半内部配置）返回 上限 − 正在用的块数，可能比组里现有的块数还大（实测 9 块时返回 20），
+        //   所以写成"离上限还差"；外部组返回的才是真正空闲的块数
+        const bool isInternalGroup = stats.modeKind == FrameBufferModeKind::HalfInternal;
+        const QString unusedText = isInternalGroup ? QStringLiteral("离上限还差 %1 块") : QStringLiteral("空闲 %1 块");
+        text += QStringLiteral("交给解码器的组：%1 块（上限 %2），%3，共 %4\n")
                         .arg(stats.groupBufferCount)
                         .arg(stats.groupLimitCount)
-                        .arg(stats.groupUnusedCount)
+                        .arg(unusedText.arg(stats.groupUnusedCount))
                         .arg(formatMegabytes(static_cast<double>(stats.groupUsageBytes)));
     }
     text += QStringLiteral("输出帧见过的不同 buffer：%1 块（已输出 %2 帧）\n")
