@@ -1,6 +1,6 @@
 ---
 name: project-day6-buffer-mode-status
-description: 2026-12-10 新开 day6_malloc_mpp_buffer_type：day8 播放器 + 解码器输出图像内存 4 种配置弹窗切换（策略模式）；已合并到 master（dfeae7c），之后在 master 上加了 namespace + 命令表（88de04f、dd2e67f）；未上板；视频源用户待定
+description: 2026-12-10 day6_malloc_mpp_buffer_type（day8 播放器 + MPP 输出图像内存 4 种配置，策略模式）已在 master 上完成并上板全部通过：md5 一致、画面正常、切换泄漏已修（销毁前 reset，c40bfc3）；经验写成 skill mpp-raii-lifecycle（256ff51）；测试视频 /data/av/jar
 metadata:
   type: project
 ---
@@ -57,3 +57,16 @@ metadata:
 - 上板验证方法：板子上 /tmp/day6_switch_run.sh 启动播放器（--no-audio）+ 每 2 秒记 fd 和 /sys/kernel/debug/dma_buf/bufinfo；MPP 错误看 /var/log/messages（或 mpp_syslog_perror=1）。RGA 4G 问题没出现。
 - 实测已写进 doc/1_四种内存配置.md（5.1 统计实测表、6 验证结果、6.1 m1 速度、6.2 dma_heap_debug、7 视频源）。
 - 发现：mpp_buffer_group_unused 对内部组返回"上限 − 正在用"（mpp_buffer.cpp 394～400），所以半内部显示"空闲 20 块"比组里 9 块还多；用户让改：mpp_video_decoder.cpp 第 197 行注释、FrameBufferStats::groupUnusedCount 注释改准，界面半内部显示"离上限还差 N 块"、外部显示"空闲 N 块"，上板截图确认（半内部 9 块时显示离上限还差 18）。
+
+## 2026-12-10 收尾：提交和 skill
+- 提交（都在 master，已 push）：9344d36 代码（空闲块数注释 + 界面文字）、396ac6d 文档（上板实测）、0ed84f9 记忆；c40bfc3 代码（~MppVideoDecoder 先 reset 再 mpp_destroy）、2980625 文档（6.3 泄漏的测法、原因、修法 + SVG 释放框加 reset）、d4cf8d5 记忆。
+- 用户问了泄漏原因：mpp_buf_slot.cpp 的 clear_slots_impl（668～686）发现参考帧槽还 on_used → mpp_buf_slot_reset（1134～1153）只清标志不 mpp_buffer_put → buffer 引用永远不到 0 → 组变孤儿（mpp_buffer_impl.cpp 1166～1170）。reset 怎么放引用没逐行追（推断）。
+- 用户让把发现和 MPP + C++ RAII 注意事项写成 skill：.claude/skills/mpp-raii-lifecycle/SKILL.md（256ff51）。按 token 预算没跑子助手对照测试，源码行号逐条核对过。
+- Day 6 主线完成；下一步可以从当天"以后再挖"挑，或回到 N1 等主线。
+
+## 2026-12-10 晚：BufferTest 图标、选择视频弹窗
+- 桌面第 2 页加了 BufferTest 图标（install_app_on_board_with_mac.sh 装，board/start_buffertest.sh 启动，默认播 jar_1，带声音）；程序通过 systemui_client 让桌面隐藏 / 显示。提交 650df38 代码、165d1e4 脚本。
+- 界面：内存配置按钮在右上角，下面「选择视频」弹窗（video_file_dialog），列当前文件所在目录的视频，确定后用当前内存配置从头播。用户上板点过，jar_1 → jar_2 正常。
+- 实测换文件 / 换配置：进程 dma-buf 一直 22～23 个，退出后全系统剩 4 个，没泄漏。
+- 坑 1：adb 启动的播放器会被 systemui 盖住（只有图标启动的它才让位），截图前 `killall systemui sysvolume`，测完 `setsid /etc/init.d/S50systemui start`。
+- 坑 2：界面「MPP 内部组总量：现在」只加不减，是 MPP 的 bug：mpp_buffer_impl.cpp put_buffer 第 290 行 clear_buffer_info 先把 size 清 0，第 299、303 行再用 buffer->info.size 去减（减的是 0）。不是泄漏。这行界面文字改名还是换成 dma-buf 数，用户还没定；文档里也还没写这段。
