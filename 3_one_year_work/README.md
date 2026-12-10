@@ -8,7 +8,7 @@
 > **为什么是 NVR**：对照了真实 JD（见总路线文档 `Tone_rk358/doc/音视频全栈_学习路线与知识地图.md` 第 0.4 节），rk_work Day 1～8 学的 MPP、RGA、V4L2、多路解码拼图，和 NVR 岗位要求几乎逐条对应。差距在：**协议没自己实现过、没做过存储、没系统做过码控、没用过 perf**。这份计划就是来补这几块的。
 >
 > **2026-11-18 更新**：
-> - 统计了 18 份真实 JD，见 [JD分析.md](JD分析.md)。按统计结果，N10 YOLO 检测提进主干，新增 N11～N14，N7 改为可选。
+> - 统计了 18 份真实 JD，见 [JD分析.md](../JD_Doc/JD分析.md)。按统计结果，N10 YOLO 检测提进主干，新增 N11～N14，N7 改为可选。
 > - 总纲（目标、六条线、时间安排）在 [../av_rd_training_plan.md](../av_rd_training_plan.md)。每周大约 20 小时。
 >
 > **2026-12-05 更新**：用户指出整份计划只有视频、没有音频，做 NVR/IPC 会有短板（JD 里 5 份点名音频：J03 J04 J05 J06 J13）。新增 **NA 音频**阶段（3 周，放在原来 N1 的第 3～5 周；N1、N2 在 2026-11-20 已定跳过），后面各阶段"不学音频"的地方改成指向 NA。
@@ -96,7 +96,7 @@
 | 2 | **N6** → N11 → N7（可选）→ N12 | **mini IPC**：编码调优 + 多协议输出，附一份传输协议延迟对比报告 |
 | 3 | N13 → N9 / N8 → N4 → N14 | 补齐摄像头链路、国标、回放、Android |
 
-加粗的是主干。和最初的版本比，改了这几处：N10 从"加分"提进主干（8 份 JD 要求）；N7 改成可选（HLS 只有 1 份、HTTP-FLV 没有）；新增 N11～N14；不加 LVGL（只有 1 份）。理由见 [JD分析.md](JD分析.md) 第 4 节。
+加粗的是主干。和最初的版本比，改了这几处：N10 从"加分"提进主干（8 份 JD 要求）；N7 改成可选（HLS 只有 1 份、HTTP-FLV 没有）；新增 N11～N14；不加 LVGL（只有 1 份）。理由见 [JD分析.md](../JD_Doc/JD分析.md) 第 4 节。
 
 **硬件限制，会影响设计**：
 
@@ -134,7 +134,7 @@
 - **不学**：AAC、Opus 的编码算法；AEC、降噪的算法；音频驱动、I2S 时序、Codec 寄存器；ALSA 插件（dmix、dsnoop）；NetEQ 抖动缓冲和 PLC 的实现（只要知道作用）；MP3。
 - **板子（2026-12-05 实测）**：采集用 card 3 `rockchip-es8388`（`hw:3,0`），录 2 秒峰值 825、RMS 73，有麦克风信号；HDMI 输入是 card 2。sysroot 有 asound、swresample、avcodec（带 aac 编码器）、opus、opusenc、webrtc_audio_processing；板子上没有 libopusenc 和 libwebrtc_audio_processing，要推过去；没有 libfdk_aac。
 - **后面的阶段怎么用上**：N3 录像要带声音时直接用 M5 的双轨 `Mp4FileWriter`（IPC 的 G.711 先转 AAC）；N4 回放带音频时主时钟改成音频；N9 PS 里放 G.711A（stream_type 0x90）、语音对讲用 M2 和 M6；N11 / N7 的 FLV 音频 tag 照 M5 对照表；N12 WebRTC 加 Opus track 用 M4。
-- **对应 JD**：J04"配合调音频 Codec"、J05"AAC、I2S"、J06"音频前处理 AEC/ANS"、J13"Opus/AAC"（见 [JD分析.md](JD分析.md)）。
+- **对应 JD**：J04"配合调音频 Codec"、J05"AAC、I2S"、J06"音频前处理 AEC/ANS"、J13"Opus/AAC"（见 [JD分析.md](../JD_Doc/JD分析.md)）。
 - **复用**：Day 8 播放器的 ALSA 播放和 AAC 解码（反方向）、`media_clock`；Day 4 的摄像头 + MppEncoder；N3 的 `Mp4FileWriter`。
 - **资料**：alsa-lib `test/pcm.c`；FFmpeg 示例 `resampling_audio.c`、`encode_audio.c`、`transcode_aac.c`、`muxing.c`；ITU-T G.711；ISO/IEC 14496-3（ADTS、ASC）；RFC 6716（Opus）、RFC 3550 / 3551 / 3640 / 7587。
 
@@ -240,7 +240,7 @@
 | M5 硬编 vs 软编 | 同一段素材，用 FFmpeg libavcodec 调 x264 编码，和 MPP 硬编在相同码率下比较 | 表格：同码率下的 PSNR/SSIM、CPU 占用、每帧耗时 |
 
 - **新技术点**：CBR/VBR/AVBR/FIXQP 的区别、QP 和画质的关系、帧类型（I/P/B）和参考帧、GOP 对码率和回放 seek 的影响、PSNR/SSIM 是什么、x264 的 preset。
-- **对应 JD**：J03 原文"帧类型、量化参数、码率控制、参考帧管理"，加分项"x264/x265"（见 [JD分析.md](JD分析.md)）。
+- **对应 JD**：J03 原文"帧类型、量化参数、码率控制、参考帧管理"，加分项"x264/x265"（见 [JD分析.md](../JD_Doc/JD分析.md)）。
 - **复用**：Day 1 的编码器。
 
 ---
@@ -349,7 +349,7 @@
 | M1 链路结构 | 读 IMX415 的设备树（`SDK/kernel/arch/arm64/boot/dts/rockchip/rk3588-alientek-cameras.dtsi`）；用 `media-ctl -p` 打印链路 | 画出板子上 sensor → MIPI → ISP → video 节点的连接图 |
 | M2 sensor 和 ISP | 用 `i2c-tools` 读 sensor 的 chip ID 寄存器；了解 rkaiq 的 3A（自动曝光、白平衡、对焦）做什么，改一两个参数看效果 | 能说清 ISP 做了哪些处理、3A 是谁在算 |
 
-- **对应 JD**：Sensor/ISP/V4L2/驱动 有 9 份（见 [JD分析.md](JD分析.md)）。
+- **对应 JD**：Sensor/ISP/V4L2/驱动 有 9 份（见 [JD分析.md](../JD_Doc/JD分析.md)）。
 - **不学**：写驱动、ISP 图像调优（tuning）。Camera HAL 要不要学，做完这个阶段再定（见总纲第 2 节）。
 - **复用**：Day 3、Day 4 的 V4L2 采集代码。
 
@@ -393,7 +393,7 @@
 
 JD 2 额外对应：N9（GB28181）、N10（RKNN，“解码 → 推理 → 后处理”）。
 
-**2026-11-18 补充**（按 [JD分析.md](JD分析.md) 的 18 份 JD）：
+**2026-11-18 补充**（按 [JD分析.md](../JD_Doc/JD分析.md) 的 18 份 JD）：
 
 | 要求 | 哪个阶段做 | 简历上可以这么写 |
 |---|---|---|

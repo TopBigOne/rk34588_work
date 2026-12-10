@@ -1,6 +1,6 @@
 # 第 03 周（2026-12-07 ～ 12-13）：NA · M1 ALSA 采集和 PCM ＋ M2 重采样和手写 G.711
 
-> **所属**：Q1 · [NA na_audio：音频采集、编码、封装和同步](../JD_Doc/README.md#na-na_audio音频采集编码封装和同步3-周) ｜ [← 第 02 周](第02周_N0_M4和M5上板.md) ｜ [第 04 周 →](第04周_NA_M3M4_AAC和Opus.md) ｜ [概览](../one_year_plan.md)
+> **所属**：Q1 · [NA na_audio：音频采集、编码、封装和同步](../3_one_year_work/README.md#na-na_audio音频采集编码封装和同步3-周) ｜ [← 第 02 周](第02周_N0_M4和M5上板.md) ｜ [第 04 周 →](第04周_NA_M3M4_AAC和Opus.md) ｜ [概览](../one_year_plan.md)
 > **投入**：主线约 15 小时，并行约 5 小时（20 小时是上限，不是指标）
 > **细化程度**：详细
 > **状态**：⬜

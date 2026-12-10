@@ -1,6 +1,6 @@
 # 第 41 周（2027-08-30 ～ 09-05）：N14 手机当 IPC · Camera2 采集 + MediaCodec 硬件编码
 
-> **所属**：Q4 · [N14 手机当 IPC](../JD_Doc/README.md) ｜ [← 第 40 周](第40周_N4_M3M4_倍速和界面.md) ｜ [第 42 周 →](第42周_N14_M2_手机推流进NVR.md) ｜ [概览](../one_year_plan.md)
+> **所属**：Q4 · [N14 手机当 IPC](../3_one_year_work/README.md) ｜ [← 第 40 周](第40周_N4_M3M4_倍速和界面.md) ｜ [第 42 周 →](第42周_N14_M2_手机推流进NVR.md) ｜ [概览](../one_year_plan.md)
 > **投入**：主线约 15 小时，并行约 5 小时（20 小时是上限，不是指标）
 > **细化程度**：草案（开始本周前，按前面的实际进度和面试反馈再细化）
 > **状态**：⬜
@@ -44,7 +44,7 @@
 
 ## 资料
 
-- [JD_Doc/README.md](../JD_Doc/README.md) 的 N14 一节
+- [3_one_year_work/README.md](../3_one_year_work/README.md) 的 N14 一节
 - Android 官方文档：MediaCodec、MediaFormat、Camera2
 - Day 1、Day 3 的 MPP 编码代码（用来对照）
 

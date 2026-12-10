@@ -1,6 +1,6 @@
 # 第 34 周（2027-07-12 ～ 07-18）：N7 HTTP-FLV/HLS（可选）· M3 HLS + M4 Android 端播放
 
-> **所属**：Q3 · [N7 HTTP-FLV 和 HLS](../JD_Doc/README.md) ｜ [← 第 33 周](第33周_N7_M1M2_FLV和HTTP-FLV.md) ｜ [第 35 周 →](第35周_N13_摄像头链路.md) ｜ [概览](../one_year_plan.md)
+> **所属**：Q3 · [N7 HTTP-FLV 和 HLS](../3_one_year_work/README.md) ｜ [← 第 33 周](第33周_N7_M1M2_FLV和HTTP-FLV.md) ｜ [第 35 周 →](第35周_N13_摄像头链路.md) ｜ [概览](../one_year_plan.md)
 > **投入**：主线约 15 小时，并行约 5 小时（20 小时是上限，不是指标）
 > **细化程度**：草案（开始本周前，按前面的实际进度和面试反馈再细化）
 > **状态**：⬜

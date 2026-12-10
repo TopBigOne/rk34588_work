@@ -2,7 +2,7 @@
 
 > **制定日期**：2026-11-18
 > **目标**：从 Android 应用开发转到音视频研发。用一年左右，把能力和作品练到"3～5 年音视频研发"的水平，面试经得起深挖。
-> **这份文档管什么**：方向、原则、六条线、时间安排。**按周的安排见 [one_year_plan.md](one_year_plan.md)**。具体每个阶段做什么，见 [JD_Doc/README.md](JD_Doc/README.md)。凭什么这样排，见 [JD_Doc/JD分析.md](JD_Doc/JD分析.md)（18 份真实 JD 的统计）。
+> **这份文档管什么**：方向、原则、六条线、时间安排。**按周的安排见 [one_year_plan.md](one_year_plan.md)**。具体每个阶段做什么，见 [3_one_year_work/README.md](3_one_year_work/README.md)。凭什么这样排，见 [JD_Doc/JD分析.md](JD_Doc/JD分析.md)（18 份真实 JD 的统计）。
 
 ---
 
@@ -120,7 +120,7 @@ Android 多媒体（手机上：Camera2 → MediaCodec → 推流）放在主干
 
 ## 8. 进度
 
-阶段进度以 [JD_Doc/README.md](JD_Doc/README.md) 第 8 节为准。这里只记大的节点：
+阶段进度以 [3_one_year_work/README.md](3_one_year_work/README.md) 第 8 节为准。这里只记大的节点：
 
 | 节点 | 状态 | 日期 |
 |---|:---:|---|
