@@ -1,6 +1,6 @@
 # 第 03 周（2026-12-07 ～ 12-13）：N1 · M1 RTSP 信令
 
-> **所属**：Q1 · [N1 n1_rtsp_server：自己写 RTSP 服务端](../2_nvr_work/README.md) ｜ [← 第 02 周](第02周_N0_M4和M5上板.md) ｜ [第 04 周 →](第04周_N1_M2_RTP打包.md) ｜ [概览](../one_year_plan.md)
+> **所属**：Q1 · [N1 n1_rtsp_server：自己写 RTSP 服务端](../3_one_year_work/README.md) ｜ [← 第 02 周](第02周_N0_M4和M5上板.md) ｜ [第 04 周 →](第04周_N1_M2_RTP打包.md) ｜ [概览](../one_year_plan.md)
 > **投入**：主线约 15 小时，并行约 5 小时（20 小时是上限，不是指标）
 > **细化程度**：详细
 > **状态**：🔄 进行中（2026-12-10 用户定：恢复手写 N1，不再跳过；11-20 的“跳过”作废）。参考代码：`3_one_year_work/N1_work/n1_rtsp_server/claude_reference/第03周_N1_M1_RTSP信令/`（2026-12-10 写完，Mac 上测过，未上板）

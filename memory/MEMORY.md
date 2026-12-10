@@ -21,7 +21,7 @@
 - [Day 7 Qt 开发环境](project_day7_qt_env.md) — 2026-11-17：用工具链里的 Qt 5.15.8 + CLion，moc 等转发到 rk-dev；上板窗口和按钮 OK，还没提交
 - [Qt 播放器计划](project_qt_player_plan.md) — 界面名 TOnePlayer，MPP 硬解 + AAC 软解走 ALSA，全部由 Claude 写；2026-11-19 上板全部通过并提交（含桌面图标、音量键、systemui 对接）；板子上的坑记在里面
 - [Day 6 进度断点](project_day6_status.md) — 2026-12-09 已删除 1_base_work/day6_nvr_mosaic，并进 N0（代码看 n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/）；以下是 2026-11-17 的历史
-- [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.md + 2_nvr_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时
+- [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.md + 3_one_year_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时
 - [每个能力多种技术实现](feedback_multi_tech_per_capability.md) — 2026-11-18：一深多浅，一种手写其他用库，实测对比；主干够用线提到"追问三层"
 - [板子出声前先问](feedback_ask_before_sound.md) — 2026-11-19：喇叭放任何声音（测试滴滴声、带声音播放、解除静音）前先问用户；默认保持静音，用 PCM 比对代替听；例外：2026-12-05、12-06 两天可以直接放，12-07 起恢复先问
 - [Day 9 进度断点](project_day9_status.md) — 2026-11-25：MppPlayer 上板通过并有控制栏；新增播放器队列文档 + 流水线 SVG、格式化提交；flv 还没上板实测
@@ -38,4 +38,5 @@
 - [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-03：分支 day10_mpp_GStreamer，三步主线都完成并提交（4 个示例上板通过、读 mppvideodec 源码对过板上日志）；2026-12-07 已合并到 master；下一步从“以后再挖”挑
 - [板子屏幕截图](reference_board_screenshot.md) — 2026-12-09：kmsgrab --crtc 137 抓 BGRA → ffmpeg 转 PNG，上屏验收 Claude 自己看；weston-screenshooter 不能用
 - [SVG 只画一个里程碑](feedback_svg_single_milestone.md) — 2026-12-10：画 Mx 的图只画 Mx 自己的完整流程，不写“同 M2”之类，别的里程碑当不存在
+- [Day 6 内存配置播放器](project_day6_buffer_mode_status.md) — 2026-12-10：day8 播放器 + MPP 输出图像内存 4 种配置弹窗切换（策略模式：父类定流程、4 个子类做细节）；代码、文档、脚本已提交（4a63cdd 等），未上板；视频源用户待定
 - [N1 进度断点](project_n1_status.md) — 2026-12-10 用户决定开始做 N1（推翻“跳过”）：第 03～06 周参考代码写完并提交（2026-12-10），Mac 上测过，未上板；待上板清单在 claude_reference/1_实现记录.md

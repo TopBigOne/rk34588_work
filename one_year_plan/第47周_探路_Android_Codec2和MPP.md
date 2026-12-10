@@ -44,7 +44,7 @@
 
 - AOSP `frameworks/av/media/codec2/`
 - `rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md` 第 330、500 行
-- [JD分析.md](../2_nvr_work/JD分析.md) 里的 J11、J14（Android 底层多媒体岗位）
+- [JD分析.md](../JD_Doc/JD分析.md) 里的 J11、J14（Android 底层多媒体岗位）
 
 ## 验收
 

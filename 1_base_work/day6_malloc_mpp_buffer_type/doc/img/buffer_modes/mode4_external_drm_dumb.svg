@@ -1,0 +1,347 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="3454" viewBox="0 0 1660 3454">
+<defs><marker id="arrow_fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/></marker><marker id="arrow_dma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker><marker id="arrow_mmap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e44ad"/></marker><marker id="arrow_copy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d0392b"/></marker><marker id="arrow_call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<rect x="0" y="0" width="1660" height="3454" fill="white"/>
+<text x="20" y="38" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="start" font-weight="bold" xml:space="preserve">配置 4：纯外部分配 —— DRM dumb buffer（ext-drm-dumb）</text>
+<text x="20" y="66" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#555555" text-anchor="start" xml:space="preserve">《MPP 开发参考》3.3.2 模式三：我们从 /dev/dri/card0 分配 dumb buffer，导出成 dma-buf fd，commit 进外部组</text>
+<polyline points="20.0,92.0 62.0,92.0" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="70" y="97" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e8b57" text-anchor="start" xml:space="preserve">只传 dma-buf fd / 句柄（零拷贝，不碰像素）</text>
+<polyline points="393.2,92.0 435.2,92.0" fill="none" stroke="#1f5fbf" stroke-width="3.6" marker-end="url(#arrow_dma)"/>
+<text x="443.19999999999993" y="97" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#1f5fbf" text-anchor="start" xml:space="preserve">硬件 DMA 直接读写 DDR（CPU 不参与）</text>
+<polyline points="719.6,92.0 761.6,92.0" fill="none" stroke="#8e44ad" stroke-width="2.2" stroke-dasharray="7,4" marker-end="url(#arrow_mmap)"/>
+<text x="769.6" y="97" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#8e44ad" text-anchor="start" xml:space="preserve">mmap：把同一块物理内存映射进进程（不复制）</text>
+<polyline points="1079.8,92.0 1121.8,92.0" fill="none" stroke="#d0392b" stroke-width="2.6" marker-end="url(#arrow_copy)"/>
+<text x="1129.8" y="97" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#d0392b" text-anchor="start" xml:space="preserve">CPU 复制像素（不是零拷贝）</text>
+<polyline points="20.0,118.0 62.0,118.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="70" y="123" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#666666" text-anchor="start" xml:space="preserve">函数调用 / ioctl（只传参数）</text>
+<text x="20" y="148" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#555555" text-anchor="start" xml:space="preserve">粗边框 = 这种配置特有的步骤；“推断” = 没看内核 / Qt 源码，按机制推断，未上板实测</text>
+<rect x="20" y="174" width="450" height="34" rx="6" fill="#4e9a3a" stroke="#4e9a3a" stroke-width="1.5"/>
+<text x="245.0" y="197" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="white" text-anchor="middle" font-weight="bold" xml:space="preserve">我们的代码（day6 进程，用户态）</text>
+<rect x="540" y="174" width="430" height="34" rx="6" fill="#2c6fb0" stroke="#2c6fb0" stroke-width="1.5"/>
+<text x="755.0" y="197" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="white" text-anchor="middle" font-weight="bold" xml:space="preserve">MPP 库 librockchip_mpp（同一个进程里）</text>
+<rect x="1040" y="174" width="280" height="34" rx="6" fill="#c07a20" stroke="#c07a20" stroke-width="1.5"/>
+<text x="1180.0" y="197" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="white" text-anchor="middle" font-weight="bold" xml:space="preserve">Linux 内核 / 系统进程</text>
+<rect x="1390" y="174" width="250" height="34" rx="6" fill="#7a5ab0" stroke="#7a5ab0" stroke-width="1.5"/>
+<text x="1515.0" y="197" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="white" text-anchor="middle" font-weight="bold" xml:space="preserve">硬件 和 DDR 物理内存</text>
+<rect x="20" y="224" width="1620" height="34" rx="6" fill="#37474f" stroke="#37474f" stroke-width="1.5"/>
+<text x="34" y="247" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="16" fill="white" text-anchor="start" font-weight="bold" xml:space="preserve">阶段 1  创建解码器</text>
+<text x="208.4" y="247" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">这一步还不分配任何帧内存：解码器要先从码流里解析出宽高</text>
+<rect x="20" y="272" width="450" height="171" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="291" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">MppVideoDecoder::init  mpp_video_decoder.cpp</text>
+<text x="32" y="312" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr =                  :23</text>
+<text x="32" y="331" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">    createFrameBufferMode(kind)</text>
+<text x="32" y="350" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">  → new ExternalDrmDumbFrameBufferMode</text>
+<text x="32" y="369" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">  只 new 策略对象，不开设备、不分配内存</text>
+<text x="32" y="388" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mpp_create(&amp;ctx, &amp;api)</text>
+<text x="32" y="407" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mpp_init(ctx, MPP_CTX_DEC, AVC/HEVC)</text>
+<text x="32" y="426" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">dec_cfg: base:split_parse = 0</text>
+<rect x="540" y="272" width="430" height="76" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="1.4"/>
+<text x="552" y="291" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">MPP 建好解码器实例</text>
+<text x="552" y="312" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">建输入码流队列、解析线程</text>
+<text x="552" y="331" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">帧 buffer 组（mFrameGroup）此时还是空的</text>
+<polyline points="470.0,357.5 505.0,357.5 505.0,330.0 538.0,330.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="505.0" y="324" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">调用</text>
+<rect x="20" y="473" width="1620" height="34" rx="6" fill="#37474f" stroke="#37474f" stroke-width="1.5"/>
+<text x="34" y="496" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="16" fill="white" text-anchor="start" font-weight="bold" xml:space="preserve">阶段 2  info change：准备帧内存</text>
+<text x="329.99999999999994" y="496" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">我们从显示驱动要 24 块 dumb buffer，导出成 dma-buf fd，commit 给 MPP</text>
+<rect x="20" y="521" width="450" height="133" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="540" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">handleInfoChange  mpp_video_decoder.cpp:142</text>
+<text x="32" y="561" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">getFrame 取到 info change 帧（没有画面）</text>
+<text x="32" y="580" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">读宽、高、stride、buf_size（一帧要多大）</text>
+<text x="32" y="599" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">frameBufferModePtr-&gt;setUpFrameBuffers  :164</text>
+<text x="32" y="618" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">  父类定的 5 步，具体怎么做交给子类 ↓</text>
+<text x="32" y="637" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">control(INFO_CHANGE_READY)            :175</text>
+<rect x="20" y="670" width="450" height="114" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="3.2"/>
+<text x="32" y="689" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">③ createGroup  中间类 ExternalFrameBufferMode</text>
+<text x="32" y="710" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">external/external_frame_buffer_mode.cpp</text>
+<text x="32" y="729" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">两种外部配置共用这一层</text>
+<text x="32" y="748" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">group_get_external(&amp;组, EXT_DMA)       :37</text>
+<text x="32" y="767" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">外部组自己不分配内存，只登记别人给的 buffer</text>
+<rect x="20" y="800" width="450" height="285" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="3.2"/>
+<text x="32" y="819" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">④-1/2 子类 ExternalDrmDumbFrameBufferMode</text>
+<text x="32" y="840" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">external/external_drm_dumb_frame_buffer_mode.cpp</text>
+<text x="32" y="859" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">openAllocatorDeviceIfNeeded：</text>
+<text x="32" y="878" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">open(&quot;/dev/dri/card0&quot;, O_RDWR|O_CLOEXEC) :73</text>
+<text x="32" y="897" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">allocOneDmaBuf × 24，每次 3 个 ioctl：</text>
+<text x="32" y="916" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">a. MODE_CREATE_DUMB                    :103</text>
+<text x="32" y="935" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">   width=4096 bpp=8</text>
+<text x="32" y="954" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">   height=buf_size÷4096（向上取整）</text>
+<text x="32" y="973" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">   → GEM handle（card0 里的编号，不是 fd）</text>
+<text x="32" y="992" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">b. PRIME_HANDLE_TO_FD                  :113</text>
+<text x="32" y="1011" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">   flags = DRM_CLOEXEC | DRM_RDWR → fd</text>
+<text x="32" y="1030" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">c. MODE_DESTROY_DUMB                   :120</text>
+<text x="32" y="1049" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">   放掉 handle；内存由 dma-buf fd 撑着</text>
+<text x="32" y="1068" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">24 个 fd 存在中间类的 dmaBufFds，归我们</text>
+<rect x="20" y="1101" width="450" height="114" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="3.2"/>
+<text x="32" y="1120" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">④-3 登记  中间类，external_frame_buffer_mode.cpp</text>
+<text x="32" y="1141" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">24 次：</text>
+<text x="32" y="1160" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">info.type = EXT_DMA;  info.fd = fd[i];</text>
+<text x="32" y="1179" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">info.ptr = NULL;  info.size = buf_size;</text>
+<text x="32" y="1198" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mpp_buffer_commit(组, &amp;info)           :85</text>
+<rect x="20" y="1231" width="450" height="76" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="1250" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">⑤ 交给解码器</text>
+<text x="32" y="1271" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">SET_EXT_BUF_GROUP   frame_buffer_mode.cpp:50</text>
+<text x="32" y="1290" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">INFO_CHANGE_READY   mpp_video_decoder.cpp:175</text>
+<rect x="540" y="521" width="430" height="76" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="1.4"/>
+<text x="552" y="540" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">建外部组</text>
+<text x="552" y="561" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mode = MPP_BUFFER_EXTERNAL</text>
+<text x="552" y="580" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">分配器 = ext_dma（只会导入，不会分配）</text>
+<rect x="540" y="1101" width="430" height="171" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="3.2"/>
+<text x="552" y="1120" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">commit = import  mpp_buffer_impl.cpp:417～418</text>
+<text x="552" y="1141" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">外部组走 import，不走 alloc：</text>
+<text x="552" y="1160" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">allocator_ext_dma.c:74 只检查 fd ≥ 0，</text>
+<text x="552" y="1179" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">ptr 必须是 NULL（不然报错）；</text>
+<text x="552" y="1198" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">不 dup fd、不 mmap、不 close fd</text>
+<text x="552" y="1217" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">这一块直接进“空闲”列表</text>
+<text x="552" y="1236" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#555555" text-anchor="start" xml:space="preserve">不 inc_total：不算进 mpp_buffer_total_now</text>
+<text x="552" y="1255" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">（mpp_buffer_impl.cpp:470 只算内部组）</text>
+<rect x="540" y="1288" width="430" height="76" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="1.4"/>
+<text x="552" y="1307" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">解码器拿到组</text>
+<text x="552" y="1328" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">以后只在这 24 块里循环用；</text>
+<text x="552" y="1347" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">24 块都被占着 → 解码器等</text>
+<rect x="1040" y="800" width="280" height="95" rx="8" fill="#fff4e0" stroke="#c07a20" stroke-width="1.4"/>
+<text x="1052" y="819" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#c07a20" text-anchor="start" font-weight="bold" xml:space="preserve">DRM 驱动（rockchipdrm）</text>
+<text x="1052" y="840" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">CREATE_DUMB：给 GEM 对象分配内存</text>
+<text x="1052" y="859" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">PRIME：把 GEM 对象导出成 dma-buf</text>
+<text x="1052" y="878" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">缓存属性由驱动决定（未核对）</text>
+<rect x="1390" y="800" width="250" height="95" rx="8" fill="#f3eefa" stroke="#7a5ab0" stroke-width="1.4"/>
+<text x="1402" y="819" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#7a5ab0" text-anchor="start" font-weight="bold" xml:space="preserve">DDR：帧 buffer</text>
+<text x="1402" y="840" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">一开始就是 24 块 NV12</text>
+<text x="1402" y="859" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">每块 ≥ buf_size 字节</text>
+<text x="1402" y="878" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">info change 时一次分配完</text>
+<polyline points="245.0,654.0 245.0,668.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<polyline points="470.0,727.0 505.0,727.0 505.0,579.0 538.0,579.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="505.0" y="573" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">建组</text>
+<polyline points="245.0,784.0 245.0,798.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<polyline points="470.0,822.8 1038.0,822.8" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="755.0" y="816.8" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">ioctl 分配</text>
+<polyline points="1040.0,876.0 472.0,876.0" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="755.0" y="870.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="bold" xml:space="preserve">返回 dma-buf fd</text>
+<polyline points="1320.0,838.0 1388.0,838.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="1355.0" y="832.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">分配</text>
+<polyline points="245.0,1085.0 245.0,1099.0" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="253.0" y="1097.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="start" font-weight="bold" xml:space="preserve">24 个 fd</text>
+<polyline points="470.0,1158.0 538.0,1158.0" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="505.0" y="1152.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="bold" xml:space="preserve">commit fd</text>
+<polyline points="245.0,1215.0 245.0,1229.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<polyline points="470.0,1269.0 505.0,1269.0 505.0,1306.0 538.0,1306.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="505.0" y="1263.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">交组</text>
+<rect x="20" y="1380" width="1620" height="38" rx="6" fill="#fafafa" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="36" y="1406" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#555555" text-anchor="start" font-weight="bold" xml:space="preserve">内存是我们直接找内核要的，MPP 没参与分配；MPP 只拿到 fd，在这 24 块里循环用</text>
+<rect x="20" y="1448" width="1620" height="34" rx="6" fill="#37474f" stroke="#37474f" stroke-width="1.5"/>
+<text x="34" y="1471" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="16" fill="white" text-anchor="start" font-weight="bold" xml:space="preserve">阶段 3  解码：硬件把像素写进帧 buffer</text>
+<text x="371.60000000000014" y="1471" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">CPU 全程不碰像素</text>
+<rect x="20" y="1496" width="450" height="114" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="1515" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">VideoWorker::decodePacket</text>
+<text x="32" y="1536" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mp4 包 → Annex B（AnnexbConverter）</text>
+<text x="32" y="1555" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">decoder.feedPacket → decode_put_packet</text>
+<text x="32" y="1574" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">码流会被复制进 MPP 的码流 buffer（几十 KB，</text>
+<text x="32" y="1593" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">这是码流，不是画面像素）</text>
+<rect x="540" y="1496" width="430" height="133" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="3.2"/>
+<text x="552" y="1515" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">MPP 给这一帧挑一块输出 buffer</text>
+<text x="552" y="1536" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">从外部组里拿（就是我们 commit 的 24 块之一）</text>
+<text x="552" y="1555" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">hal_h264d_vdpu34x.c:580～581（RK3588 走这个 hal）：</text>
+<text x="552" y="1574" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">fd = mpp_buffer_get_fd(buffer);</text>
+<text x="552" y="1593" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">regs-&gt;reg130_decout_base = fd;</text>
+<text x="552" y="1612" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">写进寄存器的是 fd，不是地址，更不是像素</text>
+<rect x="1040" y="1496" width="280" height="95" rx="8" fill="#fff4e0" stroke="#c07a20" stroke-width="1.4"/>
+<text x="1052" y="1515" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#c07a20" text-anchor="start" font-weight="bold" xml:space="preserve">mpp_service 驱动</text>
+<text x="1052" y="1536" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">收到寄存器表，把里面的 fd 换成</text>
+<text x="1052" y="1555" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">解码器 IOMMU 能用的地址（推断）</text>
+<text x="1052" y="1574" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">然后启动硬件</text>
+<rect x="1390" y="1496" width="250" height="76" rx="8" fill="#f3eefa" stroke="#7a5ab0" stroke-width="1.4"/>
+<text x="1402" y="1515" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#7a5ab0" text-anchor="start" font-weight="bold" xml:space="preserve">VPU（rkvdec 解码硬件）</text>
+<text x="1402" y="1536" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">解出 NV12 像素</text>
+<text x="1402" y="1555" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">DMA 写进 DDR 里那块 buffer</text>
+<rect x="1390" y="1588" width="250" height="76" rx="8" fill="#f3eefa" stroke="#7a5ab0" stroke-width="1.4"/>
+<text x="1402" y="1607" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#7a5ab0" text-anchor="start" font-weight="bold" xml:space="preserve">DDR：帧 buffer</text>
+<text x="1402" y="1628" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">我们分配的 24 块之一</text>
+<text x="1402" y="1647" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">现在装着刚解出来的一帧</text>
+<polyline points="470.0,1541.6 538.0,1541.6" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="505.0" y="1535.6" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">送码流</text>
+<polyline points="970.0,1569.2 1038.0,1569.2" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="1005.0" y="1563.15" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="bold" xml:space="preserve">fd</text>
+<polyline points="1320.0,1543.5 1388.0,1543.5" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="1355.0" y="1537.5" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">启动</text>
+<polyline points="1515.0,1572.0 1515.0,1586.0" fill="none" stroke="#1f5fbf" stroke-width="3.6" marker-end="url(#arrow_dma)"/>
+<text x="1523.0" y="1584.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#1f5fbf" text-anchor="start" font-weight="bold" xml:space="preserve">DMA 写</text>
+<rect x="20" y="1680" width="1620" height="38" rx="6" fill="#fafafa" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="36" y="1706" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#2e7d32" text-anchor="start" font-weight="bold" xml:space="preserve">✓ 零拷贝：MPP 和硬件之间只传 fd，像素由 VPU 直接写进 DDR，没有经过 CPU</text>
+<rect x="20" y="1748" width="1620" height="34" rx="6" fill="#37474f" stroke="#37474f" stroke-width="1.5"/>
+<text x="34" y="1771" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="16" fill="white" text-anchor="start" font-weight="bold" xml:space="preserve">阶段 4  播放路径：取帧 → RGA 转色缩放 → Qt 显示</text>
+<text x="461.2000000000001" y="1771" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">VideoWorker::presentFrame（视频线程）</text>
+<rect x="20" y="1796" width="450" height="95" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="1815" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">取帧  MppVideoDecoder::getFrame</text>
+<text x="32" y="1836" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">decode_get_frame(ctx, &amp;frame)</text>
+<text x="32" y="1855" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">MppFrame = 宽高、stride、pts + MppBuffer 句柄</text>
+<text x="32" y="1874" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">句柄背后就是阶段 3 那块 buffer 的 fd</text>
+<rect x="20" y="1907" width="450" height="133" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="1926" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">RGA  rga_color_converter.cpp</text>
+<text x="32" y="1947" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">importbuffer_fd(帧 fd)               :39</text>
+<text x="32" y="1966" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">make_shared&lt;vector&gt;(宽×高×4)        :31</text>
+<text x="32" y="1985" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">importbuffer_virtualaddr(vector地址) :41</text>
+<text x="32" y="2004" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">improcess(..., IM_SYNC)              :86</text>
+<text x="32" y="2023" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">NV12 → RGBA，同时缩放到窗口大小</text>
+<rect x="20" y="2056" width="450" height="76" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="2075" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">交给界面  player_controller.cpp:237</text>
+<text x="32" y="2096" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">QImage(vector 地址, 宽, 高, ...)</text>
+<text x="32" y="2115" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">QImage 不复制，只是包一层，引用同一块内存</text>
+<rect x="20" y="2148" width="450" height="76" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="2167" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">画到窗口  video_widget.cpp:42</text>
+<text x="32" y="2188" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">painter.drawImage(x, y, picture)</text>
+<text x="32" y="2207" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#c62828" text-anchor="start" xml:space="preserve">CPU 把 RGBA 复制进窗口的 buffer</text>
+<rect x="540" y="1796" width="430" height="95" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="1.4"/>
+<text x="552" y="1815" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">MppFrame / MppBuffer</text>
+<text x="552" y="1836" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">decode_get_frame 只交出句柄，不复制像素</text>
+<text x="552" y="1855" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">我们拿着 MppFramePtr 期间，</text>
+<text x="552" y="1874" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">这块 buffer 不会被解码器拿去写下一帧</text>
+<rect x="1040" y="1796" width="280" height="95" rx="8" fill="#fff4e0" stroke="#c07a20" stroke-width="1.4"/>
+<text x="1052" y="1815" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#c07a20" text-anchor="start" font-weight="bold" xml:space="preserve">RGA 驱动</text>
+<text x="1052" y="1836" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">源：fd → 导入 dma-buf（推断）</text>
+<text x="1052" y="1855" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">目标：虚拟地址 → 找到 vector</text>
+<text x="1052" y="1874" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">的物理页并锁住（推断）</text>
+<rect x="1040" y="1907" width="280" height="76" rx="8" fill="#fff4e0" stroke="#c07a20" stroke-width="1.4"/>
+<text x="1052" y="1926" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#c07a20" text-anchor="start" font-weight="bold" xml:space="preserve">weston（合成器，另一个进程）</text>
+<text x="1052" y="1947" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">Qt 窗口用共享内存 buffer（推断）</text>
+<text x="1052" y="1966" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">weston 合成到屏幕，又一次复制</text>
+<rect x="1390" y="1796" width="250" height="95" rx="8" fill="#f3eefa" stroke="#7a5ab0" stroke-width="1.4"/>
+<text x="1402" y="1815" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#7a5ab0" text-anchor="start" font-weight="bold" xml:space="preserve">RGA3 硬件</text>
+<text x="1402" y="1836" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">DMA 读 NV12 帧 buffer</text>
+<text x="1402" y="1855" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">转色 + 缩放</text>
+<text x="1402" y="1874" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">DMA 写进 vector 的物理页</text>
+<rect x="1390" y="1907" width="250" height="95" rx="8" fill="#f3eefa" stroke="#7a5ab0" stroke-width="1.4"/>
+<text x="1402" y="1926" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#7a5ab0" text-anchor="start" font-weight="bold" xml:space="preserve">DDR</text>
+<text x="1402" y="1947" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">我们分配的 24 块之一</text>
+<text x="1402" y="1966" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">vector：RGBA 输出（普通堆内存）</text>
+<text x="1402" y="1985" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">窗口 buffer、屏幕 framebuffer</text>
+<polyline points="540.0,1824.5 472.0,1824.5" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="505.0" y="1818.5" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="bold" xml:space="preserve">句柄</text>
+<polyline points="245.0,1891.0 245.0,1905.0" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="253.0" y="1903.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="start" font-weight="bold" xml:space="preserve">fd</text>
+<polyline points="470.0,1933.6 1005.0,1933.6 1005.0,1824.5 1038.0,1824.5" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="1005" y="1818.5" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="bold" xml:space="preserve">fd</text>
+<polyline points="1320.0,1843.5 1388.0,1843.5" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="1355.0" y="1837.5" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">启动</text>
+<polyline points="1515.0,1891.0 1515.0,1905.0" fill="none" stroke="#1f5fbf" stroke-width="3.6" marker-end="url(#arrow_dma)"/>
+<text x="1523.0" y="1903.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#1f5fbf" text-anchor="start" font-weight="bold" xml:space="preserve">DMA</text>
+<polyline points="245.0,2040.0 245.0,2054.0" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="253.0" y="2052.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="start" font-weight="bold" xml:space="preserve">地址</text>
+<polyline points="245.0,2132.0 245.0,2146.0" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#arrow_fd)"/>
+<text x="253.0" y="2144.0" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#2e8b57" text-anchor="start" font-weight="bold" xml:space="preserve">引用</text>
+<polyline points="470.0,2186.0 1005.0,2186.0 1005.0,1965.0 1038.0,1965.0" fill="none" stroke="#d0392b" stroke-width="2.6" marker-end="url(#arrow_copy)"/>
+<text x="1005" y="1959" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#d0392b" text-anchor="middle" font-weight="bold" xml:space="preserve">复制</text>
+<rect x="20" y="2240" width="1620" height="82" rx="6" fill="#fafafa" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="36" y="2266" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#2e7d32" text-anchor="start" font-weight="bold" xml:space="preserve">✓ 零拷贝：帧 buffer → RGA 只传 fd；RGA 结果 → QImage 只传地址</text>
+<text x="36" y="2288" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#c62828" text-anchor="start" font-weight="bold" xml:space="preserve">✗ 不是零拷贝：QImage → 窗口 buffer → 屏幕，CPU 和 weston 各复制一次（本 demo 的显示没做零拷贝）</text>
+<text x="36" y="2310" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#555555" text-anchor="start" font-weight="bold" xml:space="preserve">○ 这块内存来自显示驱动，本可以 drmModeAddFB2 变成 framebuffer 让显示控制器直接扫描输出（真正的零拷贝显示）—— 本 demo 没做</text>
+<rect x="20" y="2352" width="1620" height="34" rx="6" fill="#37474f" stroke="#37474f" stroke-width="1.5"/>
+<text x="34" y="2375" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="16" fill="white" text-anchor="start" font-weight="bold" xml:space="preserve">阶段 5  m1 路径：CPU 读像素写 NV12 文件（这里才用到 mmap）</text>
+<text x="557.2000000000003" y="2375" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">播放路径从不 mmap 帧 buffer；只有 m1 要 CPU 读像素</text>
+<rect x="20" y="2400" width="450" height="152" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="3.2"/>
+<text x="32" y="2419" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">writeCompactNv12  m1_decode_video_to_nv12.cpp</text>
+<text x="32" y="2440" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">ptr = mpp_buffer_get_ptr(buffer)       :61</text>
+<text x="32" y="2459" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">syncDmaBufForCpuRead(fd, START)        :73</text>
+<text x="32" y="2478" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">  ioctl(fd, DMA_BUF_IOCTL_SYNC, ...)   :37</text>
+<text x="32" y="2497" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">fwrite(ptr + 行 × horStride, width)</text>
+<text x="32" y="2516" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">syncDmaBufForCpuRead(fd, END)          :89</text>
+<text x="32" y="2535" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#c62828" text-anchor="start" xml:space="preserve">fwrite 把像素复制到文件：这里本来就要 CPU 读</text>
+<rect x="540" y="2400" width="430" height="95" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="1.4"/>
+<text x="552" y="2419" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">mpp_buffer_get_ptr</text>
+<text x="552" y="2440" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mpp_buffer.cpp:175～176：</text>
+<text x="552" y="2459" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">if (info.ptr == NULL) mpp_buffer_mmap()</text>
+<text x="552" y="2478" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">分配时只拿 fd、不 mmap；第一次要地址时才映射</text>
+<rect x="540" y="2511" width="430" height="114" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="3.2"/>
+<text x="552" y="2530" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">分配器的 mmap</text>
+<text x="552" y="2551" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">外部组用 ext_dma 分配器：</text>
+<text x="552" y="2570" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">mmap(NULL, size, 读写, MAP_SHARED, fd, 0)</text>
+<text x="552" y="2589" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">allocator_ext_dma.c:108（mmap 的是 PRIME</text>
+<text x="552" y="2608" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">导出的 dma-buf fd，不走 MODE_MAP_DUMB）</text>
+<rect x="1040" y="2400" width="280" height="95" rx="8" fill="#fff4e0" stroke="#c07a20" stroke-width="1.4"/>
+<text x="1052" y="2419" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#c07a20" text-anchor="start" font-weight="bold" xml:space="preserve">mmap 系统调用</text>
+<text x="1052" y="2440" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">把这块 dma-buf 的物理页填进</text>
+<text x="1052" y="2459" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">本进程的页表，返回一个虚拟地址</text>
+<text x="1052" y="2478" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">不分配新内存，不复制</text>
+<rect x="1040" y="2511" width="280" height="95" rx="8" fill="#fff4e0" stroke="#c07a20" stroke-width="1.4"/>
+<text x="1052" y="2530" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#c07a20" text-anchor="start" font-weight="bold" xml:space="preserve">DMA_BUF_IOCTL_SYNC</text>
+<text x="1052" y="2551" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">dumb buffer 带不带缓存没核对，</text>
+<text x="1052" y="2570" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">所以照样 START / END 同步；</text>
+<text x="1052" y="2589" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">MPP 自己的 sync 对外部组直接跳过</text>
+<rect x="1390" y="2400" width="250" height="95" rx="8" fill="#f3eefa" stroke="#7a5ab0" stroke-width="1.4"/>
+<text x="1402" y="2419" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#7a5ab0" text-anchor="start" font-weight="bold" xml:space="preserve">DDR：同一块帧 buffer</text>
+<text x="1402" y="2440" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">VPU 写的、RGA 读的、</text>
+<text x="1402" y="2459" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">CPU 通过 mmap 读的，</text>
+<text x="1402" y="2478" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">是同一块物理内存</text>
+<polyline points="470.0,2418.2 505.0,2418.2 505.0,2428.5 538.0,2428.5" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="505.0" y="2412.24" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">get_ptr</text>
+<polyline points="755.0,2495.0 755.0,2509.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<polyline points="970.0,2568.0 1005.0,2568.0 1005.0,2477.0 1038.0,2477.0" fill="none" stroke="#8e44ad" stroke-width="2.2" stroke-dasharray="7,4" marker-end="url(#arrow_mmap)"/>
+<text x="1005.0" y="2471" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#8e44ad" text-anchor="middle" font-weight="bold" xml:space="preserve">mmap</text>
+<polyline points="1320.0,2447.5 1388.0,2447.5" fill="none" stroke="#8e44ad" stroke-width="2.2" stroke-dasharray="7,4" marker-end="url(#arrow_mmap)"/>
+<text x="1355.0" y="2441.5" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#8e44ad" text-anchor="middle" font-weight="bold" xml:space="preserve">映射</text>
+<polyline points="380.0,2552.0 380.0,2639.0 1180.0,2639.0 1180.0,2608.0" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="780.0" y="2657" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">ioctl(DMA_BUF_IOCTL_SYNC)：START 在读之前、END 在读之后</text>
+<rect x="20" y="2691" width="1620" height="34" rx="6" fill="#37474f" stroke="#37474f" stroke-width="1.5"/>
+<text x="34" y="2714" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="16" fill="white" text-anchor="start" font-weight="bold" xml:space="preserve">阶段 6  释放</text>
+<text x="160.4" y="2714" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#cfd8dc" text-anchor="start" xml:space="preserve">每帧用完还回去；退出或换配置时整个销毁</text>
+<rect x="20" y="2739" width="450" height="95" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="1.4"/>
+<text x="32" y="2758" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">每一帧用完</text>
+<text x="32" y="2779" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">MppFramePtr 析构 → mpp_frame_deinit</text>
+<text x="32" y="2798" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">buffer 引用计数 −1 → 回到外部组的空闲列表</text>
+<text x="32" y="2817" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">解码器下一帧可以再用它（还是那 24 块之一）</text>
+<rect x="20" y="2850" width="450" height="190" rx="8" fill="#eef6ee" stroke="#4e9a3a" stroke-width="3.2"/>
+<text x="32" y="2869" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#4e9a3a" text-anchor="start" font-weight="bold" xml:space="preserve">~MppVideoDecoder  mpp_video_decoder.cpp</text>
+<text x="32" y="2890" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">① mpp_destroy(ctx)                    :251</text>
+<text x="32" y="2909" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">② frameBufferModePtr-&gt;releaseFrameBuffers() :254</text>
+<text x="32" y="2928" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">     group_put(组)     frame_buffer_mode.cpp:62</text>
+<text x="32" y="2947" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">     close(fd) × 24</text>
+<text x="32" y="2966" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">         external_frame_buffer_mode.cpp:98</text>
+<text x="32" y="2985" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">③ frameBufferModePtr.reset()          :255</text>
+<text x="32" y="3004" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">   drmCardFd：子类析构时 close  :23</text>
+<text x="32" y="3023" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#c62828" text-anchor="start" xml:space="preserve">顺序不能反：先让 MPP 不再引用，再 close fd</text>
+<rect x="540" y="2739" width="430" height="114" rx="8" fill="#e8f0fa" stroke="#2c6fb0" stroke-width="3.2"/>
+<text x="552" y="2758" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#2c6fb0" text-anchor="start" font-weight="bold" xml:space="preserve">group_put 里释放每一块</text>
+<text x="552" y="2779" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">ext_dma 的 release：</text>
+<text x="552" y="2798" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">munmap（映射过的话）  ext_dma.c:123</text>
+<text x="552" y="2817" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#2e7d32" text-anchor="start" xml:space="preserve">不 close fd：fd 归我们</text>
+<text x="552" y="2836" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">不 dec_total（本来就没算进去）</text>
+<rect x="1040" y="2739" width="280" height="95" rx="8" fill="#fff4e0" stroke="#c07a20" stroke-width="1.4"/>
+<text x="1052" y="2758" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="15" fill="#c07a20" text-anchor="start" font-weight="bold" xml:space="preserve">内核：dma-buf 引用归零</text>
+<text x="1052" y="2779" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">dma-buf 没有引用了，GEM</text>
+<text x="1052" y="2798" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">对象也没有 handle 了 →</text>
+<text x="1052" y="2817" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#222" text-anchor="start" xml:space="preserve">内核回收内存</text>
+<polyline points="470.0,2891.8 505.0,2891.8 505.0,2773.2 538.0,2773.2" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="505.0" y="2767.2" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">put</text>
+<polyline points="470.0,2964.0 1005.0,2964.0 1005.0,2786.5 1038.0,2786.5" fill="none" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow_call)"/>
+<text x="1005" y="2780.5" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="bold" xml:space="preserve">close</text>
+<rect x="20" y="3070" width="1620" height="34" rx="6" fill="#37474f" stroke="#37474f" stroke-width="1.5"/>
+<text x="34" y="3093" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="16" fill="white" text-anchor="start" font-weight="bold" xml:space="preserve">这块内存的“身份证”</text>
+<rect x="20" y="3114" width="1620" height="28" rx="0" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3133" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">代码里是哪个类</text>
+<text x="280" y="3133" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">ExternalDrmDumbFrameBufferMode：只实现“开哪个设备、怎么拿一块 fd”；建组、commit、close 在中间类 ExternalFrameBufferMode</text>
+<rect x="20" y="3142" width="1620" height="28" rx="0" fill="white" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3161" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">组谁建</text>
+<text x="280" y="3161" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">我们（mpp_buffer_group_get_external，类型 EXT_DMA，external_frame_buffer_mode.cpp:37），句柄在父类 frameGroupPtr</text>
+<rect x="20" y="3170" width="1620" height="28" rx="0" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3189" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">内存谁分配</text>
+<text x="280" y="3189" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">我们：DRM_IOCTL_MODE_CREATE_DUMB（/dev/dri/card0），再 PRIME 导出成 dma-buf fd</text>
+<rect x="20" y="3198" width="1620" height="28" rx="0" fill="white" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3217" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">CPU 缓存</text>
+<text x="280" y="3217" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">由 rockchip DRM 驱动决定，没核对；所以 m1 读之前照样 DMA_BUF_IOCTL_SYNC</text>
+<rect x="20" y="3226" width="1620" height="28" rx="0" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3245" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">块数</text>
+<text x="280" y="3245" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">固定 24 块，info change 时一次分配完；每块按 4096 字节一行取整，比 buf_size 稍大</text>
+<rect x="20" y="3254" width="1620" height="28" rx="0" fill="white" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3273" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">fd 谁 close</text>
+<text x="280" y="3273" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">我们（ExternalFrameBufferMode，external_frame_buffer_mode.cpp:98），父类流程保证在 group_put 之后</text>
+<rect x="20" y="3282" width="1620" height="28" rx="0" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3301" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">算进 total_now</text>
+<text x="280" y="3301" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">不算（外部 commit 的不算），所以界面上“MPP 内部组总量”明显变小</text>
+<rect x="20" y="3310" width="1620" height="28" rx="0" fill="white" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3329" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">零拷贝</text>
+<text x="280" y="3329" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">VPU → RGA → QImage 零拷贝；显示到屏幕不是；m1 用 mmap 读像素，再 fwrite 复制到文件</text>
+<rect x="20" y="3338" width="1620" height="28" rx="0" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
+<text x="34" y="3357" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#37474f" text-anchor="start" font-weight="bold" xml:space="preserve">优点 / 缺点</text>
+<text x="280" y="3357" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">内存来自显示驱动，最容易接上零拷贝显示 / 理解和使用最难，要懂 DRM 的 GEM、PRIME</text>
+<text x="20" y="3384" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#555555" text-anchor="start" xml:space="preserve">源码位置：我们的代码在 1_base_work/day6_malloc_mpp_buffer_type/src/video/（decode/mpp_video_decoder.cpp；convert/rga_color_converter.cpp；frame_buffer_mode/ 下父类和 internal/、external/ 里的子类）；</text>
+<text x="20" y="3404" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#555555" text-anchor="start" xml:space="preserve">MPP 的在 rk_code/external/mpp/（mpp_allocator.cpp、allocator_*.c 在 osal/ 下；mpp_buffer*.cpp 在 mpp/base/；mpp_dec_normal.cpp 在 mpp/codec/；hal 在 mpp/hal/rkdec/h264d/）。</text>
+<text x="20" y="3424" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="13" fill="#555555" text-anchor="start" xml:space="preserve">行号按 2026-12-10 的代码核对。按源码整理，还没上板实测：上板后用 dma_heap_debug=1（MPP 打印 dma-heap 的打开、分配）和界面统计核对。</text>
+</svg>
