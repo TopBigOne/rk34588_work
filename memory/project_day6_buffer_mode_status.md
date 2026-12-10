@@ -36,3 +36,4 @@ metadata:
 
 ## 2026-12-10 提交
 - 代码 4a63cdd、文档（md + 4 张 SVG + 生成脚本）7c437f5、脚本 13f7e7c，分开提交。**未上板**，下一步等用户给视频源、连板子，按 doc/1_四种内存配置.md 第 7 节清单验证。
+- 2026-12-10：day6_malloc_mpp_buffer_type 已用 --no-ff 合并到 master（dfeae7c）并 push；之后 Day 6 上板验证可以直接在 master 上继续，或者再从 master 开新分支。
