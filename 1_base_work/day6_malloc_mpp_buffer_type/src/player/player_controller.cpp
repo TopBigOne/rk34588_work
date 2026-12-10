@@ -7,7 +7,10 @@
 #include "audio/audio_output_format.h"
 #include "common/log.h"
 
-static const char *const kTag = "PlayerController";
+// 匿名命名空间：里面的东西只在本文件里能用（作用和以前在前面加 static 一样）
+namespace {
+    const char *const kTag = "PlayerController";
+} // namespace
 
 /**
  * @brief 构造：设好初始音量，并在桌面音量变化时更新

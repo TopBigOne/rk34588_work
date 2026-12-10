@@ -5,7 +5,10 @@
 #include "common/log.h"
 #include "common/time_utils.h"
 
-static const char *const kTag = "DemuxWorker";
+// 匿名命名空间：里面的东西只在本文件里能用（作用和以前在前面加 static 一样）
+namespace {
+    const char *const kTag = "DemuxWorker";
+} // namespace
 
 /**
  * @brief 保存引用，算出两个流的序号

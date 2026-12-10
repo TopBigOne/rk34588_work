@@ -2,7 +2,24 @@
 
 #include "common/log.h"
 
-static const char *const kTag = "AudioResampler";
+// 匿名命名空间：里面的东西只在本文件里能用（作用和以前在前面加 static 一样）
+namespace {
+    const char *const kTag = "AudioResampler";
+
+    /**
+     * @brief 取一帧的声道布局
+     * @param[in] decodedFrame  解码帧
+     * @return 声道布局位掩码
+     * @note 有的文件不写声道布局（channel_layout = 0），只知道声道数，就按声道数取默认布局
+     *       （1 → 单声道，2 → 左右立体声）
+     */
+    uint64_t getFrameChannelLayout(const AVFrame *decodedFrame) {
+        if (decodedFrame->channel_layout != 0) {
+            return decodedFrame->channel_layout;
+        }
+        return static_cast<uint64_t>(av_get_default_channel_layout(decodedFrame->channels));
+    }
+} // namespace
 
 /**
  * @brief 构造
@@ -12,20 +29,6 @@ static const char *const kTag = "AudioResampler";
  */
 AudioResampler::AudioResampler(int requestedOutputSampleRate, int requestedOutputChannelCount) :
     outputSampleRate(requestedOutputSampleRate), outputChannelCount(requestedOutputChannelCount) {}
-
-/**
- * @brief 取一帧的声道布局
- * @param[in] decodedFrame  解码帧
- * @return 声道布局位掩码
- * @note 有的文件不写声道布局（channel_layout = 0），只知道声道数，就按声道数取默认布局
- *       （1 → 单声道，2 → 左右立体声）
- */
-static uint64_t getFrameChannelLayout(const AVFrame *decodedFrame) {
-    if (decodedFrame->channel_layout != 0) {
-        return decodedFrame->channel_layout;
-    }
-    return static_cast<uint64_t>(av_get_default_channel_layout(decodedFrame->channels));
-}
 
 /**
  * @brief 按输入帧配置转换器

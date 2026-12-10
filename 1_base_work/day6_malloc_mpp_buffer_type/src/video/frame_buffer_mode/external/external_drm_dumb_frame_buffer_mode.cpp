@@ -11,7 +11,10 @@
 
 #include "common/log.h"
 
-static const char *const kTag = "ExternalDrmDumbFrameBufferMode";
+// 匿名命名空间：里面的东西只在本文件里能用（作用和以前在前面加 static 一样）
+namespace {
+    const char *const kTag = "ExternalDrmDumbFrameBufferMode";
+} // namespace
 
 /**
  * @brief 析构

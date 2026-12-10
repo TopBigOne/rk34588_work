@@ -8,7 +8,10 @@
 #include "video/frame_buffer_mode/internal/half_internal_frame_buffer_mode.h"
 #include "video/frame_buffer_mode/internal/pure_internal_frame_buffer_mode.h"
 
-static const char *const kTag = "FrameBufferMode";
+// 匿名命名空间：里面的东西只在本文件里能用（作用和以前在前面加 static 一样）
+namespace {
+    const char *const kTag = "FrameBufferMode";
+} // namespace
 
 /**
  * @brief info change 时准备内存（模板方法：顺序在这里定死，每一步“具体怎么做”交给子类）
