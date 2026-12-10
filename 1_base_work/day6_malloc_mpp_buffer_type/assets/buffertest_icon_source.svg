@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- BufferTest 桌面图标的源文件：4 条内存块 = 4 种内存配置（纯内部 / 半内部 / dma-heap / DRM dumb），右下角播放三角 = 播放器 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f4858"/>
+      <stop offset="1" stop-color="#1b2a33"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <!-- 4 条内存块，每条分成几格，像一排 buffer -->
+  <g stroke="#1b2a33" stroke-width="4">
+    <rect x="40" y="46"  width="176" height="30" rx="7" fill="#5cb85c"/>
+    <rect x="40" y="86"  width="176" height="30" rx="7" fill="#4a90d9"/>
+    <rect x="40" y="126" width="176" height="30" rx="7" fill="#f0ad4e"/>
+    <rect x="40" y="166" width="176" height="30" rx="7" fill="#9b6dd6"/>
+  </g>
+  <g stroke="#1b2a33" stroke-width="4" opacity="0.55">
+    <line x1="84"  y1="46" x2="84"  y2="196"/>
+    <line x1="128" y1="46" x2="128" y2="196"/>
+    <line x1="172" y1="46" x2="172" y2="196"/>
+  </g>
+  <!-- 播放三角 -->
+  <circle cx="190" cy="190" r="44" fill="#ffffff" stroke="#1b2a33" stroke-width="6"/>
+  <path d="M176 168 L212 190 L176 212 Z" fill="#e8533c"/>
+</svg>
