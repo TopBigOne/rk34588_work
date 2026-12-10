@@ -222,7 +222,9 @@ struct FrameBufferStats {
     size_t groupUsageBytes = 0;         // 组里所有 buffer 加起来多少字节（mpp_buffer_group_usage；纯内部是 0）
     int distinctOutputBufferCount = 0;  // 解出来的帧里一共见过几块不同的 buffer（4 种配置都能统计，纯内部就靠它看解码器分配了几块）
     size_t externalAllocatedBytes = 0;  // FrameBufferMode::getExternalAllocatedBytes
-    uint32_t mppInternalTotalNowBytes = 0; // mpp_buffer_total_now()：整个进程里 MPP 内部组现在一共分配了多少字节（外部 commit 的不算）
-    uint32_t mppInternalTotalMaxBytes = 0; // mpp_buffer_total_max()：上面这个数出现过的最大值
+    // mpp_buffer_total_now()：整个进程里 MPP 内部组从程序启动以来一共分配过多少字节（外部 commit 的不算）。
+    // 名字叫 "now"，实际只加不减：MPP 释放 buffer 时减的是已经清成 0 的 size（见 mpp_video_decoder.cpp 第 3 步），
+    // 所以它是"累计分配"，不是"现在占着"；换配置、换文件时会一直往上累加
+    uint32_t mppInternalAllocatedSinceStartBytes = 0;
     int outputFrameCount = 0;           // 一共取出了几帧（带画面的）
 };

@@ -205,11 +205,12 @@ void MppVideoDecoder::updateFrameBufferStats(MppFrame outputFrame) {
         groupUnusedCount = static_cast<int>(mpp_buffer_group_unused(frameGroup));
     }
 
-    // 第 3 步 mpp_buffer_total_now / max：整个进程里 MPP **内部组** 分配的内存总量（字节）。
-    //   只统计内部组：外部 commit 进去的 buffer 不算（mpp_buffer_impl.cpp 里只有 MPP_BUFFER_INTERNAL 才 inc_total）。
-    //   另外解码器自己的码流 buffer、参考信息表等也在里面，所以纯外部配置下这个数也不是 0
-    const RK_U32 mppInternalTotalNowBytes = mpp_buffer_total_now();
-    const RK_U32 mppInternalTotalMaxBytes = mpp_buffer_total_max();
+    // 第 3 步 mpp_buffer_total_now：整个进程里 MPP 内部组分配过的字节数（外部 commit 的不算，只有 INTERNAL 才
+    //   inc_total；解码器自己的码流 buffer、信息表也在里面）。名字叫 now，实际只加不减，是 MPP 的 bug：
+    //   mpp_buffer_impl.cpp put_buffer 第 290 行先把 buffer->info.size 清成 0，第 303 行 dec_total 才用它去减，减的是 0。
+    //   所以这是"启动以来累计分配"，total_max 永远等于它，不再读（2026-12-10 实测：换几次文件涨到 434.7 MB，
+    //   全系统 dma-buf 一直 86～88 MB，见 doc/1_四种内存配置.md 6.4）
+    const RK_U32 mppInternalAllocatedSinceStartBytes = mpp_buffer_total_now();
 
     // 第 4 步 写进统计。组里有几块 = 总字节数 ÷ 每块字节数（MPP 没有直接给块数的接口）
     std::lock_guard<std::mutex> statsLock(statsMutex);
@@ -220,8 +221,7 @@ void MppVideoDecoder::updateFrameBufferStats(MppFrame outputFrame) {
     frameBufferStats.groupUnusedCount = groupUnusedCount;
     frameBufferStats.groupUsageBytes = groupUsageBytes;
     frameBufferStats.distinctOutputBufferCount = static_cast<int>(seenOutputBuffers.size());
-    frameBufferStats.mppInternalTotalNowBytes = mppInternalTotalNowBytes;
-    frameBufferStats.mppInternalTotalMaxBytes = mppInternalTotalMaxBytes;
+    frameBufferStats.mppInternalAllocatedSinceStartBytes = mppInternalAllocatedSinceStartBytes;
     if (outputFrame) {
         frameBufferStats.outputFrameCount++;
     }

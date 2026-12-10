@@ -308,10 +308,10 @@ void PlayerWindow::refreshFrameBufferStats() {
                     .arg(stats.distinctOutputBufferCount)
                     .arg(stats.outputFrameCount);
     text += QStringLiteral("我们自己分配：%1\n").arg(formatMegabytes(static_cast<double>(stats.externalAllocatedBytes)));
-    // 最大值是整个进程从启动到现在的最大值，换配置不会清零
-    text += QStringLiteral("MPP 内部组总量（外部 commit 的不算）：现在 %1，程序启动以来最大 %2")
-                    .arg(formatMegabytes(stats.mppInternalTotalNowBytes))
-                    .arg(formatMegabytes(stats.mppInternalTotalMaxBytes));
+    // 程序启动以来累计分配过多少，只加不减（MPP 的计数 bug，见 mpp_video_decoder.cpp 第 3 步）：
+    // 换配置、换文件时旧解码器的内存已经放掉了，这个数还会接着往上加，不代表泄漏
+    text += QStringLiteral("MPP 内部组累计分配（外部 commit 的不算，只加不减）：%1")
+                    .arg(formatMegabytes(stats.mppInternalAllocatedSinceStartBytes));
     statsLabel->setText(text);
 }
 

@@ -247,10 +247,10 @@ namespace m1 {
              writtenFrameCount / elapsedSeconds, outputPath);
         const FrameBufferStats stats = decoder.getFrameBufferStats();
         LOGI(kTag, "内存配置 %s：%s；组 %d 块（上限 %d），输出帧见过 %d 块不同 buffer，我们自己分配 %zu 字节，"
-                   "MPP 内部组总量 现在 %u 字节 / 最大 %u 字节",
+                   "MPP 内部组累计分配 %u 字节（只加不减）",
              getFrameBufferModeTitle(stats.modeKind), stats.allocatorName.c_str(), stats.groupBufferCount,
              stats.groupLimitCount, stats.distinctOutputBufferCount, stats.externalAllocatedBytes,
-             stats.mppInternalTotalNowBytes, stats.mppInternalTotalMaxBytes);
+             stats.mppInternalAllocatedSinceStartBytes);
         return 0;
     }
 } // namespace m1
