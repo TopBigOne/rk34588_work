@@ -14,6 +14,6 @@ metadata:
 - Mac 上：素材 `~/Documents/AV/rk_test_data/aaa.264`；ffmpeg/ffplay 在 `/usr/local/ffmpeg/4.4/bin`；交叉编译工具链 `~/rk-toolchain/rk3588-toolchain.cmake`（编译器经 OrbStack 的 rk-dev 转发）。
 - 本次长会话的完整记录：`~/.claude/projects/-Users-dev-Documents-AV-rk-work/8f840744-0df2-415d-9dc8-43ed13063bd9.jsonl`（约 41 MB）。
 
-- 正点原子 SDK：`~/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10`，2026-11-18 用户已全部检出（kernel、app、buildroot、device……都在），直接 grep 即可；kernel 里约 10 个只差大小写的文件在 Mac 上显示已修改，别提交。查 SDK 的入口和已知事实见 `2_nvr_work/README.md` 第 9 节。板子用的 Buildroot 配置是 `buildroot/configs/alientek_rk3588_defconfig`（`rockchip/alientek.config` 没被它 include）。
+- 正点原子 SDK：`~/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10`，2026-11-18 用户已全部检出（kernel、app、buildroot、device……都在），直接 grep 即可；kernel 里约 10 个只差大小写的文件在 Mac 上显示已修改，别提交。查 SDK 的入口和已知事实见 `JD_Doc/README.md` 第 9 节。板子用的 Buildroot 配置是 `buildroot/configs/alientek_rk3588_defconfig`（`rockchip/alientek.config` 没被它 include）。
 
 相关：[[project-day2-status]]
