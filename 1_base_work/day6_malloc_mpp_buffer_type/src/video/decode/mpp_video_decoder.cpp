@@ -240,7 +240,7 @@ FrameBufferStats MppVideoDecoder::getFrameBufferStats() const {
 /**
  * @brief 销毁解码器
  * @return 无
- * @note 第 1 步 释放配置、销毁 MppCtx：解码器不再拿着任何 buffer；
+ * @note 第 1 步 释放配置；先 reset 再销毁 MppCtx：解码器不再拿着任何 buffer；
  *       第 2 步 releaseFrameBuffers：先放掉 buffer 组（外部组只是"登记"被删掉，fd 不会被关），
  *              再关掉外部分配的 dma-buf fd（MPP 已经不引用它们了）；
  *       第 3 步 销毁策略对象（设备 fd 在子类析构里关）。
@@ -251,6 +251,10 @@ MppVideoDecoder::~MppVideoDecoder() {
         mpp_dec_cfg_deinit(decoderCfg);
     }
     if (decoderCtx) {
+        // reset：清掉解码器里的参考帧和还没取走的帧，帧槽对 buffer 的引用跟着放掉（mpi_dec_test.c 销毁前也先 reset）。
+        //   不 reset 直接 mpp_destroy，中途切配置时还被当参考帧的 1 块 buffer 不会还回组
+        //   （2026-12-10 上板：syslog 报 clear_slots_impl 断言、group deinit 时 1 块 ref_count 3 没放）
+        decoderApi->reset(decoderCtx);
         mpp_destroy(decoderCtx);
     }
     if (frameBufferModePtr) {
