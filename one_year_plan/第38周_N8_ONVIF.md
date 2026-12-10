@@ -1,6 +1,6 @@
 # 第 38 周（2027-08-09 ～ 08-15）：N8 ONVIF · 自动发现 IPC、拿到 RTSP 地址
 
-> **所属**：Q4 · [N8 ONVIF](../2_nvr_work/README.md) ｜ [← 第 37 周](第37周_N9_M3_PS封装推流.md) ｜ [第 39 周 →](第39周_N4_M1M2_按时间回放.md) ｜ [概览](../one_year_plan.md)
+> **所属**：Q4 · [N8 ONVIF](../JD_Doc/README.md) ｜ [← 第 37 周](第37周_N9_M3_PS封装推流.md) ｜ [第 39 周 →](第39周_N4_M1M2_按时间回放.md) ｜ [概览](../one_year_plan.md)
 > **投入**：主线约 15 小时，并行约 5 小时（20 小时是上限，不是指标）
 > **细化程度**：草案（开始本周前，按前面的实际进度和面试反馈再细化）
 > **状态**：⬜
@@ -44,7 +44,7 @@
 
 ## 资料
 
-- [2_nvr_work/README.md](../2_nvr_work/README.md) 的 N8 一节
+- [JD_Doc/README.md](../JD_Doc/README.md) 的 N8 一节
 - ONVIF Core Specification：只看 Discovery 部分；Media Service：只看 GetProfiles、GetStreamUri 两个接口
 - WS-Security UsernameToken Profile：PasswordDigest 的定义
 

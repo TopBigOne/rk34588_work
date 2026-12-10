@@ -1,6 +1,6 @@
 # 第 43 周（2027-09-13 ～ 09-19）：N14 手机当 IPC · MediaMuxer 录像、MediaExtractor 回读
 
-> **所属**：Q4 · [N14 手机当 IPC](../2_nvr_work/README.md) ｜ [← 第 42 周](第42周_N14_M2_手机推流进NVR.md) ｜ [第 44 周 →](第44周_作品整理v2.md) ｜ [概览](../one_year_plan.md)
+> **所属**：Q4 · [N14 手机当 IPC](../JD_Doc/README.md) ｜ [← 第 42 周](第42周_N14_M2_手机推流进NVR.md) ｜ [第 44 周 →](第44周_作品整理v2.md) ｜ [概览](../one_year_plan.md)
 > **投入**：主线约 15 小时，并行约 5 小时（20 小时是上限，不是指标）
 > **细化程度**：草案（开始本周前，按前面的实际进度和面试反馈再细化）
 > **状态**：⬜
@@ -42,7 +42,7 @@
 
 ## 资料
 
-- [2_nvr_work/README.md](../2_nvr_work/README.md) 的 N14 一节
+- [JD_Doc/README.md](../JD_Doc/README.md) 的 N14 一节
 - Android 官方文档：MediaMuxer、MediaExtractor
 - 第 10～14 周 E 线写的 MP4 box 遍历器
 
