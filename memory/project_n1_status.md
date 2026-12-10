@@ -14,3 +14,4 @@ metadata:
 - 待上板清单在 `1_实现记录.md`“没验证的”一节：板上整体、MPP 编的 out_720p.h265、摄像头延迟、ffplay 保活 OPTIONS、PAUSE、VLC RTCP、live555 抓包对照。
 - 架构和计划的偏差（StreamSender 用回调、HubSubscriberSource、故障注入在 common 层等）也在 `1_实现记录.md`。
 - 提交前缀 `[oy_n1_rtsp_server]`（2026-12-10 用户定）。周计划第 03～06 周的“⏭ 跳过”已改成进行中 / 未开始（2026-12-10）。
+- 2026-12-10：第 03 周 M1 工程 `rtsp_server_m1/` 骨架已提交到 `oy_n1_rtsp_server_m1`（代码 caaf9ab、脚本 1269d00）并 push，建了 origin 上游；`src/main.cpp` 还是 Hello World，RTSP 信令代码用户还没写。
