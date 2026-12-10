@@ -1,6 +1,6 @@
 ---
 name: project-day6-buffer-mode-status
-description: 2026-12-10 新开 day6_malloc_mpp_buffer_type：day8 播放器 + 解码器输出图像内存 4 种配置弹窗切换（策略模式）；代码、文档、脚本已提交（4a63cdd、7c437f5、13f7e7c），未上板；视频源用户待定
+description: 2026-12-10 新开 day6_malloc_mpp_buffer_type：day8 播放器 + 解码器输出图像内存 4 种配置弹窗切换（策略模式）；已合并到 master（dfeae7c），之后在 master 上加了 namespace + 命令表（88de04f、dd2e67f）；未上板；视频源用户待定
 metadata:
   type: project
 ---
@@ -37,3 +37,22 @@ metadata:
 ## 2026-12-10 提交
 - 代码 4a63cdd、文档（md + 4 张 SVG + 生成脚本）7c437f5、脚本 13f7e7c，分开提交。**未上板**，下一步等用户给视频源、连板子，按 doc/1_四种内存配置.md 第 7 节清单验证。
 - 2026-12-10：day6_malloc_mpp_buffer_type 已用 --no-ff 合并到 master（dfeae7c）并 push；之后 Day 6 上板验证可以直接在 master 上继续，或者再从 master 开新分支。
+
+## 2026-12-10 晚：namespace + std::function 重构（直接在 master 上）
+- 用户先问了 namespace、std::function、lambda（都在够用线以内）；用户看不懂表里嵌 lambda，选了方案 B：有名字的函数，表里填函数名。
+- m1、m3 各一个命名空间：m1::runDecodeVideoToNv12、m3::runPlayAudioOnly（原 runM1DecodeVideoToNv12、runM3PlayAudioOnly）。
+- main.cpp：MilestoneCommand{name, minArgCount, std::function<int(int, char **)> runCommand} + kMilestoneCommands 表，代替 if 串；表里是 runM1FromCommandLine、runM3FromCommandLine。加里程碑 = 写一个函数 + 表里加一行。
+- 20 个 .cpp 里文件内用的 static（kTag、工具函数）都换成匿名命名空间；类里的 static constexpr 成员不动。.clang-format 是 NamespaceIndentation: All，里面要缩进一层。
+- 每个文件因此多了 3 行，SVG 生成脚本里 49 处行号逐条核对后更新，4 张 SVG 重新生成（只有数字变）。
+- 提交：代码 88de04f、文档 dd2e67f，在 master 上，已 push。编译 0 警告，**未上板**。Mac 上的 clang-format（depot_tools 里的）不能用，格式是脚本按规则缩进的，建议用户在 CLion 里格式化确认。
+
+## 2026-12-10 22:30 上板验证（板子 3a6aff9a20ba7de4，USB）
+- 视频源用户定了：/data/av/jar/jar_1～4.mp4（见 [[feedback-default-test-media]]），用 jar_1 测。代码里 kDefaultMediaPath 还是 yequ，没改。
+- 第 1 步通过：/dev/dma_heap 有 cma、cma-uncached、system、system-dma32、system-uncached、system-uncached-dma32。
+- 第 2 步通过：m1 前 300 帧 4 种配置 md5 全是 cdb26136d098bf8bc4aca983cb5cda92（933120000 字节）。比完用户让删了（板子 /userdata/m1_*.nv12 已删）。
+- m1 速度（CPU 读帧写文件）：纯内部 141.7 fps（system 带缓存）、半内部 60.9、外部 dma-heap 59.0（都是 system-uncached）、DRM dumb 78.3。
+- dma_heap_debug：MPP 日志走 syslog，要加 mpp_syslog_perror=1 才打到终端。4 种配置都有 1 次 0:0 + 1 次 2:2（MPP 自己其他用途）；半内部多 1 次 0:0（我们的组 → system-uncached）；纯内部不多开（推断：和已开的 2:2 共用分配器，速度数据支持带缓存）。
+- 第 3 步部分通过：播放器 --no-audio 每种配置各启动一次（PLAYER_SCREENSHOT_PATH 截图），4 种画面正常、日志无 E；统计：纯内部 9 块、内部组 56.4 MB；DRM dumb 组 24 块、自己分配 95.6 MB、内部组 18.6 MB。
+- 还没做：弹窗里来回切 10 次看漏内存（要用户在屏幕上点）；RGA 4G 问题没出现。
+- 实测已写进 doc/1_四种内存配置.md（5.1 统计实测表、6 验证结果、6.1 m1 速度、6.2 dma_heap_debug、7 视频源）。
+- 发现：mpp_buffer_group_unused 对内部组返回"上限 − 正在用"（mpp_buffer.cpp 394～400），所以半内部显示"空闲 20 块"比组里 9 块还多；用户让改：mpp_video_decoder.cpp 第 197 行注释、FrameBufferStats::groupUnusedCount 注释改准，界面半内部显示"离上限还差 N 块"、外部显示"空闲 N 块"，上板截图确认（半内部 9 块时显示离上限还差 18）。

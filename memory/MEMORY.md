@@ -28,7 +28,7 @@
 - [N0 和一年计划进度断点](project_n0_status.md) — N0 M1～M5 已上板并提交（2026-12-09），src 补注释 + 改名分 3 阶段（不上板）：3 个阶段都写完并提交（2026-12-09）；N3、N10 参考代码写完未上板；N9 M1 平台 11-30 起好待接网线上板；N4 参考代码 2026-11-29 写完并上板通过（未提交）；N6 三周参考代码 2026-11-29 写完未上板；N12 三周 2026-11-29 写完，板上回环通过，等网线连 Chrome；N13 2026-11-29 写完并上板通过；N14 写完未上手机；N8 写完（假 IPC 验证）（都未提交）
 - [token 预算](feedback_token_budget.md) — 2026-11-20：不并行开子助手，先估算再做，一次一个阶段，长会话换新会话
 - [RTSP 会用就行](feedback_rtsp_use_only.md) — 2026-11-20：跳过 N1、N2，从 N3 开始；RTSP 用 SRS 7 + libavformat 拉流，不研究协议
-- [默认测试片源](feedback_default_test_media.md) — 2026-11-23：上板测试默认播 /userdata/day8_media/yequ_640x480.mp4；测音画同步才用 sync_test_1080p
+- [默认测试片源](feedback_default_test_media.md) — 2026-12-10 起：上板测试视频用板子上 /data/av/jar/（jar_1～4.mp4，1080p60 H.264 + AAC，默认 jar_1）；之前默认 yequ_640x480.mp4
 - [N5 进度断点](project_n5_status.md) — 2026-11-29 晚上用户叫停：M1～M3 上板通过并提交（输入走 USB 推流、零拷贝 CPU −17%）；M4 脚本已提交、11-30 Mac 上验证过分析脚本；短验证 / ASan / 24 小时要板子，都还没跑，继续步骤见文件
 - [N7 进度断点](project_n7_status.md) — 2026-11-29：第 33、34 周参考代码写完；M1/M2 上板通过，M3/M4 待上板；未提交
 - [面试题库 AI 线](project_interview_bank_ai_line.md) — 2026-11-30 定好 11 题清单和素材出处（N10 全未上板，板上数字只有 N5 M3）；2026-12-03 周四开写，分两批
@@ -38,5 +38,5 @@
 - [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-03：分支 day10_mpp_GStreamer，三步主线都完成并提交（4 个示例上板通过、读 mppvideodec 源码对过板上日志）；2026-12-07 已合并到 master；下一步从“以后再挖”挑
 - [板子屏幕截图](reference_board_screenshot.md) — 2026-12-09：kmsgrab --crtc 137 抓 BGRA → ffmpeg 转 PNG，上屏验收 Claude 自己看；weston-screenshooter 不能用
 - [SVG 只画一个里程碑](feedback_svg_single_milestone.md) — 2026-12-10：画 Mx 的图只画 Mx 自己的完整流程，不写“同 M2”之类，别的里程碑当不存在
-- [Day 6 内存配置播放器](project_day6_buffer_mode_status.md) — 2026-12-10：day8 播放器 + MPP 输出图像内存 4 种配置弹窗切换（策略模式：父类定流程、4 个子类做细节）；代码、文档、脚本已提交并合并到 master（dfeae7c），未上板；视频源用户待定
+- [Day 6 内存配置播放器](project_day6_buffer_mode_status.md) — 2026-12-10：day8 播放器 + MPP 输出图像内存 4 种配置弹窗切换（策略模式：父类定流程、4 个子类做细节）；已合并到 master（dfeae7c），之后在 master 上加了 m1/m3 命名空间 + std::function 命令表 + 匿名命名空间（88de04f、dd2e67f）；2026-12-10 上板：4 种配置 m1 md5 一致、播放器 4 种画面正常，弹窗来回切 10 次还没测；测试视频 /data/av/jar
 - [N1 进度断点](project_n1_status.md) — 2026-12-10 用户决定开始做 N1（推翻“跳过”）：第 03～06 周参考代码写完并提交（2026-12-10），Mac 上测过，未上板；待上板清单在 claude_reference/1_实现记录.md
