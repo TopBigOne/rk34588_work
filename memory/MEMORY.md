@@ -38,5 +38,5 @@
 - [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-03：分支 day10_mpp_GStreamer，三步主线都完成并提交（4 个示例上板通过、读 mppvideodec 源码对过板上日志）；2026-12-07 已合并到 master；下一步从“以后再挖”挑
 - [板子屏幕截图](reference_board_screenshot.md) — 2026-12-09：kmsgrab --crtc 137 抓 BGRA → ffmpeg 转 PNG，上屏验收 Claude 自己看；weston-screenshooter 不能用
 - [SVG 只画一个里程碑](feedback_svg_single_milestone.md) — 2026-12-10：画 Mx 的图只画 Mx 自己的完整流程，不写“同 M2”之类，别的里程碑当不存在
-- [Day 6 内存配置播放器](project_day6_buffer_mode_status.md) — 2026-12-10：day8 播放器 + MPP 输出图像内存 4 种配置弹窗切换（策略模式：父类定流程、4 个子类做细节）；已合并到 master（dfeae7c），之后在 master 上加了 m1/m3 命名空间 + std::function 命令表 + 匿名命名空间（88de04f、dd2e67f）；2026-12-10 上板：4 种配置 m1 md5 一致、播放器 4 种画面正常，弹窗来回切 10 次还没测；测试视频 /data/av/jar
+- [Day 6 内存配置播放器](project_day6_buffer_mode_status.md) — 2026-12-10：day8 播放器 + MPP 输出图像内存 4 种配置弹窗切换（策略模式：父类定流程、4 个子类做细节）；已合并到 master（dfeae7c），之后在 master 上加了 m1/m3 命名空间 + std::function 命令表 + 匿名命名空间（88de04f、dd2e67f）；2026-12-10 上板全部通过：4 种配置 md5 一致、画面正常；来回切换查出泄漏（销毁解码器前没 reset），已修并复测；测试视频 /data/av/jar
 - [N1 进度断点](project_n1_status.md) — 2026-12-10 用户决定开始做 N1（推翻“跳过”）：第 03～06 周参考代码写完并提交（2026-12-10），Mac 上测过，未上板；待上板清单在 claude_reference/1_实现记录.md

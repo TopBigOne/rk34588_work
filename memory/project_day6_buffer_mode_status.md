@@ -53,6 +53,7 @@ metadata:
 - m1 速度（CPU 读帧写文件）：纯内部 141.7 fps（system 带缓存）、半内部 60.9、外部 dma-heap 59.0（都是 system-uncached）、DRM dumb 78.3。
 - dma_heap_debug：MPP 日志走 syslog，要加 mpp_syslog_perror=1 才打到终端。4 种配置都有 1 次 0:0 + 1 次 2:2（MPP 自己其他用途）；半内部多 1 次 0:0（我们的组 → system-uncached）；纯内部不多开（推断：和已开的 2:2 共用分配器，速度数据支持带缓存）。
 - 第 3 步部分通过：播放器 --no-audio 每种配置各启动一次（PLAYER_SCREENSHOT_PATH 截图），4 种画面正常、日志无 E；统计：纯内部 9 块、内部组 56.4 MB；DRM dumb 组 24 块、自己分配 95.6 MB、内部组 18.6 MB。
-- 还没做：弹窗里来回切 10 次看漏内存（要用户在屏幕上点）；RGA 4G 问题没出现。
+- 第 4 步（来回切 10 次）：第一轮查出慢性泄漏（11 次切换多留 5 块 4 MB）。原因：中途销毁解码器时 MPP 帧槽里还有参考帧引用 buffer（syslog /var/log/messages：clear_slots_impl 断言、group deinit not released、ref_count 3）。修法：~MppVideoDecoder 里 mpp_destroy 前先 decoderApi->reset（同 mpi_dec_test.c）。修后 m1 4 种配置 syslog 0 条、md5 不变；播放器再切 10 次 dma-buf 不涨。文档 6.3、SVG 释放框已更新。Day 6 上板清单全部通过。
+- 上板验证方法：板子上 /tmp/day6_switch_run.sh 启动播放器（--no-audio）+ 每 2 秒记 fd 和 /sys/kernel/debug/dma_buf/bufinfo；MPP 错误看 /var/log/messages（或 mpp_syslog_perror=1）。RGA 4G 问题没出现。
 - 实测已写进 doc/1_四种内存配置.md（5.1 统计实测表、6 验证结果、6.1 m1 速度、6.2 dma_heap_debug、7 视频源）。
 - 发现：mpp_buffer_group_unused 对内部组返回"上限 − 正在用"（mpp_buffer.cpp 394～400），所以半内部显示"空闲 20 块"比组里 9 块还多；用户让改：mpp_video_decoder.cpp 第 197 行注释、FrameBufferStats::groupUnusedCount 注释改准，界面半内部显示"离上限还差 N 块"、外部显示"空闲 N 块"，上板截图确认（半内部 9 块时显示离上限还差 18）。
