@@ -15,3 +15,4 @@ metadata:
 - 架构和计划的偏差（StreamSender 用回调、HubSubscriberSource、故障注入在 common 层等）也在 `1_实现记录.md`。
 - 提交前缀 `[oy_n1_rtsp_server]`（2026-12-10 用户定）。周计划第 03～06 周的“⏭ 跳过”已改成进行中 / 未开始（2026-12-10）。
 - 2026-12-10：第 03 周 M1 工程 `rtsp_server_m1/` 骨架已提交到 `oy_n1_rtsp_server_m1`（代码 caaf9ab、脚本 1269d00）并 push，建了 origin 上游；`src/main.cpp` 还是 Hello World，RTSP 信令代码用户还没写。
+- 2026-12-16：用户写完 M1 信令代码，Claude review 后按用户要求改了“必须改”的几项（SDP 三处字符串、声明和定义不一致、back() 判空、fd>=0、pragma once），又把 strtoul/atoi 换成 std::from_chars（GLIBC_2.38 老坑，见 [[project-n0-status]]）。**上板通过**：板上服务器 + Mac ffprobe 经 adb forward，OPTIONS/DESCRIBE/SETUP/PLAY 全 200，SDP profile-level-id=42C028。**已提交并 push：代码 d5364c2、脚本 647576c（启动前 killall 旧进程）**；“建议改”（命名、Content-Length 上限、Doxygen）留给用户；TEARDOWN 没在板上测。
