@@ -7,7 +7,7 @@
 #   ADB=/path/to/adb    不用 PATH 里的 adb 时指定
 #   ADB_SERIAL=xxxx     同时连了多台 adb 设备时，指定板子的序列号（adb devices 第一列）
 
-BIN_NAME=n1_rtsp_server
+BIN_NAME=rtsp_server_m1
 BUILD_DIR=${BUILD_DIR:-cmake-build-rk3588-debug}
 REMOTE_DIR=/tmp/CLion/run
 RTSP_PORT=8554
@@ -41,6 +41,9 @@ fi
 
 # 所有 adb shell 都加 < /dev/null：不让 adb 读终端输入（2026-10-18 实测，粘贴多行命令时会被吃掉）
 $ADB shell "mkdir -p $REMOTE_DIR" < /dev/null || exit 1
+# 先杀掉上次没退出的旧进程：它还占着 8554 的话，新进程 bind 会报 Address already in use（2026-12-16 实测）。
+# 上次脚本被强行结束（没走到 cleanup）、或者别的终端也在跑时，就会留下旧进程。没有旧进程时 killall 报错，忽略
+$ADB shell "killall $BIN_NAME; sleep 0.3" < /dev/null >/dev/null 2>&1
 $ADB push "$LOCAL_BIN" "$REMOTE_DIR/" >/dev/null || exit 1
 $ADB shell "chmod +x $REMOTE_DIR/$BIN_NAME" < /dev/null || exit 1
 
