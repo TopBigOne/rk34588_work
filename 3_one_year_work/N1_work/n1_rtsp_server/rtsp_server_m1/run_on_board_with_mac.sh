@@ -1,8 +1,10 @@
 #!/bin/sh
 # 来源：N0_work/n0_nvr_mosaic/claude_reference/第02周_N0_M4和M5上板/run_on_board_with_mac.sh
 # 把编译好的 RTSP 服务端通过 USB（adb）传到 RK3588 开发板并运行，并把 Mac 的 8554 端口转发到板子的 8554。
-# 用法：./run_on_board_with_mac.sh m1 [文件路径]
-# 然后在 Mac 另一个终端：ffplay -v debug -rtsp_transport tcp rtsp://localhost:8554/aaa.264
+# 用法：./run_on_board_with_mac.sh m1 [文件] | m2 [文件] | m3 file [文件] [--loop] | m3 camera [h264|h265]
+#       不带参数 = m3 file /userdata/av/out_720p.h265
+# 然后在 Mac 另一个终端：ffplay -rtsp_transport tcp rtsp://localhost:8554/文件名（摄像头是 /camera）
+# 低延迟看摄像头：ffplay -fflags nobuffer -flags low_delay -rtsp_transport tcp rtsp://localhost:8554/camera
 # 可选环境变量：
 #   ADB=/path/to/adb    不用 PATH 里的 adb 时指定
 #   ADB_SERIAL=xxxx     同时连了多台 adb 设备时，指定板子的序列号（adb devices 第一列）
