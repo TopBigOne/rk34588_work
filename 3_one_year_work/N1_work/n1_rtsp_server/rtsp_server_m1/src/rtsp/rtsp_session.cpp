@@ -19,6 +19,12 @@ static const char *const kTag = "RtspSession";
 // 回复 OPTIONS 时列出的方法。不列 GET_PARAMETER，ffplay 的保活就会发 OPTIONS（FFmpeg rtspdec.c）
 static const char *const kPublicMethods = "OPTIONS, DESCRIBE, SETUP, PLAY, TEARDOWN";
 
+/**
+ * @brief 生成 Session id：8 位十六进制随机数，例如 "578970E3"
+ * @return Session id 字符串
+ * @note RFC 2326 第 12.37 节只要求 Session id 难猜、在服务端唯一；客户端之后每个请求都要带上它，
+ *       服务端靠它确认“这是同一个会话”。std::random_device 取的是系统的随机源
+ */
 static std::string makeRandomSessionId() {
     std::random_device randomDevice;
     char sessionIdText[9];
@@ -30,10 +36,13 @@ RtspSession::RtspSession(int requestedSocketFd, const StreamDescription &request
                          const std::vector<AccessUnit> &requestedAccessUnits) :
     socketFd(requestedSocketFd), stream(requestedStream), accessUnits(requestedAccessUnits) {}
 
+// 说明见 rtsp_session.h
 void RtspSession::runRequestLoop() {
     char recvBuffer[4096];
     while (state != SessionState::Closed) {
-        // step1: 先把缓冲区里已有的完整请求都处理掉
+        // step1: 先把缓冲区里已有的完整请求都处理掉。
+        //   一次 recv 可能收到好几个请求（客户端连发 SETUP + PLAY），也可能只收到半个，所以要循环处理：
+        //   开头是 '$' → 客户端发来的 RTCP 帧，丢掉；否则按 RTSP 请求解析，不够一个完整请求就跳出去 recv
         bool isWaitForMoreData = false;
         while (!receivedText.empty() && !isWaitForMoreData) {
             bool isFrameIncomplete = false;
@@ -59,7 +68,8 @@ void RtspSession::runRequestLoop() {
             }
         }
 
-        // step 2: 收更多字节
+        // step 2: 收更多字节。recv 阻塞到有数据；返回 0 = 对方关了连接（收到 FIN），< 0 = 出错，
+        //   EINTR 是被信号打断，不算错，重新 recv
         const ssize_t receiveBytes = recv(socketFd, recvBuffer, sizeof(recvBuffer), 0);
         if (receiveBytes == 0) {
             LOGI(kTag, "recv 返回 0：连接已关闭（客户端关了，或者文件发完后服务端 shutdown 了）");
@@ -77,16 +87,14 @@ void RtspSession::runRequestLoop() {
 }
 
 
-/**
- * @brief 把收到的、开头是 '$' 的 interleaved 帧（客户端发来的 RTCP 等）丢掉
- * @return true = 丢掉了一帧（或者还没收全，等下次）；false = 开头不是 '$'
- * @note 格式：'$' + 1 字节通道号 + 2 字节长度（大端）+ 数据
- */
+// 说明见 rtsp_session.h
 bool RtspSession::discardInterleavedFrame(bool &isFrameIncomplete) {
     isFrameIncomplete = false;
+    // RTSP 请求总是以字母（方法名）开头，不会以 '$'（0x24）开头，所以第一个字节就能区分
     if (receivedText[0] != '$') {
         return false;
     }
+    // 4 字节帧头：[0] '$'  [1] 通道号  [2][3] 后面数据的长度（大端，高字节在前）
     if (receivedText.size() < 4) {
         isFrameIncomplete = true;
         return true;
@@ -102,6 +110,7 @@ bool RtspSession::discardInterleavedFrame(bool &isFrameIncomplete) {
     return true;
 }
 
+// handleXxx 的说明都在 rtsp_session.h
 bool RtspSession::handleRequest(const RtspRequest &request) {
     LOGI(kTag, "收到 %s %s（CSeq %d，状态 %d）", request.methodText.c_str(), request.url.c_str(), request.cseq,
          static_cast<int>(state));
@@ -129,6 +138,7 @@ bool RtspSession::handleOptions(const RtspRequest &request) {
     return sendResponse(200, "OK", request, {{"Public", kPublicMethods}});
 }
 bool RtspSession::handleDescribe(const RtspRequest &request) {
+    // 第 1 步 URL 路径就是流名（rtsp://host:8554/aaa.264 → aaa.264），有的客户端末尾带 '/'，去掉再比较
     std::string urlPath = getUrlPath(request.url);
     if (!urlPath.empty() && urlPath.back() == '/') {
         urlPath.pop_back();
@@ -137,11 +147,14 @@ bool RtspSession::handleDescribe(const RtspRequest &request) {
         LOGW(kTag, "没有这个流：%s（只有 %s）", urlPath.c_str(), stream.streamName.c_str());
         return sendResponse(404, "Not Found", request, {});
     }
+    // 第 2 步 生成 SDP，放在回复正文里
     const std::string sdpText = buildSdp(stream.codec, stream.parameterSets, kPayloadType);
     if (sdpText.empty()) {
         return sendResponse(500, "Internal Server Error", request, {});
     }
-    // Content-Base：后面 SETUP 的 URL 以它为基准拼 a=control（track0）。用请求里的 URL，不写板子 IP
+    // 第 3 步 Content-Base（RFC 2326 第 12.11 节）：SDP 里 a=control 的相对 URL 以它为基准，
+    //   客户端拼成 Content-Base + track0 去 SETUP。必须以 '/' 结尾，否则 track0 会替换掉最后一段路径。
+    //   用请求里的 URL，不写板子 IP：经 adb forward 时客户端看到的是 127.0.0.1
     std::string contentBase = request.url;
     if (contentBase.empty() || contentBase.back() != '/') { // 空字符串调 back() 是未定义行为，先判空
         contentBase += '/';
@@ -151,10 +164,11 @@ bool RtspSession::handleDescribe(const RtspRequest &request) {
 }
 
 bool RtspSession::handleSetup(const RtspRequest &request) {
+    // 第 1 步 状态检查：Playing 时再 SETUP（改传输方式）不支持
     if (state != SessionState::Init && state != SessionState::Ready) {
         return sendResponse(455, "Method Not Valid in This State", request, {});
     }
-    // SETUP 的 URL 应该是 Content-Base + track0
+    // 第 2 步 SETUP 的 URL 应该是 Content-Base + track0（SDP 里 a=control:track0），指明 SETUP 的是哪一路媒体
     const std::string expectedPath = stream.streamName + "/track0";
     if (getUrlPath(request.url) != expectedPath) {
         LOGW(kTag, "SETUP 的 URL 不对：%s（应该以 %s 结尾）", request.url.c_str(), expectedPath.c_str());
@@ -165,20 +179,24 @@ bool RtspSession::handleSetup(const RtspRequest &request) {
         return sendResponse(454, "Session Not Found", request, {});
     }
 
-    // Transport 只接受 RTP over TCP（interleaved）：adb 只转发 TCP，UDP 包过不来
+    // 第 3 步 Transport 头（RFC 2326 第 12.39 节），客户端说“我想这样收”，例如：
+    //   RTP/AVP/TCP;unicast;interleaved=0-1   ← RTP 包夹在 RTSP 的 TCP 连接里，RTP 用通道 0、RTCP 用通道 1
+    //   RTP/AVP;unicast;client_port=5000-5001 ← RTP 走 UDP，发到客户端的 5000 端口，RTCP 走 5001
+    // 只接受 RTP over TCP（interleaved）：adb 只转发 TCP，UDP 包过不来
     const std::string transport = request.findHeader("transport");
     const size_t interleavedIndex = transport.find("interleaved=");
     if (transport.find("RTP/AVP/TCP") == std::string::npos || interleavedIndex == std::string::npos) {
         LOGW(kTag, "客户端要的传输方式不支持：%s（只支持 RTP/AVP/TCP;interleaved）", transport.c_str());
         return sendResponse(461, "Unsupported Transport", request, {});
     }
-    // interleaved=0-1：RTP 走通道 0，RTCP 走通道 1。原样回给客户端
+    // 第 4 步 interleaved=0-1：RTP 走通道 0，RTCP 走通道 1。通道号由客户端选，服务端原样回，
+    //   之后每个 '$' 帧的第 2 个字节就填这个通道号，客户端靠它分辨是 RTP 还是 RTCP
     size_t channelsEndIndex = transport.find(';', interleavedIndex);
     if (channelsEndIndex == std::string::npos) {
         channelsEndIndex = transport.size();
     }
     const std::string interleavedChannels =
-            transport.substr(interleavedIndex + 12, channelsEndIndex - interleavedIndex - 12);
+            transport.substr(interleavedIndex + 12, channelsEndIndex - interleavedIndex - 12); // 12 = strlen("interleaved=")
     transportReply = "RTP/AVP/TCP;unicast;interleaved=" + interleavedChannels;
     // "0-1" → 0：from_chars 从开头读数字，读到 '-' 停下。不用 atoi：开优化后会变成 __isoc23_strtol，板子 glibc 2.37 没有
     int rtpChannelNumber = 0;
@@ -186,6 +204,8 @@ bool RtspSession::handleSetup(const RtspRequest &request) {
                     rtpChannelNumber);
     rtpChannel = static_cast<uint8_t>(rtpChannelNumber);
 
+    // 第 5 步 第一次 SETUP 时分配 Session，回复里带 timeout=60：客户端 60 秒内没有任何请求，服务端可以当它掉线
+    //   （本工程还没实现超时清理，只是告诉客户端要保活）
     if (sessionId.empty()) {
         sessionId = makeRandomSessionId();
     }
@@ -206,7 +226,9 @@ bool RtspSession::handlePlay(const RtspRequest &request) {
         // 已经在发了（N1 不支持暂停 / 拖动），只回复
         return sendResponse(200, "OK", request, {{"Session", sessionId}, {"Range", "npt=0.000-"}});
     }
-    // RTP-Info（RFC 2326 第 12.33 节）：告诉客户端第一个 RTP 包的 seq 和时间戳，对应 Range 的起点 0 秒
+    // RTP-Info（RFC 2326 第 12.33 节）：告诉客户端第一个 RTP 包的 seq 和时间戳，对应 Range 的起点 0 秒。
+    //   seq 和时间戳的初始值是随机的（RFC 3550 第 5.1 节建议随机，防止被猜到），客户端靠 RTP-Info 知道从哪开始；
+    //   客户端用 (包的时间戳 - rtptime) / 90000 算出这一帧是第几秒
     streamSenderPtr = std::make_unique<StreamSender>(stream.codec);
     const std::string rtpInfo = "url=" + request.url +
                                 ";seq=" + std::to_string(streamSenderPtr->getInitialSequenceNumber()) +
@@ -240,6 +262,7 @@ bool RtspSession::handleTeardown(const RtspRequest &request) {
     return false;
 }
 
+// 以下几个函数的说明见 rtsp_session.h
 bool RtspSession::hasMatchingSessionId(const RtspRequest &request) const {
     // 客户端发回来的可能带 ";timeout=60"，只比较分号前面的部分
     const std::string sessionHeader = request.findHeader("session");

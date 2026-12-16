@@ -12,13 +12,15 @@
 static const char *const kTag = "StreamSender";
 
 StreamSender::StreamSender(VideoCodec requestedCodec) : codec(requestedCodec) {
-    // RFC 3550 第 5.1 节：初始序号、初始时间戳建议用随机数（防止被猜到，也让多路流互不相同）
+    // RFC 3550 第 5.1 节：初始序号、初始时间戳建议用随机数（防止被猜到，也让多路流互不相同）。
+    // std::random_device 每调用一次返回一个 32 位随机数（来自系统随机源）；序号只有 16 位，截掉高 16 位
     std::random_device randomDevice;
     ssrc = randomDevice();
     initialSequenceNumber = static_cast<uint16_t>(randomDevice());
     initialRtpTimestamp = randomDevice();
 }
 
+// 以下几个函数的说明见 stream_sender.h
 StreamSender::~StreamSender() {
     stop();
 }
@@ -28,6 +30,8 @@ bool StreamSender::start(const std::vector<AccessUnit> &requestedAccessUnits, ui
     if (sendThread.joinable()) {
         return false; // 已经在发了
     }
+    // 回调用 std::move 存起来：std::function 里可能捕获了东西，移动比拷贝省
+    // std::thread(成员函数地址, this)：新线程里执行 this->runSendLoop()，构造完线程就开始跑
     accessUnits = &requestedAccessUnits;
     rtpChannel = requestedRtpChannel;
     sendBytes = std::move(requestedSendBytes);
@@ -38,7 +42,8 @@ bool StreamSender::start(const std::vector<AccessUnit> &requestedAccessUnits, ui
 }
 
 void StreamSender::stop() {
-    isStopRequested = true;
+    isStopRequested = true; // 发送线程每帧开头检查它
+    // join：阻塞等线程函数返回。joinable() == false 表示没起过线程或已经 join 过，再 join 会抛异常
     if (sendThread.joinable()) {
         sendThread.join();
     }
@@ -70,7 +75,9 @@ void StreamSender::runSendLoop() {
         // 第 1 步 节流：第 k 帧在 k / 30 秒时发
         pacer.sleepUntilFrame(sentFrameCount, kFramesPerSecond);
 
-        // 第 2 步 打包：同一帧的所有 NAL 用同一个时间戳；uint32_t 加法溢出自动回绕，正好符合 RTP 时间戳的回绕
+        // 第 2 步 打包：同一帧的所有 NAL 用同一个时间戳；uint32_t 加法溢出自动回绕，正好符合 RTP 时间戳的回绕。
+        //   时间戳的意思是“这一帧该在什么时刻显示”，单位 1/90000 秒；30 fps 时每帧 +3000。
+        //   只有这一帧最后一个 NAL 的最后一个包 M=1，接收端看到 M=1 就把攒好的包拼成一帧送去解码
         const uint32_t rtpTimestamp =
             initialRtpTimestamp + static_cast<uint32_t>(sentFrameCount * kRtpTimestampStepPerFrame);
         rtpPackets.clear();
@@ -80,7 +87,8 @@ void StreamSender::runSendLoop() {
             packetizer.packetizeNal(nal.data(), nal.size(), rtpTimestamp, isLastNalOfFrame, rtpPackets);
         }
 
-        // 第 3 步 一帧的所有包加上 interleaved 头拼成一块，一次发出（少几次 send 和加锁）
+        // 第 3 步 一帧的所有包加上 interleaved 头拼成一块，一次发出（少几次 send 和加锁）。
+        //   每个包前面的 '$' 头告诉接收端“后面是通道几的二进制数据，有多长”，接收端才能在 TCP 字节流里切出一个个 RTP 包
         interleavedBytes.clear();
         for (const std::vector<uint8_t> &rtpPacket : rtpPackets) {
             appendInterleavedFrame(rtpChannel, rtpPacket.data(), rtpPacket.size(), interleavedBytes);

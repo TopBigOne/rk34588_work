@@ -15,14 +15,17 @@
 
 static const char *const kTag = "M2";
 
+// 说明见 m2_h264_file_stream.h
 int runM2H264FileStream(const char *filePath) {
-    // 第 1 步 整个文件读进内存（aaa.264 是 58 MB）
+    // 第 1 步 整个文件读进内存（aaa.264 是 58 MB）。第 3 个参数 0 = 不限大小，读完整个文件
+    //   accessUnits 里的 NAL 是拷贝出来的，不依赖 fileBytes；但 nals（NalView）指向 fileBytes，fileBytes 要活到分帧之后
     std::vector<uint8_t> fileBytes;
     if (!readFileIntoMemory(filePath, 0, fileBytes)) {
         return 1;
     }
 
-    // 第 2 步 切 NAL → 分组成帧 → 找 SPS/PPS
+    // 第 2 步 切 NAL → 分组成帧 → 找 SPS/PPS。
+    //   发送时以帧为单位：同一帧的 NAL 共用一个 RTP 时间戳，帧的最后一个包 M=1；SPS/PPS 进 DESCRIBE 的 SDP
     std::vector<NalView> nals;
     splitAnnexBNals(fileBytes.data(), fileBytes.size(), nals);
     std::vector<AccessUnit> accessUnits;
@@ -43,7 +46,8 @@ int runM2H264FileStream(const char *filePath) {
         return 1;
     }
 
-    // 第 3 步 监听，一次服务一个客户端
+    // 第 3 步 监听，一次服务一个客户端（多客户端是 M4）。
+    //   客户端断开后 send 会触发 SIGPIPE，默认动作是杀掉整个进程，先忽略掉，让 send 返回 -1（EPIPE）
     ignoreSigpipe();
     RtspServer server;
     if (!server.listenOnPort(kRtspPort)) {
@@ -56,6 +60,8 @@ int runM2H264FileStream(const char *filePath) {
         if (clientSocketFd < 0) {
             continue;
         }
+        // session 接管 fd；runRequestLoop 阻塞到会话结束（文件发完、TEARDOWN 或客户端断开），
+        // 出了这个作用域 session 析构：先停发送线程，再 close fd
         RtspSession session(clientSocketFd, streamDescription, accessUnits);
         session.runRequestLoop();
         LOGI(kTag, "连接结束，回去等下一个客户端");

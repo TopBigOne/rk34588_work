@@ -6,10 +6,14 @@
 #include "media/annexb_nal_splitter.h"
 #include "media/video_codec.h"
 
-// 一个访问单元 = 一帧：同一个时间戳的所有 NAL（SEI/SPS/PPS + slice）
+/**
+ * 一帧（Access Unit，访问单元）：同一个时间戳、解码后得到一张图像的所有 NAL（SEI/SPS/PPS + slice），
+ * 例如 aaa.264 第一帧 = SEI + SPS + PPS + IDR。
+ * RTP 打包以帧为单位：同一帧的所有包时间戳相同，最后一个包 M=1
+ */
 struct AccessUnit {
-    std::vector<std::vector<uint8_t>> nalUnits; // 不带起始码
-    bool isKeyFrame = false;
+    std::vector<std::vector<uint8_t>> nalUnits; // 这一帧的 NAL，按码流顺序，不带起始码
+    bool isKeyFrame = false;   // 含关键帧 NAL（H.264 IDR），客户端中途加入时要从这里开始解码
     int64_t captureTimeUs = 0; // 摄像头源用（M3）；文件源为 0
 };
 

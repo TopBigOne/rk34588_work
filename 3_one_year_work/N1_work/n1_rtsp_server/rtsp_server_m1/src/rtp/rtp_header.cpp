@@ -1,6 +1,5 @@
 #include "rtp/rtp_header.h"
 
-// 占位阶段函数体为空，编译会报 unused parameter 警告，敲完就没了
 /**
  * @brief 写 12 字节 RTP 固定头（RFC 3550 第 5.1 节）
  * @param[out] headerBytes12  至少 12 字节的缓冲区

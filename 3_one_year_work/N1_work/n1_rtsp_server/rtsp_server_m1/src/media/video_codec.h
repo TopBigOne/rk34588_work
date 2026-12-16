@@ -1,6 +1,9 @@
 #pragma once
 
-// 码流的编码格式。M1、M2 只用 H264，M3 加 H265
+/**
+ * 视频编码格式。M1、M2 只用 H264，M3 加 H265。决定三件事：NAL 头怎么解析（H.264 1 字节、H.265 2 字节）、
+ * SDP 里 a=rtpmap 写 H264 还是 H265、大 NAL 用哪种 RTP 分片（H.264 FU-A、H.265 FU）
+ */
 enum class VideoCodec { H264, H265 };
 
 /**

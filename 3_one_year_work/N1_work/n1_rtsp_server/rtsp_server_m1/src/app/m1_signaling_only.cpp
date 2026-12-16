@@ -13,6 +13,7 @@
 
 static const char *const kTag = "M1";
 
+// 说明见 m1_signaling_only.h
 int runM1SignalingOnly(const char *filePath) {
     // 第 1 步 读文件开头，找 SPS/PPS（DESCRIBE 回复的 SDP 要用）
     std::vector<uint8_t> fileHeadBytes;
@@ -27,6 +28,7 @@ int runM1SignalingOnly(const char *filePath) {
         LOGE(kTag, "%s 开头 %zu 字节里找不到 SPS/PPS", filePath, fileHeadBytes.size());
         return 1;
     }
+    // SPS 第 1～3 字节就是 SDP 里 profile-level-id 的三个字节，打出来方便对照
     const std::vector<uint8_t> &sps = streamDescription.parameterSets.sps;
     LOGI(kTag, "SPS %zu 字节（profile_idc=%d，constraint=0x%02X，level_idc=%d），PPS %zu 字节", sps.size(),
          sps.size() > 3 ? sps[1] : -1, sps.size() > 3 ? sps[2] : 0, sps.size() > 3 ? sps[3] : -1,

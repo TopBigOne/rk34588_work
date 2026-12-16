@@ -1,5 +1,6 @@
 #include "media/nal_unit.h"
 
+// 3 个函数的说明和 NAL 头位布局见 nal_unit.h
 int getNalType(VideoCodec codec, const uint8_t *nalHeader) {
     if (codec == VideoCodec::H264) {
         return nalHeader[0] & 0x1F; // 低 5 位

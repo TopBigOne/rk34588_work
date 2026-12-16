@@ -7,7 +7,7 @@
 // H.264 FU-A 的 NAL 类型号（RFC 6184 第 5.2 节表 1）
 static constexpr uint8_t kH264FuAType = 28;
 
-// 构造函数和 3 个 get 只是存值、取值，已经写好
+// 构造函数和 3 个 get 只是存值、取值，说明见 rtp_packetizer.h
 RtpPacketizer::RtpPacketizer(VideoCodec requestedCodec, uint8_t requestedPayloadType, uint32_t requestedSsrc,
                              uint16_t requestedInitialSequenceNumber, size_t requestedMaxPayloadBytes) :
     codec(requestedCodec), payloadType(requestedPayloadType), ssrc(requestedSsrc),
@@ -15,17 +15,19 @@ RtpPacketizer::RtpPacketizer(VideoCodec requestedCodec, uint8_t requestedPayload
 
 
 /**
- * 拼一个完整的 RTP 包，追加到 outputPackets;
- * 1. 包长 = kRtpHeaderBytes + prefixSizeBytes + payloadSizeBytes
- * 2. writeRtpHeader 写头，用 nextSequenceNumber；再拷 prefix（可能为空）、payload
- * 3. nextSequenceNumber +1（uint16_t 自动回绕），packetCount +1
- * @param isMarker
- * @param rtpTimestamp
- * @param prefix
- * @param prefixSizeBytes
- * @param payload
- * @param payloadSizeBytes
- * @param outputPackets
+ * @brief 拼一个完整的 RTP 包，追加到 outputPackets
+ *        1. 包长 = kRtpHeaderBytes + prefixSizeBytes + payloadSizeBytes
+ *        2. writeRtpHeader 写头，用 nextSequenceNumber；再拷 prefix（可能为空）、payload
+ *        3. nextSequenceNumber +1（uint16_t 自动回绕），packetCount +1
+ * @param[in]  isMarker         RTP 头的 M 位：这一帧最后一个包为 true
+ * @param[in]  rtpTimestamp     这一帧的 RTP 时间戳（90 kHz）
+ * @param[in]  prefix           负载前缀：FU-A 时是 FU indicator + FU header 两字节；单 NAL 包时是 nullptr
+ * @param[in]  prefixSizeBytes  前缀字节数：FU-A 时 2，单 NAL 包时 0
+ * @param[in]  payload          负载：单 NAL 包时是整个 NAL；FU-A 时是这一片 NAL 数据
+ * @param[in]  payloadSizeBytes 负载字节数
+ * @param[out] outputPackets    追加一个元素：12 字节 RTP 头 + 前缀 + 负载
+ * @return 无
+ * @note 包布局：[RTP 头 12 字节][prefix 0 或 2 字节][payload]
  */
 void RtpPacketizer::appendPacket(bool isMarker, uint32_t rtpTimestamp, const uint8_t *prefix, size_t prefixSizeBytes,
                                  const uint8_t *payload, size_t payloadSizeBytes,
@@ -62,6 +64,7 @@ void RtpPacketizer::packetizeNal(const uint8_t *nal, size_t nalSizeBytes, uint32
         appendPacket(isLastNalOfFrame, rtpTimestamp, nullptr, 0, nal, nalSizeBytes, outputPackets);
         return;
     }
+    // 大 NAL：按编码选分片方式。H.265 的分片（FU，类型 49，RFC 7798 第 4.4.3 节）M3 再加，现在 H.265 的大 NAL 不发
     if (codec == VideoCodec::H264) {
         packetizeH264FuA(nal, nalSizeBytes, rtpTimestamp, isLastNalOfFrame, outputPackets);
     }
@@ -69,16 +72,21 @@ void RtpPacketizer::packetizeNal(const uint8_t *nal, size_t nalSizeBytes, uint32
 
 
 /**
- * FU-A 分片（RFC 6184 第 5.8 节）
+ * @brief 一个大 NAL 切成多个 FU-A 包（RFC 6184 第 5.8 节）
  *  FU indicator = (nal[0] & 0xE0) | 28        ← F、NRI 照抄原 NAL 头，类型换成 28
  *  FU header    = S<<7 | E<<6 | (nal[0] & 0x1F) ← 第一片 S=1，最后一片 E=1，低 5 位是原 NAL 类型
  *  原 NAL 头那 1 个字节不发，从 nal + 1 开始切，每片最多 maxPayloadBytes - 2 字节（留给上面两个字节）
  *  只有“这一帧最后一个 NAL 的最后一片”M=1；每发一片 fuPacketCount +1
- * @param nal
- * @param nalSizeBytes
- * @param rtpTimestamp
- * @param isLastNalOfFrame
- * @param outputPackets
+ *
+ *  例：aaa.264 第一帧的 IDR，nal[0] = 0x65（NRI=3，类型 5），88600 字节
+ *      去掉 1 字节 NAL 头剩 88599 字节，每片 1398 字节 → 63 个整片 + 最后一片 525 字节，共 64 片
+ *      FU indicator = 0x7C；FU header：第一片 0x85，中间 0x05，最后一片 0x45
+ * @param[in]  nal              NAL（不带起始码），长度必须 > maxPayloadBytes（小 NAL 走单 NAL 包）
+ * @param[in]  nalSizeBytes     NAL 字节数
+ * @param[in]  rtpTimestamp     这一帧的 RTP 时间戳，每一片都一样
+ * @param[in]  isLastNalOfFrame 是不是这一帧最后一个 NAL：是的话最后一片 M=1
+ * @param[out] outputPackets    追加 N 个 RTP 包，每个都是 12 字节头 + 2 字节 FU 头 + 一片数据
+ * @return 无
  */
 void RtpPacketizer::packetizeH264FuA(const uint8_t *nal, size_t nalSizeBytes, uint32_t rtpTimestamp,
                                      bool isLastNalOfFrame, std::vector<std::vector<uint8_t>> &outputPackets) {

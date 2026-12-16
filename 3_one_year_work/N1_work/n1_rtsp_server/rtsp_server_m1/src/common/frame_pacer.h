@@ -25,5 +25,5 @@ public:
     void sleepUntilFrame(int64_t frameIndex, int framesPerSecond);
 
 private:
-    std::chrono::steady_clock::time_point startTime;
+    std::chrono::steady_clock::time_point startTime; // 第 0 帧的时刻，start() 时记下
 };

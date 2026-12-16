@@ -7,18 +7,19 @@
 
 #include "media/video_codec.h"
 
-// 参数集：解码器开始解码前必须先拿到的“说明书”（宽高、profile、熵编码方式等）。都不带起始码；H.264 时 vps 为空
+// 参数集：解码器开始解码前必须先拿到的“说明书”（宽高、profile、熵编码方式等）。都不带起始码；H.264 时 vps 为空。
+// 放进 SDP 的 sprop-parameter-sets，客户端 DESCRIBE 完就能初始化解码器，不用等码流里的下一个 SPS/PPS
 struct ParameterSets {
-    std::vector<uint8_t> vps;
-    std::vector<uint8_t> sps;
-    std::vector<uint8_t> pps;
+    std::vector<uint8_t> vps; // 视频参数集（Video Parameter Set），只有 H.265 有
+    std::vector<uint8_t> sps; // 序列参数集（Sequence Parameter Set）：profile、level、宽高等整段视频的参数
+    std::vector<uint8_t> pps; // 图像参数集（Picture Parameter Set）：熵编码方式等多帧共用的参数
 };
 
 // DESCRIBE 要的全部信息：URL 里的流名字、编码格式、参数集
 struct StreamDescription {
-    std::string streamName;
-    VideoCodec codec = VideoCodec::H264;
-    ParameterSets parameterSets;
+    std::string streamName;              // URL 里的路径，例如 rtsp://host:8554/aaa.264 里的 "aaa.264"
+    VideoCodec codec = VideoCodec::H264; // 编码格式
+    ParameterSets parameterSets;         // 从码流开头找到的参数集
 };
 
 /**

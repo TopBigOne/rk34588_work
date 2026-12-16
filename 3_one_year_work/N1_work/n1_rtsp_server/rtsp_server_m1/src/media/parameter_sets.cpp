@@ -2,11 +2,14 @@
 
 #include "media/annexb_nal_splitter.h"
 
+// 说明见 parameter_sets.h
 bool findParameterSets(VideoCodec codec, const uint8_t *streamData, size_t streamSizeBytes,
                        ParameterSets &outputSets) {
     outputSets = ParameterSets{};
+    // 第 1 步 按起始码切出所有 NAL
     std::vector<NalView> nals;
     splitAnnexBNals(streamData, streamSizeBytes, nals);
+    // 第 2 步 看每个 NAL 的类型（NAL 头位布局见 nal_unit.h），是 VPS / SPS / PPS 就拷贝出来
     for (const NalView &nal : nals) {
         std::vector<uint8_t> *targetSet = nullptr;
         if (codec == VideoCodec::H264) {
@@ -31,6 +34,7 @@ bool findParameterSets(VideoCodec codec, const uint8_t *streamData, size_t strea
             targetSet->assign(nal.data, nal.data + nal.sizeBytes);
         }
     }
+    // 第 3 步 H.264 要 SPS + PPS；H.265 还要 VPS
     const bool hasVpsIfNeeded = codec == VideoCodec::H264 || !outputSets.vps.empty();
     return hasVpsIfNeeded && !outputSets.sps.empty() && !outputSets.pps.empty();
 }
