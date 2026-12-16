@@ -1,5 +1,5 @@
 - [用户学习背景](user_learning_profile.md) — 在学 RK3588 MPP 编解码，国庆 5 天计划，中文交流，爱追问原理
-- [教学分工方式](feedback_teaching_workflow.md) — 我写文档并 review，用户写 MPP 核心代码；先面条后重构；md5 上板验证
+- [教学分工方式](feedback_teaching_workflow.md) — 我写文档并 review；核心业务代码用户必须敲，工具类（文件读写、日志、时间、参数解析）我写（2026-12-17）；md5 上板验证
 - [文档风格](feedback_docs_style.md) — 详细、SVG 图渲染检查、源码行号和实测数据要核对
 - [提交信息前缀](feedback_commit_msg_prefix.md) — Day 4 起用 "[day4_rga_M1] xxx"（方括号 + 分支名）；N1 用 "[oy_n1_rtsp_server]"（2026-12-10）
 - [提交后直接 push](feedback_commit_then_push.md) — 2026-11-04 起，用户让提交时，提交完紧接着 push，不 force push
@@ -38,4 +38,4 @@
 - [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-03：分支 day10_mpp_GStreamer，三步主线都完成并提交（4 个示例上板通过、读 mppvideodec 源码对过板上日志）；2026-12-07 已合并到 master；下一步从“以后再挖”挑
 - [板子屏幕截图](reference_board_screenshot.md) — 2026-12-09：kmsgrab --crtc 137 抓 BGRA → ffmpeg 转 PNG，上屏验收 Claude 自己看；weston-screenshooter 不能用
 - [SVG 只画一个里程碑](feedback_svg_single_milestone.md) — 2026-12-10：画 Mx 的图只画 Mx 自己的完整流程，不写“同 M2”之类，别的里程碑当不存在
-- [N1 进度断点](project_n1_status.md) — 2026-12-16：M1 信令用户写完、Claude review 并改了必须改项，上板 OPTIONS～PLAY 全 200，已提交（d5364c2、647576c）；其余三周参考代码已提交未上板
+- [N1 进度断点](project_n1_status.md) — 2026-12-17：M1 已提交（d5364c2、647576c）；M2 用户手敲 rtp 3 个 .cpp，Mac + 板子检查脚本全过、ffplay 能播，未提交；下一步提交 → M3
