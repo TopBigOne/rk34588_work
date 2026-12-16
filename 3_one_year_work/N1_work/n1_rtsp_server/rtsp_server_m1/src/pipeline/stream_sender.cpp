@@ -1,6 +1,7 @@
 #include "pipeline/stream_sender.h"
 
 #include <random>
+#include <vector>
 
 #include "app/app_config.h"
 #include "common/frame_pacer.h"
@@ -25,14 +26,14 @@ StreamSender::~StreamSender() {
     stop();
 }
 
-bool StreamSender::start(const std::vector<AccessUnit> &requestedAccessUnits, uint8_t requestedRtpChannel,
+bool StreamSender::start(AccessUnitSource &requestedSource, uint8_t requestedRtpChannel,
                          SendBytesFunction requestedSendBytes, StreamEndFunction requestedOnStreamEnd) {
     if (sendThread.joinable()) {
         return false; // 已经在发了
     }
     // 回调用 std::move 存起来：std::function 里可能捕获了东西，移动比拷贝省
     // std::thread(成员函数地址, this)：新线程里执行 this->runSendLoop()，构造完线程就开始跑
-    accessUnits = &requestedAccessUnits;
+    source = &requestedSource; // 存地址：引用不能当成员后再改指向，指针可以
     rtpChannel = requestedRtpChannel;
     sendBytes = std::move(requestedSendBytes);
     onStreamEnd = std::move(requestedOnStreamEnd);
@@ -58,28 +59,38 @@ uint32_t StreamSender::getInitialRtpTimestamp() const {
 }
 
 void StreamSender::runSendLoop() {
-    LOGI(kTag, "开始发送：%zu 帧，SSRC=%08X，初始 seq=%u，初始时间戳=%u", accessUnits->size(), ssrc,
-         initialSequenceNumber, initialRtpTimestamp);
+    const bool isLive = source->isLiveSource();
+    LOGI(kTag, "开始发送（%s，%s）：SSRC=%08X，初始 seq=%u，初始时间戳=%u", getVideoCodecName(codec),
+         isLive ? "实时源，不节流" : "文件源，按帧率节流", ssrc, initialSequenceNumber, initialRtpTimestamp);
+    // 实时源：让编码器下一帧就出 IDR，客户端不用干等一个 GOP（摄像头 GOP 60 帧 = 2 秒）。文件源什么都不做
+    source->requestKeyFrame();
+
     RtpPacketizer packetizer(codec, kPayloadType, ssrc, initialSequenceNumber, kMaxRtpPayloadBytes);
     FramePacer pacer;
     pacer.start();
     const double startTimeMs = getNowMs();
     std::vector<std::vector<uint8_t>> rtpPackets;
     std::vector<uint8_t> interleavedBytes;
+    AccessUnit accessUnit;               // 每次循环由 readNextAccessUnit 整个覆盖
     int64_t sentFrameCount = 0;
+    int64_t skippedFrameCount = 0;       // 开头、第一个关键帧之前丢掉的帧
+    int64_t firstCaptureTimeUs = -1;     // 实时源第一帧的采集时刻（微秒），时间戳从这里算起；-1 = 还没发过帧
+    int64_t captureToSentSumUs = 0;      // 实时源：每帧“采集 → 发出”耗时之和（每 300 帧清零）
+    SourceReadResult readResult = SourceReadResult::Ok;
 
-    for (const AccessUnit &accessUnit : *accessUnits) {
-        if (isStopRequested) {
-            break;
-        }
-        // 第 1 步 节流：第 k 帧在 k / 30 秒时发
-        pacer.sleepUntilFrame(sentFrameCount, kFramesPerSecond);
+    while (!isStopRequested) {
+        // TODO(手敲 第 2 步) 读一帧 + 算时间戳：见 doc/02_M3手敲流程.md 第 2 步。
+        //   要点：① source->readNextAccessUnit(accessUnit)，结果存进 readResult，不是 Ok 就 break；
+        //         ② sentFrameCount == 0 且不是关键帧：skippedFrameCount +1，continue；
+        //         ③ 实时源（isLive）：时间戳 = initialRtpTimestamp + (这一帧采集时刻 - 第一帧采集时刻) 换算成 90 kHz，不节流；
+        //            文件源：pacer.sleepUntilFrame 节流，时间戳 = initialRtpTimestamp + sentFrameCount × 3000
+        readResult = SourceReadResult::EndOfStream; // 占位：敲完删掉这 3 行
+        break;
+        uint32_t rtpTimestamp = 0;
 
-        // 第 2 步 打包：同一帧的所有 NAL 用同一个时间戳；uint32_t 加法溢出自动回绕，正好符合 RTP 时间戳的回绕。
-        //   时间戳的意思是“这一帧该在什么时刻显示”，单位 1/90000 秒；30 fps 时每帧 +3000。
+        // 第 3 步 打包：同一帧的所有 NAL 用同一个时间戳。
+        //   时间戳的意思是“这一帧该在什么时刻显示”，单位 1/90000 秒。
         //   只有这一帧最后一个 NAL 的最后一个包 M=1，接收端看到 M=1 就把攒好的包拼成一帧送去解码
-        const uint32_t rtpTimestamp =
-            initialRtpTimestamp + static_cast<uint32_t>(sentFrameCount * kRtpTimestampStepPerFrame);
         rtpPackets.clear();
         for (size_t nalIndex = 0; nalIndex < accessUnit.nalUnits.size(); ++nalIndex) {
             const std::vector<uint8_t> &nal = accessUnit.nalUnits[nalIndex];
@@ -87,7 +98,7 @@ void StreamSender::runSendLoop() {
             packetizer.packetizeNal(nal.data(), nal.size(), rtpTimestamp, isLastNalOfFrame, rtpPackets);
         }
 
-        // 第 3 步 一帧的所有包加上 interleaved 头拼成一块，一次发出（少几次 send 和加锁）。
+        // 第 4 步 一帧的所有包加上 interleaved 头拼成一块，一次发出（少几次 send 和加锁）。
         //   每个包前面的 '$' 头告诉接收端“后面是通道几的二进制数据，有多长”，接收端才能在 TCP 字节流里切出一个个 RTP 包
         interleavedBytes.clear();
         for (const std::vector<uint8_t> &rtpPacket : rtpPackets) {
@@ -98,17 +109,27 @@ void StreamSender::runSendLoop() {
             return;
         }
         ++sentFrameCount;
+        if (isLive) {
+            captureToSentSumUs += getNowUs() - accessUnit.captureTimeUs;
+        }
         if (sentFrameCount % 300 == 0) {
             LOGI(kTag, "已发 %lld 帧，%lld 个 RTP 包（FU 分片 %lld 个），用时 %.1f 秒",
                  static_cast<long long>(sentFrameCount), static_cast<long long>(packetizer.getPacketCount()),
                  static_cast<long long>(packetizer.getFuPacketCount()), (getNowMs() - startTimeMs) / 1000.0);
+            if (isLive) {
+                // 服务端这一段的耗时：dequeue → 编码 → 打包 → send 返回（拷进内核发送缓冲区）。
+                // 端到端延迟还要加上：曝光和 ISP、网络、客户端缓冲和解码、显示
+                LOGI(kTag, "最近 300 帧“采集 → 发出”平均 %.1f ms", captureToSentSumUs / 300 / 1000.0);
+                captureToSentSumUs = 0;
+            }
         }
     }
 
-    LOGI(kTag, "发送结束：%lld 帧，%lld 个 RTP 包（FU 分片 %lld 个），总用时 %.2f 秒%s",
-         static_cast<long long>(sentFrameCount), static_cast<long long>(packetizer.getPacketCount()),
-         static_cast<long long>(packetizer.getFuPacketCount()), (getNowMs() - startTimeMs) / 1000.0,
-         isStopRequested ? "（被 stop 打断）" : "");
+    LOGI(kTag, "发送结束：%lld 帧（开头丢掉非关键帧 %lld 个），%lld 个 RTP 包（FU 分片 %lld 个），总用时 %.2f 秒%s",
+         static_cast<long long>(sentFrameCount), static_cast<long long>(skippedFrameCount),
+         static_cast<long long>(packetizer.getPacketCount()), static_cast<long long>(packetizer.getFuPacketCount()),
+         (getNowMs() - startTimeMs) / 1000.0,
+         isStopRequested ? "（被 stop 打断）" : (readResult == SourceReadResult::Error ? "（读源出错）" : ""));
     if (!isStopRequested && onStreamEnd) {
         onStreamEnd();
     }

@@ -33,8 +33,8 @@ static std::string makeRandomSessionId() {
 }
 
 RtspSession::RtspSession(int requestedSocketFd, const StreamDescription &requestedStream,
-                         const std::vector<AccessUnit> &requestedAccessUnits) :
-    socketFd(requestedSocketFd), stream(requestedStream), accessUnits(requestedAccessUnits) {}
+                         AccessUnitSource *requestedSource) :
+    socketFd(requestedSocketFd), stream(requestedStream), source(requestedSource) {}
 
 // 说明见 rtsp_session.h
 void RtspSession::runRequestLoop() {
@@ -72,7 +72,7 @@ void RtspSession::runRequestLoop() {
         //   EINTR 是被信号打断，不算错，重新 recv
         const ssize_t receiveBytes = recv(socketFd, recvBuffer, sizeof(recvBuffer), 0);
         if (receiveBytes == 0) {
-            LOGI(kTag, "recv 返回 0：连接已关闭（客户端关了，或者文件发完后服务端 shutdown 了）");
+            LOGI(kTag, "recv 返回 0：连接已关闭（客户端关了，或者源读完后服务端 shutdown 了）");
             return;
         }
         if (receiveBytes < 0) {
@@ -240,13 +240,13 @@ bool RtspSession::handlePlay(const RtspRequest &request) {
         return false;
     }
     state = SessionState::Playing;
-    if (accessUnits.empty()) {
+    if (source == nullptr) {
         LOGI(kTag, "进入 Playing。没有帧可发（m1 只走信令），客户端会停在等数据");
         return true;
     }
-    // 起发送线程。两个回调：发字节走会话的加锁发送；文件发完时 shutdown 连接
+    // 起发送线程。两个回调：发字节走会话的加锁发送；源读完或出错时 shutdown 连接
     streamSenderPtr->start(
-        accessUnits, rtpChannel,
+        *source, rtpChannel, // *source：指针解引用成引用，start 的参数是 AccessUnitSource &
         [this](const uint8_t *data, size_t sizeBytes) { return sendBytesLocked(data, sizeBytes); },
         [this]() { closeConnectionAfterStreamEnd(); });
     return true;
@@ -301,7 +301,7 @@ void RtspSession::stopStreamSender() {
 }
 
 void RtspSession::closeConnectionAfterStreamEnd() {
-    LOGI(kTag, "文件发完了，关闭连接");
+    LOGI(kTag, "源读完了（或读源出错），关闭连接");
     // SHUT_RDWR：读写两个方向都关。对方收到 FIN；本端阻塞在 recv 的会话线程立即返回 0
     shutdown(socketFd, SHUT_RDWR);
 }

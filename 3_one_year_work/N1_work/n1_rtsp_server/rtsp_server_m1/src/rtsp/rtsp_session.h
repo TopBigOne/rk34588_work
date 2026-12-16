@@ -11,9 +11,9 @@
 #include <utility>
 #include <vector>
 
-#include "media/access_unit.h"
 #include "media/parameter_sets.h"
 #include "pipeline/stream_sender.h"
+#include "source/access_unit_source.h"
 #include "rtsp_request.h"
 
 /**
@@ -46,10 +46,10 @@ public:
      * @brief 接管一个已连接的 socket
      * @param[in] requestedSocketFd    已 accept 的 TCP 连接；本对象析构时 close
      * @param[in] requestedStream      本服务提供的流（名字、编码格式、参数集），拷贝一份
-     * @param[in] requestedAccessUnits 要发的帧（只存引用，由调用方持有，会话结束前不能释放）；m1 传空列表
+     * @param[in] requestedSource      码流源：PLAY 后发送线程从这里一帧帧读（只存指针，由调用方持有，会话结束前不能释放）；
+     *                                 nullptr = 只走信令、不发数据（m1）
      */
-    RtspSession(int requestedSocketFd, const StreamDescription &requestedStream,
-                const std::vector<AccessUnit> &requestedAccessUnits);
+    RtspSession(int requestedSocketFd, const StreamDescription &requestedStream, AccessUnitSource *requestedSource);
     /**
      * @brief 先停发送线程，再 close socket
      * @note 顺序不能反：发送线程还在用 socketFd 发 RTP，先 close 的话 fd 号可能被新连接复用，RTP 发到别人那里
@@ -116,7 +116,7 @@ private:
      * @brief PLAY（RFC 2326 第 10.5 节）：回 200（带 Range、RTP-Info），然后启动发送线程，状态 Ready → Playing
      * @param[in] request 请求，必须带 SETUP 时分配的 Session
      * @return true = 会话继续；false = 回复发不出去
-     * @note 已经在 Playing 时只回 200，不重新开始发；m1 没有帧（accessUnits 为空）时只回复不发
+     * @note 已经在 Playing 时只回 200，不重新开始发；m1 没有码流源（source 为 nullptr）时只回复不发
      */
     bool handlePlay(const RtspRequest &request);
 
@@ -163,7 +163,7 @@ private:
     void stopStreamSender();
 
     /**
-     * @brief 文件发完时由发送线程调用：shutdown socket，会话线程阻塞着的 recv 随即返回 0，会话结束
+     * @brief 源读完（文件不循环时播完）或读源出错时由发送线程调用：shutdown socket，会话线程阻塞着的 recv 随即返回 0，会话结束
      * @return 无
      * @note 只 shutdown 不 close：fd 仍归会话所有，析构时再 close，避免 fd 被别的连接复用后误关
      */
@@ -185,7 +185,7 @@ private:
     std::string sessionId;   // SETUP 时生成的 8 位十六进制随机数；空 = 还没 SETUP
     std::string transportReply; // SETUP 回复的 Transport 头的值，例如 RTP/AVP/TCP;unicast;interleaved=0-1
     uint8_t rtpChannel = 0;                        // SETUP 里 interleaved=0-1 的 0：RTP 走这个通道
-    const std::vector<AccessUnit> &accessUnits;    // 要发的帧（引用，调用方持有）
+    AccessUnitSource *source;                      // 码流源（调用方持有）；nullptr = m1，不发数据
     std::unique_ptr<StreamSender> streamSenderPtr; // PLAY 时创建，TEARDOWN / 析构时停掉
     // 已收到、还没处理的字节。TCP 没有消息边界，半个请求先放这里，下次 recv 拼上再解析
     std::string receivedText;

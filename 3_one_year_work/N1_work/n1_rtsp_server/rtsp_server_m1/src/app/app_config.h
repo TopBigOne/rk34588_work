@@ -9,6 +9,15 @@
 constexpr uint16_t kRtspPort = 8554;
 // RTP 头里的 PT 字段只有 7 位，所以用 uint8_t。96 是动态类型的第一个，含义由 SDP 的 a=rtpmap 说明（H264/90000）
 constexpr uint8_t kPayloadType = 96;
+constexpr const char *kDefaultH265FilePath = "/userdata/av/out_720p.h265";
+
+// 摄像头：IMX415 经 ISP0 mainpath 出 NV12（节点见 Day 4 app_config.h）
+constexpr const char *kCameraDevicePath = "/dev/video22";
+constexpr int kCameraWidth = 1920;
+constexpr int kCameraHeight = 1080;
+constexpr int kCameraGopFrameCount = 60; // 2 秒一个 IDR
+// 摄像头源在 URL 里的名字：rtsp://localhost:8554/camera
+constexpr const char *kCameraStreamName = "camera";
 
 // 命令行不给文件路径时用的 H.264 裸码流（Annex B）文件，板子上的路径
 constexpr const char *kDefaultH264FilePath = "/userdata/av/aaa.264";

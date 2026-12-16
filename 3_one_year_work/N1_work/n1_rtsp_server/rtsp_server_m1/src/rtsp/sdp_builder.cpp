@@ -9,8 +9,9 @@
 
 // 参数和返回值的说明见 sdp_builder.h
 std::string buildSdp(VideoCodec codec, const ParameterSets &parameterSets, uint8_t payloadType) {
-    // SPS 至少 4 字节：第 0 字节是 NAL 头，第 1～3 字节是 profile-level-id 要用的三个字节
-    if (codec != VideoCodec::H264 || parameterSets.sps.size() < 4 || parameterSets.pps.empty()) {
+    // SPS 至少 4 字节：H.264 的第 0 字节是 NAL 头，第 1～3 字节是 profile-level-id 要用的三个字节。H.265 还必须有 VPS
+    if (parameterSets.sps.size() < 4 || parameterSets.pps.empty() ||
+        (codec == VideoCodec::H265 && parameterSets.vps.empty())) {
         return {};
     }
     const std::string payloadTypeText = std::to_string(payloadType);
@@ -34,6 +35,11 @@ std::string buildSdp(VideoCodec codec, const ParameterSets &parameterSets, uint8
     //   端口写 0：走 TCP interleaved，数据不走单独的端口，通道号在 SETUP 的 Transport 头里商量
     //   RTP/AVP：RTP 的音视频配置（RFC 3551），PT 列表里只有 96 一个
     sdpText += "m=video 0 RTP/AVP " + payloadTypeText + "\r\n";
+
+    // 第 3 步（M3）H.265：编码名和参数不一样，其余（会话级、m= 行、a=control）和 H.264 相同
+    // TODO(手敲 第 5 步) codec 是 H265 时写 a=rtpmap、a=fmtp、a=control 三行后直接 return：见 doc/02_M3手敲流程.md 第 5 步
+
+    // 第 4 步 H.264
     // a=rtpmap:<PT> <编码名>/<时钟频率>：96 号是 H.264，RTP 时间戳的时钟频率 90000 Hz（视频固定 90 kHz，RFC 6184 第 8.2.1 节）
     //   所以 30 fps 时相邻两帧的时间戳差 90000 / 30 = 3000
     sdpText += "a=rtpmap:" + payloadTypeText + " H264/90000\r\n";

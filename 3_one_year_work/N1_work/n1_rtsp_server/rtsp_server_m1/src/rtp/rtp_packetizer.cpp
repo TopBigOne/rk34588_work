@@ -6,6 +6,8 @@
 
 // H.264 FU-A 的 NAL 类型号（RFC 6184 第 5.2 节表 1）
 static constexpr uint8_t kH264FuAType = 28;
+// H.265 FU 的 NAL 类型号（RFC 7798 第 4.4.3 节）
+static constexpr uint8_t kH265FuType = 49;
 
 // 构造函数和 3 个 get 只是存值、取值，说明见 rtp_packetizer.h
 RtpPacketizer::RtpPacketizer(VideoCodec requestedCodec, uint8_t requestedPayloadType, uint32_t requestedSsrc,
@@ -21,13 +23,14 @@ RtpPacketizer::RtpPacketizer(VideoCodec requestedCodec, uint8_t requestedPayload
  *        3. nextSequenceNumber +1（uint16_t 自动回绕），packetCount +1
  * @param[in]  isMarker         RTP 头的 M 位：这一帧最后一个包为 true
  * @param[in]  rtpTimestamp     这一帧的 RTP 时间戳（90 kHz）
- * @param[in]  prefix           负载前缀：FU-A 时是 FU indicator + FU header 两字节；单 NAL 包时是 nullptr
- * @param[in]  prefixSizeBytes  前缀字节数：FU-A 时 2，单 NAL 包时 0
+ * @param[in]  prefix           负载前缀：H.264 FU-A 时是 FU indicator + FU header 两字节；
+ *                              H.265 FU 时是 PayloadHdr 2 字节 + FU header 1 字节；单 NAL 包时是 nullptr
+ * @param[in]  prefixSizeBytes  前缀字节数：H.264 FU-A 时 2，H.265 FU 时 3，单 NAL 包时 0
  * @param[in]  payload          负载：单 NAL 包时是整个 NAL；FU-A 时是这一片 NAL 数据
  * @param[in]  payloadSizeBytes 负载字节数
  * @param[out] outputPackets    追加一个元素：12 字节 RTP 头 + 前缀 + 负载
  * @return 无
- * @note 包布局：[RTP 头 12 字节][prefix 0 或 2 字节][payload]
+ * @note 包布局：[RTP 头 12 字节][prefix 0、2 或 3 字节][payload]
  */
 void RtpPacketizer::appendPacket(bool isMarker, uint32_t rtpTimestamp, const uint8_t *prefix, size_t prefixSizeBytes,
                                  const uint8_t *payload, size_t payloadSizeBytes,
@@ -46,7 +49,7 @@ void RtpPacketizer::appendPacket(bool isMarker, uint32_t rtpTimestamp, const uin
 /**
  * @brief 一个 NAL → 1 个单 NAL 包或 N 个 FU 包，追加到 outputPackets
  * NAL ≤ maxPayloadBytes：单 NAL 包，负载就是整个 NAL（含 NAL 头），prefix 为空，M = isLastNalOfFrame
- * NAL >  maxPayloadBytes：H.264 走 packetizeH264FuA；H.265 M3 再加
+ * NAL >  maxPayloadBytes：H.264 走 packetizeH264FuA；H.265 走 packetizeH265Fu
  * @param[in]  nal              NAL（不带起始码）
  * @param[in]  nalSizeBytes     NAL 字节数
  * @param[in]  rtpTimestamp     这一帧的 RTP 时间戳
@@ -64,7 +67,8 @@ void RtpPacketizer::packetizeNal(const uint8_t *nal, size_t nalSizeBytes, uint32
         appendPacket(isLastNalOfFrame, rtpTimestamp, nullptr, 0, nal, nalSizeBytes, outputPackets);
         return;
     }
-    // 大 NAL：按编码选分片方式。H.265 的分片（FU，类型 49，RFC 7798 第 4.4.3 节）M3 再加，现在 H.265 的大 NAL 不发
+    // 大 NAL：按编码选分片方式
+    // TODO(手敲 第 3 步) H.264 走 packetizeH264FuA，H.265 走 packetizeH265Fu：见 doc/02_M3手敲流程.md 第 3 步
     if (codec == VideoCodec::H264) {
         packetizeH264FuA(nal, nalSizeBytes, rtpTimestamp, isLastNalOfFrame, outputPackets);
     }
@@ -112,6 +116,30 @@ void RtpPacketizer::packetizeH264FuA(const uint8_t *nal, size_t nalSizeBytes, ui
         remainingBytes -= fragmentBytes;
         isFirstFragment = false;
     }
+}
+
+/**
+ * @brief 一个大 H.265 NAL 切成多个 FU 包（RFC 7798 第 4.4.3 节）
+ *  H.265 NAL 头 2 字节：F(1) | Type(6) | LayerId(6) | TID(3)
+ *  PayloadHdr 第 0 字节 = (nal[0] & 0x81) | (49 << 1)  ← F 位和 LayerId 最高位照抄，Type 换成 49
+ *  PayloadHdr 第 1 字节 = nal[1]                     ← LayerId 低 5 位 + TID 照抄
+ *  FU header           = S<<7 | E<<6 | 原 NAL 类型（6 位）← 和 H.264 比：没有 R 位，类型占 6 位
+ *  原 NAL 头 2 个字节不发，从 nal + 2 开始切，每片最多 maxPayloadBytes - 3 字节（留给上面 3 个字节）
+ *  只有“这一帧最后一个 NAL 的最后一片”M=1；每发一片 fuPacketCount +1
+ *
+ *  例：IDR_W_RADL（类型 19）的 NAL 头是 26 01
+ *      PayloadHdr = 62 01（0x26 & 0x81 = 0x00，49 << 1 = 0x62）
+ *      FU header：第一片 0x93（0x80 | 19），中间 0x13，最后一片 0x53（0x40 | 19）
+ * @param[in]  nal              NAL（不带起始码），长度必须 > maxPayloadBytes（小 NAL 走单 NAL 包）
+ * @param[in]  nalSizeBytes     NAL 字节数
+ * @param[in]  rtpTimestamp     这一帧的 RTP 时间戳，每一片都一样
+ * @param[in]  isLastNalOfFrame 是不是这一帧最后一个 NAL：是的话最后一片 M=1
+ * @param[out] outputPackets    追加 N 个 RTP 包，每个都是 12 字节头 + 3 字节 FU 头 + 一片数据
+ * @return 无
+ */
+void RtpPacketizer::packetizeH265Fu(const uint8_t *nal, size_t nalSizeBytes, uint32_t rtpTimestamp,
+                                    bool isLastNalOfFrame, std::vector<std::vector<uint8_t>> &outputPackets) {
+    // TODO(手敲 第 4 步) 照上面注释的布局写，结构和 packetizeH264FuA 一样：见 doc/02_M3手敲流程.md 第 4 步
 }
 
 uint16_t RtpPacketizer::getNextSequenceNumber() const { return nextSequenceNumber; }
