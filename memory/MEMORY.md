@@ -38,5 +38,5 @@
 - [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-03：分支 day10_mpp_GStreamer，三步主线都完成并提交（4 个示例上板通过、读 mppvideodec 源码对过板上日志）；2026-12-07 已合并到 master；下一步从“以后再挖”挑
 - [板子屏幕截图](reference_board_screenshot.md) — 2026-12-09：kmsgrab --crtc 137 抓 BGRA → ffmpeg 转 PNG，上屏验收 Claude 自己看；weston-screenshooter 不能用
 - [SVG 只画一个里程碑](feedback_svg_single_milestone.md) — 2026-12-10：画 Mx 的图只画 Mx 自己的完整流程，不写“同 M2”之类，别的里程碑当不存在
-- [N1 进度断点](project_n1_status.md) — 2026-12-17：M1 已提交（d5364c2、647576c）；M2 用户手敲 rtp 3 个 .cpp，Mac + 板子检查脚本全过、ffplay 能播，未提交；下一步提交 → M3
+- [N1 进度断点](project_n1_status.md) — 2026-12-17：M1、M2 已上板并提交；M3 框架已移植、留 6 处给用户敲（doc/02_M3手敲流程.md），Mac 上用参考代码验过，未提交；下一步用户敲 → Mac 验 → 上板
 - [看源码用 Read 工具](feedback_read_source_with_read_tool.md) — 2026-12-17：rtk 过滤会删掉 cat/head 输出里的注释，改注释前必须用 Read；只改注释的比对要确认输出非空
