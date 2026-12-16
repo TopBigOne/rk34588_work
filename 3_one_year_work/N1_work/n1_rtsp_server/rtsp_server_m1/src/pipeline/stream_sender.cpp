@@ -1,0 +1,107 @@
+#include "pipeline/stream_sender.h"
+
+#include <random>
+
+#include "app/app_config.h"
+#include "common/frame_pacer.h"
+#include "common/log.h"
+#include "common/time_utils.h"
+#include "rtp/interleaved_frame.h"
+#include "rtp/rtp_packetizer.h"
+
+static const char *const kTag = "StreamSender";
+
+StreamSender::StreamSender(VideoCodec requestedCodec) : codec(requestedCodec) {
+    // RFC 3550 第 5.1 节：初始序号、初始时间戳建议用随机数（防止被猜到，也让多路流互不相同）
+    std::random_device randomDevice;
+    ssrc = randomDevice();
+    initialSequenceNumber = static_cast<uint16_t>(randomDevice());
+    initialRtpTimestamp = randomDevice();
+}
+
+StreamSender::~StreamSender() {
+    stop();
+}
+
+bool StreamSender::start(const std::vector<AccessUnit> &requestedAccessUnits, uint8_t requestedRtpChannel,
+                         SendBytesFunction requestedSendBytes, StreamEndFunction requestedOnStreamEnd) {
+    if (sendThread.joinable()) {
+        return false; // 已经在发了
+    }
+    accessUnits = &requestedAccessUnits;
+    rtpChannel = requestedRtpChannel;
+    sendBytes = std::move(requestedSendBytes);
+    onStreamEnd = std::move(requestedOnStreamEnd);
+    isStopRequested = false;
+    sendThread = std::thread(&StreamSender::runSendLoop, this);
+    return true;
+}
+
+void StreamSender::stop() {
+    isStopRequested = true;
+    if (sendThread.joinable()) {
+        sendThread.join();
+    }
+}
+
+uint16_t StreamSender::getInitialSequenceNumber() const {
+    return initialSequenceNumber;
+}
+
+uint32_t StreamSender::getInitialRtpTimestamp() const {
+    return initialRtpTimestamp;
+}
+
+void StreamSender::runSendLoop() {
+    LOGI(kTag, "开始发送：%zu 帧，SSRC=%08X，初始 seq=%u，初始时间戳=%u", accessUnits->size(), ssrc,
+         initialSequenceNumber, initialRtpTimestamp);
+    RtpPacketizer packetizer(codec, kPayloadType, ssrc, initialSequenceNumber, kMaxRtpPayloadBytes);
+    FramePacer pacer;
+    pacer.start();
+    const double startTimeMs = getNowMs();
+    std::vector<std::vector<uint8_t>> rtpPackets;
+    std::vector<uint8_t> interleavedBytes;
+    int64_t sentFrameCount = 0;
+
+    for (const AccessUnit &accessUnit : *accessUnits) {
+        if (isStopRequested) {
+            break;
+        }
+        // 第 1 步 节流：第 k 帧在 k / 30 秒时发
+        pacer.sleepUntilFrame(sentFrameCount, kFramesPerSecond);
+
+        // 第 2 步 打包：同一帧的所有 NAL 用同一个时间戳；uint32_t 加法溢出自动回绕，正好符合 RTP 时间戳的回绕
+        const uint32_t rtpTimestamp =
+            initialRtpTimestamp + static_cast<uint32_t>(sentFrameCount * kRtpTimestampStepPerFrame);
+        rtpPackets.clear();
+        for (size_t nalIndex = 0; nalIndex < accessUnit.nalUnits.size(); ++nalIndex) {
+            const std::vector<uint8_t> &nal = accessUnit.nalUnits[nalIndex];
+            const bool isLastNalOfFrame = nalIndex + 1 == accessUnit.nalUnits.size();
+            packetizer.packetizeNal(nal.data(), nal.size(), rtpTimestamp, isLastNalOfFrame, rtpPackets);
+        }
+
+        // 第 3 步 一帧的所有包加上 interleaved 头拼成一块，一次发出（少几次 send 和加锁）
+        interleavedBytes.clear();
+        for (const std::vector<uint8_t> &rtpPacket : rtpPackets) {
+            appendInterleavedFrame(rtpChannel, rtpPacket.data(), rtpPacket.size(), interleavedBytes);
+        }
+        if (!sendBytes(interleavedBytes.data(), interleavedBytes.size())) {
+            LOGW(kTag, "发送失败（客户端断开了？），停止发送");
+            return;
+        }
+        ++sentFrameCount;
+        if (sentFrameCount % 300 == 0) {
+            LOGI(kTag, "已发 %lld 帧，%lld 个 RTP 包（FU 分片 %lld 个），用时 %.1f 秒",
+                 static_cast<long long>(sentFrameCount), static_cast<long long>(packetizer.getPacketCount()),
+                 static_cast<long long>(packetizer.getFuPacketCount()), (getNowMs() - startTimeMs) / 1000.0);
+        }
+    }
+
+    LOGI(kTag, "发送结束：%lld 帧，%lld 个 RTP 包（FU 分片 %lld 个），总用时 %.2f 秒%s",
+         static_cast<long long>(sentFrameCount), static_cast<long long>(packetizer.getPacketCount()),
+         static_cast<long long>(packetizer.getFuPacketCount()), (getNowMs() - startTimeMs) / 1000.0,
+         isStopRequested ? "（被 stop 打断）" : "");
+    if (!isStopRequested && onStreamEnd) {
+        onStreamEnd();
+    }
+}

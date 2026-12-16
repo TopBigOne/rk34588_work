@@ -1,6 +1,7 @@
 #include "rtsp/rtsp_session.h"
 
 #include <cerrno>
+#include <charconv> // std::from_chars
 #include <cstdio>
 #include <cstring>
 #include <random>
@@ -25,8 +26,10 @@ static std::string makeRandomSessionId() {
     return sessionIdText;
 }
 
-RtspSession::RtspSession(int requestedSocketFd, const StreamDescription &requestedStream) :
-    socketFd(requestedSocketFd), stream(requestedStream) {}
+RtspSession::RtspSession(int requestedSocketFd, const StreamDescription &requestedStream,
+                         const std::vector<AccessUnit> &requestedAccessUnits) :
+    socketFd(requestedSocketFd), stream(requestedStream), accessUnits(requestedAccessUnits) {}
+
 void RtspSession::runRequestLoop() {
     char recvBuffer[4096];
     while (state != SessionState::Closed) {
@@ -59,7 +62,7 @@ void RtspSession::runRequestLoop() {
         // step 2: 收更多字节
         const ssize_t receiveBytes = recv(socketFd, recvBuffer, sizeof(recvBuffer), 0);
         if (receiveBytes == 0) {
-            LOGI(kTag, "recv 返回 0：客户端关闭了连接（状态：没收到 TEARDOWN）");
+            LOGI(kTag, "recv 返回 0：连接已关闭（客户端关了，或者文件发完后服务端 shutdown 了）");
             return;
         }
         if (receiveBytes < 0) {
@@ -177,6 +180,11 @@ bool RtspSession::handleSetup(const RtspRequest &request) {
     const std::string interleavedChannels =
             transport.substr(interleavedIndex + 12, channelsEndIndex - interleavedIndex - 12);
     transportReply = "RTP/AVP/TCP;unicast;interleaved=" + interleavedChannels;
+    // "0-1" → 0：from_chars 从开头读数字，读到 '-' 停下。不用 atoi：开优化后会变成 __isoc23_strtol，板子 glibc 2.37 没有
+    int rtpChannelNumber = 0;
+    std::from_chars(interleavedChannels.data(), interleavedChannels.data() + interleavedChannels.size(),
+                    rtpChannelNumber);
+    rtpChannel = static_cast<uint8_t>(rtpChannelNumber);
 
     if (sessionId.empty()) {
         sessionId = makeRandomSessionId();
@@ -194,16 +202,38 @@ bool RtspSession::handlePlay(const RtspRequest &request) {
     if (!hasMatchingSessionId(request)) {
         return sendResponse(454, "Session Not Found", request, {});
     }
+    if (state == SessionState::Playing) {
+        // 已经在发了（N1 不支持暂停 / 拖动），只回复
+        return sendResponse(200, "OK", request, {{"Session", sessionId}, {"Range", "npt=0.000-"}});
+    }
+    // RTP-Info（RFC 2326 第 12.33 节）：告诉客户端第一个 RTP 包的 seq 和时间戳，对应 Range 的起点 0 秒
+    streamSenderPtr = std::make_unique<StreamSender>(stream.codec);
+    const std::string rtpInfo = "url=" + request.url +
+                                ";seq=" + std::to_string(streamSenderPtr->getInitialSequenceNumber()) +
+                                ";rtptime=" + std::to_string(streamSenderPtr->getInitialRtpTimestamp());
+    // Range: npt=0.000-：从 0 秒开始播，没有结束时间。
+    // 先回复再开始发 RTP：客户端要先收到 PLAY 的 200，才会去解析后面的 '$' 帧
+    if (!sendResponse(200, "OK", request,
+                      {{"Session", sessionId}, {"Range", "npt=0.000-"}, {"RTP-Info", rtpInfo}})) {
+        return false;
+    }
     state = SessionState::Playing;
-    // Range: npt=0.000-：从 0 秒开始播，没有结束时间。RTP-Info 先省略（M2 发数据时再看要不要）
-    const bool isSent = sendResponse(200, "OK", request, {{"Session", sessionId}, {"Range", "npt=0.000-"}});
-    LOGI(kTag, "进入 Playing。M1 不发数据，ffplay 会停在等数据");
-    return isSent;
+    if (accessUnits.empty()) {
+        LOGI(kTag, "进入 Playing。没有帧可发（m1 只走信令），客户端会停在等数据");
+        return true;
+    }
+    // 起发送线程。两个回调：发字节走会话的加锁发送；文件发完时 shutdown 连接
+    streamSenderPtr->start(
+        accessUnits, rtpChannel,
+        [this](const uint8_t *data, size_t sizeBytes) { return sendBytesLocked(data, sizeBytes); },
+        [this]() { closeConnectionAfterStreamEnd(); });
+    return true;
 }
 bool RtspSession::handleTeardown(const RtspRequest &request) {
     if (!hasMatchingSessionId(request)) {
         return sendResponse(454, "Session Not Found", request, {});
     }
+    stopStreamSender(); // 先停发送，免得 TEARDOWN 的回复后面还跟着 RTP
     sendResponse(200, "OK", request, {{"Session", sessionId}});
     state = SessionState::Closed;
     LOGI(kTag, "TEARDOWN：会话 %s 结束", sessionId.c_str());
@@ -240,7 +270,22 @@ bool RtspSession::sendBytesLocked(const uint8_t *data, size_t sizeBytes) {
 
 
 
+void RtspSession::stopStreamSender() {
+    if (streamSenderPtr) {
+        streamSenderPtr->stop();  // 设停止标志 + join，等发送线程真正退出
+        streamSenderPtr.reset();  // 释放 StreamSender 对象
+    }
+}
+
+void RtspSession::closeConnectionAfterStreamEnd() {
+    LOGI(kTag, "文件发完了，关闭连接");
+    // SHUT_RDWR：读写两个方向都关。对方收到 FIN；本端阻塞在 recv 的会话线程立即返回 0
+    shutdown(socketFd, SHUT_RDWR);
+}
+
 RtspSession::~RtspSession() {
+    // 先停发送线程（它还在用 socketFd 发 RTP），再关 socket
+    stopStreamSender();
     if (socketFd >= 0) { // 0 也是合法的 fd，只有 -1 表示没有
         close(socketFd);
     }

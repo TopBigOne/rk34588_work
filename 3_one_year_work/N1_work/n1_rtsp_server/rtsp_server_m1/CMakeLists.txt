@@ -29,6 +29,24 @@ add_executable(rtsp_server_m1
         src/rtsp/rtsp_session.cpp
         src/rtsp/sdp_builder.cpp
         src/rtsp/sdp_builder.h
+        # ---- M2 新增 ----
+        src/app/m2_h264_file_stream.cpp
+        src/app/m2_h264_file_stream.h
+        src/common/frame_pacer.cpp
+        src/common/frame_pacer.h
+        src/common/time_utils.h
+        src/media/access_unit.cpp
+        src/media/access_unit.h
+        src/media/nal_unit.cpp
+        src/media/nal_unit.h
+        src/pipeline/stream_sender.cpp
+        src/pipeline/stream_sender.h
+        src/rtp/interleaved_frame.cpp
+        src/rtp/interleaved_frame.h
+        src/rtp/rtp_header.cpp
+        src/rtp/rtp_header.h
+        src/rtp/rtp_packetizer.cpp
+        src/rtp/rtp_packetizer.h
 )
 
 
@@ -40,5 +58,6 @@ target_compile_options(rtsp_server_m1 PRIVATE -Wall -Wextra -Wshadow)
 
 find_package(Threads REQUIRED)
 target_link_libraries(rtsp_server_m1 PRIVATE Threads::Threads)
-# M1 不用 MPP，所以不链接 rockchip_mpp；M3 加摄像头 + 编码时再加
+# M1、M2 不用 MPP，所以不链接 rockchip_mpp；M3 加摄像头 + 编码时再加
+# Threads：M2 起 PLAY 后有发送线程（std::thread）
 

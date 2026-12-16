@@ -47,7 +47,8 @@ int runM1SignalingOnly(const char *filePath) {
         if (clientSocketFd < 0) {
             continue;
         }
-        RtspSession session(clientSocketFd, streamDescription); // 接管 fd，析构时 close
+        static const std::vector<AccessUnit> kNoAccessUnits; // m1 不发数据：给会话一个空的帧列表
+        RtspSession session(clientSocketFd, streamDescription, kNoAccessUnits); // 接管 fd，析构时 close
         session.runRequestLoop();
         LOGI(kTag, "连接结束，回去等下一个客户端");
     }
