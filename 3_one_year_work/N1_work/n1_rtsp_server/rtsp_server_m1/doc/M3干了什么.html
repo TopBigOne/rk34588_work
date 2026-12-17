@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3 干了什么：H.265 + 摄像头直播</title>
+<style>
+  :root {
+    --text: #1f2328; --muted: #59636e; --bg: #ffffff; --panel: #f6f8fa; --line: #d0d7de;
+    --blue: #2f6fdb; --blue-bg: #e6efff; --green: #1a7f37; --green-bg: #e3f6e8;
+    --orange: #bc4c00; --orange-bg: #fff1e5; --purple: #8250df; --purple-bg: #f3eeff;
+    --red: #cf222e; --red-bg: #ffebe9; --gray-bg: #eef1f4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.75 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  .subtitle { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 10px 0; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
+  code { background: var(--gray-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px;
+        overflow-x: auto; font: 14px/1.6 "SF Mono", Menlo, Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  .figure { margin: 16px 0 8px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .caption { color: var(--muted); font-size: 14px; margin: 6px 0 20px; text-align: center; }
+  .note { background: var(--blue-bg); border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .warn { background: var(--orange-bg); border-left: 4px solid var(--orange); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .ok { background: var(--green-bg); border-left: 4px solid var(--green); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .toc { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 20px; }
+  .toc ol { margin: 6px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>M3 干了什么：H.265 + 摄像头直播</h1>
+<p class="subtitle">N1 自写 RTSP 服务端 · 第 05 周 · 入口 <code>./rtsp_server_m1 m3 camera [h264|h265]</code>、<code>m3 file [文件] [--loop]</code> · 2026-12-18 摄像头 H.264 / H.265 上板通过 · 行号对应提交 0c92ac8</p>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li>干了什么</li>
+    <li>输入</li>
+    <li>输出（含实测）</li>
+    <li>用到的技术点</li>
+    <li>实际业务场景</li>
+    <li>怎么运行</li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>1. 干了什么</h2>
+
+<p><b>一句话：</b>板子上的 IMX415 摄像头实时采集 1080p 画面，交给 RK3588 的硬件编码器（MPP）编成 <b>H.264 或 H.265</b>，每编出一帧就立刻打成 RTP 包，通过 RTSP 发给 ffplay，<b>Mac 上看到摄像头的实时画面</b>。</p>
+
+<p>为了让“从哪拿帧”可以换，代码里有一个接口 <code>AccessUnitSource</code>（“码流源”）：发送线程只管调 <code>readNextAccessUnit</code> 要下一帧，不关心帧是从文件读的还是摄像头现编的。有两个实现：</p>
+<ul>
+  <li><b>摄像头源</b> <code>CameraAccessUnitSource</code>：V4L2 采集 → MPP 编码，每次读阻塞到下一帧编完。<b>不节流</b>（摄像头自己就是 30 fps），时间戳按采集时刻算。</li>
+  <li><b>文件源</b> <code>FileAccessUnitSource</code>：H.264 / H.265 文件提前切好帧，按 30 fps 节流发，时间戳按帧序号算。</li>
+</ul>
+<p>H.265 和 H.264 的区别体现在三处：NAL 头是 2 字节、大 NAL 用 <b>H.265 FU</b>（类型 49）分片、SDP 写 <code>H265/90000</code> 并多带一个 VPS。</p>
+
+<div class="figure">
+<svg viewBox="0 0 940 600" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif" font-size="14">
+  <defs>
+    <marker id="m3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker>
+  </defs>
+  <rect x="0" y="0" width="940" height="600" fill="#ffffff"/>
+
+  <!-- 启动 -->
+  <text x="20" y="26" font-weight="bold" fill="#8250df">启动时（一次）</text>
+  <rect x="20" y="38" width="290" height="80" rx="8" fill="#f3eeff" stroke="#8250df"/>
+  <text x="165" y="62" text-anchor="middle">打开 /dev/video22，设 1920×1080 NV12</text>
+  <text x="165" y="84" text-anchor="middle" fill="#59636e" font-size="12">申请 4 块 buffer → EXPBUF 成 dma-buf fd</text>
+  <text x="165" y="104" text-anchor="middle" fill="#59636e" font-size="12">→ 导入成 MppBuffer → QBUF → STREAMON</text>
+  <line x1="310" y1="78" x2="338" y2="78" stroke="#59636e" marker-end="url(#m3a)"/>
+  <rect x="340" y="38" width="280" height="80" rx="8" fill="#f3eeff" stroke="#8250df"/>
+  <text x="480" y="62" text-anchor="middle">初始化 MPP 编码器</text>
+  <text x="480" y="84" text-anchor="middle" fill="#59636e" font-size="12">H.264 或 H.265，CBR 4 Mbps，30 fps</text>
+  <text x="480" y="104" text-anchor="middle" fill="#59636e" font-size="12">GOP 60，每个 IDR 前带参数集</text>
+  <line x1="620" y1="78" x2="648" y2="78" stroke="#59636e" marker-end="url(#m3a)"/>
+  <rect x="650" y="38" width="270" height="80" rx="8" fill="#f3eeff" stroke="#8250df"/>
+  <text x="785" y="62" text-anchor="middle">取码流头 → 挑出参数集</text>
+  <text x="785" y="84" text-anchor="middle" fill="#59636e" font-size="12">H.264：SPS、PPS</text>
+  <text x="785" y="104" text-anchor="middle" fill="#59636e" font-size="12">H.265：VPS、SPS、PPS → SDP 用</text>
+
+  <!-- 会话 -->
+  <text x="20" y="160" font-weight="bold" fill="#2f6fdb">会话线程</text>
+  <rect x="20" y="170" width="900" height="46" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="470" y="198" text-anchor="middle">OPTIONS → DESCRIBE（SDP：H264/90000 或 H265/90000）→ SETUP → PLAY：回 200 后起发送线程</text>
+  <line x1="470" y1="216" x2="470" y2="250" stroke="#2f6fdb" marker-end="url(#m3a)"/>
+
+  <!-- 发送线程 -->
+  <text x="20" y="246" font-weight="bold" fill="#1a7f37">发送线程（每帧一圈，不节流）</text>
+  <rect x="20" y="256" width="160" height="96" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="100" y="280" text-anchor="middle">① 开始前请求 IDR</text>
+  <text x="100" y="302" text-anchor="middle" fill="#59636e" font-size="10.5">MPP_ENC_SET_IDR_FRAME</text>
+  <text x="100" y="322" text-anchor="middle" fill="#59636e" font-size="12">客户端不用等 2 秒</text>
+  <text x="100" y="340" text-anchor="middle" fill="#59636e" font-size="12">（只做一次）</text>
+  <line x1="180" y1="304" x2="198" y2="304" stroke="#59636e" marker-end="url(#m3a)"/>
+  <rect x="200" y="256" width="170" height="96" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="285" y="280" text-anchor="middle">② DQBUF 取一帧画面</text>
+  <text x="285" y="302" text-anchor="middle" fill="#59636e" font-size="12">阻塞到摄像头出新帧</text>
+  <text x="285" y="322" text-anchor="middle" fill="#59636e" font-size="12">记下采集时刻</text>
+  <text x="285" y="340" text-anchor="middle" fill="#59636e" font-size="12">captureTimeUs</text>
+  <line x1="370" y1="304" x2="388" y2="304" stroke="#59636e" marker-end="url(#m3a)"/>
+  <rect x="390" y="256" width="170" height="96" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="475" y="280" text-anchor="middle">③ MPP 硬件编码</text>
+  <text x="475" y="302" text-anchor="middle" fill="#59636e" font-size="12">直接读 dma-buf，零拷贝</text>
+  <text x="475" y="322" text-anchor="middle" fill="#59636e" font-size="12">编完 QBUF 把 buffer</text>
+  <text x="475" y="340" text-anchor="middle" fill="#59636e" font-size="12">还给摄像头</text>
+  <line x1="560" y1="304" x2="578" y2="304" stroke="#59636e" marker-end="url(#m3a)"/>
+  <rect x="580" y="256" width="160" height="96" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="660" y="280" text-anchor="middle">④ 一包 = 一帧</text>
+  <text x="660" y="302" text-anchor="middle" fill="#59636e" font-size="12">按起始码切成 NAL</text>
+  <text x="660" y="322" text-anchor="middle" fill="#59636e" font-size="12">关键帧看 meta 里的</text>
+  <text x="660" y="340" text-anchor="middle" fill="#59636e" font-size="12">KEY_OUTPUT_INTRA</text>
+  <line x1="740" y1="304" x2="758" y2="304" stroke="#59636e" marker-end="url(#m3a)"/>
+  <rect x="760" y="256" width="160" height="96" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="840" y="280" text-anchor="middle">⑤ 算时间戳</text>
+  <text x="840" y="302" text-anchor="middle" fill="#59636e" font-size="12">初值 +</text>
+  <text x="840" y="322" text-anchor="middle" fill="#59636e" font-size="12">(采集时刻 − 首帧采集)</text>
+  <text x="840" y="340" text-anchor="middle" fill="#59636e" font-size="12">× 90000 / 1000000</text>
+  <line x1="840" y1="352" x2="840" y2="388" stroke="#59636e" marker-end="url(#m3a)"/>
+
+  <rect x="430" y="390" width="490" height="96" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="675" y="414" text-anchor="middle">⑥ 每个 NAL 打包，≤1400 字节单 NAL 包，否则分片：</text>
+  <text x="675" y="438" text-anchor="middle" fill="#59636e" font-size="13">H.264：FU-A，前缀 2 字节（FU indicator + FU header）</text>
+  <text x="675" y="460" text-anchor="middle" fill="#59636e" font-size="13">H.265：FU，前缀 3 字节（PayloadHdr 2 + FU header 1）</text>
+  <text x="675" y="480" text-anchor="middle" fill="#59636e" font-size="12">同一帧时间戳相同，最后一个包 M=1</text>
+  <line x1="430" y1="438" x2="402" y2="438" stroke="#59636e" marker-end="url(#m3a)"/>
+  <rect x="20" y="390" width="380" height="96" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="210" y="420" text-anchor="middle">⑦ 每个包加 4 字节 $ 头，一帧拼一块</text>
+  <text x="210" y="444" text-anchor="middle" fill="#59636e" font-size="13">加锁 sendAll，每 300 帧打印一次</text>
+  <text x="210" y="466" text-anchor="middle" fill="#59636e" font-size="13">“采集 → 发出”平均耗时</text>
+  <path d="M100,390 L100,368 L285,368 L285,356" fill="none" stroke="#1a7f37" stroke-dasharray="5 4" marker-end="url(#m3a)"/>
+  <text x="120" y="382" fill="#1a7f37" font-size="12">下一帧（回到 ②）</text>
+
+  <line x1="210" y1="486" x2="210" y2="518" stroke="#59636e" marker-end="url(#m3a)"/>
+  <rect x="20" y="520" width="900" height="56" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="470" y="544" text-anchor="middle">TCP（RTSP 同一条连接）→ adb forward → Mac：ffplay 按 $ 切包、按 M 位拼帧、解码显示</text>
+  <text x="470" y="566" text-anchor="middle" fill="#59636e" font-size="13">摄像头源永远读不完；客户端断开时 send 失败，发送线程退出</text>
+</svg>
+</div>
+<p class="caption">图 1　M3 摄像头直播的完整流程（文件源把 ②～④ 换成“取下一帧 + 按 30 fps 睡到点”，⑤ 换成“初值 + k × 3000”）</p>
+
+<h3>代码按顺序走一遍（摄像头）</h3>
+<p>路径都相对 <code>rtsp_server_m1/src/</code>。</p>
+<table>
+  <tr><th>#</th><th>做什么</th><th>代码位置</th></tr>
+  <tr><td>1</td><td><code>main</code> 把整个 argv 交给 m3；<code>camera</code> 后面的 <code>h264</code> / <code>h265</code> 决定编码格式（不写默认 h264）</td><td><code>main.cpp:26-27</code>；<code>app/m3_single_client_stream.cpp:94-95</code>、<code>:74</code></td></tr>
+  <tr><td>2</td><td>填编码参数：1920×1080、30 fps、GOP 60（2 秒一个 IDR）</td><td><code>app/m3_single_client_stream.cpp:69-74</code>；<code>app/app_config.h:15-18</code></td></tr>
+  <tr><td>3</td><td>打开摄像头源：先开摄像头 → 用摄像头实际的宽高和 stride 初始化编码器 → 取码流头挑参数集</td><td><code>source/camera_access_unit_source.cpp:11</code>（<code>:13</code>、<code>:17-24</code>、<code>:30-31</code>）</td></tr>
+  <tr><td>4</td><td>摄像头：S_FMT/G_FMT 设 NV12 → 由 sizeimage 反推 verStride → REQBUFS 4 块 → 每块 QUERYBUF、EXPBUF、<code>mpp_buffer_import</code> → 全部 QBUF → STREAMON</td><td><code>camera/camera_capture.cpp:28</code>（<code>:44-45</code>、<code>:58</code>、<code>:67</code>、<code>:81</code>、<code>:90</code>、<code>:101</code>、<code>:108-112</code>、<code>:114</code>）</td></tr>
+  <tr><td>5</td><td>编码器：<code>mpp_create</code> → 输出阻塞 → <code>mpp_init</code> → 读默认配置 → 设 prep / rc / codec → 写回 → 码流头模式 EACH_IDR</td><td><code>encoder/mpp_encoder.cpp:19</code>（<code>:27</code>、<code>:29</code>、<code>:32-34</code>、<code>:39-65</code>、<code>:68-70</code>）</td></tr>
+  <tr><td>6</td><td>取码流头：自己准备 64 KB 内存包成 MppPacket，<code>MPP_ENC_GET_HDR_SYNC</code> 让 MPP 写进来</td><td><code>encoder/mpp_encoder.cpp:80-90</code></td></tr>
+  <tr><td>7</td><td>监听、accept、建会话（摄像头源不用回到第 0 帧，第 3 个参数是 <code>nullptr</code>）</td><td><code>app/m3_single_client_stream.cpp:80</code>、<code>:26-50</code></td></tr>
+  <tr><td>8</td><td>PLAY 后发送线程启动，先请求一个 IDR</td><td><code>pipeline/stream_sender.cpp:56-60</code>；<code>encoder/mpp_encoder.cpp:145-149</code></td></tr>
+  <tr><td>9</td><td>读一帧：DQBUF → 记采集时刻 → 编码 → QBUF 还回去 → 切 NAL → 标关键帧</td><td><code>source/camera_access_unit_source.cpp:54-81</code>（<code>:56</code>、<code>:60</code>、<code>:63</code>、<code>:65</code>、<code>:71</code>、<code>:77</code>）</td></tr>
+  <tr><td>10</td><td>编码一帧：MppBuffer 包成 MppFrame（不拷像素）→ <code>encode_put_frame</code> → <code>encode_get_packet</code>（阻塞到编完）→ 读 meta 判断是不是 I 帧 → 把数据复制出来</td><td><code>encoder/mpp_encoder.cpp:100-143</code>（<code>:115</code>、<code>:118</code>、<code>:123</code>、<code>:136</code>、<code>:140</code>）</td></tr>
+  <tr><td>11</td><td>开头不是关键帧就丢；实时源时间戳按采集时刻换算成 90 kHz，不睡</td><td><code>pipeline/stream_sender.cpp:87-99</code></td></tr>
+  <tr><td>12</td><td>打包：小 NAL 单发；大 NAL 按编码走 FU-A 或 H.265 FU</td><td><code>rtp/rtp_packetizer.cpp:66-75</code></td></tr>
+  <tr><td>13</td><td>H.265 FU：PayloadHdr = 原 NAL 头的 F 位和 LayerId 最高位 + 类型 49，第 2 字节照抄；FU header = S | E | 原类型（6 位）；原 2 字节 NAL 头不发</td><td><code>rtp/rtp_packetizer.cpp:141-166</code>（<code>:144-146</code>、<code>:148-150</code>、<code>:156</code>、<code>:158</code>）</td></tr>
+  <tr><td>14</td><td>加 <code>$</code> 头、发送；实时源每 300 帧打印“采集 → 发出”平均耗时</td><td><code>pipeline/stream_sender.cpp:117-138</code></td></tr>
+  <tr><td>15</td><td>SDP：H.265 写 <code>H265/90000</code> 和 <code>sprop-vps / sprop-sps / sprop-pps</code></td><td><code>rtsp/sdp_builder.cpp:38-45</code></td></tr>
+</table>
+
+<h3>文件源（<code>m3 file</code>）多走的几步</h3>
+<table>
+  <tr><th>做什么</th><th>代码位置</th></tr>
+  <tr><td>按扩展名猜编码：<code>.h265</code> / <code>.265</code> / <code>.hevc</code> 是 H.265，其他当 H.264</td><td><code>source/file_access_unit_source.cpp:13-20</code></td></tr>
+  <tr><td>加载时打印开头 8 个 NAL 的类型，并检查“每帧只有 1 个 slice”（看 slice 头第一个比特），不成立就警告</td><td><code>source/file_access_unit_source.cpp:47-69</code></td></tr>
+  <tr><td>读帧：到末尾时不循环就返回 EndOfStream，<code>--loop</code> 就回到第 0 帧</td><td><code>source/file_access_unit_source.cpp:85-95</code></td></tr>
+  <tr><td>按 30 fps 节流，时间戳 = 初值 + k × 3000</td><td><code>pipeline/stream_sender.cpp:101-102</code></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>2. 输入</h2>
+<table>
+  <tr><th>输入</th><th>是什么</th></tr>
+  <tr><td>摄像头</td><td>IMX415，经 ISP0 的 mainpath 出图，设备节点 <code>/dev/video22</code>，1920×1080 NV12，30 fps</td></tr>
+  <tr><td>命令行</td><td><code>m3 camera h264</code> 或 <code>m3 camera h265</code>；文件源是 <code>m3 file [文件] [--loop]</code>，不写文件默认 <code>/userdata/av/out_720p.h265</code></td></tr>
+  <tr><td>客户端的 RTSP 请求</td><td>URL <code>rtsp://localhost:8554/camera</code>（流名固定 <code>camera</code>，<code>app_config.h:20</code>）</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>3. 输出（含实测）</h2>
+<p>输出和 H.264 文件推流一样是一串 interleaved RTP 帧，区别在于：内容是摄像头实时编出来的；时间戳间隔由真实采集时刻决定（约 3000，但会有抖动）；H.265 时大 NAL 的包前缀是 3 字节。</p>
+
+<h3>H.265 FU 包的前 3 个字节（例：IDR_W_RADL，类型 19，NAL 头 <code>26 01</code>）</h3>
+<table>
+  <tr><th>字节</th><th>值</th><th>怎么来的</th></tr>
+  <tr><td>PayloadHdr[0]</td><td><code>62</code></td><td><code>0x26 &amp; 0x81 = 0x00</code>（F 位和 LayerId 最高位照抄），<code>| 49 &lt;&lt; 1 = 0x62</code></td></tr>
+  <tr><td>PayloadHdr[1]</td><td><code>01</code></td><td>原 NAL 头第 2 字节照抄（LayerId 低 5 位 + TID）</td></tr>
+  <tr><td>FU header</td><td>第一片 <code>93</code>，中间 <code>13</code>，最后一片 <code>53</code></td><td><code>0x80 | 19</code>、<code>19</code>、<code>0x40 | 19</code>；和 H.264 比没有 R 位，类型占 6 位</td></tr>
+</table>
+<p class="caption" style="text-align:left">（例子来自 <code>rtp_packetizer.cpp:131-133</code> 的注释）</p>
+
+<div class="ok"><b>上板实测（2026-12-18）：</b>
+<ul style="margin:4px 0">
+  <li>摄像头日志：<code>/dev/video22: 1920x1080 NV12，stride 1920x1080，sizeimage 3110400</code>（3110400 = 1920 × 1080 × 1.5，NV12 一帧的字节数）</li>
+  <li><code>m3 camera h264</code>：ffplay 画面正常</li>
+  <li><code>m3 camera h265</code>：ffplay 画面正常；延迟体感比 H.264 大（推断是 Mac 上 ffplay 软解 HEVC 的帧线程缓冲，没测）</li>
+</ul></div>
+<div class="note"><b>Mac 上验过、板子上没跑的：</b>H.265 文件源用一个 720p、600 帧的测试文件，拼回来的 631 个 NAL 和原文件逐字节相同；板子上的 <code>m3 file /userdata/av/out_720p.h265</code> 还没跑。端到端延迟（网页秒表 + 截图）这次跳过没测。</div>
+
+<!-- ============================================================ -->
+<h2>4. 用到的技术点</h2>
+
+<h3>4.1 V4L2（摄像头采集）</h3>
+<table>
+  <tr><th>调用</th><th>位置</th><th>在这里做什么</th></tr>
+  <tr><td><code>VIDIOC_S_FMT</code> / <code>G_FMT</code></td><td><code>camera_capture.cpp:37-48</code></td><td>告诉驱动要 1920×1080 NV12、1 个 plane（多平面类型 <code>CAPTURE_MPLANE</code>，ISP 节点只支持这个），再读回驱动实际给的</td></tr>
+  <tr><td>反推 verStride</td><td><code>:58</code></td><td>V4L2 不直接给 Y 平面有几行：NV12 一帧 = horStride × verStride × 3/2，用 sizeimage 反推</td></tr>
+  <tr><td><code>VIDIOC_REQBUFS</code></td><td><code>:63-70</code></td><td>让驱动在内核里分配 4 块 buffer（<code>MMAP</code> 方式）</td></tr>
+  <tr><td><code>VIDIOC_EXPBUF</code></td><td><code>:85-94</code></td><td>把每块 buffer 导出成 dma-buf fd：一个 fd 代表一块物理内存，可以交给别的硬件</td></tr>
+  <tr><td><code>VIDIOC_QBUF</code> / <code>DQBUF</code></td><td><code>:122-153</code></td><td>QBUF = 把空 buffer 交给驱动去填；DQBUF = 取回一块填好的（阻塞到有新帧）。用完必须再 QBUF，否则 4 块用光后采集停住</td></tr>
+  <tr><td><code>VIDIOC_STREAMON</code></td><td><code>:113-117</code></td><td>开始采集。传感器没接上时这里报 <code>Operation not permitted</code></td></tr>
+</table>
+
+<h3>4.2 MPP（硬件编码）</h3>
+<table>
+  <tr><th>调用</th><th>位置</th><th>在这里做什么</th></tr>
+  <tr><td><code>mpp_buffer_import</code>（<code>MPP_BUFFER_TYPE_EXT_DMA</code>）</td><td><code>camera_capture.cpp:96-104</code></td><td>把摄像头的 dma-buf fd 包成 MppBuffer，不分配新内存。编码器直接读摄像头的内存，<b>零拷贝</b></td></tr>
+  <tr><td><code>mpp_create</code> / <code>mpp_init(MPP_CTX_ENC, codingType)</code></td><td><code>mpp_encoder.cpp:27</code>、<code>:32</code></td><td>创建编码器；<code>MPP_VIDEO_CodingAVC</code> = H.264，<code>MPP_VIDEO_CodingHEVC</code> = H.265</td></tr>
+  <tr><td><code>MPP_SET_OUTPUT_TIMEOUT</code> = <code>MPP_POLL_BLOCK</code></td><td><code>:28-29</code></td><td><code>encode_get_packet</code> 一直等到这一帧编完；必须在 <code>mpp_init</code> 之前设</td></tr>
+  <tr><td><code>mpp_enc_cfg_set_s32</code>：prep / rc / codec</td><td><code>:39-65</code></td><td>输入画面的宽高和 stride（必须和摄像头 buffer 一致）；CBR 4 Mbps、30 fps、GOP 60；H.264 用 High profile + CABAC</td></tr>
+  <tr><td><code>MPP_ENC_SET_HEADER_MODE</code> = <code>EACH_IDR</code></td><td><code>:69-70</code></td><td>每个 IDR 前都带一份参数集，客户端中途加入也能解</td></tr>
+  <tr><td><code>MPP_ENC_GET_HDR_SYNC</code></td><td><code>:80-90</code></td><td>启动时取码流头，挑出参数集写进 SDP</td></tr>
+  <tr><td><code>encode_put_frame</code> / <code>encode_get_packet</code></td><td><code>:118</code>、<code>:123</code></td><td>送一帧、取一包；MPP 的一个包就是完整的一帧</td></tr>
+  <tr><td><code>KEY_OUTPUT_INTRA</code></td><td><code>:133-138</code></td><td>从包的 meta 读“这是不是 I 帧”</td></tr>
+  <tr><td><code>MPP_ENC_SET_IDR_FRAME</code></td><td><code>:145-149</code></td><td>让下一帧立刻编成 IDR。客户端 PLAY 时调用，不用干等最多 2 秒（GOP 60 帧）才见到第一个关键帧</td></tr>
+</table>
+
+<h3>4.3 H.265 和 RTP（RFC 7798）</h3>
+<table>
+  <tr><th>概念</th><th>位置</th><th>说明</th></tr>
+  <tr><td>2 字节 NAL 头</td><td><code>media/nal_unit.cpp:8</code></td><td>F(1) | Type(6) | LayerId(6) | TID(3)，类型 = <code>(nal[0] &gt;&gt; 1) &amp; 0x3F</code></td></tr>
+  <tr><td>参数集类型</td><td><code>media/parameter_sets.cpp:23-30</code></td><td>VPS 32、SPS 33、PPS 34（H.264 没有 VPS）</td></tr>
+  <tr><td>关键帧类型</td><td><code>media/nal_unit.cpp:18-23</code></td><td>H.265 的 16～21（IRAP，含 IDR_W_RADL 19、IDR_N_LP 20、CRA 21）；H.264 只有 5</td></tr>
+  <tr><td>FU（类型 49）</td><td><code>rtp/rtp_packetizer.cpp:141-166</code></td><td>前缀 3 字节，每片最多 1400 − 3 = 1397 字节</td></tr>
+  <tr><td>SDP</td><td><code>rtsp/sdp_builder.cpp:38-45</code></td><td><code>a=rtpmap:96 H265/90000</code>；<code>a=fmtp:96 sprop-vps=…;sprop-sps=…;sprop-pps=…</code></td></tr>
+</table>
+
+<h3>4.4 时间戳：实时源和文件源的区别</h3>
+<table>
+  <tr><th></th><th>文件源</th><th>摄像头源</th></tr>
+  <tr><td>谁决定发送节奏</td><td>自己睡到“第 k 帧在 k/30 秒”（<code>stream_sender.cpp:101</code>）</td><td>摄像头出帧的节奏，DQBUF 自然阻塞，不睡</td></tr>
+  <tr><td>RTP 时间戳</td><td>初值 + k × 3000（<code>:102</code>）</td><td>初值 + (这帧采集时刻 − 首帧采集时刻) × 90000 / 1000000（<code>:93-99</code>）</td></tr>
+  <tr><td>为什么</td><td>文件里没有真实时刻，按帧率算最准</td><td>摄像头偶尔掉帧或抖动，按采集时刻算，播放端的节奏才和真实世界一致</td></tr>
+</table>
+<p><code>uint32_t</code> 加法溢出时自动回绕，正好符合 RTP 时间戳 32 位回绕的规则（<code>stream_sender.cpp:91</code>）。</p>
+
+<h3>4.5 这次的重点</h3>
+<ul>
+  <li><b>采集 → 编码零拷贝</b>：EXPBUF 拿 dma-buf fd → <code>mpp_buffer_import</code>，编码器直接读摄像头内存。</li>
+  <li><b>直播开播要 IDR</b>：PLAY 时请求一个 IDR，开头不是关键帧的帧丢掉。</li>
+  <li><b>H.265 打包只差在头</b>：2 字节 NAL 头、3 字节 FU 前缀、SDP 多一个 VPS，切片逻辑一样。</li>
+  <li><b>用接口隔开“帧从哪来”</b>：发送线程只认 <code>AccessUnitSource</code>，换输入不用改发送代码。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>5. 实际业务场景</h2>
+<table>
+  <tr><th>场景</th><th>和这里的关系</th></tr>
+  <tr><td>网络摄像头（IPC）</td><td>这就是一台最小的 IPC：传感器 → ISP → 硬件编码 → RTSP。真实产品还会有主码流 / 子码流（两路不同分辨率）、音频、OSD</td></tr>
+  <tr><td>H.264 / H.265 二选一</td><td>H.265 同画质码率约省一半，存储和带宽便宜；但老的 NVR、浏览器、部分手机不支持 H.265，所以设备通常让用户选</td></tr>
+  <tr><td>客户端秒开</td><td>PLAY 时强制 IDR + 每个 IDR 前带参数集，是安防 / 直播“秒开”的常用做法</td></tr>
+  <tr><td>低延迟（对讲、远程操控、无人机图传）</td><td>延迟 = 曝光和 ISP + 编码 + 网络 + 客户端缓冲和解码 + 显示；服务端这一段由日志里的“采集 → 发出”平均耗时给出</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>6. 怎么运行</h2>
+<pre># Mac 上，工程目录 rtsp_server_m1/
+adb devices
+adb shell 'for d in /sys/class/video4linux/v4l-subdev*; do cat $d/name; done'
+#   列表里要有 m00_b_imx415 3-001a，说明传感器认到了
+
+# H.264
+./run_on_board_with_mac.sh m3 camera h264
+# 另开一个终端
+ffplay -fflags nobuffer -flags low_delay -rtsp_transport tcp rtsp://localhost:8554/camera
+
+# H.265：Ctrl+C 停掉上面那个，再运行
+./run_on_board_with_mac.sh m3 camera h265
+
+# H.265 文件源
+./run_on_board_with_mac.sh m3 file /userdata/av/out_720p.h265 --loop
+ffplay -rtsp_transport tcp rtsp://localhost:8554/out_720p.h265</pre>
+<p><b>预期：</b>服务端打印摄像头格式和编码参数（<code>/dev/video22 → H.264 1920x1080 30 fps，GOP 60，码率 4000 kbps</code>）；ffplay 出实时画面；每 300 帧打印一次已发包数和“采集 → 发出”平均耗时。</p>
+<div class="warn"><b>STREAMON 报 <code>Operation not permitted</code>：</b>开机时没认到传感器（<code>dmesg</code> 里有 <code>check rkisp_mainpath link or isp input</code>，子设备列表里没有 imx415）。断电，重新插紧摄像头排线，再上电。</div>
+
+</main>
+</body>
+</html>

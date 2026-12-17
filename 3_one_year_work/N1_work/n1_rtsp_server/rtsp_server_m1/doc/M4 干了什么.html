@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4 干了什么：一路源分发给多个客户端</title>
+<style>
+  :root {
+    --text: #1f2328; --muted: #59636e; --bg: #ffffff; --panel: #f6f8fa; --line: #d0d7de;
+    --blue: #2f6fdb; --blue-bg: #e6efff; --green: #1a7f37; --green-bg: #e3f6e8;
+    --orange: #bc4c00; --orange-bg: #fff1e5; --purple: #8250df; --purple-bg: #f3eeff;
+    --red: #cf222e; --red-bg: #ffebe9; --gray-bg: #eef1f4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.75 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  .subtitle { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 10px 0; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
+  code { background: var(--gray-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px;
+        overflow-x: auto; font: 14px/1.6 "SF Mono", Menlo, Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  .figure { margin: 16px 0 8px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .caption { color: var(--muted); font-size: 14px; margin: 6px 0 20px; text-align: center; }
+  .note { background: var(--blue-bg); border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .warn { background: var(--orange-bg); border-left: 4px solid var(--orange); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .ok { background: var(--green-bg); border-left: 4px solid var(--green); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .toc { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 20px; }
+  .toc ol { margin: 6px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>M4 干了什么：一路源分发给多个客户端</h1>
+<p class="subtitle">N1 自写 RTSP 服务端 · 第 06 周 · 入口 <code>./rtsp_server_m1 m4 file|camera …</code> · 2026-12-18 写</p>
+
+<div class="warn"><b>状态：还没开始做。</b><code>rtsp_server_m1</code> 里还没有 M4 的代码。本篇按参考实现 <code>claude_reference/第06周_N1_M4_多客户端和抓包/src/</code> 写，下文的行号都是参考实现里的；实测数字是参考实现在 Mac 上跑的结果（板子上没跑过）。做完 M4 后按你自己的代码更新行号和实测。</div>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li>干了什么</li>
+    <li>输入</li>
+    <li>输出（含实测）</li>
+    <li>用到的技术点</li>
+    <li>实际业务场景</li>
+    <li>怎么运行</li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>1. 干了什么</h2>
+
+<p><b>一句话：</b>同一路视频（一个文件或一个摄像头）<b>只读 / 只编一份</b>，同时发给<b>多个</b>客户端；哪个客户端网络慢、发不动了，只丢它自己的帧，而且一直丢到下一个关键帧再接着发，<b>不影响别的客户端</b>。</p>
+
+<p>另外做两件配套的事：</p>
+<ul>
+  <li><b>故障注入开关</b>：用命令行参数故意把服务端“弄坏”（丢包、seq 从 65500 开始、时间戳突跳、SDP 里放错的 SPS、FU 不置 E 位、DESCRIBE 回复只发一半），看客户端出什么现象。</li>
+  <li><b>和 live555 抓包对照</b>：板子自带的 <code>live555MediaServer</code> 跑在 554 端口，你的服务跑在 8554，两个同时开，在 Mac 上用 Wireshark 抓包，对比两边的信令和 RTP。这一项不写代码。</li>
+</ul>
+
+<p>线程一共有三种：</p>
+<table>
+  <tr><th>线程</th><th>几个</th><th>干什么</th></tr>
+  <tr><td>源线程</td><td>1 个（有订阅者时才跑）</td><td>读文件（按 30 fps 节流）或采集 + 编码，每出一帧就放进每个客户端的队列</td></tr>
+  <tr><td>会话线程</td><td>每个连接 1 个</td><td>和这个客户端走 RTSP 信令</td></tr>
+  <tr><td>发送线程</td><td>每个连接 1 个（PLAY 之后）</td><td>从自己的队列里取帧 → 打包 → 发给自己的客户端</td></tr>
+</table>
+
+<div class="figure">
+<svg viewBox="0 0 940 560" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif" font-size="14">
+  <defs>
+    <marker id="m4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker>
+    <marker id="m4r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+  </defs>
+  <rect x="0" y="0" width="940" height="560" fill="#ffffff"/>
+
+  <!-- 源线程 -->
+  <rect x="20" y="200" width="200" height="120" rx="10" fill="#f3eeff" stroke="#8250df"/>
+  <text x="120" y="228" text-anchor="middle" font-weight="bold">源线程（1 个）</text>
+  <text x="120" y="252" text-anchor="middle" fill="#59636e" font-size="12">StreamHub::runSourceLoop</text>
+  <text x="120" y="274" text-anchor="middle" font-size="13">文件：按 30 fps 读一帧</text>
+  <text x="120" y="294" text-anchor="middle" font-size="13">摄像头：采集 + MPP 编码</text>
+  <text x="120" y="312" text-anchor="middle" fill="#59636e" font-size="12">一帧只存一份 shared_ptr</text>
+
+  <!-- 分发 -->
+  <line x1="220" y1="230" x2="318" y2="110" stroke="#59636e" marker-end="url(#m4a)"/>
+  <line x1="220" y1="260" x2="318" y2="260" stroke="#59636e" marker-end="url(#m4a)"/>
+  <line x1="220" y1="290" x2="318" y2="410" stroke="#59636e" marker-end="url(#m4a)"/>
+  <text x="238" y="160" fill="#59636e" font-size="12" transform="rotate(-50 238 160)">push</text>
+
+  <!-- 3 个队列 -->
+  <g>
+    <rect x="320" y="70" width="230" height="80" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+    <text x="435" y="94" text-anchor="middle">客户端 1 的队列（最多 30 帧）</text>
+    <rect x="335" y="106" width="22" height="30" fill="#1a7f37" opacity="0.5"/>
+    <rect x="361" y="106" width="22" height="30" fill="#1a7f37" opacity="0.5"/>
+    <text x="400" y="127" fill="#59636e" font-size="12">2 帧，正常</text>
+  </g>
+  <g>
+    <rect x="320" y="220" width="230" height="80" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+    <text x="435" y="244" text-anchor="middle">客户端 2 的队列（最多 30 帧）</text>
+    <rect x="335" y="256" width="22" height="30" fill="#1a7f37" opacity="0.5"/>
+    <text x="370" y="277" fill="#59636e" font-size="12">1 帧，正常</text>
+  </g>
+  <g>
+    <rect x="320" y="370" width="230" height="80" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="435" y="394" text-anchor="middle">客户端 3 的队列：满了</text>
+    <rect x="335" y="406" width="200" height="30" fill="#cf222e" opacity="0.25"/>
+    <text x="435" y="426" text-anchor="middle" fill="#cf222e" font-size="12">30 帧 → 整个清空，等关键帧</text>
+  </g>
+
+  <!-- 发送线程 -->
+  <line x1="550" y1="110" x2="608" y2="110" stroke="#59636e" marker-end="url(#m4a)"/>
+  <line x1="550" y1="260" x2="608" y2="260" stroke="#59636e" marker-end="url(#m4a)"/>
+  <line x1="550" y1="410" x2="608" y2="410" stroke="#cf222e" marker-end="url(#m4r)"/>
+  <text x="560" y="100" fill="#59636e" font-size="12">pop</text>
+  <rect x="610" y="80" width="150" height="60" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="685" y="104" text-anchor="middle">发送线程 1</text>
+  <text x="685" y="124" text-anchor="middle" fill="#59636e" font-size="12">打包 → send</text>
+  <rect x="610" y="230" width="150" height="60" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="685" y="254" text-anchor="middle">发送线程 2</text>
+  <text x="685" y="274" text-anchor="middle" fill="#59636e" font-size="12">打包 → send</text>
+  <rect x="610" y="380" width="150" height="60" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="685" y="404" text-anchor="middle">发送线程 3</text>
+  <text x="685" y="424" text-anchor="middle" fill="#cf222e" font-size="12">send 卡住（网慢）</text>
+
+  <!-- 客户端 -->
+  <line x1="760" y1="110" x2="808" y2="110" stroke="#59636e" marker-end="url(#m4a)"/>
+  <line x1="760" y1="260" x2="808" y2="260" stroke="#59636e" marker-end="url(#m4a)"/>
+  <line x1="760" y1="410" x2="808" y2="410" stroke="#cf222e" stroke-dasharray="4 4" marker-end="url(#m4r)"/>
+  <rect x="810" y="85" width="110" height="50" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="865" y="115" text-anchor="middle">ffplay 1</text>
+  <rect x="810" y="235" width="110" height="50" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="865" y="265" text-anchor="middle">ffplay 2</text>
+  <rect x="810" y="385" width="110" height="50" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="865" y="415" text-anchor="middle">慢客户端</text>
+
+  <!-- 说明 -->
+  <rect x="20" y="478" width="900" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="40" y="502">push 永远不阻塞：客户端 3 发不动只会让它自己的队列满，源线程照常往 1、2 的队列放帧。</text>
+  <text x="40" y="528">队列满时整个清空、直到下一个关键帧才再收：只丢中间几帧的话，后面的 P 帧找不到参考帧，会花屏。</text>
+</svg>
+</div>
+<p class="caption">图 1　M4 的分发结构：一个源线程，每个客户端一个队列 + 一个发送线程</p>
+
+<h3>代码按顺序走一遍（参考实现）</h3>
+<p>路径都相对 <code>claude_reference/第06周_N1_M4_多客户端和抓包/src/</code>。</p>
+<table>
+  <tr><th>#</th><th>做什么</th><th>代码位置</th></tr>
+  <tr><td>1</td><td>按命令行建源（文件或摄像头），把源交给 <code>StreamHub</code>；文件源时给 hub 一个“回到第 0 帧”的回调</td><td><code>app/m4_multi_client_stream.cpp:85-101</code>（<code>createSource</code> <code>:53</code>）</td></tr>
+  <tr><td>2</td><td>监听；accept 最多等 1 秒（<code>poll</code>），超时就去回收已结束的连接</td><td><code>app/m4_multi_client_stream.cpp:107</code>、<code>:117-127</code>；<code>pipeline/rtsp_server.cpp:66-71</code></td></tr>
+  <tr><td>3</td><td>每个新连接：建一个订阅者源 <code>HubSubscriberSource</code> + 一个会话 + 一个会话线程</td><td><code>app/m4_multi_client_stream.cpp:132-143</code></td></tr>
+  <tr><td>4</td><td>客户端 PLAY 后，发送线程第一次读帧时才订阅：hub 给它建一个容量 30 帧的队列；如果源线程没在跑，就启动</td><td><code>pipeline/hub_subscriber_source.cpp:23-29</code>、<code>:46-47</code>；<code>pipeline/stream_hub.cpp:32-51</code>（容量 <code>:13</code>）</td></tr>
+  <tr><td>5</td><td>源线程：有人请求关键帧就转给源 → 文件源按 30 fps 睡到点 → 读一帧 → 文件源补上“第 k 帧在 k/30 秒”的采集时刻</td><td><code>pipeline/stream_hub.cpp:79-107</code>（<code>:91-93</code>、<code>:94-96</code>、<code>:98</code>、<code>:102-106</code>）</td></tr>
+  <tr><td>6</td><td>一帧包成 <code>shared_ptr&lt;const AccessUnit&gt;</code>，加锁遍历所有订阅者，放进每个队列</td><td><code>pipeline/stream_hub.cpp:109-113</code></td></tr>
+  <tr><td>7</td><td>入队规则：满了就清空并进入“等关键帧”；等关键帧时非关键帧直接丢；放进去后唤醒发送线程</td><td><code>pipeline/client_frame_queue.cpp:10-33</code>（<code>:17-23</code>、<code>:24-29</code>、<code>:30</code>、<code>:32</code>）</td></tr>
+  <tr><td>8</td><td>发送线程取帧：队列空就等条件变量；被 abort 就返回“读完了”；取到后拷一份交给发送循环</td><td><code>pipeline/client_frame_queue.cpp:35-44</code>；<code>pipeline/hub_subscriber_source.cpp:51-57</code></td></tr>
+  <tr><td>9</td><td>发送循环和单客户端时一样：按采集时刻算时间戳 → 打包 → 加 <code>$</code> 头 → 发</td><td><code>pipeline/stream_sender.cpp:101-103</code> 起</td></tr>
+  <tr><td>10</td><td>客户端断开：会话结束 → 主循环回收连接 → 析构顺序：join 会话线程 → 停发送线程 → 关 socket → 退订</td><td><code>app/m4_multi_client_stream.cpp:30-44</code>、<code>:119-127</code></td></tr>
+  <tr><td>11</td><td>退订：abort 这个队列、从列表删掉；最后一个订阅者走了就停源线程</td><td><code>pipeline/stream_hub.cpp:53-69</code></td></tr>
+  <tr><td>12</td><td>源读完（文件不循环）：abort 所有队列，各发送线程结束、关各自的连接</td><td><code>pipeline/stream_hub.cpp:115-123</code></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>2. 输入</h2>
+<table>
+  <tr><th>输入</th><th>是什么</th></tr>
+  <tr><td>码流源</td><td>H.264 / H.265 文件（<code>m4 file [文件] [--loop]</code>），或摄像头（<code>m4 camera [h264|h265]</code>，IMX415，<code>/dev/video22</code>）</td></tr>
+  <tr><td>多个客户端</td><td>同时开几个 ffplay，或 ffplay + <code>check_rtp_stream.py</code>，都连同一个 URL</td></tr>
+  <tr><td>故障注入开关</td><td><code>--drop-every N</code>、<code>--initial-seq N</code>、<code>--timestamp-jump-at N</code>、<code>--corrupt-sdp-sps</code>、<code>--omit-fu-end-bit</code>、<code>--close-after-half-response</code>；另有 <code>--port N</code> 改端口（<code>app/command_line.cpp:35-52</code>）</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>3. 输出（含实测）</h2>
+<p>每个客户端各收到一路独立的 RTP 流：<b>SSRC、起始 seq、起始时间戳各不相同</b>（每个发送线程自己随机生成），但画面内容相同。</p>
+
+<div class="ok"><b>参考实现在 Mac 上的实测</b>（记在 <code>claude_reference/1_实现记录.md</code> 第 12 行）：
+<ul style="margin:4px 0">
+  <li>3 个客户端同时拉流：SSRC 各不相同，每个客户端的 seq 都连续</li>
+  <li>中途加入的客户端 1.24 秒收到第一个包，第一个 NAL 是 SPS（类型 7），也就是从关键帧开始</li>
+  <li>一个客户端故意停读 10 秒：它的队列被清空 5 次，共丢 150 帧（5 × 30），它收到的 seq 仍然连续；<b>同时另一个客户端收到的 600 帧，时间戳差全是 3000</b>（没受影响）</li>
+  <li>3 个连接都被回收，最后一个退订后源线程停了</li>
+  <li>故障注入：<code>--initial-seq 65500</code> 回绕正常；<code>--drop-every 100</code> 每第 100 个包丢 1 个；<code>--close-after-half-response</code> 只发了 212 / 424 字节</li>
+</ul></div>
+<div class="note"><b>为什么慢客户端的 seq 还是连续的：</b>丢的是“帧”，发生在打包之前（队列里），没进打包器，所以 seq 不跳。客户端看到的是时间戳突然往前跳了一段，画面从下一个关键帧接上。</div>
+
+<!-- ============================================================ -->
+<h2>4. 用到的技术点</h2>
+
+<h3>4.1 C++ / Linux 并发</h3>
+<table>
+  <tr><th>写法</th><th>位置</th><th>在这里做什么</th></tr>
+  <tr><td><code>std::shared_ptr&lt;const AccessUnit&gt;</code></td><td><code>stream_hub.cpp:109</code></td><td>一帧只存一份，所有队列共享；<code>const</code> 表示谁都不能改；最后一个用完的队列释放它</td></tr>
+  <tr><td><code>std::mutex</code> + <code>std::condition_variable</code></td><td><code>client_frame_queue.cpp:12</code>、<code>:32</code>、<code>:37</code></td><td>生产者-消费者队列：源线程 push 后 <code>notify_one</code>；发送线程 <code>wait</code>（带条件，防虚假唤醒）直到有帧或被 abort</td></tr>
+  <tr><td>有界队列 + 不阻塞的 push</td><td><code>client_frame_queue.cpp:17-23</code></td><td>背压处理：满了不等，而是丢。源线程不会被任何一个客户端拖住</td></tr>
+  <tr><td><code>abort()</code> + <code>notify_all</code></td><td><code>client_frame_queue.cpp:46-53</code>；<code>hub_subscriber_source.cpp:37-44</code></td><td>让阻塞在 <code>wait</code> 里的发送线程立刻醒来退出，用于客户端断开和源结束</td></tr>
+  <tr><td>两把锁分工</td><td><code>stream_hub.cpp:33-41</code>、<code>:53-69</code></td><td><code>lifecycleMutex</code> 管源线程的启停，<code>subscribersMutex</code> 管订阅者列表；join 源线程时不能拿着后者，因为源线程分发时要拿它</td></tr>
+  <tr><td><code>std::atomic&lt;bool&gt;</code></td><td><code>stream_hub.cpp:28-30</code>、<code>:91</code></td><td><code>exchange(false)</code>：读出“有没有人要关键帧”并同时清零，一步完成</td></tr>
+  <tr><td><code>poll</code> 带超时</td><td><code>rtsp_server.cpp:66-71</code></td><td>accept 最多等 1 秒，没新连接也能定期回收已结束的会话</td></tr>
+  <tr><td>析构顺序</td><td><code>m4_multi_client_stream.cpp:37-43</code></td><td>先 join 线程、再销毁它用到的对象；顺序反了会访问已释放的内存</td></tr>
+</table>
+
+<h3>4.2 编解码规则</h3>
+<table>
+  <tr><th>规则</th><th>位置</th><th>为什么</th></tr>
+  <tr><td>新订阅者从关键帧开始</td><td><code>client_frame_queue.h:60</code>（初值 <code>isWaitingForKeyFrame = true</code>）</td><td>解码器必须从 IDR（H.265 是 IRAP）开始，前面的 P 帧没有参考帧，解出来是花的</td></tr>
+  <tr><td>丢帧要丢到下一个关键帧</td><td><code>client_frame_queue.cpp:21-29</code></td><td>P 帧参考前面的帧；只丢中间几帧，后面的帧全部参考错</td></tr>
+  <tr><td>新客户端来时请求 IDR</td><td><code>hub_subscriber_source.cpp:31-35</code>；<code>stream_hub.cpp:91-93</code></td><td>摄像头源 GOP 是 60 帧（2 秒），不请求的话新客户端最多要等 2 秒才出画面</td></tr>
+</table>
+
+<h3>4.3 故障注入（练“现象 → 定位 → 根因”）</h3>
+<table>
+  <tr><th>开关</th><th>改了哪里</th><th>客户端预期现象</th></tr>
+  <tr><td><code>--drop-every N</code></td><td><code>stream_sender.cpp:130</code>：每 N 个包少发 1 个，seq 照样 +1</td><td>Wireshark 里 seq 有缺口；画面出现块状花屏，到下一个关键帧恢复</td></tr>
+  <tr><td><code>--initial-seq N</code></td><td><code>stream_sender.cpp:20-21</code></td><td>N = 65500 时很快回绕到 0，正确的客户端没有任何异常</td></tr>
+  <tr><td><code>--timestamp-jump-at N</code></td><td><code>stream_sender.cpp:113</code>：从第 N 帧起时间戳 +90000</td><td>播放端卡顿约 1 秒或跳帧（看播放器怎么处理时间戳不连续）</td></tr>
+  <tr><td><code>--corrupt-sdp-sps</code></td><td><code>rtsp_session.cpp:153</code></td><td>解码器先用错的 SPS 初始化，可能报错或花屏，直到码流里的 SPS 到来</td></tr>
+  <tr><td><code>--omit-fu-end-bit</code></td><td><code>rtp_packetizer.cpp:51</code>、<code>:77</code></td><td>接收端等不到分片结束，这个 NAL 拼不完整或被丢弃</td></tr>
+  <tr><td><code>--close-after-half-response</code></td><td><code>rtsp_session.cpp:275</code>：DESCRIBE 回复只发一半就断开</td><td>客户端报连接被关闭或 SDP 解析失败</td></tr>
+</table>
+<p class="caption" style="text-align:left">（“预期现象”是按原理推断的，参考实现只在 Mac 上验证了开关本身生效，客户端现象要上板后自己看）</p>
+
+<h3>4.4 这次的重点</h3>
+<ul>
+  <li><b>一份源、多份发</b>：源线程和发送线程分开，中间是“每个客户端一个队列”。</li>
+  <li><b>背压：慢的只伤自己</b>，push 不阻塞，满了整个清空。</li>
+  <li><b>丢帧必须以 GOP 为单位</b>：从下一个关键帧接上，画面不花。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>5. 实际业务场景</h2>
+<table>
+  <tr><th>场景</th><th>和 M4 的关系</th></tr>
+  <tr><td>IPC 同时被多个平台拉流</td><td>一台摄像头同时给 NVR 录像、手机 App 预览、电脑客户端看，编码器只能跑一份，必须分发</td></tr>
+  <tr><td>NVR / 流媒体服务器转发</td><td>NVR 从 IPC 拉一路流，再转给 N 个用户（ZLMediaKit、SRS 内部也是“一个源 + 多个订阅者队列”）</td></tr>
+  <tr><td>弱网用户</td><td>4G、Wi-Fi 差的客户端不能拖慢其他人；丢到下一个关键帧，是直播 / 安防服务器的通用做法</td></tr>
+  <tr><td>测试和排障</td><td>故障注入是做客户端（N2）、NVR 时验证容错的手段；面试常问“丢包了怎么办”“队列满了怎么办”</td></tr>
+  <tr><td>多路压测</td><td>后面的 N5 起 4 个实例（<code>--port 8554～8557 --loop</code>）模拟 4 路摄像头</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>6. 怎么运行（做完 M4 之后）</h2>
+<pre># Mac 上，工程目录 rtsp_server_m1/
+./run_on_board_with_mac.sh m4 file /userdata/av/aaa.264 --loop
+
+# 开 2～3 个终端，各开一个 ffplay，连同一个 URL
+ffplay -rtsp_transport tcp rtsp://localhost:8554/aaa.264
+
+# 模拟慢客户端：在其中一个 ffplay 窗口按空格暂停 10 秒再继续
+#   预期：服务端打印“客户端 N 的队列满了……等下一个关键帧”，其他窗口不卡
+#   （推断：ffplay 暂停后不再读 socket。Mac 实测时是让检查脚本停读 10 秒）
+
+# 摄像头多客户端
+./run_on_board_with_mac.sh m4 camera h264
+
+# 故障注入例子
+./run_on_board_with_mac.sh m4 file /userdata/av/aaa.264 --loop --drop-every 100
+
+# 和 live555 对照：板子上另起 live555MediaServer（端口 554），
+# Mac 上 adb forward 554 后用 Wireshark 抓 lo0，分别拉两个服务的流，对比信令和 RTP</pre>
+
+</main>
+</body>
+</html>
