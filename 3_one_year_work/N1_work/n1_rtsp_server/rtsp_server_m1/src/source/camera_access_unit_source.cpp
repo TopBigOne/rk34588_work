@@ -32,30 +32,50 @@ bool CameraAccessUnitSource::open(const char *devicePath, const EncoderConfig &r
         LOGE(kTag, "取不到码流头里的参数集");
         return false;
     }
-    LOGI(kTag, "%s → %s %dx%d %d fps，GOP %d，码率 %d kbps", devicePath, getVideoCodecName(codec),
-         encoderConfig.width, encoderConfig.height, encoderConfig.fps, encoderConfig.gop, encoderConfig.bps / 1000);
+    LOGI(kTag, "%s → %s %dx%d %d fps，GOP %d，码率 %d kbps", devicePath, getVideoCodecName(codec), encoderConfig.width,
+         encoderConfig.height, encoderConfig.fps, encoderConfig.gop, encoderConfig.bps / 1000);
     return true;
 }
 
-VideoCodec CameraAccessUnitSource::getCodec() const {
-    return codec;
-}
+VideoCodec CameraAccessUnitSource::getCodec() const { return codec; }
 
-const ParameterSets &CameraAccessUnitSource::getParameterSets() const {
-    return parameterSets;
-}
+const ParameterSets &CameraAccessUnitSource::getParameterSets() const { return parameterSets; }
 
-bool CameraAccessUnitSource::isLiveSource() const {
-    return true;
-}
+bool CameraAccessUnitSource::isLiveSource() const { return true; }
 
-void CameraAccessUnitSource::requestKeyFrame() {
-    encoder.requestKeyFrame();
-}
+void CameraAccessUnitSource::requestKeyFrame() { encoder.requestKeyFrame(); }
 
+/**
+ * @brief 读下一帧
+ * @param[out] outputUnit 一帧
+ * @return Ok / EndOfStream（文件读完且不循环）/ Error
+ * @note 摄像头源会阻塞到下一帧编完
+ */
 SourceReadResult CameraAccessUnitSource::readNextAccessUnit(AccessUnit &outputUnit) {
-    // TODO(手敲 第 6 步) 取一块 buffer → 记采集时刻 → 编码 → 还 buffer → 切 NAL 装进 outputUnit：
-    //   见 doc/02_M3手敲流程.md 第 6 步
-    (void)outputUnit; // 占位：敲完删掉这一行和下一行
-    return SourceReadResult::Error;
+    // step 1:
+    auto filledBufferIndex = camera.dequeueFilledBuffer();
+    if (filledBufferIndex < 0) {
+        return SourceReadResult::Error;
+    }
+    const int64_t captureTimeUs = getNowUs();
+    // step 2:
+    EncodedPacket encodedPacket;
+    bool isEncoded = encoder.encode(camera.getMppBuffer(filledBufferIndex), encodedPacket, false);
+    // todo 这是把bufferIndex 还回去吗
+    camera.queueBuffer(filledBufferIndex);
+    if (!isEncoded) {
+        return SourceReadResult::Error;
+    }
+    // step 3： 一个包等于一帧，切成NAL
+    std::vector<NalView> nals;
+    splitAnnexBNals(encodedPacket.data.data(), encodedPacket.data.size(), nals);
+    outputUnit = AccessUnit{};
+    for (const NalView &nalView: nals) {
+        outputUnit.nalUnits.emplace_back(nalView.data, nalView.data + nalView.sizeBytes);
+    }
+
+    outputUnit.isKeyFrame = encodedPacket.isKeyFrame;
+    outputUnit.captureTimeUs = captureTimeUs;
+
+    return SourceReadResult::Ok;
 }

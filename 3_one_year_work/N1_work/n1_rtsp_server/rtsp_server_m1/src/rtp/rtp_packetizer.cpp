@@ -68,9 +68,10 @@ void RtpPacketizer::packetizeNal(const uint8_t *nal, size_t nalSizeBytes, uint32
         return;
     }
     // 大 NAL：按编码选分片方式
-    // TODO(手敲 第 3 步) H.264 走 packetizeH264FuA，H.265 走 packetizeH265Fu：见 doc/02_M3手敲流程.md 第 3 步
     if (codec == VideoCodec::H264) {
         packetizeH264FuA(nal, nalSizeBytes, rtpTimestamp, isLastNalOfFrame, outputPackets);
+    }else {
+        packetizeH265Fu(nal,nalSizeBytes,rtpTimestamp,isLastNalOfFrame,outputPackets);
     }
 }
 
@@ -106,8 +107,8 @@ void RtpPacketizer::packetizeH264FuA(const uint8_t *nal, size_t nalSizeBytes, ui
         const size_t fragmentBytes = remainingBytes < maxFragmentBytes ? remainingBytes : maxFragmentBytes;
         const bool isLastFragment = fragmentBytes == remainingBytes;
         // FU header: S (第一片）|E（最后一片）|R=0|原 NAL类型
-        const uint8_t fuHeader = static_cast<uint8_t>((isFirstFragment ? 0x80 : 0x00) |
-                                                      (isLastFragment ? 0x40 : 0x00) | originalNalType);
+        const uint8_t fuHeader = static_cast<uint8_t>((isFirstFragment ? 0x80 : 0x00) | (isLastFragment ? 0x40 : 0x00) |
+                                                      originalNalType);
         const uint8_t fuPrefix[2] = {fuIndicator, fuHeader};
         appendPacket(isLastNalOfFrame && isLastFragment, rtpTimestamp, fuPrefix, 2, remainingData, fragmentBytes,
                      outputPackets);
@@ -139,7 +140,29 @@ void RtpPacketizer::packetizeH264FuA(const uint8_t *nal, size_t nalSizeBytes, ui
  */
 void RtpPacketizer::packetizeH265Fu(const uint8_t *nal, size_t nalSizeBytes, uint32_t rtpTimestamp,
                                     bool isLastNalOfFrame, std::vector<std::vector<uint8_t>> &outputPackets) {
-    // TODO(手敲 第 4 步) 照上面注释的布局写，结构和 packetizeH264FuA 一样：见 doc/02_M3手敲流程.md 第 4 步
+
+    const uint8_t payloadHeader0 = static_cast<uint8_t>((nal[0] & 0x81) | (kH265FuType << 1));
+    const uint8_t payloadHeader1 = nal[1];
+    const uint8_t originalNalType = (nal[0] >> 1) & 0x3F;
+    // 原NAL 头（2字节）不发，负载nal +2 开始
+    const uint8_t *remainingData = nal + 2;
+    size_t remainingBytes = nalSizeBytes - 2;
+    const size_t maxFragmentBytes = maxPayloadBytes - 3; // 减去 PayloadHdr 2 字节+ Fu header 1 字节
+    bool isFirstFragment = true;
+    while (remainingBytes > 0) {
+        const size_t fragmentBytes = remainingBytes < maxFragmentBytes ? remainingBytes : maxFragmentBytes;
+        const bool isLastFragment = fragmentBytes == remainingBytes;
+        // FU header : S | E 原NAL 类型（6位）。 和H.264 的区别： 没有R位，类型占6位
+        const uint8_t fuHeader = static_cast<uint8_t>((isFirstFragment ? 0x80 : 0x00) | (isLastFragment ? 0x40 : 0x00) |
+                                                      originalNalType);
+        const uint8_t fuPrefix[3] = {payloadHeader0, payloadHeader1, fuHeader};
+        appendPacket(isLastNalOfFrame && isLastFragment, rtpTimestamp, fuPrefix, 3, remainingData, fragmentBytes,
+                     outputPackets);
+        ++fuPacketCount;
+        remainingData += fragmentBytes;
+        remainingBytes -=fragmentBytes;
+        isFirstFragment = false;
+    }
 }
 
 uint16_t RtpPacketizer::getNextSequenceNumber() const { return nextSequenceNumber; }

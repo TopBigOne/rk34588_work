@@ -35,7 +35,7 @@ bool FileAccessUnitSource::open(const char *filePath, VideoCodec requestedCodec,
         return false;
     }
     int keyFrameCount = 0;
-    for (const AccessUnit &accessUnit : accessUnits) {
+    for (const AccessUnit &accessUnit: accessUnits) {
         keyFrameCount += accessUnit.isKeyFrame ? 1 : 0;
     }
     LOGI(kTag, "%s（%s）：%zu 个 NAL，%zu 帧，关键帧 %d 个，%s", filePath, getVideoCodecName(codec), nals.size(),
@@ -54,7 +54,7 @@ void FileAccessUnitSource::printStreamSummary(const std::vector<NalView> &nals) 
     // slice 头的第一个比特：H.264 是 first_mb_in_slice 的 ue(v) 编码，比特 1 表示值 0（这一帧的第一个 slice）；
     // H.265 是 first_slice_segment_in_pic_flag。为 0 说明这一帧有多个 slice，分帧规则就不成立了
     int notFirstSliceCount = 0;
-    for (const NalView &nal : nals) {
+    for (const NalView &nal: nals) {
         const int nalType = getNalType(codec, nal.data);
         const size_t headerBytes = codec == VideoCodec::H264 ? 1 : 2;
         if (isVclNal(codec, nalType) && nal.sizeBytes > headerBytes && (nal.data[headerBytes] & 0x80) == 0) {
@@ -68,26 +68,28 @@ void FileAccessUnitSource::printStreamSummary(const std::vector<NalView> &nals) 
     }
 }
 
-void FileAccessUnitSource::rewindToBeginning() {
-    nextFrameIndex = 0;
-}
+void FileAccessUnitSource::rewindToBeginning() { nextFrameIndex = 0; }
 
-VideoCodec FileAccessUnitSource::getCodec() const {
-    return codec;
-}
+VideoCodec FileAccessUnitSource::getCodec() const { return codec; }
 
-const ParameterSets &FileAccessUnitSource::getParameterSets() const {
-    return parameterSets;
-}
+const ParameterSets &FileAccessUnitSource::getParameterSets() const { return parameterSets; }
 
-bool FileAccessUnitSource::isLiveSource() const {
-    return false;
-}
+bool FileAccessUnitSource::isLiveSource() const { return false; }
 
+/**
+ *要点：nextFrameIndex 到末尾时，shouldLoop 为 false 返回 EndOfStream，为 true 回到第 0 帧；
+ * 把 accessUnits[nextFrameIndex] 拷给 outputUnit，nextFrameIndex +1，返回 Ok
+ * @param outputUnit
+ * @return
+ */
 SourceReadResult FileAccessUnitSource::readNextAccessUnit(AccessUnit &outputUnit) {
-    // TODO(手敲 第 1 步) 交出下一帧：见 doc/02_M3手敲流程.md 第 1 步。
-    //   要点：nextFrameIndex 到末尾时，shouldLoop 为 false 返回 EndOfStream，为 true 回到第 0 帧；
-    //   把 accessUnits[nextFrameIndex] 拷给 outputUnit，nextFrameIndex +1，返回 Ok
-    (void)outputUnit; // 占位：敲完删掉这一行和下一行
-    return SourceReadResult::EndOfStream;
+   if (nextFrameIndex>=accessUnits.size()) {
+       if (!shouldLoop) {
+           return SourceReadResult::EndOfStream;
+       }
+       nextFrameIndex =0;
+   }
+    outputUnit = accessUnits[nextFrameIndex];
+    ++nextFrameIndex;
+    return SourceReadResult::Ok;
 }
