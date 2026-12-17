@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H.265 NALU 图解：M3、M4 用到的知识点</title>
+<style>
+  :root {
+    --text: #1f2328; --muted: #59636e; --bg: #ffffff; --panel: #f6f8fa; --line: #d0d7de;
+    --blue: #2f6fdb; --blue-bg: #e6efff; --green: #1a7f37; --green-bg: #e3f6e8;
+    --orange: #bc4c00; --orange-bg: #fff1e5; --purple: #8250df; --purple-bg: #f3eeff;
+    --red: #cf222e; --red-bg: #ffebe9; --gray-bg: #eef1f4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.75 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  .subtitle { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 10px 0; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
+  code { background: var(--gray-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px;
+        overflow-x: auto; font: 14px/1.6 "SF Mono", Menlo, Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  .figure { margin: 16px 0 8px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .caption { color: var(--muted); font-size: 14px; margin: 6px 0 20px; text-align: center; }
+  .note { background: var(--blue-bg); border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .warn { background: var(--orange-bg); border-left: 4px solid var(--orange); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .toc { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 20px; }
+  .toc ol { margin: 6px 0; padding-left: 20px; }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 13px; line-height: 22px; }
+  .t-vcl { background: var(--green-bg); color: var(--green); }
+  .t-non { background: var(--purple-bg); color: var(--purple); }
+  .t-key { background: var(--orange-bg); color: var(--orange); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>H.265 NALU 图解：M3、M4 用到的知识点</h1>
+<p class="subtitle">N1 RTSP 服务端配套文档 · 2026-12-18 · 例子来自两个真实文件：板子上 MPP 编的 <code>out_720p.h265</code>（1958 个 NAL / 1803 帧）和 Mac 上 VideoToolbox 编的 <code>test_720p.h265</code>（631 个 NAL / 600 帧），用 Python 扫起始码核对过 · 源码对照见 <code>x265_H265_NALU源码导读.md</code></p>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li>和 H.264 比，H.265 的 NAL 变了什么</li>
+    <li>NAL 头：2 个字节，4 个字段</li>
+    <li>NAL 类型地图：0～40</li>
+    <li>一帧 = 几个 NAL</li>
+    <li>关键帧不只有 IDR：IRAP、CRA 和 RASL</li>
+    <li>三个参数集：拆开 VPS，顺便看防竞争字节</li>
+    <li>x265 里一个 NAL 是怎么生出来的</li>
+    <li>NAL 进 RTP：H.265 FU 分片</li>
+    <li>SDP：sprop-vps / sps / pps</li>
+    <li>M4 用到哪几条</li>
+    <li>速查表</li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>1. 和 H.264 比，H.265 的 NAL 变了什么</h2>
+
+<p>NAL 的“套娃”结构和 H.264 完全一样：起始码 + NAL 头 + 数据（EBSP），切 NAL、防竞争字节、按帧分组的代码都能复用。变的只有下面这些：</p>
+
+<table>
+  <tr><th></th><th>H.264</th><th>H.265</th><th>N1 代码里改了什么</th></tr>
+  <tr><td>NAL 头</td><td>1 字节：<code>F | NRI(2) | Type(5)</code></td><td><b>2 字节</b>：<code>F | Type(6) | LayerId(6) | TID+1(3)</code></td><td>取类型 <code>(nal[0] &gt;&gt; 1) &amp; 0x3F</code></td></tr>
+  <tr><td>类型范围</td><td>0～31（5 位）</td><td>0～63（6 位）</td><td></td></tr>
+  <tr><td>VCL（画面数据）</td><td>1～5</td><td>0～31</td><td><code>isVclNal</code></td></tr>
+  <tr><td>关键帧</td><td>IDR（5）</td><td><b>IRAP 16～21</b>：BLA、IDR（19、20）、CRA（21）</td><td><code>isKeyFrameNal</code></td></tr>
+  <tr><td>参数集</td><td>SPS 7、PPS 8</td><td><b>VPS 32</b>、SPS 33、PPS 34</td><td><code>ParameterSets</code> 多一个 <code>vps</code></td></tr>
+  <tr><td>SEI</td><td>6</td><td>39（前缀）、40（后缀）</td><td></td></tr>
+  <tr><td>RTP 分片</td><td>FU-A，类型 28，前缀 2 字节</td><td>FU，类型 49，前缀 3 字节</td><td><code>packetizeH265Fu</code></td></tr>
+  <tr><td>SDP</td><td><code>H264/90000</code>，<code>sprop-parameter-sets</code></td><td><code>H265/90000</code>，<code>sprop-vps;sprop-sps;sprop-pps</code></td><td><code>buildSdp</code> 的 H.265 分支</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>2. NAL 头：2 个字节，4 个字段</h2>
+
+<div class="figure">
+<svg viewBox="0 0 940 330" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif">
+  <!-- byte labels -->
+  <text x="270" y="22" text-anchor="middle" font-size="14" fill="#59636e">第 0 字节（nal[0]）</text>
+  <text x="670" y="22" text-anchor="middle" font-size="14" fill="#59636e">第 1 字节（nal[1]）</text>
+  <!-- bit numbers -->
+  <g font-size="12" fill="#59636e" text-anchor="middle" font-family="SF Mono, Menlo, monospace">
+    <text x="95" y="44">7</text><text x="145" y="44">6</text><text x="195" y="44">5</text><text x="245" y="44">4</text>
+    <text x="295" y="44">3</text><text x="345" y="44">2</text><text x="395" y="44">1</text><text x="445" y="44">0</text>
+    <text x="495" y="44">7</text><text x="545" y="44">6</text><text x="595" y="44">5</text><text x="645" y="44">4</text>
+    <text x="695" y="44">3</text><text x="745" y="44">2</text><text x="795" y="44">1</text><text x="845" y="44">0</text>
+  </g>
+  <!-- fields -->
+  <rect x="70" y="52" width="50" height="56" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="95" y="86" text-anchor="middle" font-size="17" font-weight="600">F</text>
+  <rect x="120" y="52" width="300" height="56" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="270" y="86" text-anchor="middle" font-size="17" font-weight="600">Type（6 位）</text>
+  <rect x="420" y="52" width="300" height="56" fill="#eef1f4" stroke="#59636e"/>
+  <text x="570" y="86" text-anchor="middle" font-size="17" font-weight="600">LayerId（6 位）</text>
+  <rect x="720" y="52" width="150" height="56" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="795" y="86" text-anchor="middle" font-size="17" font-weight="600">TID+1（3 位）</text>
+  <!-- byte boundary -->
+  <line x1="470" y1="30" x2="470" y2="160" stroke="#cf222e" stroke-width="2" stroke-dasharray="5,4"/>
+  <!-- example bits: 26 01 -->
+  <text x="40" y="142" text-anchor="end" font-size="13" fill="#59636e">26 01</text>
+  <g font-size="16" text-anchor="middle" font-family="SF Mono, Menlo, monospace">
+    <text x="95" y="142">0</text>
+    <text x="145" y="142" fill="#2f6fdb">0</text><text x="195" y="142" fill="#2f6fdb">1</text><text x="245" y="142" fill="#2f6fdb">0</text>
+    <text x="295" y="142" fill="#2f6fdb">0</text><text x="345" y="142" fill="#2f6fdb">1</text><text x="395" y="142" fill="#2f6fdb">1</text>
+    <text x="445" y="142">0</text>
+    <text x="495" y="142">0</text><text x="545" y="142">0</text><text x="595" y="142">0</text><text x="645" y="142">0</text><text x="695" y="142">0</text>
+    <text x="745" y="142" fill="#1a7f37">0</text><text x="795" y="142" fill="#1a7f37">0</text><text x="845" y="142" fill="#1a7f37">1</text>
+  </g>
+  <text x="270" y="172" text-anchor="middle" font-size="13" fill="#2f6fdb">010011 = 19 → IDR_W_RADL</text>
+  <text x="570" y="172" text-anchor="middle" font-size="13" fill="#59636e">0（单层）</text>
+  <text x="795" y="172" text-anchor="middle" font-size="13" fill="#1a7f37">1 → TID = 0</text>
+  <!-- explanations -->
+  <g font-size="13.5">
+    <text x="40" y="212" fill="#cf222e" font-weight="600">F</text>
+    <text x="110" y="212">forbidden_zero_bit，必须是 0（和 H.264 一样）</text>
+    <text x="40" y="238" fill="#2f6fdb" font-weight="600">Type</text>
+    <text x="110" y="238">nal_unit_type，0～63。不在最低位，所以取类型要先右移：(nal[0] &gt;&gt; 1) &amp; 0x3F</text>
+    <text x="40" y="264" fill="#59636e" font-weight="600">LayerId</text>
+    <text x="110" y="264">nuh_layer_id，多层编码（可分级、多视点）用。单层码流恒为 0；它的最高位落在第 0 字节的最低位</text>
+    <text x="40" y="290" fill="#1a7f37" font-weight="600">TID+1</text>
+    <text x="110" y="290">nuh_temporal_id_plus1，时间层编号 + 1。只有一个时间层时恒为 1</text>
+    <text x="40" y="316" fill="#59636e">所以单层码流的第 1 字节几乎总是 01：两个测试文件 2589 个 NAL 全部是 01</text>
+  </g>
+</svg>
+</div>
+<p class="caption">图 1　H.265 NAL 头的位布局（红色虚线是字节边界），例子是 MPP 的 IDR：26 01</p>
+
+<p>H.265 <b>没有 NRI</b>（H.264 里表示“这个 NAL 重不重要”的 2 位）。H.265 改成由类型本身来表达：<code>_N</code> 结尾的类型（TRAIL_N、RASL_N……）表示“不作参考”，<code>_R</code> 表示“作参考”。</p>
+
+<p><code>out_720p.h265</code> 里出现的 6 种 NAL 头：</p>
+<table>
+  <tr><th>NAL 头</th><th>第 0 字节二进制 F | Type | LayerId 高位</th><th>Type</th><th>是什么</th><th>个数</th></tr>
+  <tr><td class="mono">40 01</td><td class="mono">0 | 100000 | 0</td><td>32</td><td>VPS <span class="tag t-non">非 VCL</span></td><td>31</td></tr>
+  <tr><td class="mono">42 01</td><td class="mono">0 | 100001 | 0</td><td>33</td><td>SPS <span class="tag t-non">非 VCL</span></td><td>31</td></tr>
+  <tr><td class="mono">44 01</td><td class="mono">0 | 100010 | 0</td><td>34</td><td>PPS <span class="tag t-non">非 VCL</span></td><td>31</td></tr>
+  <tr><td class="mono">4E 01</td><td class="mono">0 | 100111 | 0</td><td>39</td><td>前缀 SEI <span class="tag t-non">非 VCL</span></td><td>62</td></tr>
+  <tr><td class="mono">26 01</td><td class="mono">0 | 010011 | 0</td><td>19</td><td>IDR_W_RADL <span class="tag t-key">关键帧</span></td><td>31</td></tr>
+  <tr><td class="mono">02 01</td><td class="mono">0 | 000001 | 0</td><td>1</td><td>TRAIL_R（普通 P 帧）<span class="tag t-vcl">VCL</span></td><td>1772</td></tr>
+</table>
+
+<div class="note"><b>看到 <code>40 01</code> 就是 VPS，看到 <code>26 01</code> 或 <code>28 01</code> 就是 IDR，<code>2A 01</code> 是 CRA。</b>H.265 的类型号乘 2 才是第 0 字节，hexdump 时心算一下就能认出来。</div>
+
+<!-- ============================================================ -->
+<h2>3. NAL 类型地图：0～40</h2>
+
+<div class="figure">
+<svg viewBox="0 0 940 260" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif">
+  <!-- bands: x(n) = 40 + 21n -->
+  <rect x="40"  y="70" width="210" height="50" fill="#e3f6e8" stroke="#1a7f37"/>
+  <rect x="250" y="70" width="126" height="50" fill="#eef1f4" stroke="#afb8c1"/>
+  <rect x="376" y="70" width="126" height="50" fill="#fff1e5" stroke="#bc4c00"/>
+  <rect x="502" y="70" width="210" height="50" fill="#eef1f4" stroke="#afb8c1"/>
+  <rect x="712" y="70" width="63"  height="50" fill="#f3eeff" stroke="#8250df"/>
+  <rect x="775" y="70" width="84"  height="50" fill="#eef1f4" stroke="#afb8c1"/>
+  <rect x="859" y="70" width="42"  height="50" fill="#e6efff" stroke="#2f6fdb"/>
+  <g font-size="13" text-anchor="middle">
+    <text x="145" y="100">普通 slice 0～9</text>
+    <text x="313" y="100" fill="#59636e">保留</text>
+    <text x="439" y="94" font-weight="600" fill="#bc4c00">IRAP 16～21</text>
+    <text x="439" y="112" font-size="12" fill="#bc4c00">（关键帧）</text>
+    <text x="607" y="100" fill="#59636e">保留 22～31</text>
+    <text x="743" y="100" font-size="12">参数集</text>
+    <text x="817" y="100" font-size="12" fill="#59636e">AUD 等</text>
+    <text x="880" y="100" font-size="12">SEI</text>
+  </g>
+  <!-- VCL / non-VCL brace -->
+  <line x1="40" y1="50" x2="712" y2="50" stroke="#1a7f37" stroke-width="2"/>
+  <line x1="40" y1="44" x2="40" y2="56" stroke="#1a7f37" stroke-width="2"/>
+  <line x1="712" y1="44" x2="712" y2="56" stroke="#1a7f37" stroke-width="2"/>
+  <text x="376" y="38" text-anchor="middle" font-size="14" fill="#1a7f37" font-weight="600">VCL（画面数据）0～31</text>
+  <line x1="712" y1="50" x2="901" y2="50" stroke="#8250df" stroke-width="2"/>
+  <line x1="901" y1="44" x2="901" y2="56" stroke="#8250df" stroke-width="2"/>
+  <text x="806" y="38" text-anchor="middle" font-size="14" fill="#8250df" font-weight="600">非 VCL 32～</text>
+  <!-- ticks for important numbers -->
+  <g font-size="12" text-anchor="middle" font-family="SF Mono, Menlo, monospace">
+    <line x1="71" y1="120" x2="71" y2="140" stroke="#1a7f37"/><text x="71" y="154" fill="#1a7f37">1</text>
+    <line x1="208" y1="120" x2="208" y2="140" stroke="#1a7f37"/><text x="208" y="154" fill="#1a7f37">8 9</text>
+    <line x1="449" y1="120" x2="449" y2="140" stroke="#bc4c00"/><text x="449" y="154" fill="#bc4c00">19</text>
+    <line x1="470" y1="120" x2="470" y2="170" stroke="#bc4c00"/><text x="470" y="184" fill="#bc4c00">20</text>
+    <line x1="491" y1="120" x2="491" y2="140" stroke="#bc4c00"/><text x="491" y="154" fill="#bc4c00">21</text>
+    <text x="743" y="154" fill="#8250df">32 33 34</text>
+    <line x1="869" y1="120" x2="869" y2="140" stroke="#2f6fdb"/><text x="869" y="154" fill="#2f6fdb">39</text>
+  </g>
+  <g font-size="13">
+    <text x="40" y="214"><tspan fill="#1a7f37" font-weight="600">1</tspan> TRAIL_R 普通帧　<tspan fill="#1a7f37" font-weight="600">8、9</tspan> RASL_N / RASL_R　<tspan fill="#bc4c00" font-weight="600">19</tspan> IDR_W_RADL　<tspan fill="#bc4c00" font-weight="600">20</tspan> IDR_N_LP　<tspan fill="#bc4c00" font-weight="600">21</tspan> CRA</text>
+    <text x="40" y="240"><tspan fill="#8250df" font-weight="600">32 33 34</tspan> VPS SPS PPS　<tspan fill="#2f6fdb" font-weight="600">39</tspan> 前缀 SEI　　（只标了两个测试文件里实际出现的 9 种）</text>
+  </g>
+</svg>
+</div>
+<p class="caption">图 2　H.265 NAL 类型地图（x265.h 第 57～86 行），每格一个类型号</p>
+
+<p>我们代码里的三个判断就是这张图上的三段：<code>isVclNal</code> = 0～31，<code>isKeyFrameNal</code> = 16～21，<code>parameter_sets.cpp</code> 挑 32、33、34。</p>
+
+<!-- ============================================================ -->
+<h2>4. 一帧 = 几个 NAL</h2>
+
+<p>和 H.264 一样，一帧（访问单元，Access Unit）= 同一个时间戳的所有 NAL。MPP 编的 <code>out_720p.h265</code> 每帧只有 1 个 slice，所以一帧就是“前面攒着的非 VCL NAL + 1 个 VCL NAL”：</p>
+
+<div class="figure">
+<svg viewBox="0 0 940 250" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif">
+  <text x="20" y="40" font-size="14" font-weight="600">关键帧（第 0 帧）</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="20"  y="52" width="80"  height="56" rx="6" fill="#f3eeff" stroke="#8250df"/><text x="60"  y="78">VPS</text><text x="60" y="98" font-size="11" fill="#59636e">23 B</text>
+    <rect x="106" y="52" width="80"  height="56" rx="6" fill="#f3eeff" stroke="#8250df"/><text x="146" y="78">SPS</text><text x="146" y="98" font-size="11" fill="#59636e">41 B</text>
+    <rect x="192" y="52" width="80"  height="56" rx="6" fill="#f3eeff" stroke="#8250df"/><text x="232" y="78">PPS</text><text x="232" y="98" font-size="11" fill="#59636e">7 B</text>
+    <rect x="278" y="52" width="80"  height="56" rx="6" fill="#f3eeff" stroke="#8250df"/><text x="318" y="78">SEI</text><text x="318" y="98" font-size="11" fill="#59636e">61 B</text>
+    <rect x="364" y="52" width="80"  height="56" rx="6" fill="#f3eeff" stroke="#8250df"/><text x="404" y="78">SEI</text><text x="404" y="98" font-size="11" fill="#59636e">88 B</text>
+    <rect x="450" y="52" width="400" height="56" rx="6" fill="#fff1e5" stroke="#bc4c00"/><text x="650" y="78">IDR_W_RADL（19）</text><text x="650" y="98" font-size="11" fill="#59636e">23488 B → 切成 17 个 FU 包</text>
+  </g>
+  <text x="860" y="84" font-size="13" fill="#cf222e" font-weight="600">M=1</text>
+  <text x="20" y="150" font-size="14" font-weight="600">普通帧（第 1 帧）</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="20" y="162" width="200" height="56" rx="6" fill="#e3f6e8" stroke="#1a7f37"/><text x="120" y="188">TRAIL_R（1）</text><text x="120" y="208" font-size="11" fill="#59636e">6032 B → 5 个 FU 包</text>
+  </g>
+  <text x="230" y="194" font-size="13" fill="#cf222e" font-weight="600">M=1</text>
+  <text x="310" y="194" font-size="13" fill="#59636e">同一帧的所有 RTP 包时间戳相同；只有一帧最后一个包 M=1</text>
+  <text x="20" y="242" font-size="12.5" fill="#59636e">图里的字节数是 out_720p.h265 开头两帧的真实值（不带起始码）。每 60 帧一个关键帧，共 31 个，每个前面都带 VPS SPS PPS + 2 个 SEI。</text>
+</svg>
+</div>
+<p class="caption">图 3　out_720p.h265 的关键帧和普通帧（方块宽度不按比例）</p>
+
+<p>“一帧只有 1 个 slice”是怎么确认的：slice 头的第 1 位是 <code>first_slice_segment_in_pic_flag</code>，紧跟在 2 字节 NAL 头后面，所以检查 <code>nal[2] &amp; 0x80</code>。MPP 第一个 IDR 是 <code>26 01 AF …</code>，<code>0xAF</code> 最高位是 1。文件源把每个 VCL NAL 都查一遍，全是 1，服务端日志就打印“每帧只有 1 个 slice（分帧规则成立）”。x265 写这一位的地方是 <code>entropy.cpp:592</code>。</p>
+
+<!-- ============================================================ -->
+<h2>5. 关键帧不只有 IDR：IRAP、CRA 和 RASL</h2>
+
+<p>H.265 把“能当解码起点的帧”统称 <b>IRAP</b>（Intra Random Access Point），类型 16～21。最常见的两种：</p>
+<ul>
+  <li><b>IDR</b>（19、20）：解码器清空参考帧，后面的帧都不会参考它前面的帧。MPP 编的码流关键帧都是 IDR_W_RADL（19）</li>
+  <li><b>CRA</b>（21）：不清参考帧，后面允许有“前导帧”参考上一个 GOP。压缩率高一点，x265 默认（open GOP）的关键帧就是它</li>
+</ul>
+
+<p>Mac 上 VideoToolbox 编的 <code>test_720p.h265</code> 就是 open GOP：1 个 IDR_N_LP（20）+ 9 个 CRA（21），每个 CRA 后面紧跟 3 个 RASL（解码顺序 <code>21 9 8 8</code>）。</p>
+
+<div class="figure">
+<svg viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif">
+  <defs>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <text x="20" y="28" font-size="14" font-weight="600">显示顺序</text>
+  <!-- previous GOP -->
+  <rect x="20" y="110" width="150" height="56" rx="6" fill="#eef1f4" stroke="#59636e"/>
+  <text x="95" y="136" text-anchor="middle" font-size="13">上一个 GOP 的</text>
+  <text x="95" y="155" text-anchor="middle" font-size="13">最后一帧 P</text>
+  <!-- RASL x3 -->
+  <rect x="230" y="110" width="110" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/><text x="285" y="136" text-anchor="middle" font-size="13">RASL</text><text x="285" y="155" text-anchor="middle" font-size="11" fill="#59636e">B 帧</text>
+  <rect x="350" y="110" width="110" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/><text x="405" y="136" text-anchor="middle" font-size="13">RASL</text><text x="405" y="155" text-anchor="middle" font-size="11" fill="#59636e">B 帧</text>
+  <rect x="470" y="110" width="110" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/><text x="525" y="136" text-anchor="middle" font-size="13">RASL</text><text x="525" y="155" text-anchor="middle" font-size="11" fill="#59636e">B 帧</text>
+  <!-- CRA -->
+  <rect x="610" y="110" width="130" height="56" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="2"/><text x="675" y="136" text-anchor="middle" font-size="14" font-weight="600">CRA（21）</text><text x="675" y="155" text-anchor="middle" font-size="11" fill="#59636e">关键帧</text>
+  <rect x="770" y="110" width="150" height="56" rx="6" fill="#e3f6e8" stroke="#1a7f37"/><text x="845" y="136" text-anchor="middle" font-size="13">TRAIL 普通帧</text><text x="845" y="155" text-anchor="middle" font-size="11" fill="#59636e">只往前参考到 CRA</text>
+  <!-- references -->
+  <path d="M285,110 C260,60 140,60 110,108" fill="none" stroke="#cf222e" stroke-width="2" marker-end="url(#arrRed)"/>
+  <path d="M285,110 C330,52 620,52 660,108" fill="none" stroke="#59636e" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="200" y="56" text-anchor="middle" font-size="12.5" fill="#cf222e">参考上一个 GOP 的帧</text>
+  <text x="470" y="50" text-anchor="middle" font-size="12.5" fill="#59636e">也参考 CRA</text>
+  <path d="M845,166 C820,210 700,210 685,168" fill="none" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <!-- explanation -->
+  <g font-size="13">
+    <text x="20" y="240">解码顺序是 <tspan font-family="SF Mono, Menlo, monospace">CRA → RASL → RASL → RASL → TRAIL…</tspan>（RASL 显示在前、解码在后）。</text>
+    <text x="20" y="264"><tspan fill="#cf222e" font-weight="600">从 CRA 开始解</tspan>（新客户端中途加入、跳转）：RASL 要参考的“上一个 GOP 的帧”根本没收到，解码器把它们丢掉，从 CRA 开始照常显示。</text>
+    <text x="20" y="288">RASL = Random Access Skipped Leading（随机接入时跳过的前导帧）。前导帧要是没参考上一个 GOP，就叫 RADL，能正常解。</text>
+  </g>
+</svg>
+</div>
+<p class="caption">图 4　open GOP：CRA 和它的 RASL 前导帧（test_720p.h265 的结构）</p>
+
+<p>x265 选类型的代码 <code>DPB::getNalUnitType</code>（<code>encoder/dpb.cpp:326-345</code>）只有 20 行：第一帧永远是 IDR_N_LP；之后的关键帧，<code>open-gop</code> 打开时是 CRA，关掉时是 IDR；显示在 CRA 前面的帧标成 RASL。</p>
+
+<div class="warn"><b>x265 默认参数编出来的码流不适合直接做直播源。</b><code>common/param.cpp</code> 里 <code>bOpenGOP = 1</code>（第 165 行）、<code>bRepeatHeaders = 0</code>（第 146 行）：关键帧是 CRA（这个还能接受），但 VPS/SPS/PPS <b>只在开头出现一次</b>，中途加入的客户端从码流里永远等不到参数集。直播要加 <code>--repeat-headers</code>（想要关键帧都是 IDR，再加 <code>--no-open-gop</code>）。我们用的 MPP 编码器已经设了 <code>MPP_ENC_HEADER_MODE_EACH_IDR</code>（<code>encoder/mpp_encoder.cpp:69</code>），每个 IDR 前都带参数集。</div>
+
+<!-- ============================================================ -->
+<h2>6. 三个参数集：拆开 VPS，顺便看防竞争字节</h2>
+
+<p>顺序固定是 <b>VPS → SPS → PPS</b>（x265 <code>encoder.cpp:3270-3283</code>）。</p>
+<ul>
+  <li><b>PPS</b>（图像参数集）：一帧图像怎么解，例如熵编码、量化的初始值</li>
+  <li><b>SPS</b>（序列参数集）：一层视频的参数，例如宽高、位深、参考帧个数。H.264 就到这一层为止</li>
+  <li><b>VPS</b>（视频参数集）：H.265 新加的，在 SPS 上面再加一层，描述<b>所有层、所有时间层</b>合起来的信息（为可分级、多视点编码准备的）。单层码流里 VPS 内容基本固定，但解码器要先拿到 VPS 才认 SPS</li>
+</ul>
+
+<p>拿 MPP 的 VPS（23 字节）对着 x265 <code>Entropy::codeVPS</code>（<code>entropy.cpp:233-257</code>）拆开：</p>
+
+<div class="figure">
+<svg viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif">
+  <!-- 23 bytes, cell width 38, x0 = 33 -->
+  <g font-size="13" text-anchor="middle" font-family="SF Mono, Menlo, monospace">
+    <rect x="33"  y="60" width="38" height="40" fill="#e6efff" stroke="#2f6fdb"/><text x="52"  y="85">40</text>
+    <rect x="71"  y="60" width="38" height="40" fill="#e6efff" stroke="#2f6fdb"/><text x="90"  y="85">01</text>
+    <rect x="109" y="60" width="38" height="40" fill="#eef1f4" stroke="#59636e"/><text x="128" y="85">0C</text>
+    <rect x="147" y="60" width="38" height="40" fill="#eef1f4" stroke="#59636e"/><text x="166" y="85">01</text>
+    <rect x="185" y="60" width="38" height="40" fill="#eef1f4" stroke="#59636e"/><text x="204" y="85">FF</text>
+    <rect x="223" y="60" width="38" height="40" fill="#eef1f4" stroke="#59636e"/><text x="242" y="85">FF</text>
+    <rect x="261" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="280" y="85">01</text>
+    <rect x="299" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="318" y="85">60</text>
+    <rect x="337" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="356" y="85">00</text>
+    <rect x="375" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="394" y="85">00</text>
+    <rect x="413" y="60" width="38" height="40" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/><text x="432" y="85" fill="#cf222e" font-weight="700">03</text>
+    <rect x="451" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="470" y="85">00</text>
+    <rect x="489" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="508" y="85">80</text>
+    <rect x="527" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="546" y="85">00</text>
+    <rect x="565" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="584" y="85">00</text>
+    <rect x="603" y="60" width="38" height="40" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/><text x="622" y="85" fill="#cf222e" font-weight="700">03</text>
+    <rect x="641" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="660" y="85">00</text>
+    <rect x="679" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="698" y="85">00</text>
+    <rect x="717" y="60" width="38" height="40" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/><text x="736" y="85" fill="#cf222e" font-weight="700">03</text>
+    <rect x="755" y="60" width="38" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="774" y="85">00</text>
+    <rect x="793" y="60" width="38" height="40" fill="#fff1e5" stroke="#bc4c00"/><text x="812" y="85">78</text>
+    <rect x="831" y="60" width="38" height="40" fill="#eef1f4" stroke="#59636e"/><text x="850" y="85">BC</text>
+    <rect x="869" y="60" width="38" height="40" fill="#eef1f4" stroke="#59636e"/><text x="888" y="85">09</text>
+  </g>
+  <!-- top labels -->
+  <g font-size="12" text-anchor="middle">
+    <text x="71" y="48" fill="#2f6fdb">NAL 头：32</text>
+    <text x="185" y="48" fill="#59636e">vps_id、层数等</text>
+    <text x="508" y="38" fill="#1a7f37">profile / tier / level（codeProfileTier）</text>
+    <line x1="261" y1="44" x2="793" y2="44" stroke="#1a7f37"/>
+    <text x="812" y="48" fill="#bc4c00">level</text>
+  </g>
+  <!-- bottom labels -->
+  <g font-size="12.5">
+    <text x="33"  y="128">0C 01 = 0000 11 000000 000 1：vps_id=0，reserved_three=3，reserved_zero_6bits=0，</text>
+    <text x="33"  y="146">　　　　max_sub_layers_minus1=0（一个时间层），temporal_id_nesting=1；FF FF = reserved_ffff_16bits</text>
+    <text x="33"  y="172">01 = profile_space 0、tier 0（Main tier）、profile_idc 1（<tspan font-weight="600">Main</tspan>）</text>
+    <text x="33"  y="190">60 00 00 00 = 兼容标志 32 位（兼容 Main、Main 10）；80 00 00 00 00 00 = 约束标志 48 位（逐行扫描）</text>
+    <text x="33"  y="208">78 = general_level_idc 120 = 30 × 4.0 → <tspan font-weight="600">Level 4.0</tspan>（Mac 文件是 96 = 150 → Level 5.0）</text>
+  </g>
+  <rect x="33" y="226" width="874" height="62" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="48" y="250" font-size="13" fill="#cf222e" font-weight="600">红色的 3 个 03 是防竞争字节，不属于 VPS 的内容。</text>
+  <text x="48" y="274" font-size="13">兼容标志、约束标志里连续的 0 太多，每出现“00 00 后面跟 00～03”就插一个 03，防止解析时误认成起始码。去掉 2 字节 NAL 头和这 3 个 03，剩下 18 字节才是 RBSP。</text>
+</svg>
+</div>
+<p class="caption">图 5　out_720p.h265 的 VPS，逐字节对应 x265 codeVPS 写的字段</p>
+
+<p>x265 插 03 的代码在 <code>NALList::serialize</code>（<code>encoder/nal.cpp:125-136</code>）：每写一个字节前检查已写出的最后 3 个字节，是 <code>00 00 0x(≤03)</code> 就在 <code>0x</code> 前插一个 <code>03</code>。整个 <code>out_720p.h265</code> 里出现了 257 次 <code>00 00 03</code>。</p>
+
+<!-- ============================================================ -->
+<h2>7. x265 里一个 NAL 是怎么生出来的</h2>
+
+<div class="figure">
+<svg viewBox="0 0 940 330" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif">
+  <defs>
+    <marker id="arr7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker>
+  </defs>
+  <!-- left column: callers -->
+  <rect x="20" y="20" width="300" height="56" rx="8" fill="#eef1f4" stroke="#59636e"/>
+  <text x="170" y="44" text-anchor="middle" font-size="14" font-weight="600">FrameEncoder::compressFrame</text>
+  <text x="170" y="64" text-anchor="middle" font-size="12" fill="#59636e">frameencoder.cpp:427 起，每帧一次</text>
+  <rect x="20" y="100" width="300" height="56" rx="8" fill="#f3eeff" stroke="#8250df"/>
+  <text x="170" y="124" text-anchor="middle" font-size="13.5">关键帧 + --repeat-headers：getStreamHeaders</text>
+  <text x="170" y="144" text-anchor="middle" font-size="12" fill="#59636e">478-497 → encoder.cpp:3258-3283（VPS SPS PPS）</text>
+  <rect x="20" y="170" width="300" height="46" rx="8" fill="#f3eeff" stroke="#8250df"/>
+  <text x="170" y="198" text-anchor="middle" font-size="13.5">前缀 SEI（39）　784-792</text>
+  <rect x="20" y="230" width="300" height="56" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="170" y="254" text-anchor="middle" font-size="13.5">slice：codeSliceHeader + 数据</text>
+  <text x="170" y="274" text-anchor="middle" font-size="12" fill="#59636e">1042 / 1063，类型由 dpb.cpp:135 定</text>
+  <line x1="170" y1="76" x2="170" y2="98" stroke="#59636e" stroke-width="2" marker-end="url(#arr7)"/>
+  <!-- arrows into serialize -->
+  <line x1="320" y1="128" x2="420" y2="160" stroke="#59636e" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="320" y1="193" x2="420" y2="180" stroke="#59636e" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="320" y1="258" x2="420" y2="200" stroke="#59636e" stroke-width="2" marker-end="url(#arr7)"/>
+  <text x="370" y="110" text-anchor="middle" font-size="12" fill="#59636e">都传入</text>
+  <text x="370" y="126" text-anchor="middle" font-size="12" fill="#59636e">(类型, RBSP)</text>
+  <!-- serialize box -->
+  <rect x="425" y="30" width="495" height="280" rx="10" fill="#e6efff" stroke="#2f6fdb" stroke-width="2"/>
+  <text x="672" y="56" text-anchor="middle" font-size="15" font-weight="600">NALList::serialize　encoder/nal.cpp:60-172</text>
+  <g font-size="13">
+    <rect x="445" y="72" width="455" height="44" rx="6" fill="#fff" stroke="#2f6fdb"/>
+    <text x="458" y="92">① 起始码（100-109）</text>
+    <text x="458" y="109" font-size="12" fill="#59636e">第一个 NAL、VPS、SPS、PPS：00 00 00 01；其余：00 00 01</text>
+    <rect x="445" y="124" width="455" height="44" rx="6" fill="#fff" stroke="#2f6fdb"/>
+    <text x="458" y="144">② 2 字节 NAL 头（111-117）</text>
+    <text x="458" y="161" font-size="12" fill="#59636e">type &lt;&lt; 1，然后 01（TSA_N 时 02）</text>
+    <rect x="445" y="176" width="455" height="44" rx="6" fill="#fff" stroke="#2f6fdb"/>
+    <text x="458" y="196">③ RBSP → EBSP：插防竞争字节 03（119-136）</text>
+    <text x="458" y="213" font-size="12" fill="#59636e">已写出 00 00 0x(≤03) 时，在 0x 前插 03</text>
+    <rect x="445" y="228" width="455" height="44" rx="6" fill="#fff" stroke="#2f6fdb"/>
+    <text x="458" y="248">④ 结尾是 00 再补 03（148-153）；mp4 模式回填 4 字节长度（155-162）</text>
+    <text x="458" y="265" font-size="12" fill="#59636e">最后记进 x265_nal { type, sizeBytes, payload }（168-171）</text>
+  </g>
+  <text x="672" y="298" text-anchor="middle" font-size="12.5" fill="#2f6fdb">交给调用者的 payload 已经带起始码，可以直接写文件</text>
+</svg>
+</div>
+<p class="caption">图 6　x265 的 NAL 出口：所有类型的 NAL 都经过同一个 serialize 函数</p>
+
+<p>和 x264 比，x265 把起始码、NAL 头、防竞争字节、长度前缀全放在一个函数里，想看 H.265 NAL 怎么封装，读 <code>NALList::serialize</code> 这 110 行就够了。逐行讲解见 <code>x265_H265_NALU源码导读.md</code> 第 2 节。</p>
+
+<!-- ============================================================ -->
+<h2>8. NAL 进 RTP：H.265 FU 分片</h2>
+
+<p>NAL ≤ 1400 字节：单 NAL 包，RTP 负载就是整个 NAL（含 2 字节 NAL 头），和 H.264 一样。超过 1400 字节就切片（RFC 7798 第 4.4.3 节）。<code>out_720p.h265</code> 1958 个 NAL 里有 1794 个要切。</p>
+
+<div class="figure">
+<svg viewBox="0 0 940 360" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, PingFang SC, sans-serif">
+  <!-- original NAL -->
+  <text x="20" y="28" font-size="14" font-weight="600">原 NAL（IDR_W_RADL，23488 字节，不带起始码）</text>
+  <rect x="20" y="40" width="80" height="40" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="60" y="65" text-anchor="middle" font-size="13" font-family="SF Mono, Menlo, monospace">26 01</text>
+  <rect x="100" y="40" width="820" height="40" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="510" y="65" text-anchor="middle" font-size="13">数据 23486 字节：每 1397 字节一片，共 17 片（16 个整片 + 最后一片 1134 字节）</text>
+  <text x="60" y="98" text-anchor="middle" font-size="12" fill="#cf222e">这 2 字节不发</text>
+  <!-- packets -->
+  <g font-size="12.5">
+    <!-- packet 1 -->
+    <text x="20" y="140" font-weight="600">第 1 片</text>
+    <rect x="90"  y="122" width="110" height="34" fill="#eef1f4" stroke="#59636e"/><text x="145" y="144" text-anchor="middle">RTP 头 12 B</text>
+    <rect x="200" y="122" width="110" height="34" fill="#f3eeff" stroke="#8250df"/><text x="255" y="144" text-anchor="middle" font-family="SF Mono, Menlo, monospace">62 01</text>
+    <rect x="310" y="122" width="70"  height="34" fill="#ffebe9" stroke="#cf222e"/><text x="345" y="144" text-anchor="middle" font-family="SF Mono, Menlo, monospace">93</text>
+    <rect x="380" y="122" width="400" height="34" fill="#fff1e5" stroke="#bc4c00"/><text x="580" y="144" text-anchor="middle">数据 1397 B</text>
+    <text x="790" y="144" fill="#59636e">S=1　M=0</text>
+    <!-- packet 2 -->
+    <text x="20" y="190" font-weight="600">中间片</text>
+    <rect x="90"  y="172" width="110" height="34" fill="#eef1f4" stroke="#59636e"/><text x="145" y="194" text-anchor="middle">RTP 头 12 B</text>
+    <rect x="200" y="172" width="110" height="34" fill="#f3eeff" stroke="#8250df"/><text x="255" y="194" text-anchor="middle" font-family="SF Mono, Menlo, monospace">62 01</text>
+    <rect x="310" y="172" width="70"  height="34" fill="#ffebe9" stroke="#cf222e"/><text x="345" y="194" text-anchor="middle" font-family="SF Mono, Menlo, monospace">13</text>
+    <rect x="380" y="172" width="400" height="34" fill="#fff1e5" stroke="#bc4c00"/><text x="580" y="194" text-anchor="middle">数据 1397 B</text>
+    <text x="790" y="194" fill="#59636e">S=0 E=0</text>
+    <!-- packet last -->
+    <text x="20" y="240" font-weight="600">第 17 片</text>
+    <rect x="90"  y="222" width="110" height="34" fill="#eef1f4" stroke="#59636e"/><text x="145" y="244" text-anchor="middle">RTP 头 12 B</text>
+    <rect x="200" y="222" width="110" height="34" fill="#f3eeff" stroke="#8250df"/><text x="255" y="244" text-anchor="middle" font-family="SF Mono, Menlo, monospace">62 01</text>
+    <rect x="310" y="222" width="70"  height="34" fill="#ffebe9" stroke="#cf222e"/><text x="345" y="244" text-anchor="middle" font-family="SF Mono, Menlo, monospace">53</text>
+    <rect x="380" y="222" width="325" height="34" fill="#fff1e5" stroke="#bc4c00"/><text x="542" y="244" text-anchor="middle">数据 1134 B</text>
+    <text x="790" y="244" fill="#cf222e">E=1　M=1</text>
+  </g>
+  <g font-size="12" text-anchor="middle">
+    <text x="255" y="114" fill="#8250df">PayloadHdr 2 B</text>
+    <text x="345" y="114" fill="#cf222e">FU header</text>
+  </g>
+  <!-- formulas -->
+  <g font-size="13">
+    <text x="20" y="290"><tspan fill="#8250df" font-weight="600">PayloadHdr</tspan> = (nal[0] &amp; 0x81) | (49 &lt;&lt; 1), nal[1]　→　26 &amp; 81 = 00，49 &lt;&lt; 1 = 62　→　62 01（照抄原 NAL 头，只把类型换成 49）</text>
+    <text x="20" y="314"><tspan fill="#cf222e" font-weight="600">FU header</tspan> = S&lt;&lt;7 | E&lt;&lt;6 | 原类型(6 位)　→　19 = 0x13；第一片 0x80|0x13 = 93，中间 13，最后一片 0x40|0x13 = 53</text>
+    <text x="20" y="338">M=1 只在“这一帧最后一个 NAL 的最后一片”；同一帧所有片时间戳相同。接收端用 PayloadHdr + FU header 的类型拼回 26 01</text>
+  </g>
+</svg>
+</div>
+<p class="caption">图 7　一个 23488 字节的 IDR 切成 17 个 H.265 FU 包（maxPayload = 1400，每片 1400 − 3 = 1397 字节）</p>
+
+<table>
+  <tr><th></th><th>H.264 FU-A</th><th>H.265 FU</th></tr>
+  <tr><td>类型号</td><td>28</td><td>49</td></tr>
+  <tr><td>分片前缀</td><td>2 字节：FU indicator + FU header</td><td>3 字节：PayloadHdr（2）+ FU header（1）</td></tr>
+  <tr><td>FU header</td><td><code>S | E | R | Type(5)</code></td><td><code>S | E | Type(6)</code>，没有 R 位</td></tr>
+  <tr><td>负载从哪开始</td><td><code>nal + 1</code></td><td><code>nal + 2</code></td></tr>
+  <tr><td>每片最多</td><td>1400 − 2 = 1398 字节</td><td>1400 − 3 = 1397 字节</td></tr>
+</table>
+
+<p>x265 里没有这部分（x265 只产出 NAL，不管网络传输），代码在我们自己的 <code>rtp/rtp_packetizer.cpp</code> 的 <code>packetizeH265Fu</code>。</p>
+
+<!-- ============================================================ -->
+<h2>9. SDP：sprop-vps / sps / pps</h2>
+
+<pre>m=video 0 RTP/AVP 96
+a=rtpmap:96 H265/90000
+a=fmtp:96 sprop-vps=QAEMAf//AWAAAAMAgAAAAwAAAwB4vAk=;sprop-sps=QgEBAWAAAAMAgAAAAwAAAwB4oAKAgC0WNvkkymAQAAADABAAAAMB4IA=;sprop-pps=RAHA88BNkA==
+a=control:track0</pre>
+
+<ul>
+  <li>这是板子上 <code>out_720p.h265</code> 的 SDP 原文（2026-12-18 检查脚本收到的）</li>
+  <li>三个参数集各自 base64，<b>不带起始码，带 NAL 头</b>：<code>QAEM</code> 解出来就是 <code>40 01 0C</code>，也就是图 5 那个 VPS</li>
+  <li>参数之间用 <code>;</code> 分隔（RFC 7798 第 7.1 节）</li>
+  <li>没有 H.264 的 <code>packetization-mode</code>（单 NAL 包、AP、FU 默认都允许），也没有 <code>profile-level-id</code>（profile、level 在 VPS/SPS 里，客户端自己解）</li>
+  <li>码流里每个 IDR 前也带参数集，所以就算 SDP 写错了，从码流开头看的客户端也可能照样能播（M3 第一次写成空格分隔时就是这样）。中途加入、或者码流只在开头带参数集时，SDP 才是唯一来源</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>10. M4 用到哪几条</h2>
+
+<p>M4（多客户端 + 故障注入）没有新的 H.265 知识点，只是把上面几条用在“一路源分发给多个客户端”上：</p>
+
+<table>
+  <tr><th>M4 的功能</th><th>依赖哪一条</th></tr>
+  <tr><td>新客户端加入、慢客户端队列满了：清空队列，<b>丢到下一个关键帧</b>再开始发（<code>client_frame_queue.cpp</code>）</td><td>第 5 节：H.265 的关键帧按 IRAP 判断，CRA 也算。从 CRA 开始，客户端丢掉几个 RASL 就能出画面</td></tr>
+  <tr><td>中途加入的客户端能直接解码</td><td>第 5、6 节：每个关键帧前都要带 VPS/SPS/PPS（MPP <code>EACH_IDR</code>；x265 要 <code>--repeat-headers</code>）</td></tr>
+  <tr><td>故障注入 <code>--omit-fu-end-bit</code></td><td>第 8 节：FU header 的 E 位。缺了 E 位，接收端不知道这个 NAL 什么时候拼完</td></tr>
+  <tr><td>故障注入 <code>--corrupt-sdp-sps</code></td><td>第 9 节：SDP 里的参数集和码流里的不一致时，客户端用哪个</td></tr>
+  <tr><td><code>m4 camera h265</code> 多路分发</td><td>打包、SDP 都直接复用 M3</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>11. 速查表</h2>
+
+<table>
+  <tr><th>要做什么</th><th>代码 / 数值</th></tr>
+  <tr><td>取 NAL 类型</td><td><code>(nal[0] &gt;&gt; 1) &amp; 0x3F</code></td></tr>
+  <tr><td>是不是 VCL</td><td><code>0 ≤ type ≤ 31</code></td></tr>
+  <tr><td>是不是关键帧（IRAP）</td><td><code>16 ≤ type ≤ 21</code>（x265 写 16～23，22、23 是保留号）</td></tr>
+  <tr><td>参数集</td><td>VPS 32、SPS 33、PPS 34</td></tr>
+  <tr><td>认 NAL 头</td><td><code>40 01</code> VPS、<code>42 01</code> SPS、<code>44 01</code> PPS、<code>4E 01</code> SEI、<code>26 01</code> IDR_W_RADL、<code>28 01</code> IDR_N_LP、<code>2A 01</code> CRA、<code>02 01</code> TRAIL_R</td></tr>
+  <tr><td>是不是一帧的第一个 slice</td><td><code>nal[2] &amp; 0x80</code></td></tr>
+  <tr><td>FU 分片</td><td>类型 49；PayloadHdr <code>(nal[0] &amp; 0x81) | 0x62, nal[1]</code>；FU header <code>S | E | type</code>；负载从 <code>nal + 2</code></td></tr>
+  <tr><td>SDP</td><td><code>H265/90000</code>；<code>sprop-vps=…;sprop-sps=…;sprop-pps=…</code></td></tr>
+  <tr><td>x265 做直播源</td><td><code>--repeat-headers</code>（可加 <code>--no-open-gop</code>）</td></tr>
+</table>
+
+</main>
+</body>
+</html>
