@@ -82,8 +82,11 @@
 | **N10** | `n10_ai_event` | RKNN 跑 YOLO 目标检测，检测到人就触发事件录像 | **AI 部署（8 份）** | 2 周 |
 | N11 | `n11_rtmp_push` | 把编码好的码流用 RTMP 推到流媒体服务器 | RTMP（4 份） | 1.5 周 |
 | N12 | `n12_webrtc` | 用 libdatachannel 把画面通过 WebRTC 推给浏览器；和 RTSP、RTMP 比延迟 | WebRTC（5 份）、延迟 | 2 周 |
-| N13 | `n13_camera_pipeline` | 摄像头链路：sensor → MIPI → ISP → V4L2，不写驱动 | Sensor/ISP/V4L2（9 份） | 1 周 |
+| N13 | `n13_camera_pipeline` | 摄像头链路：sensor → MIPI → ISP → V4L2，不写驱动；M3 补 V4L2 专项：ISP 双路输出做主/子码流、DMABUF 导入（2026-12-22 加 M3） | Sensor/ISP/V4L2（9 份） | 1 周 + 1 周 |
 | N14 | `n14_android_ipc` | 手机当 IPC：Camera2 → MediaCodec 编码 → RTSP/RTMP 推给 NVR | Android 多媒体（2 份） | 2 周 |
+| N15 | `n15_srs` | SRS 专项：会配、会测转协议延迟；读一条源码路径（RTMP 推流 → HLS / HTTP-FLV）；看懂 ST 协程模型（2026-12-22 新增） | 流媒体服务端（JD 里 0 份，见下） | 1 周 |
+| N16 | `n16_zlmediakit` | ZLMediaKit 专项：读一条源码路径（RTSP 推流 → 转 RTMP/HLS/FLV）；用 C API 把 ZLM 嵌进板子程序；Hook 鉴权；和 SRS 对比（2026-12-22 新增） | 流媒体服务端（JD 里 0 份，见下） | 2 周 |
+| N17 | `n17_webrtc_advanced` | WebRTC 专项：WHIP 推到 SFU（SRS）、多人 WHEP 观看；带宽估计 → MPP 动态改码率；读 libwebrtc 的 GCC 码率和 NACK 两条源码路径（2026-12-22 新增） | WebRTC（5 份）、弱网 | 2 周 |
 | — | 作品整理 | GitHub README、架构图、实测数据、简历描述 | — | 3 天 |
 
 > 估计时间按每周约 15 小时主线计算（另外 5 小时给原理、面试基本功），仅供参考。
@@ -95,6 +98,13 @@
 | 1 | N0 → **NA → N3 → N10 → N5**（N1、N2 在 2026-11-20 定跳过，RTSP 用 SRS + libavformat） | **mini NVR v1**：4 路接入、录像、预览、YOLO 检测。**做完开始投 1～3 年的岗位** |
 | 2 | **N6** → N11 → N7（可选）→ N12 | **mini IPC**：编码调优 + 多协议输出，附一份传输协议延迟对比报告 |
 | 3 | N13 → N9 / N8 → N4 → N14 | 补齐摄像头链路、国标、回放、Android |
+| 4 | N13 M3 → N15 → N16 → N17（第 53～58 周，排在一年计划之后，2026-12-22 用户定） | V4L2 专项补完；两个流媒体服务器从“会用”到“读过一条源码路径、能嵌进自己的程序”；WebRTC 从“点对点能看”到“经 SFU 多人看、弱网下自动降码率” |
+
+**2026-12-22 加的四个专项**：
+- **V4L2** 不单独开阶段，并进 N13 作为 M3（Day 3、Day 4 和 N13 M1、M2 已经覆盖了基础）。
+- **ZLMediaKit、SRS** 分成两个阶段。[JD分析.md](JD分析.md) 收集的 18 份 JD 里**没有一份**提到 ZLM、SRS 或流媒体服务器。这两个专项的价值在于：NVR 平台侧的对接经验（N9 的 WVP 背后就是 ZLM），以及以后要往流媒体服务端方向走时的底子。
+- **WebRTC** 单开 N17，只做 N12 明确没做的：SFU 多人观看、WHIP/WHEP、码率自适应。有 5 份 JD 点名要求 WebRTC。
+- 四个专项都排在第 52 周之后，不挤占前面的主线。
 
 加粗的是主干。和最初的版本比，改了这几处：N10 从"加分"提进主干（8 份 JD 要求）；N7 改成可选（HLS 只有 1 份、HTTP-FLV 没有）；新增 N11～N14；不加 LVGL（只有 1 份）。理由见 [JD分析.md](JD分析.md) 第 4 节。
 
@@ -348,8 +358,10 @@
 |---|---|---|
 | M1 链路结构 | 读 IMX415 的设备树（`SDK/kernel/arch/arm64/boot/dts/rockchip/rk3588-alientek-cameras.dtsi`）；用 `media-ctl -p` 打印链路 | 画出板子上 sensor → MIPI → ISP → video 节点的连接图 |
 | M2 sensor 和 ISP | 用 `i2c-tools` 读 sensor 的 chip ID 寄存器；了解 rkaiq 的 3A（自动曝光、白平衡、对焦）做什么，改一两个参数看效果 | 能说清 ISP 做了哪些处理、3A 是谁在算 |
+| M3 V4L2 专项（第 53 周，2026-12-22 加） | ① 枚举能力：`VIDIOC_ENUM_FMT` / `ENUM_FRAMESIZES`，用 ioctl 改 sensor 控件（代替 `v4l2-ctl`）；② ISP 双路输出：mainpath 1080p 出主码流 + selfpath 小分辨率出子码流，两路同时 DQBUF、各自 MPP 编码（和 `cam_dual_stream_push` 用 RGA 缩小做对比）；③ `V4L2_MEMORY_DMABUF`：MPP 申请 buffer，V4L2 导入（Day 3 是反方向的 EXPBUF）；④ `poll` 等帧 + 超时、拔线 / 停流时的错误处理 | 两路码流同时出，ffprobe 分辨率和帧数对；DMABUF 导入模式和 MMAP + EXPBUF 模式的 CPU 占用表；拔摄像头时程序打印清楚的错误并退出，不卡死 |
 
 - **对应 JD**：Sensor/ISP/V4L2/驱动 有 9 份（见 [JD分析.md](JD分析.md)）。
+- **M3 的够用线**：知道 MMAP 和 DMABUF 两种内存模式谁申请、谁释放；知道一个 ISP 能同时出几路、每路的分辨率上限从哪查；会用 `poll` 等 V4L2 的帧。**线外**：videobuf2 内核实现、写 V4L2 驱动、request API。
 - **不学**：写驱动、ISP 图像调优（tuning）。Camera HAL 要不要学，做完这个阶段再定（见总纲第 2 节）。
 - **复用**：Day 3、Day 4 的 V4L2 采集代码。
 
@@ -368,6 +380,56 @@
 - **设备**：先用手机，不给板子刷 Android（2026-11-18 用户定）。
 - **新技术点**：MediaCodec 的 buffer 队列（和 MPP 的 put/get 对照）、Surface 输入、码流格式（Android 输出的是 Annex-B 还是带 csd 的 AVCC）。
 - **不学**：Codec2/OMX 框架层、Camera HAL（放到以后）。
+
+---
+
+### N15 `n15_srs`：SRS 专项（1 周，第 54 周，2026-12-22 新增）
+
+**一句话**：N3、N5 已经把 SRS 7 当黑盒用过了。这一周把它当成“要讲得清的系统”：会配、会测，读懂一条推流到出流的源码路径，知道它为什么用协程。
+
+| 里程碑 | 做什么 | 验收 |
+|---|---|---|
+| M1 会配会测 | 本地源码（`third_lib/srs`，SRS 7）编出来跑；板子 RTMP 推进去，同一路流从 RTMP、HTTP-FLV、HLS、WebRTC（rtmp2rtc）拉出来；测每种出流的延迟；改 `hls_fragment`、`gop_cache` 看延迟变化 | 表格：4 种出流的延迟 + 配置项对延迟的影响 |
+| M2 读一条源码路径 | RTMP 推流进来 → `SrsRtmpConn`（`srs_app_rtmp_conn.cpp`）→ `SrsLiveSource`（`srs_app_rtmp_source.cpp`）→ 分发给 `SrsHls`（`srs_app_hls.cpp`）切片和 `SrsLiveStream`（`srs_app_http_stream.cpp`）出 HTTP-FLV；用 gdb 下断点走一遍 | 一张调用链图（类名 + 文件:行号）；能讲清 gop_cache 是什么、存在哪 |
+| M3 协程模型 | 读 `srs_app_st.hpp` 和 `3rdparty/st-srs`：一个连接一个协程，单线程跑；和“一个连接一个线程”比优缺点 | 一页笔记：ST 协程在哪里让出 CPU（读写 socket 阻塞时） |
+
+- **够用线**：会配、会排查（看日志、HTTP API 查流）；一条源码路径讲得清；知道协程模型的好处和代价。**线外**：集群（Origin/Edge）、SRT、ST 的汇编上下文切换、SRS 其余协议的源码。
+- **为什么排在 N16 前面**：SRS 只深挖一条路径，一周做完；先有一个服务器的内部结构做参照，下一阶段读 ZLM 时就能直接对比。
+- **对应 JD**：0 份（见第 3 节说明）。
+
+---
+
+### N16 `n16_zlmediakit`：ZLMediaKit 专项（2 周，第 55～56 周，2026-12-22 新增）
+
+**一句话**：`99_other_work/cam_dual_stream_push` 已经把 ZLM 交叉编译到板子上，当独立进程收 RTSP 推流；N9 用它收国标 PS 流。这一阶段往里走两步：读懂一路流在 ZLM 里怎么被“一进多出”，再把 ZLM 当成库嵌进自己的板子程序。
+
+| 里程碑 | 做什么 | 验收 |
+|---|---|---|
+| M1 读转协议路径 | RTSP 推流进来 → `RtspSession::handleReq_ANNOUNCE` 等（`src/Rtsp/RtspSession.cpp`）→ `MediaSource` 注册（`src/Common/MediaSource.cpp`）→ `MultiMediaSourceMuxer`（`src/Common/MultiMediaSourceMuxer.cpp`）把同一路帧分给 RTMP、HLS（`src/Record/HlsMaker*`）、FMP4 等输出；按需生成（`conf/config.ini` 的 `hls_demand`、`rtmp_demand` 等，打开后没人拉就不转）是怎么做的 | 一张调用链图（类名 + 文件:行号）；能讲清“一进多出”和按需转协议 |
+| M2 线程模型 + 和 SRS 对比 | 读 `3rdpart/ZLToolKit/src/Poller/EventPoller.h`：多个 EventPoller 线程，每个连接绑在一个线程上 | 对比表：ZLM 和 SRS 的线程模型、协议支持、适合的场景（安防 / 国标 vs 直播 / CDN） |
+| M3 嵌进板子程序 | 用 ZLM 的 C API（`api/include/mk_media.h` 里的 `mk_media_create`、`mk_media_input_h264`）把 MPP 编出来的 H.264 直接喂给进程内的 ZLM，不再走 RTSP 推流 → 板子一个进程就是多协议 IPC | VLC / 浏览器从 RTSP、RTMP、HTTP-FLV、HLS 都能看；和“独立 MediaServer + RTSP 推流”比 CPU 和延迟 |
+| M4 Hook 和鉴权 | 配 `on_publish`、`on_play` 的 HTTP Hook，Mac 上一个小 HTTP 服务判断能不能推 / 拉 | 带错 token 的拉流被拒，日志里能看到 Hook 调用 |
+
+- **够用线**：一条转协议路径讲得清；C API 会用（输入帧、时间戳、释放）；Hook 会配。**线外**：ZLM 的 WebRTC、GB28181 收流内部（N9 只用）、集群、录像模块内部。
+- **核心 vs 样板**：M3 把 MPP 编码帧交给 `mk_media_input_h264` 这一段（时间戳怎么给、SPS/PPS 怎么处理）是业务，用户手敲；HTTP Hook 服务、脚本由 Claude 写。
+- **对应 JD**：0 份（见第 3 节说明）。
+
+---
+
+### N17 `n17_webrtc_advanced`：WebRTC 专项（2 周，第 57～58 周，2026-12-22 新增）
+
+**一句话**：N12 做的是板子和一个浏览器点对点、丢包下观察 NACK/PLI。这一阶段只做 N12 明确没做的三件事：经过 SFU 让多人观看、用标准的 WHIP/WHEP 代替自制信令、网络变差时自动降低编码码率。
+
+| 里程碑 | 做什么 | 验收 |
+|---|---|---|
+| M1 WHIP 推流 + SFU 多人看 | 板子用 WHIP（一个 HTTP POST 交换 SDP）把 H.264 推到 SRS（N15 已经熟悉）；3 个浏览器用 WHEP 拉；和 N12 的点对点比：板子上行带宽、CPU 是否随观看人数增加 | 3 个浏览器同时出画面；表格：P2P 和 SFU 下 1/3 个观众时板子的上行码率和 CPU |
+| M2 码率自适应 | 读 RTCP 反馈（RR 里的丢包率、REMB 带宽估计）→ 算目标码率 → 运行时通过 `mpp_enc_cfg` 的 `rc:bps_target` + `MPP_ENC_SET_CFG` 改 MPP 码率；Mac 上 Network Link Conditioner 限带宽到 1 Mbps | 对比：固定 4 Mbps 时花屏 / 卡住；自适应时码率降下来、画面模糊但连续；码率随时间的曲线 |
+| M3 读 libwebrtc 的两条路径 | 本地源码 `third_lib/webRtc/src`（m140，Mac 上已编过、CLion 能调试）。在 CLion 里跑单元测试下断点，不用搭网络：① **码率**：`GoogCcNetworkController::OnTransportPacketsFeedback`（`modules/congestion_controller/goog_cc/goog_cc_network_control.cc` 第 406 行）→ 延迟估计 `delay_based_bwe.cc` + 丢包估计 `loss_based_bwe_v2.cc` → 目标码率 → `VideoStreamEncoder::OnBitrateUpdated`（`video/video_stream_encoder.cc` 第 2458 行）→ 编码器改码率；② **NACK**：接收端 `NackRequester::OnReceivedPacket`（`modules/video_coding/nack_requester.cc` 第 153 行）发现缺包 → 发 NACK → 发送端 `RTPSender::OnReceivedNack`（`modules/rtp_rtcp/source/rtp_sender.h` 第 92 行）从缓存重发（行号 2026-12-22 核对） | 两张调用链图；对照表：M2 自己写的“按丢包率降码率”和 GCC 差在哪（GCC 还看延迟的变化趋势，丢包之前就能降）；能讲清 NACK、PLI、FEC 各自付出什么代价 |
+
+- **够用线**：知道 SFU 和 MCU、P2P 的区别；会用 WHIP/WHEP；知道 GCC / TWCC / REMB 是“接收端反馈、发送端估带宽并改码率”这个闭环，能自己写一个基于丢包率的简单码控；libwebrtc 里码率和 NACK 两条路径讲得清。**线外**：GCC 里卡尔曼滤波 / trendline 的数学细节、自己写 SFU、Simulcast / SVC、libwebrtc 的其他模块（音频、Jitter Buffer 内部、渲染）。
+- **核心 vs 样板**：M2 的“反馈 → 目标码率 → MPP 改码率”是业务（和 N6 码控直接相关），用户手敲；WHIP 的 HTTP 客户端、RTCP 解析辅助函数由 Claude 写。
+- **前提**：板子网线接入局域网（同 N12）。
+- **对应 JD**：J04、J06、J13、J14、J17（WebRTC，5 份），J17 原文要求“抖动、丢包、延迟”。
 
 ---
 
@@ -449,6 +511,10 @@ JD 2 额外对应：N9（GB28181）、N10（RKNN，“解码 → 推理 → 后�
 | N12 webrtc | ⬜ | | |
 | N13 camera_pipeline | ⬜ | | |
 | N14 android_ipc | ⬜ | | 用手机 |
+| N13 M3 V4L2 专项 | ⬜ | | 2026-12-22 新增，第 53 周 |
+| N15 srs | ⬜ | | 2026-12-22 新增，第 54 周 |
+| N16 zlmediakit | ⬜ | | 2026-12-22 新增，第 55～56 周 |
+| N17 webrtc_advanced | ⬜ | | 2026-12-22 新增，第 57～58 周 |
 | 作品整理 | ⬜ | | |
 
 ---

@@ -22,3 +22,4 @@ metadata:
 - **按周执行**：`rk_work/one_year_plan.md`（概览 + 第 7 节进度表）+ `one_year_plan/第NN周_*.md` 共 52 份（39b0df0）。第 1 周 = 2026-11-23。用户说"开始第 N 周"时：先核对上周、更新进度表，再把本周任务拆成 2～3 小时一块；第 25～52 周是草案，开始前细化。代码由谁写的 C 方案（主干用户写核心，浅的部分 Claude 写）**用户还没确认**。
 - 用户定：每周约 20 小时（主线 15 + 并行 5）；Android 先用手机；Camera HAL 先不学，N13 后再定；不加 LVGL。
 - 2026-11-18 状态：所有阶段 ⬜，N0 未开始（Day 6 M3 未上板、M4 未写；Day 8 未上板）。
+- **2026-12-22 加延伸专项（第 53～58 周，排在一年计划之后，不挤前 52 周，用户定）**：V4L2 不单开、并进 N13 作为 M3（第 53 周）；N15 SRS（第 54 周）；N16 ZLMediaKit（第 55～56 周，含 C API 嵌进板子）；N17 WebRTC 专项（第 57～58 周，只做 N12 没做的：WHIP+SFU、码率自适应→MPP 改码率、读 libwebrtc GCC/NACK）。本地源码：`third_lib/srs`（SRS 7）、`third_lib/ZLMediaKit`、`third_lib/webRtc/src`（libwebrtc m140，Mac 已编、CLion 可调）。JD 里 ZLM/SRS 0 份、WebRTC 5 份。计划写在 README 第 3、4、8 节、one_year_plan.md 第 7 节、各阶段 claude_reference/0_计划.md（草案，未提交）。
