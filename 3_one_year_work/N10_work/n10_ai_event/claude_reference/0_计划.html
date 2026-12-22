@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_计划</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n10_ai_event-计划rknn-跑-yolo-检测检测到人触发事件录像"
+id="toc-n10_ai_event-计划rknn-跑-yolo-检测检测到人触发事件录像">n10_ai_event
+计划（RKNN 跑 YOLO 检测，检测到人触发事件录像）</a>
+<ul>
+<li><a href="#1-做什么为什么做" id="toc-1-做什么为什么做">1.
+做什么、为什么做</a></li>
+<li><a href="#2-前置条件和环境" id="toc-2-前置条件和环境">2.
+前置条件和环境</a></li>
+<li><a href="#3-里程碑总表" id="toc-3-里程碑总表">3. 里程碑总表</a></li>
+<li><a href="#4-架构" id="toc-4-架构">4. 架构</a>
+<ul>
+<li><a href="#41-目录以第-18-周快照为准"
+id="toc-41-目录以第-18-周快照为准">4.1 目录（以第 18
+周快照为准）</a></li>
+<li><a href="#42-线程模型和对象所有权"
+id="toc-42-线程模型和对象所有权">4.2 线程模型和对象所有权</a></li>
+</ul></li>
+<li><a href="#5-每个里程碑" id="toc-5-每个里程碑">5. 每个里程碑</a>
+<ul>
+<li><a href="#m0-rknn-环境第-15-周" id="toc-m0-rknn-环境第-15-周">M0
+RKNN 环境（第 15 周）</a></li>
+<li><a href="#m1-检测接入流水线第-16-周"
+id="toc-m1-检测接入流水线第-16-周">M1 检测接入流水线（第 16
+周）</a></li>
+<li><a href="#m2-画框--事件录像第-17-周"
+id="toc-m2-画框--事件录像第-17-周">M2 画框 + 事件录像（第 17
+周）</a></li>
+<li><a href="#m3-yolov8--npu-多核第-18-周n10-收尾"
+id="toc-m3-yolov8--npu-多核第-18-周n10-收尾">M3 YOLOv8 + NPU 多核（第 18
+周，N10 收尾）</a></li>
+</ul></li>
+<li><a href="#6-风险和还没验证的推断" id="toc-6-风险和还没验证的推断">6.
+风险和还没验证的推断</a></li>
+<li><a href="#7-依赖前面阶段的接口--给后面阶段提供的接口"
+id="toc-7-依赖前面阶段的接口--给后面阶段提供的接口">7.
+依赖前面阶段的接口 / 给后面阶段提供的接口</a>
+<ul>
+<li><a href="#71-依赖假设等-n2n3-计划定了再对"
+id="toc-71-依赖假设等-n2n3-计划定了再对">7.1 依赖（<strong>假设，等
+N2/N3 计划定了再对</strong>）</a></li>
+<li><a href="#72-提供给-n5以及-n4-回放以后的告警联动"
+id="toc-72-提供给-n5以及-n4-回放以后的告警联动">7.2 提供给 N5（以及 N4
+回放、以后的告警联动）</a></li>
+</ul></li>
+<li><a href="#8-和周计划readme-不一致的地方"
+id="toc-8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</a></li>
+<li><a href="#9-要用户决定的问题" id="toc-9-要用户决定的问题">9.
+要用户决定的问题</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="n10_ai_event-计划rknn-跑-yolo-检测检测到人触发事件录像">n10_ai_event
+计划（RKNN 跑 YOLO 检测，检测到人触发事件录像）</h1>
+<blockquote>
+<p>2026-11-20 Claude
+起草，<strong>待用户认可</strong>。依据：<code>2_nvr_work/README.md</code>
+第 2、3、4（N10 小节）、6、7、9
+节，<code>2_nvr_work/JD分析.md</code>，周计划
+<code>one_year_plan/第15周_N10_M0_RKNN环境.md</code>、<code>第16周_N10_M1_检测接入流水线.md</code>、<code>第17周_N10_M2_画框和事件录像.md</code>、<code>第18周_N10_M3_YOLOv8和NPU多核.md</code>。
+标记：<strong>已核对（在哪看到的）</strong> =
+本次打开文件、运行命令或访问官方仓库看到的；<strong>推断</strong> =
+没核对，要在对应里程碑里确认。 <code>SDK/</code> =
+<code>/Users/dev/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10</code>。2026-11-20
+写计划时 <code>adb devices</code>
+看不到板子，<strong>板子上的事实都没有实测</strong>。</p>
+</blockquote>
+<h2 id="1-做什么为什么做">1. 做什么、为什么做</h2>
+<p><strong>一句话</strong>：一路视频解码后送进 NPU 跑 YOLO
+目标检测，检测到人就在画面上画框，并把“人出现前 10 秒到人消失后 10
+秒”的码流单独存成一段事件录像，写进录像索引的事件表。</p>
+<p><strong>为什么做</strong></p>
+<table>
+<thead>
+<tr>
+<th>依据</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JD 统计</td>
+<td>AI 部署（RKNN/NPU/yolo/算法移植）8 份：J02 J04 J05 J06 J10 J12 J15
+J17（<code>JD分析.md</code> 第 2 节）；README 因此把 N10 提进主干</td>
+</tr>
+<tr>
+<td>JD 2</td>
+<td>“解码 → 推理 → 后处理”（README 第 5 节）</td>
+</tr>
+<tr>
+<td>一深多浅</td>
+<td>AI 能力：YOLO 后处理（NMS）和接进流水线手写（深）；RKNN
+推理用官方库，YOLOv5、YOLOv8 两个模型（浅）；比推理耗时、检测效果、NPU
+单核和多核（README 第 2 节原则 6）</td>
+</tr>
+<tr>
+<td>给谁用</td>
+<td><strong>N5 <code>n5_mini_nvr</code></strong>：4
+路里一路接检测和事件录像（README N5 M2）；检测结果结构给 N5
+预览画框、给以后的告警联动</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-前置条件和环境">2. 前置条件和环境</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子</td>
+<td>ATK-DLRK3588 + IMX415，OTG 线接 TypeC0</td>
+<td>已核对（README 第 6 节）；今天不在线</td>
+</tr>
+<tr>
+<td>模型转换机器（x86_64 Linux）</td>
+<td><code>rknn-toolkit2</code> 只有 <code>linux_x86_64</code> 的
+whl（cp36～cp311），Mac 装不了</td>
+<td>已核对（<code>SDK/external/rknn-toolkit2/rknn-toolkit2/packages/</code>）</td>
+</tr>
+<tr>
+<td>转换机器用哪台</td>
+<td><strong>OrbStack 的
+<code>rk-dev</code></strong>：<code>uname -m</code> = x86_64，Ubuntu
+22.04.5，Python 3.10.12，剩余 28 GB。正好对上 rknpu2 README 写的“Ubuntu
+22.04 python 3.10/3.11”，用
+<code>rknn_toolkit2-2.0.0b0+9bab5682-cp310-cp310-linux_x86_64.whl</code>
++ <code>requirements_cp310-2.0.0b0.txt</code></td>
+<td>机器信息已核对（<code>orb -m rk-dev</code>）；rk-dev 在 Apple
+芯片上是 Rosetta 转译的 x86_64，toolkit2（含
+onnxruntime、torch）能不能正常跑：<strong>推断</strong>，M0
+第一步验证；不行再用“之前编 SDK 的那台 Ubuntu”</td>
+</tr>
+<tr>
+<td>版本链（必须对得上）</td>
+<td>toolkit2 <strong>2.0.0b0</strong>（SDK 自带）→ 板端
+<code>librknnrt.so</code> <strong>2.0.0b0
+(35a6907d79@2024-03-24)</strong> → 内核 NPU 驱动
+<strong>0.9.6（20240322）</strong></td>
+<td>toolkit 和 SDK 里的 runtime 已核对（whl
+文件名；<code>strings librknnrt.so</code>）；驱动已核对（<code>SDK/kernel/drivers/rknpu/include/rknpu_drv.h</code>
+第 32～35 行）。三者出自同一个
+SDK、日期相差两天，<strong>推断</strong>互相兼容，不用切 6.1 内核</td>
+</tr>
+<tr>
+<td>板子上的 runtime</td>
+<td>正点原子配置 <code>alientek_rk3588_defconfig</code> 第 20 行
+<code>#include "npu2.config"</code>，<code>npu2.config</code> 第 1 行
+<code>BR2_PACKAGE_RKNPU2=y</code></td>
+<td>配置已核对；板子上 <code>/usr/lib/librknnrt.so</code>
+是否存在、版本、<code>/sys/kernel/debug/rknpu/version</code>
+显示的驱动版本：<strong>未实测</strong>，M0 第一步查</td>
+</tr>
+<tr>
+<td>交叉编译用的头文件和库</td>
+<td>交叉编译 sysroot 里<strong>已经有</strong>
+<code>usr/include/rknn_api.h</code>、<code>rknn_custom_op.h</code>、<code>rknn_matmul_api.h</code>
+和 <code>usr/lib/librknnrt.so</code>（2.0.0b0）</td>
+<td>已核对（<code>find</code> + <code>strings</code>）。和第 15
+周的说法不一致，见第 8 节</td>
+</tr>
+<tr>
+<td>板端 C API 文档</td>
+<td><code>SDK/external/rknn-toolkit2/doc/04_Rockchip_RKNPU_API_Reference_RKNNRT_V2.0.0beta0_CN.pdf</code>；头文件
+<code>rknn_api.h</code>：<code>rknn_init</code> 第 477
+行、<code>rknn_dup_context</code> 第 489 行、<code>rknn_query</code> 第
+515 行、<code>rknn_inputs_set</code> 第 530
+行、<code>rknn_set_core_mask</code> 第 565
+行、<code>rknn_outputs_get</code> 第 607
+行、<code>rknn_outputs_release</code> 第 623 行</td>
+<td>已核对</td>
+</tr>
+<tr>
+<td>YOLOv5 模型</td>
+<td>SDK demo 自带
+<code>SDK/external/rknpu2/examples/rknn_yolov5_demo/model/RK3588/yolov5s-640-640.rknn</code>（8.0
+MB）；自己转用
+<code>SDK/external/rknn-toolkit2/rknn-toolkit2/examples/onnx/yolov5/</code>（<code>yolov5s_relu.onnx</code>、<code>dataset.txt</code>、<code>test.py</code>，第
+242 行 <code>target_platform='rk3566'</code> 要改成
+<code>'rk3588'</code>）</td>
+<td>已核对</td>
+</tr>
+<tr>
+<td>YOLOv8 模型</td>
+<td>SDK 里没有。官方 <a
+href="https://github.com/airockchip/rknn_model_zoo">rknn_model_zoo</a>
+的 <strong>v2.0.0 标签（2024-03-25）</strong> 里有
+<code>examples/yolov8/</code>（<code>cpp/</code>、<code>python/convert.py</code>、<code>model/download_model.sh</code>）：模型来自
+airockchip 改过的 <code>ultralytics_yolov8</code>，ONNX 用
+<code>download_model.sh</code> 下载；转换
+<code>python convert.py ../model/yolov8n.onnx rk3588</code>（默认 i8
+量化）；输出是每个尺度 3 个张量：框 <code>[1,64,H,W]</code>（DFL）、80
+类分数 <code>[1,80,H,W]</code>、分数和 <code>[1,1,H,W]</code>，3
+个尺度共 9 个输出</td>
+<td>标签和目录已核对（2026-11-20 访问 GitHub）。<strong>用 v2.0.0
+标签，不用 main</strong>：v2.0.0 和 toolkit 2.0.0b0
+只差一天；更新的标签（v2.1.0 起）可能要更新的
+toolkit/runtime（<strong>推断</strong>）</td>
+</tr>
+<tr>
+<td>测试视频</td>
+<td>有人走动的 1080p H.264 裸流，30 秒左右；放
+<code>/userdata/n10/people_1080p.h264</code></td>
+<td>还没有。Day 6 的 4
+个输入文件里有没有人：<strong>未核对</strong>。可以用板子摄像头录（Day 4
+的程序）或 Mac 上找一段转裸流</td>
+</tr>
+<tr>
+<td>运行、调试</td>
+<td>只走 adb；MPP 用 <code>/userdata/mpp_build/lib</code>；模型 push 到
+<code>/userdata/n10/model/</code></td>
+<td>已核对（根目录 <code>CLAUDE.md</code>）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-里程碑总表">3. 里程碑总表</h2>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>做什么</th>
+<th>周计划</th>
+<th>周子目录（做完时包含）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0</td>
+<td>RKNN 工具链走通：rk-dev 上转出 YOLOv5 的 <code>.rknn</code>；板子跑
+SDK demo；自己的工程里单张图检测</td>
+<td>第 15 周</td>
+<td><code>第15周_N10_M0_RKNN环境/</code>（M0）</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>解码 NV12 → RGA 缩放转 RGB → RKNN → 自己写的后处理（NMS）→ 每帧结果
++ 耗时</td>
+<td>第 16 周</td>
+<td><code>第16周_N10_M1_检测接入流水线/</code>（M0～M1）</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>NV12 上画框；预录缓冲 + 事件状态机 + 事件录像 MP4 + 事件表</td>
+<td>第 17 周</td>
+<td><code>第17周_N10_M2_画框和事件录像/</code>（M0～M2）</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>YOLOv8 后处理；NPU 单核 / 三核合用 / 三个 context
+并行对比；故障注入、模拟面试</td>
+<td>第 18 周</td>
+<td><code>第18周_N10_M3_YOLOv8和NPU多核/</code>（M0～M3）</td>
+</tr>
+</tbody>
+</table>
+<p>每个周子目录是能单独编译、运行的完整快照，后一周复制前一周再加里程碑（沿用
+N0 做法）。<code>.rknn</code> 模型不放进 <code>src/</code>，放周目录的
+<code>model/</code>（<code>claude_reference/</code> 不提交）。</p>
+<h2 id="4-架构">4. 架构</h2>
+<h3 id="41-目录以第-18-周快照为准">4.1 目录（以第 18 周快照为准）</h3>
+<pre><code>第18周_N10_M3_YOLOv8和NPU多核/
+├── CMakeLists.txt                 目标 n10_ai_event；链 rockchip_mpp、rga、rknnrt（sysroot 里都有）；M2 起再链 N3 的 avformat/avcodec、sqlite3
+├── run_on_board_with_mac.sh       编译 → push 程序和 model/ → adb shell 运行（从 day6 claude_reference 复制改名）
+├── model/                         yolov5s-640-640.rknn（SDK 自带）、yolov5s_relu_rk3588.rknn（自己转的）、yolov8n.rknn、coco_80_labels_list.txt、bus.jpg
+├── tools/convert/                 rk-dev 上跑的转换脚本（Claude 写）：convert_yolov5.sh、convert_yolov8.sh
+└── src/
+    ├── main.cpp                   按参数分派 m0 / m1 / m2 / m3bench
+    ├── common/
+    │   ├── log.h、time_utils.h、mpp_utils.h   从 3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/common/ 复制
+    │   ├── nv12_picture.h/.cpp    同上（Nv12Picture：fd、虚拟地址、宽高、stride）
+    │   └── detection_types.h      新：DetectionBox、DetectedObject、DetectionResult、DetectionTiming（给 N5 用的公开结构）
+    ├── source/
+    │   └── stream_file_reader.h/.cpp  从 day6 复制（M1 文件输入）；M2 实时输入用 N2 的 RtspClient（见第 7 节）
+    ├── decoder/
+    │   └── mpp_decoder.h/.cpp     从 day6 复制；确认 packet 的 pts 能带到 frame 上（mpp_packet_set_pts → mpp_frame_get_pts）
+    ├── rga/
+    │   └── rga_preprocessor.h/.cpp 新：MPP 解码帧（importbuffer_fd）→ 640×640 RGB888，直接拉伸 / letterbox
+    ├── npu/
+    │   ├── rknn_model.h/.cpp      新：一个 rknn_context 的 RAII 封装：加载、查询输入输出属性、设核、跑一次、取输出
+    │   ├── letterbox.h/.cpp       新：LetterboxInfo 和“模型坐标 → 原图坐标”
+    │   ├── nms.h/.cpp             新：IoU、按类别 NMS（v5、v8 共用）
+    │   ├── yolov5_post_process.h/.cpp  新：3 个输出、anchor、int8 → float、阈值过滤
+    │   ├── yolov8_post_process.h/.cpp  新（M3）：9 个输出、DFL 解码、anchor-free
+    │   └── object_detector.h/.cpp 新：RgaPreprocessor + RknnModel + 后处理串起来，对外只有 detect()
+    ├── overlay/
+    │   └── nv12_box_drawer.h/.cpp 新：在 NV12 上画矩形框（CPU）
+    ├── event/
+    │   ├── pre_record_buffer.h/.cpp   新：最近 10 秒码流的环形缓冲，按整 GOP 淘汰
+    │   ├── event_state_machine.h/.cpp 新：空闲 / 录制中 / 收尾中，去抖和冷却
+    │   ├── event_recorder.h/.cpp      新：把缓冲和实时码流写进事件 MP4（用 N3 的 MP4 写入）
+    │   └── event_index.h/.cpp         新：在 N3 的 SQLite 库里建 events 表并插入
+    ├── pipeline/
+    │   ├── frame_queue.h/.cpp     从 day6 复制（阻塞队列，M1 文件输入用）
+    │   ├── latest_frame_slot.h/.cpp 新：只留最新一帧的“槽”，新帧来了旧帧丢掉并计数（M2 实时输入用）
+    │   ├── decode_stage.h/.cpp    从 day6 复制
+    │   ├── detect_stage.h/.cpp    新：检测线程，取帧 → detect → 回调
+    │   └── detect_worker_pool.h/.cpp 新（M3）：3 个 context、3 个线程，各绑一个 NPU 核
+    └── app/
+        ├── app_config.h           常量：模型路径、阈值、事件前后秒数、输入路径
+        ├── m0_detect_image.cpp    M0：一张 bus.jpg 的 RGB → 检测（图片解码用 demo 带的 stb_image，见 M0）
+        ├── m1_detect_file.cpp     M1
+        ├── m2_event_record.cpp    M2
+        └── m3_benchmark.cpp       M3</code></pre>
+<p>依赖只往下：<code>app → pipeline → (npu、rga、overlay、event、decoder、source) → common</code>；<code>npu</code>
+不 include <code>event</code>，<code>event</code> 只认识
+<code>common/detection_types.h</code>。v5 和 v8
+两种后处理用同一个函数签名 + <code>enum class YoloVersion</code>
+选择，不写虚基类（只有两种、而且都由我们写）。</p>
+<h3 id="42-线程模型和对象所有权">4.2 线程模型和对象所有权</h3>
+<p><strong>M1（文件输入，可以背压）</strong></p>
+<pre><code>[解码线程] StreamFileReader → MppDecoder ──MppFramePtr──► FrameQueue(容量 4，满了就等) ──► [检测线程] ObjectDetector.detect → 打印结果和耗时</code></pre>
+<p><strong>M2（实时输入，不能背压：网络不会等你）</strong></p>
+<pre><code>[N2 接收线程] RtspClient.readAccessUnit ──► ① EventRecorder.onAccessUnit（码流进预录缓冲 / 写事件文件）
+                                        └─► ② 送 MppDecoder（同一线程内 decode_put_packet）
+[解码取帧线程] MppDecoder 取帧 ──MppFramePtr──► LatestFrameSlot（只留最新 1 帧，旧帧丢掉，droppedFrameCount++）
+[检测线程]     LatestFrameSlot.take → detect → drawNv12Rectangle（画在同一帧上）→ EventRecorder.onDetectionResult</code></pre>
+<ul>
+<li><strong>为什么录像不经过检测</strong>：事件录像存的是<strong>解码前的码流</strong>，直接从接收线程进预录缓冲。检测慢了只会少检测几帧，不会让录像丢帧（第
+17 周问题 3、5）。</li>
+<li><strong>为什么用“只留最新一帧”</strong>：检测比解码慢时，排队只会让检测结果越来越滞后；丢旧帧让结果始终对应最新画面。每秒检测几帧、丢了几帧都打印出来。</li>
+<li><strong>MppFrame 的所有权</strong>：解码出来的
+<code>MppFramePtr</code> 移交给槽 → 检测线程 <code>take</code>
+后拥有它，前处理、画框都用它，画完就释放还给解码器的 buffer
+池。任何时刻最多占 2 块（槽里 1 块 + 检测中 1 块），远小于池子的 24
+块（Day 6 <code>frame_queue.h</code> 注释）。</li>
+<li><strong>EventRecorder 被两个线程调用</strong>：内部一把 mutex
+保护状态机和缓冲；写文件在接收线程里做（<code>onAccessUnit</code>
+里）。写盘慢会拖住接收，先接受，N5 再看要不要单开写盘线程（见第 6 节风险
+6）。</li>
+<li><strong>时间基准</strong>：全部用码流的 <code>ptsUs</code>（N2 从
+RTP 90 kHz 时间戳换算，见第 7 节假设）。检测结果带它所检测那帧的
+<code>ptsUs</code>，状态机用它和码流的 <code>ptsUs</code>
+比较“人消失了多久”。写进 SQLite
+的开始/结束时间用墙钟（<code>CLOCK_REALTIME</code>，毫秒），和 N3
+的录像索引一致（假设）。</li>
+</ul>
+<p><strong>M3（三个 context
+并行）</strong>：<code>DetectWorkerPool</code> 拥有 3 个
+<code>ObjectDetector</code>（第 1 个 <code>rknn_init</code>，另外两个
+<code>rknn_dup_context</code> 复制，各自 <code>rknn_set_core_mask</code>
+到 <code>RKNN_NPU_CORE_0/1/2</code>）和 3 个线程；输入从一个
+<code>FrameQueue</code> 轮流取，结果按 <code>ptsUs</code>
+排序后再回调（基准测试只统计吞吐，不要求顺序）。</p>
+<h2 id="5-每个里程碑">5. 每个里程碑</h2>
+<h3 id="m0-rknn-环境第-15-周">M0 RKNN 环境（第 15 周）</h3>
+<ul>
+<li><strong>干了什么</strong>：在 rk-dev 上装 toolkit2 2.0.0b0，把
+<code>yolov5s_relu.onnx</code> 转成 RK3588 的 int8
+<code>.rknn</code>；板子上跑 SDK 的 <code>rknn_yolov5_demo</code>；N10
+工程用 CLion 交叉编译，单张图检测出框。</li>
+<li><strong>输入</strong>：<code>bus.jpg</code>、SDK
+自带模型、自己转的模型。</li>
+<li><strong>输出</strong>：<code>yolov5s_relu_rk3588.rknn</code>；demo
+结果图（框出人和车）；一张表：两个模型的框数、单张推理耗时、板子
+<code>librknnrt.so</code> 版本、驱动版本。</li>
+<li><strong>新增文件</strong>：<code>tools/convert/convert_yolov5.sh</code>（Claude）；<code>npu/rknn_model</code>、<code>common/detection_types.h</code>、<code>app/m0_detect_image.cpp</code>；图片解码直接用
+demo 依赖的
+<code>stb_image.h</code>（<code>SDK/external/rknpu2/examples/3rdparty/stb/stb_image.h</code>，已核对存在）。</li>
+<li><strong>关键接口</strong>：
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> TensorQuantInfo <span class="op">{</span> <span class="dt">int32_t</span> zeroPoint<span class="op">;</span> <span class="dt">float</span> scale<span class="op">;</span> <span class="op">};</span>  <span class="co">// rknn_tensor_attr 的 zp、scale</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RknnModel <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> load<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedModelPath<span class="op">);</span>               <span class="co">// 读文件 → rknn_init → rknn_query 输入输出属性</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> duplicateFrom<span class="op">(</span>RknnModel <span class="op">&amp;</span>sourceModel<span class="op">);</span>              <span class="co">// rknn_dup_context（M3）</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> setCoreMask<span class="op">(</span>rknn_core_mask coreMask<span class="op">);</span>               <span class="co">// rknn_set_core_mask（M3）</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> runWithRgbInput<span class="op">(</span><span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>rgbData<span class="op">,</span> <span class="dt">size_t</span> sizeBytes<span class="op">);</span>  <span class="co">// rknn_inputs_set（UINT8、NHWC）→ rknn_run → rknn_outputs_get</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">int8_t</span> <span class="op">*</span>getOutputData<span class="op">(</span><span class="dt">int</span> outputIndex<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    TensorQuantInfo getOutputQuantInfo<span class="op">(</span><span class="dt">int</span> outputIndex<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> releaseOutputs<span class="op">();</span>                                   <span class="co">// rknn_outputs_release，每次 run 之后必须调</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string getRuntimeVersion<span class="op">()</span> <span class="at">const</span><span class="op">;</span>                   <span class="co">// RKNN_QUERY_SDK_VERSION</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>RknnModel<span class="op">();</span>                                            <span class="co">// rknn_destroy</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div></li>
+<li><strong>验收</strong>：
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># rk-dev</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;from rknn.api import RKNN&quot;</span>            <span class="co"># 不报错</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> test.py                                    <span class="co"># 生成 .rknn，仿真结果和 result_truth.jpg 对得上</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 板子</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&quot;cat /sys/kernel/debug/rknpu/version; strings /usr/lib/librknnrt.so | grep &#39;librknnrt version&#39;&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m0     <span class="co"># 打印 person ×N、bus ×1 及坐标和推理耗时</span></span></code></pre></div>
+自带模型和自己转的模型框数一致、坐标相近；runtime 版本打印为
+2.0.0b0（不是的话记下来，M3 问题 3 的素材）。</li>
+<li><strong>学完能回答</strong>：第 15 周问题 1～5（ONNX 和 RKNN
+的区别、在哪转在哪跑；int8 量化和 <code>dataset.txt</code>；toolkit2 和
+<code>librknnrt.so</code> 各在哪端；后处理为什么在 CPU；1080p NV12 到
+640×640 RGB 要哪几步）。</li>
+<li><strong>用户敲 / 复制</strong>：<code>rknn_model.cpp</code>
+用户敲（板端 C API 的核心）；转换脚本、<code>m0_detect_image.cpp</code>
+复制。</li>
+</ul>
+<h3 id="m1-检测接入流水线第-16-周">M1 检测接入流水线（第 16 周）</h3>
+<ul>
+<li><strong>干了什么</strong>：解码出的 NV12 → RGA 一次完成缩放 + 转
+RGB888 → RKNN → 自己写的后处理（int8 还原、阈值、IoU、NMS、坐标还原）→
+每帧结果和分段耗时。</li>
+<li><strong>输入</strong>：<code>/userdata/n10/people_1080p.h264</code>。</li>
+<li><strong>输出</strong>：每帧一行日志（帧号、person 个数、前处理 /
+推理 / 后处理 us）；100 帧平均耗时表；一帧前处理输出存成
+<code>.rgb</code>，Mac 上转 PNG 看颜色和画面。</li>
+<li><strong>新增文件</strong>：<code>rga/rga_preprocessor</code>、<code>npu/letterbox</code>、<code>npu/nms</code>、<code>npu/yolov5_post_process</code>、<code>npu/object_detector</code>、<code>pipeline/detect_stage</code>、<code>app/m1_detect_file.cpp</code>；复制
+<code>decoder/</code>、<code>source/</code>、<code>pipeline/frame_queue</code>、<code>pipeline/decode_stage</code>。</li>
+<li><strong>关键接口</strong>：
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> LetterboxInfo <span class="op">{</span> <span class="dt">float</span> scale<span class="op">;</span> <span class="dt">int</span> padLeftPixels<span class="op">;</span> <span class="dt">int</span> padTopPixels<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RgaPreprocessor <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> init<span class="op">(</span><span class="dt">int</span> requestedModelWidth<span class="op">,</span> <span class="dt">int</span> requestedModelHeight<span class="op">);</span>  <span class="co">// 申请 RGB 目标 buffer（DRM/MppBuffer，拿 fd 给 importbuffer_fd），先整块填灰 114</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> convertToModelInput<span class="op">(</span>MppFrame decodedFrame<span class="op">,</span> <span class="dt">bool</span> isLetterboxEnabled<span class="op">,</span> LetterboxInfo <span class="op">&amp;</span>letterboxInfo<span class="op">);</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>getRgbData<span class="op">()</span> <span class="at">const</span><span class="op">;</span> <span class="dt">size_t</span> getRgbSizeBytes<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>DetectionBox mapBoxToSourcePicture<span class="op">(</span><span class="at">const</span> DetectionBox <span class="op">&amp;</span>modelBox<span class="op">,</span> <span class="at">const</span> LetterboxInfo <span class="op">&amp;</span>letterboxInfo<span class="op">,</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                                   <span class="dt">int</span> sourceWidth<span class="op">,</span> <span class="dt">int</span> sourceHeight<span class="op">);</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> computeIoU<span class="op">(</span><span class="at">const</span> DetectionBox <span class="op">&amp;</span>firstBox<span class="op">,</span> <span class="at">const</span> DetectionBox <span class="op">&amp;</span>secondBox<span class="op">);</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> suppressOverlappingBoxes<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span>DetectedObject<span class="op">&gt;</span> <span class="op">&amp;</span>candidateObjects<span class="op">,</span> <span class="dt">float</span> iouThreshold<span class="op">);</span> <span class="co">// 按类别 NMS</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> decodeYolov5Outputs<span class="op">(</span><span class="at">const</span> RknnModel <span class="op">&amp;</span>model<span class="op">,</span> <span class="dt">int</span> modelWidth<span class="op">,</span> <span class="dt">int</span> modelHeight<span class="op">,</span> <span class="dt">float</span> boxThreshold<span class="op">,</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>                         <span class="bu">std::</span>vector<span class="op">&lt;</span>DetectedObject<span class="op">&gt;</span> <span class="op">&amp;</span>candidateObjects<span class="op">);</span>   <span class="co">// 输出坐标还在模型坐标系</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ObjectDetector <span class="op">{</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> init<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedModelPath<span class="op">,</span> YoloVersion yoloVersion<span class="op">);</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> detect<span class="op">(</span>MppFrame decodedFrame<span class="op">,</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">);</span>  <span class="co">// 填 objects、timing、ptsUs、sourceWidth/Height</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> DetectionCallback <span class="op">=</span> <span class="bu">std::</span>function<span class="op">&lt;</span><span class="dt">void</span><span class="op">(</span><span class="at">const</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">)&gt;;</span></span></code></pre></div>
+阈值沿用
+demo：<code>NMS_THRESH 0.45</code>、<code>BOX_THRESH 0.25</code>（<code>SDK/.../rknn_yolov5_demo/include/postprocess.h</code>
+第 10、11 行，已核对）。letterbox 补边：RK3588 上 RGA 填色走不通（Day 6
+<code>imfill</code> 失败），所以 init 时 CPU 把整块目标 buffer memset 成
+114，之后 RGA 每帧只写中间那块矩形，边框保持灰色。</li>
+<li><strong>验收</strong>：
+<ul>
+<li>30 秒视频每帧都有结果，人出现的帧能检出 person。</li>
+<li>同一张图，自己的后处理和 demo 的 <code>postprocess.cc</code>（第 103
+行 <code>CalculateOverlap</code>、第 113 行 <code>nms</code>、第 260 行
+<code>post_process</code>）结果一致：框数、类别相同，坐标误差 &lt; 2
+像素。</li>
+<li>耗时表（100 帧平均）：前处理 / 推理 / 后处理各多少
+ms；写清楚哪段最长（数字以实测为准）。</li>
+<li>正常退出：没有 RGA handle、MPP buffer、rknn context
+没释放的报错。</li>
+</ul></li>
+<li><strong>学完能回答</strong>：第 16 周问题 1～5（NV12 到 640×640 RGB
+哪步用 RGA；拉伸和 letterbox
+的区别和坐标换算；<code>zp</code>、<code>scale</code> 怎么还原
+float；NMS 和 IoU、阈值大小的后果；耗时分几段）。</li>
+<li><strong>用户敲 / 复制</strong>：用户敲
+<code>rga_preprocessor.cpp</code>、<code>nms.cpp</code>、<code>yolov5_post_process.cpp</code>、<code>letterbox.cpp</code>；<code>object_detector</code>、<code>detect_stage</code>、<code>m1_detect_file</code>
+复制后精读。</li>
+</ul>
+<h3 id="m2-画框--事件录像第-17-周">M2 画框 + 事件录像（第 17 周）</h3>
+<ul>
+<li><strong>干了什么</strong>：在 NV12 上画框；码流先进 10
+秒预录缓冲；连续检测到人就开一段事件录像（先写缓冲、再接实时码流），人消失
+10 秒后关文件，写一条事件记录。</li>
+<li><strong>输入</strong>：先用 M1 的视频文件调通（文件输入时码流从
+<code>StreamFileReader</code> 来，按帧切好再喂给
+<code>EventRecorder</code>），再换实时：板子摄像头 → N1 服务端 → N2
+客户端 → 本程序（127.0.0.1，TCP interleaved）。</li>
+<li><strong>输出</strong>：<code>/userdata/n10/events/ch0/20270315_143005.mp4</code>
+这样的事件文件；SQLite <code>events</code> 表里的记录；抽几帧画好框的
+NV12 存文件。</li>
+<li><strong>新增文件</strong>：<code>overlay/nv12_box_drawer</code>、<code>event/pre_record_buffer</code>、<code>event/event_state_machine</code>、<code>event/event_recorder</code>、<code>event/event_index</code>、<code>pipeline/latest_frame_slot</code>、<code>app/m2_event_record.cpp</code>。</li>
+<li><strong>关键接口</strong>：
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> drawNv12Rectangle<span class="op">(</span>Nv12Picture <span class="op">&amp;</span>picture<span class="op">,</span> <span class="at">const</span> DetectionBox <span class="op">&amp;</span>box<span class="op">,</span> <span class="dt">uint8_t</span> lumaValue<span class="op">,</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                       <span class="dt">uint8_t</span> chromaUValue<span class="op">,</span> <span class="dt">uint8_t</span> chromaVValue<span class="op">,</span> <span class="dt">int</span> lineWidthPixels<span class="op">);</span> <span class="co">// 坐标先对齐到偶数；按 horStride 寻址</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PreRecordBuffer <span class="op">{</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> PreRecordBuffer<span class="op">(</span><span class="dt">int64_t</span> requestedKeepDurationUs<span class="op">);</span>      <span class="co">// 10 秒</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> pushAccessUnit<span class="op">(</span><span class="at">const</span> AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">);</span>              <span class="co">// 超时时从头整 GOP 淘汰，保证第一帧是 IDR</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>AccessUnit<span class="op">&gt;</span> takeAll<span class="op">();</span>                              <span class="co">// 事件开始时一次取走</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> getBufferedDurationUs<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> EventState <span class="op">{</span> Idle<span class="op">,</span> Recording<span class="op">,</span> PostRoll <span class="op">};</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EventStateConfig <span class="op">{</span> <span class="dt">int</span> startConfirmDetectionCount <span class="op">=</span> <span class="dv">3</span><span class="op">;</span>      <span class="co">// 连续 3 次检测到人才算开始（去抖）</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>                          <span class="dt">int64_t</span> postRollDurationUs <span class="op">=</span> <span class="dv">10000000</span><span class="op">;</span> <span class="op">};</span> <span class="co">// 人消失后继续录 10 秒；期间再出现就回到 Recording</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> EventStateMachine <span class="op">{</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    EventState onDetectionResult<span class="op">(</span><span class="dt">int</span> personCount<span class="op">,</span> <span class="dt">int64_t</span> ptsUs<span class="op">);</span>  <span class="co">// 返回新状态；状态变化打日志</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> shouldCloseEvent<span class="op">(</span><span class="dt">int64_t</span> currentPtsUs<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EventRecord <span class="op">{</span> <span class="dt">int</span> channelIndex<span class="op">;</span> <span class="dt">int64_t</span> startTimeMs<span class="op">;</span> <span class="dt">int64_t</span> endTimeMs<span class="op">;</span> <span class="dt">int</span> maxPersonCount<span class="op">;</span> <span class="bu">std::</span>string filePath<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> EventIndex <span class="op">{</span> <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedDatabasePath<span class="op">);</span> <span class="dt">bool</span> insertEvent<span class="op">(</span><span class="at">const</span> EventRecord <span class="op">&amp;</span>eventRecord<span class="op">);</span> <span class="op">};</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> EventRecorder <span class="op">{</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> init<span class="op">(</span><span class="dt">int</span> requestedChannelIndex<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedEventDirectory<span class="op">,</span> <span class="at">const</span> VideoStreamInfo <span class="op">&amp;</span>streamInfo<span class="op">,</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>              EventIndex <span class="op">&amp;</span>eventIndex<span class="op">);</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> onAccessUnit<span class="op">(</span><span class="at">const</span> AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">);</span>               <span class="co">// 接收线程调用</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> onDetectionResult<span class="op">(</span><span class="at">const</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">);</span> <span class="co">// 检测线程调用</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> closeOpenEvent<span class="op">();</span>                                          <span class="co">// 程序退出时把正在录的事件收尾</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div></li>
+<li><strong>验收</strong>：
+<ul>
+<li>画框截图：框贴着人、颜色对；H.265 解码帧（stride 2304，Day 6
+的情况）上也画得对。</li>
+<li>预录缓冲单元测试（板上自测 <code>m2test</code>）：塞 30
+秒假数据（GOP 60、30fps），缓冲里剩 10～12 秒，第一帧是 IDR。</li>
+<li>人走过镜头 3 次、间隔 1 分钟 → 3 个事件文件，Mac
+上都能播、能拖；每个开头比“检测到人”早约 10 秒（误差 ≤ 1 个
+GOP），结尾比“人消失”晚约 10 秒。</li>
+<li><code>sqlite3 /userdata/n10/record_index.db "select * from events"</code>（板子上没有
+sqlite3 命令就 pull 回 Mac 查）3 条，时间和文件对得上。</li>
+<li>日志里打印每秒检测帧数和槽里丢掉的帧数。</li>
+</ul></li>
+<li><strong>学完能回答</strong>：第 17 周问题 1～5（NV12
+画框改哪些字节、为什么偶数；怎么录到人出现之前的 10
+秒；预录存码流还是帧、为什么第一帧必须是
+IDR；反复进出怎么避免碎文件；检测比解码慢怎么办）。</li>
+<li><strong>用户敲 / 复制</strong>：用户敲
+<code>nv12_box_drawer.cpp</code>、<code>pre_record_buffer.cpp</code>、<code>event_state_machine.cpp</code>；<code>event_recorder</code>、<code>event_index</code>、<code>latest_frame_slot</code>、<code>m2_event_record</code>
+复制后精读。</li>
+</ul>
+<h3 id="m3-yolov8--npu-多核第-18-周n10-收尾">M3 YOLOv8 + NPU 多核（第 18
+周，N10 收尾）</h3>
+<ul>
+<li><p><strong>干了什么</strong>：在 rk-dev 上用 rknn_model_zoo v2.0.0
+转出 <code>yolov8n.rknn</code>；写 v8 后处理（DFL、anchor-free），和 v5
+共用 <code>detect()</code>；比较单核、三核合用、三个 context
+并行的吞吐。</p></li>
+<li><p><strong>输入</strong>：同一段有人的视频；<code>yolov5s-640-640.rknn</code>、<code>yolov8n.rknn</code>。</p></li>
+<li><p><strong>输出</strong>：两张对比表 +
+一句话结论；故障注入记录；模拟面试打分；问题案例库 ≥ 2 条；README 第 8
+节 N10 标完成。</p></li>
+<li><p><strong>新增文件</strong>：<code>tools/convert/convert_yolov8.sh</code>（Claude）、<code>npu/yolov8_post_process</code>、<code>pipeline/detect_worker_pool</code>、<code>app/m3_benchmark.cpp</code>。</p></li>
+<li><p><strong>关键接口</strong>：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> YoloVersion <span class="op">{</span> V5<span class="op">,</span> V8 <span class="op">};</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> decodeYolov8Outputs<span class="op">(</span><span class="at">const</span> RknnModel <span class="op">&amp;</span>model<span class="op">,</span> <span class="dt">int</span> modelWidth<span class="op">,</span> <span class="dt">int</span> modelHeight<span class="op">,</span> <span class="dt">float</span> boxThreshold<span class="op">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                         <span class="bu">std::</span>vector<span class="op">&lt;</span>DetectedObject<span class="op">&gt;</span> <span class="op">&amp;</span>candidateObjects<span class="op">);</span>   <span class="co">// 和 v5 签名相同</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> DetectWorkerPool <span class="op">{</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> init<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedModelPath<span class="op">,</span> YoloVersion yoloVersion<span class="op">,</span> <span class="dt">int</span> requestedWorkerCount<span class="op">);</span> <span class="co">// 每个 worker 绑一个核</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> start<span class="op">(</span>FrameQueue <span class="op">&amp;</span>inputQueue<span class="op">,</span> DetectionCallback callback<span class="op">);</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> stopAndJoin<span class="op">();</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> getProcessedFramesPerSecond<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div></li>
+<li><p><strong>验收</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表 1：v5s vs v8n（同一段视频）</td>
+<td>单帧推理 ms、后处理 ms、person 检出帧数 / 有人的总帧数</td>
+</tr>
+<tr>
+<td>表 2：多核用法（同一模型）</td>
+<td><code>RKNN_NPU_CORE_0</code> 单
+context；<code>RKNN_NPU_CORE_0_1_2</code> 单 context；3 个 context × 3
+线程各绑一核：单帧耗时、每秒处理帧数</td>
+</tr>
+</tbody>
+</table>
+<p>预期（<strong>推断</strong>，Claude 先 probe
+确认差距明显）：三核合用对单帧耗时帮助有限，3 个 context
+并行的吞吐最高。结论一句话：mini NVR 用哪个模型、哪种多核用法、理由。
+故障注入 3 处（第 18 周任务 5：输出顺序对调、<code>zp/scale</code>
+用错、少调一次
+<code>rknn_outputs_release</code>），只看现象定位到行。</p></li>
+<li><p><strong>学完能回答</strong>：第 18 周问题 1～5（v8 和 v5
+输出的区别和后处理改动；3 核两种用法谁快；toolkit 和 runtime
+版本不一致会怎样、怎么查；<code>mean_values/std_values</code>
+设错的现象；1080p30 每帧检测 NPU 够不够、不够怎么办）。</p></li>
+<li><p><strong>用户敲 / 复制</strong>：用户敲
+<code>yolov8_post_process.cpp</code>、<code>RknnModel::duplicateFrom / setCoreMask</code>；<code>detect_worker_pool</code>、<code>m3_benchmark</code>
+复制。</p></li>
+</ul>
+<h2 id="6-风险和还没验证的推断">6. 风险和还没验证的推断</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>风险 / 推断</th>
+<th>怎么验证 / 备选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>rk-dev 是 Rosetta 转译的 x86_64，toolkit2 依赖的 torch / onnxruntime
+可能跑不起来或很慢</td>
+<td>M0 第一步装好就跑 <code>test.py</code>；不行换“之前编 SDK 的
+Ubuntu”（README 第 6 节“待确认”那台）或官方 docker 镜像</td>
+</tr>
+<tr>
+<td>2</td>
+<td>板子上没有 <code>librknnrt.so</code>，或版本不是 2.0.0b0、驱动不是
+0.9.6</td>
+<td>M0 查；没有就把 SDK
+<code>runtime/Linux/librknn_api/aarch64/librknnrt.so</code> push 到
+<code>/userdata/n10/lib</code> 用
+rpath；驱动太旧再讨论要不要切内核（README 提到的“切 6.1”）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>model_zoo v2.0.0 的 YOLOv8 转换脚本要求的 toolkit 版本和 2.0.0b0
+不完全一样</td>
+<td>M3 第一步读 v2.0.0 标签下 <code>examples/yolov8/README.md</code> 和
+<code>python/convert.py</code>；转换报错就记进案例库，备选用 v1.6.0
+标签</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>rknn_inputs_set</code> 的拷贝在 1080p30 下成为热点</td>
+<td>先接受（第 16 周“本周不学”零拷贝）；第 21 周 N5 性能分析时再看
+<code>rknn_create_mem_from_fd</code>（第 656 行）+
+<code>rknn_set_io_mem</code>（第 748 行）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>RGA 写到 RGB888 目标时对宽度、对齐有要求（640×3 字节一行）</td>
+<td>M1 前处理输出存 <code>.rgb</code> 在 Mac 上看；有斜纹就查
+<code>Rockchip_FAQ_RGA_CN.md</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>事件文件写盘在接收线程里，慢了会拖住 RTSP 接收</td>
+<td>M2 记录 <code>onAccessUnit</code> 最长耗时；超过 1 帧时间（33
+ms）就记进 N5 待办（单开写盘线程）</td>
+</tr>
+<tr>
+<td>7</td>
+<td>MPP 解码器不把 packet 的 pts 带到 frame
+上，检测结果和码流对不上时间</td>
+<td>M1 打印前几帧的 <code>mpp_frame_get_pts</code>
+确认；不行就在检测侧按帧号推算</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Day 6 的测试视频里没有人</td>
+<td>M1 前准备视频（第 2 节）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>画框用的 <code>imrectangle</code> 在 RK3588 上和 <code>imfill</code>
+一样走不通（第 17 周的推断）</td>
+<td>先 CPU 画；有时间试一次，结果写进案例库</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-依赖前面阶段的接口--给后面阶段提供的接口">7.
+依赖前面阶段的接口 / 给后面阶段提供的接口</h2>
+<h3 id="71-依赖假设等-n2n3-计划定了再对">7.1 依赖（<strong>假设，等
+N2/N3 计划定了再对</strong>）</h3>
+<p>按 README N2、N3 小节的描述假设，名字按 <code>CLAUDE.md</code>
+规范：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// N2 n2_rtsp_client（假设）</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> AccessUnit <span class="op">{</span>                    <span class="co">// 一帧完整的码流：FU-A 已拼好、带起始码（Annex-B）</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> annexBData<span class="op">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> ptsUs<span class="op">;</span>                     <span class="co">// RTP 90 kHz 时间戳换算成微秒</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isKeyFrame<span class="op">;</span>                   <span class="co">// IDR（H.264 NAL 5 / H.265 IDR_W_RADL 等）</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> VideoStreamInfo <span class="op">{</span> MppCodingType codingType<span class="op">;</span> <span class="dt">int</span> width<span class="op">;</span> <span class="dt">int</span> height<span class="op">;</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> parameterSets<span class="op">;</span> <span class="op">};</span> <span class="co">// SDP 里的 SPS/PPS(/VPS)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtspClient <span class="op">{</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedUrl<span class="op">);</span>              <span class="co">// OPTIONS…PLAY，TCP interleaved</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> readAccessUnit<span class="op">(</span>AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">);</span>      <span class="co">// 阻塞；断线返回 false（N2 M4 负责重连）</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> VideoStreamInfo <span class="op">&amp;</span>getStreamInfo<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> close<span class="op">();</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co">// N3 n3_recorder（假设）</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Mp4FileWriter <span class="op">{</span>                                 <span class="co">// libavformat；Annex-B → AVCC、extradata、PTS 换算都在里面</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedPath<span class="op">,</span> <span class="at">const</span> VideoStreamInfo <span class="op">&amp;</span>streamInfo<span class="op">);</span> <span class="co">// 是否 fragmented MP4 由 N3 定（M4）</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> writeAccessUnit<span class="op">(</span><span class="at">const</span> AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">);</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> close<span class="op">();</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="co">// N3 的 SQLite 录像索引：库文件路径（例 /userdata/nvr/record_index.db）、时间字段用墙钟毫秒</span></span></code></pre></div>
+<ul>
+<li>N10 只需要 N3 的 <strong>MP4 写入</strong>和
+<strong>库文件路径</strong>。事件表由 N10 自己的 <code>EventIndex</code>
+在同一个库里 <code>CREATE TABLE IF NOT EXISTS events(...)</code>，不改
+N3 的代码（SQLite 允许同一个库开多个连接）。</li>
+<li>如果 N2 不交出 <code>AccessUnit</code> 而是直接交出解码后的帧，M2
+的“录像不经过检测”就要改成 N2 同时交出码流和帧；如果 N3 的写入接口要求先
+<code>writeHeader</code>、或时间基不是微秒，只改
+<code>EventRecorder</code> 一个文件。</li>
+<li>N10 M1 不依赖 N2/N3（文件输入）；M2 依赖。N2/N3 没做完时，M2
+先用文件输入 + 一个最小的 libavformat 写入（Claude 写，标“临时，N3
+好了替换”）。</li>
+</ul>
+<h3 id="72-提供给-n5以及-n4-回放以后的告警联动">7.2 提供给 N5（以及 N4
+回放、以后的告警联动）</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// common/detection_types.h —— N5 直接 include</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DetectionBox <span class="op">{</span> <span class="dt">int</span> left<span class="op">;</span> <span class="dt">int</span> top<span class="op">;</span> <span class="dt">int</span> right<span class="op">;</span> <span class="dt">int</span> bottom<span class="op">;</span> <span class="op">};</span>          <span class="co">// 原图像素坐标（已从模型坐标换算回来）</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DetectedObject <span class="op">{</span> <span class="dt">int</span> classIndex<span class="op">;</span> <span class="dt">float</span> confidence<span class="op">;</span> DetectionBox box<span class="op">;</span> <span class="op">};</span>  <span class="co">// classIndex 按 COCO 80 类，0 = person</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DetectionTiming <span class="op">{</span> <span class="dt">int64_t</span> preprocessUs<span class="op">;</span> <span class="dt">int64_t</span> inferenceUs<span class="op">;</span> <span class="dt">int64_t</span> postprocessUs<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DetectionResult <span class="op">{</span> <span class="dt">int64_t</span> ptsUs<span class="op">;</span> <span class="dt">int</span> sourceWidth<span class="op">;</span> <span class="dt">int</span> sourceHeight<span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                         <span class="bu">std::</span>vector<span class="op">&lt;</span>DetectedObject<span class="op">&gt;</span> objects<span class="op">;</span> DetectionTiming timing<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> DetectionCallback <span class="op">=</span> <span class="bu">std::</span>function<span class="op">&lt;</span><span class="dt">void</span><span class="op">(</span><span class="at">const</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">)&gt;;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ObjectDetector <span class="op">{</span> <span class="dt">bool</span> init<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedModelPath<span class="op">,</span> YoloVersion yoloVersion<span class="op">);</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                       <span class="dt">bool</span> detect<span class="op">(</span>MppFrame decodedFrame<span class="op">,</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">);</span> <span class="op">};</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> DetectStage    <span class="op">{</span> <span class="dt">bool</span> start<span class="op">(</span>LatestFrameSlot <span class="op">&amp;</span>inputSlot<span class="op">,</span> ObjectDetector <span class="op">&amp;</span>detector<span class="op">,</span> DetectionCallback callback<span class="op">);</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>                       <span class="dt">void</span> stopAndJoin<span class="op">();</span> <span class="op">};</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> EventRecorder  <span class="op">{</span> <span class="co">/* 见 M2 */</span> <span class="op">};</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> drawNv12Rectangle<span class="op">(</span>Nv12Picture <span class="op">&amp;</span>picture<span class="op">,</span> <span class="at">const</span> DetectionBox <span class="op">&amp;</span>box<span class="op">,</span> <span class="dt">uint8_t</span> lumaValue<span class="op">,</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>                       <span class="dt">uint8_t</span> chromaUValue<span class="op">,</span> <span class="dt">uint8_t</span> chromaVValue<span class="op">,</span> <span class="dt">int</span> lineWidthPixels<span class="op">);</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="co">// SQLite：events(id, channel_index, start_time_ms, end_time_ms, max_person_count, file_path)</span></span></code></pre></div>
+<p>N5 的用法：每个通道对象里，检测那一路多挂一个
+<code>LatestFrameSlot</code> + <code>DetectStage</code> +
+<code>EventRecorder</code>；预览拼图前用 <code>DetectionResult</code>
+在该路的帧上画框；N4 回放按 <code>events</code> 表跳到事件时间。</p>
+<h2 id="8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</h2>
+<ol type="1">
+<li><strong>交叉编译 sysroot 里有 RKNN</strong>：第 15 周任务 6
+写“toolchain 的 sysroot 里<strong>没有</strong> <code>rknn_api.h</code>
+和 <code>librknnrt.so</code>，要从 SDK 的
+<code>runtime/Linux/librknn_api/</code> 拿”。实际 sysroot
+里两者都有（<code>usr/include/rknn_api.h</code>、<code>usr/lib/librknnrt.so</code>，版本
+2.0.0b0，和 SDK 那份一样），CMake 直接
+<code>target_link_libraries(... rknnrt)</code> 即可。</li>
+<li><strong>参考工程的位置</strong>：第 15、16、17 周写“Claude
+提前准备……放在 <code>2_nvr_work/n10_ai_event/</code>
+下”“<code>m1流程.md</code>”，README 第 3 节也写每个阶段是
+<code>2_nvr_work/</code> 下的工程。现在的约定是
+<code>3_one_year_work/N10_work/n10_ai_event/claude_reference/第XX周_*/</code>（每周一份完整快照），流程文档放
+<code>3_one_year_work/N10_work/n10_ai_event/doc/</code>。</li>
+<li><strong>转换机器</strong>：README 第 6 节、第 15 周写“x86 Ubuntu
+待确认（之前编 SDK 的那台）”。已经有一台现成的候选：OrbStack 的
+<code>rk-dev</code>（x86_64、Ubuntu 22.04、Python
+3.10），本计划先用它（Rosetta 转译能否跑通是推断）。</li>
+<li><strong>YOLOv8 来源</strong>：第 18 周写 rknn_model_zoo“有没有
+v8……<strong>未核对</strong>”。已核对：v2.0.0 标签（2024-03-25）里有
+<code>examples/yolov8/</code>；本计划定用这个标签，不用 main。</li>
+<li><strong>“可能要切 6.1”</strong>：README N10 M0
+写“总路线文档里写过可能要切 6.1”。SDK 里的 NPU 驱动
+0.9.6（2024-03-22）和 runtime
+2.0.0b0（2024-03-24）是配套的，<strong>推断</strong>不用切；M0
+实测确认。</li>
+<li><strong>M2 的输入顺序</strong>：第 17
+周“开始前要准备好”写的是实时输入（N1 → N2 →
+本程序），“也可以先用文件调通”。本计划把“先用文件调通”定为第一步，因为事件录像依赖
+N2/N3 的接口，N2/N3 计划和这里的假设对上之前不卡住 N10。</li>
+<li><strong>M3 多核实现细节</strong>：第 18 周任务 4 写“3 个
+context”，没说怎么建。本计划第 2、3 个用
+<code>rknn_dup_context</code>（<code>rknn_api.h</code> 第 489
+行）共享模型权重，比 <code>rknn_init</code>
+三次省内存（<strong>推断</strong>，以 API 文档为准）。</li>
+</ol>
+<h2 id="9-要用户决定的问题">9. 要用户决定的问题</h2>
+<ol type="1">
+<li><strong>转换机器</strong>：先在 OrbStack 的 <code>rk-dev</code> 上试
+toolkit2（不用另开机器，但它是 Rosetta
+转译，可能有坑），还是直接用之前编 SDK 的那台 x86 Ubuntu？默认先试
+rk-dev。</li>
+<li><strong>测试视频</strong>：用板子摄像头自己录一段有人的
+1080p（真实，但要人配合走动），还是在 Mac 上找一段公开的行人视频转裸
+H.264？M1 两者都行，M2 实测必须用摄像头实时。</li>
+<li><strong>N2/N3 还没做完时 M2 怎么办</strong>：用一个 Claude 写的临时
+libavformat 写入先跑通（第 7.1 节），还是等 N3？默认先用临时的。</li>
+</ol>
+</body>
+</html>

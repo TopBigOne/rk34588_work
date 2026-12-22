@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_计划汇总和待确认</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n1n14-计划汇总claude-代做的决定和待用户确认的问题"
+id="toc-n1n14-计划汇总claude-代做的决定和待用户确认的问题">N1～N14
+计划汇总：Claude 代做的决定和待用户确认的问题</a>
+<ul>
+<li><a href="#claude-代做的决定" id="toc-claude-代做的决定">Claude
+代做的决定</a></li>
+<li><a href="#需要买的硬件用户回来确认"
+id="toc-需要买的硬件用户回来确认">需要买的硬件（用户回来确认）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n1n14-计划汇总claude-代做的决定和待用户确认的问题">N1～N14
+计划汇总：Claude 代做的决定和待用户确认的问题</h1>
+<blockquote>
+<p>2026-11-20 用户说“直接做，不用问我”。下面是写计划和参考代码时 Claude
+替用户做的决定，每条写了理由和做错的代价，用户回来后逐条过一遍。</p>
+</blockquote>
+<h2 id="claude-代做的决定">Claude 代做的决定</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>问题</th>
+<th>决定</th>
+<th>理由</th>
+<th>做错的代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N6</td>
+<td>PSNR/SSIM 在哪算</td>
+<td>在板子上用板子的 ffmpeg 算，只把 CSV 拉回 Mac</td>
+<td>两段原始 YUV 约 1.9 GB，Mac 剩余空间只有几 GB</td>
+<td>板子 ffmpeg 没有 libvmaf/ssim 滤镜时要改回 Mac</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>素材</td>
+<td>只用摄像头自录（静态、运动各 10 秒）；H.265 不单独跑一组</td>
+<td>对比要能拉开差距，自录的静态/运动已够；H.265 加倍工作量</td>
+<td>报告缺标准序列，面试时可比性弱一点</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>模型转换机器</td>
+<td>先在 OrbStack rk-dev（x86_64 Ubuntu 22.04、Python 3.10）上试</td>
+<td>已有、版本对得上 cp310</td>
+<td>Rosetta 下 toolkit2 跑不通就换编 SDK 的 Ubuntu</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>测试视频</td>
+<td>M1 用网上的行人视频文件；M2 起用摄像头实时</td>
+<td>M1 只验证检测流水线，文件可重复</td>
+<td>无</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>N3 没做完时的事件录像</td>
+<td>参考代码直接依赖 N3 参考代码的 <code>Mp4FileWriter</code></td>
+<td>参考代码按阶段顺序一起写</td>
+<td>N3 接口变了要同步改</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>代码谁写（概览写“到时再定”）</td>
+<td>参考代码 Claude 全写；用户手敲 SIP 报文、Digest、注册状态机、PS
+封装、RTP 拆包，socket / XML 模板 / 配置 / 脚本直接复制</td>
+<td>和主干一样：协议核心自己写过才讲得清</td>
+<td>用户想全交给 Claude 时，只是少敲几个文件</td>
+</tr>
+<tr>
+<td>N8、N14</td>
+<td>代码谁写（C 方案未确认）</td>
+<td>参考代码 Claude 全写；N14 用户有 Android 经验，核心（Camera2 →
+MediaCodec、推流）用户自己敲；N8 按浅的部分处理，用户读懂、跑通</td>
+<td>按 C 方案的默认划分</td>
+<td>无</td>
+</tr>
+<tr>
+<td>N2 / N8</td>
+<td>真 IPC 要 RTSP Digest 鉴权，主码流多是 H.265</td>
+<td>N2 参考代码直接支持 H.265 FU 解包（N1 M3 已经发 H.265）和 RTSP
+Digest（Digest 代码和 N9 共用一份 <code>md5_digest</code>）</td>
+<td>不然 N8 接真 IPC 只能拉 H.264 子码流</td>
+<td>N2 多 1～2 天工作量</td>
+</tr>
+<tr>
+<td>N8</td>
+<td>Mac 上的 ONVIF 工具</td>
+<td>Python onvif-zeep（还没装，M0 第一步
+<code>pip install onvif-zeep</code>）</td>
+<td>最轻</td>
+<td>无</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>标准版本</td>
+<td>以 GB28181-2016 为主对抓包（WVP 开源版是 2016），2022
+版只读差异</td>
+<td>和平台实际行为一致</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<h2 id="需要买的硬件用户回来确认">需要买的硬件（用户回来确认）</h2>
+<ul>
+<li>支持 ONVIF Profile S + H.265 的 IPC × 1（N8
+起必须；买前看规格页明确写 ONVIF，只走厂商云 App
+的家用摄像头可能不带——推断）</li>
+<li>网线；路由器口不够加一个小交换机（N8、N9、N12、N14 要板子进局域网）
+| 全部 | 提交前缀 | 沿用 N0
+用户自己的写法：<code>[oy_n1_rtsp_server]</code>、<code>[oy_n2_rtsp_client]</code>……（周计划里写的
+<code>[n1_rtsp_server_M1]</code> 作废） | 用户 N0 的初始提交就是这样写的
+| 无 | | 全部 | 计划放在 <code>claude_reference/</code> 里（2026-11-20
+用户改：claude_reference 要提交，已从 .gitignore
+删掉；下面这行是当时的记录） | 按用户的要求放在 claude_reference
+里，不提交；要提交时再复制到各工程的 <code>doc/</code> | 用户明确说
+claude_reference 不 git add | 本机误删就丢了 | | 全部 | “代码由谁写”C
+方案 | 按 C
+方案执行：主干（N1、N2、N3、N10、N5、N6）用户手敲核心文件，其余用户读懂、跑通；参考代码
+Claude 全写 | 用户在 N0 说“代码我重写一遍”，和 C 方案一致 |
+用户想全部自己写时，只是手敲清单变长 | | 全部 | 工程目录 |
+周计划、README 里的 <code>2_nvr_work/nX_xxx/</code> 作废，以
+<code>3_one_year_work/NX_work/nX_xxx/</code> 为准 | 2026-11-20
+用户建的目录结构 | 周计划里的路径要统一改一次 | | N5 | 24 小时稳定性的
+eMMC 写入量（按 aaa.264 码率 4 路约 336 GB） | 测试源在 Mac 上转成约 2
+Mbit/s（约 90 GB / 24 小时） | 不买 U 盘也不磨 eMMC | 码率低了 perf
+数字和真实场景有差距 | | N5 | 预览走哪条路 | M2 用 N0 M4 的“编码 → FIFO
+→ gst”（已写好）；Qt 界面不做 | 复用现成的，主线是接入 + 录像 + 检测 |
+想要可交互界面时再加 Qt | | N4 | 代码谁写 | 时间轴、跨文件、播放时钟、I
+帧模式用户写；Qt 界面 Claude 写 | 和 C 方案一致 | 无 | | N5 / N10 |
+摄像头现在能不能用不确定（板子洒过啤酒，摄像头拆下） | 参考代码默认用 N1
+文件源当“假 IPC”，摄像头作为可选输入 | 板子能跑就能验收 |
+检测的实时性要等摄像头装回去再测 | | N2 | StreamInfo
+没宽高、StreamDecodeStage 交不出帧 | 加 widthPixels/heightPixels 和
+setFrameOutput（见 0_跨阶段接口.md 第 4.1 节） | N3、N5 都要 | 无 |</li>
+</ul>
+</body>
+</html>

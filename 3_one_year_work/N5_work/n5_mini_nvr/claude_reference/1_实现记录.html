@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n5_mini_nvr-实现记录"
+id="toc-n5_mini_nvr-实现记录">n5_mini_nvr 实现记录</a>
+<ul>
+<li><a href="#第-19-周-m1-整合架构2026-11-29"
+id="toc-第-19-周-m1-整合架构2026-11-29">第 19 周 M1
+整合架构（2026-11-29）</a></li>
+<li><a href="#第-20-周-m2-四路整合2026-11-29"
+id="toc-第-20-周-m2-四路整合2026-11-29">第 20 周 M2
+四路整合（2026-11-29）</a></li>
+<li><a href="#第-20-周补充第一次上板跑-4-路2026-11-29-晚上"
+id="toc-第-20-周补充第一次上板跑-4-路2026-11-29-晚上">第 20
+周补充：第一次上板跑 4 路（2026-11-29 晚上）</a></li>
+<li><a href="#第-21-周-m3-性能分析2026-11-29"
+id="toc-第-21-周-m3-性能分析2026-11-29">第 21 周 M3
+性能分析（2026-11-29）</a></li>
+<li><a href="#第-22-周-m4-24-小时稳定性2026-11-29-写11-30-补-mac-验证"
+id="toc-第-22-周-m4-24-小时稳定性2026-11-29-写11-30-补-mac-验证">第 22
+周 M4 24 小时稳定性（2026-11-29 写，11-30 补 Mac 验证）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n5_mini_nvr-实现记录">n5_mini_nvr 实现记录</h1>
+<h2 id="第-19-周-m1-整合架构2026-11-29">第 19 周 M1
+整合架构（2026-11-29）</h2>
+<p><strong>状态</strong>：交叉编译 0
+警告（<code>-Wall -Wextra -Wshadow</code>）；Mac
+<code>n5_mac_tests</code> 27 项全过；<strong>板子上
+<code>check-config</code> 已跑</strong>：正确配置打印 4
+路计划，<code>bad_empty_url</code> / <code>bad_two_detect</code> /
+<code>bad_missing_root</code> 各报出行号和原因（程序能启动 =
+MPP、RGA、rknnrt、Qt、FFmpeg、SQLite 的库都能加载）。<code>probe</code>
+<strong>未跑</strong>（SRS 还没编）。</p>
+<ul>
+<li>组件来源：common、decoder、npu、overlay、event、frame_queue、latest_slot、detect_stage、rga_preprocessor、ffmpeg_frame_source、mp4_*
+← N10 第 18 周（和 N3、N0、N4 的同名文件只差注释，已 diff）；storage
+其余 ← N3 第 14 周；拼图、主时钟 ← N0 第 02 周；VideoWidget、RGA
+颜色转换 ← N4 第 40 周。</li>
+<li>改了复制来的：<code>MosaicComposeStage</code> 入参改成
+<code>const std::vector&lt;FrameQueue *&gt; &amp;</code>，<code>getCellRect</code>
+改公开；<code>rga_color_converter</code> 加
+<code>convertNv12PictureToRgbxByRga</code>（拼图大图转 RGBX）。</li>
+<li>计划里没写、这次定的：录像索引和事件索引分成两个文件（<code>record_index.db</code>、<code>event_index.db</code>）——
+N10 原来放同一个库，两个连接从两个线程写同一个文件会
+<code>SQLITE_BUSY</code>。M2 验收查事件改成
+<code>sqlite3 event_index.db "SELECT * FROM events;"</code>。</li>
+<li>待跑：<code>./start_rtsp_sources_on_mac.sh start</code>（第一次会用
+<code>hevc_videotoolbox</code> 转两份 H.265 到
+<code>rk_test_data/n5_generated/</code>）→
+<code>./run_on_board_with_mac.sh probe 60</code>；预期 4
+路都在线、帧率约 30 / 15 / 30 / 60。再
+<code>stop-one 2</code>，看多久打出“断了”（推断约 5
+秒，stimeout）。</li>
+</ul>
+<h2 id="第-20-周-m2-四路整合2026-11-29">第 20 周 M2
+四路整合（2026-11-29）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac <code>n5_mac_tests</code>
+46 项全过（加了 <code>EncodedFrameQueue</code>
+丢到关键帧、<code>findOldestRecording</code>
+跳过正在录的段）；<strong>未上板</strong>。</p>
+<ul>
+<li>和计划的不同：
+<ul>
+<li>预览不按时间戳对齐，每格只显示最新解出来的帧（计划风险 3
+的退路）。原因：<code>EventRecorder</code> 用检测结果的
+<code>ptsUs</code> 和码流时间比，解码帧的 pts
+必须是码流时间（<code>extendedRtpTimestamp</code>
+换算成微秒），不能改成到达时间。</li>
+<li>同一帧给预览和检测（风险 4）：新建一个 <code>MppFrame</code>
+指向同一块 buffer（<code>mpp_frame_set_buffer</code> 会加引用，已核对
+MPP 源码）。</li>
+<li>4 路写盘串行：<code>SharedRecordStorage::mutex</code> 包住所有
+<code>SegmentRecorder</code> 调用（<code>RecordIndex</code> 一个 SQLite
+连接、<code>StorageReclaimer</code> 都不是线程安全的）。M3
+可以看这里是不是热点。</li>
+<li>循环覆盖改成跳过 <code>end_time_ms IS NULL</code> 的段（风险
+11）。</li>
+<li>数据库坏了仍然退出（风险 12 保持 N3 的做法）。</li>
+<li>退出用
+<code>./run_on_board_with_mac.sh stop</code>（<code>killall -INT</code>）：Mac
+上 Ctrl+C 只断开 adb，板子上的程序不一定收到信号。</li>
+</ul></li>
+<li>没验证的（推断）：
+<ul>
+<li>MPP 把 packet 的 pts 带到 frame 上（N10
+也是推断）。不成立的话检测结果的时间不对，事件录像的开始 /
+结束会错。</li>
+<li><code>EventRecorder</code> 只在第一次连上时
+init；重连后流参数变了它不知道（测试源每次推同一个文件，参数不变）。</li>
+<li>拼图 1920×1080 每帧 RGA 转 RGBX、Qt 缩放显示的 CPU 占用（M3
+的候选热点）。</li>
+</ul></li>
+<li>待上板：插 U 盘、改 <code>configs/nvr.conf</code> 的
+<code>record.root</code> →
+<code>./start_rtsp_sources_on_mac.sh start</code> →
+<code>./run_on_board_with_mac.sh run</code>，30 分钟后按计划 M2 验收跑
+<code>top -H</code>、<code>sqlite3</code>；<code>stop-one 2</code>
+测断线恢复；<code>./run_on_board_with_mac.sh stop</code> 测退出。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong>：<code>pipeline/nvr_channel.h</code>（<code>NvrChannel</code>、<code>ChannelStats</code>）、<code>pipeline/encoded_frame_queue.h</code>（<code>QueuedEncodedFrame</code>：一帧码流
++ 新流参数 +
+是否有缺口）、<code>app/nvr_app.h</code>（<code>NvrApp::start(MosaicPictureCallback)</code>
+/ <code>stop</code> / <code>printStats</code>）。</p>
+<h2 id="第-20-周补充第一次上板跑-4-路2026-11-29-晚上">第 20
+周补充：第一次上板跑 4 路（2026-11-29 晚上）</h2>
+<p><strong>输入改成全走 USB</strong>：板子的 adbd 不支持
+<code>adb reverse</code>（N12 实测），又没网线，拉不到 Mac 上的
+SRS。改成板子当 RTSP 服务端： 地址写
+<code>rtsp://0.0.0.0:855N/chN</code> 时，<code>FfmpegFrameSource</code>
+用 <code>rtsp_flags=listen</code> 监听（监听超时 3
+秒，<code>analyzeduration</code> 1 秒）； Mac 上
+<code>start_usb_rtsp_pushers.sh</code> 经 <code>adb forward</code>（Mac
+→ 板子方向，支持）推 4 路 RTSP 进来，每路一个“断了 1 秒后重推”的循环。
+配置 <code>configs/nvr_usb.conf</code>（录像写内存盘
+<code>/tmp/n5_rec</code>，限 1500 MB；U 盘还没插，eMMC 不写）。原来的
+SRS 脚本留着，以后接网线再用。</p>
+<p><strong>跑出来、已修的问题</strong>（都在第 20 周目录里改，第 21、22
+周是在这之后复制的）：</p>
+<ol type="1">
+<li>推流端循环推裸流 <code>.h264/.h265</code>
+时，<code>-stream_loop</code> 回开头报
+<code>Seek to start failed</code>，推完一遍就退出，板子上 4 路每 60
+秒断一次 → 片源先封装成 MKV。</li>
+<li>测试片源有 B 帧（<code>n0_ch1_15fps.h264</code> 是 High + B 帧；Mac
+的 FFmpeg 4.4 videotoolbox 不理 <code>-bf 0</code>）。录像器把 B
+帧的时间戳倒退当成“上游重启”，<strong>4 分钟切出几百个一帧的段</strong>
+→
+<ul>
+<li><code>SegmentRecorder</code>：倒退不到 1
+秒的帧丢掉、只警告一次，不再切段（加了 Mac 单测）；</li>
+<li>片源用用户自己编的 FFmpeg 6.0（会遵守
+<code>-bf 0</code>）重编，生成后检查前 300 帧没有 B 帧。</li>
+</ul></li>
+<li>videotoolbox 编的流封进 MKV 再推 RTSP 后，SPS/PPS 只在 SDP
+里、帧里没有，MPP 一帧也解不出来 → <code>StreamDecodeStage</code>
+在每次（重新）开始的第一个关键帧前补上 StreamInfo 里的 VPS/SPS/PPS（真
+IPC 也有只在 SDP 里给参数集的）。</li>
+<li><code>run_on_board_with_mac.sh</code> 用
+<code>adb shell test -f</code> 判断模型在不在：这块板子的 <strong>adbd
+不回传命令的退出码</strong>（<code>adb shell false</code> 也返回
+0），改成看输出。</li>
+</ol>
+<p><strong>修完后板上 4 分钟实测</strong>：4 路（H.264 30/15 fps，H.265
+30/60 fps，都是 1080p）收到 = 解出，录像队列、解码队列都 0 丢帧，每路 4
+段，索引 4 条、没有未结束的段； ch2 断 20 秒 → 正好一个空档，恢复约 1.2
+秒连上；ch0 事件录像“最多 12 人”；退出 60 ms。拉回 ch2 一段 H.265：59.8
+秒 1795 帧，解码 0 报错。 预览画面没人看过（要你在板子屏幕上确认）。</p>
+<h2 id="第-21-周-m3-性能分析2026-11-29">第 21 周 M3
+性能分析（2026-11-29）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac
+单测全过；<strong>板上测过</strong>。</p>
+<ul>
+<li>加了：线程名（<code>common/thread_name.h</code>：<code>chN-recv/record/decode</code>、<code>detect</code>、<code>compose</code>、<code>qt-main</code>）；CMake
+<code>N5_PROFILE</code>（-O2 -g -fno-omit-frame-pointer）；
+<code>scripts/measure_on_board.sh</code>（总 CPU、各线程
+CPU、RSS、线程、fd、RGA / NPU 负载、MPP 每秒任务数，可选
+perf）；<code>profile_on_board.sh</code>（编 → 起 → 预热 40 秒 → 测 →
+停）。</li>
+<li>板子上 perf 能用，但<strong>不解析符号</strong>（连我们自己带 -g
+的程序也不解析，推断 perf 编译时没带 libelf）：用
+<code>perf script --show-mmap-events</code> 拿基址，Mac 上
+<code>aarch64-...-addr2line</code> 换算。</li>
+<li>后台起程序：<code>setsid nohup ... &amp; sleep 1</code>，<strong>末尾
+sleep 1 不能省</strong>（否则 adb shell
+退出时后台进程还没起来就被收掉）。</li>
+</ul>
+<p><strong>基线</strong>（-O2，4 路 + 预览 + ch0 检测，单核 = 100%）：总
+CPU 86.6%；detect 23.1%、qt-main 22.3%、compose 16.3%、mpp_dec_parser
+14.6%；RSS 190 MB 左右，29 线程；RGA 负载 26%，NPU 47%，MPP 解码核 136.9
+次/秒（= 4 路帧率之和 135）。 perf 热点：detect 线程 libc 里约
+18%（调用链：<code>RknnModel::runWithRgbInput</code> →
+<code>rknn_inputs_set</code> 在 CPU 上拷贝 / 转换输入）；compose
+线程内核 <code>rk_iommu_map/zap</code> 约 11%（RGA 每帧导入
+dma-buf，推断）；qt-main 在 libQt5Gui 约 20%。</p>
+<p><strong>优化：检测输入零拷贝</strong>（<code>rknn_create_mem_from_fd</code>
+把 RGA 输出的那块 MPP buffer 直接绑成模型输入 +
+<code>rknn_set_io_mem</code>，每帧只 <code>rknn_run</code>）。环境变量
+<code>N5_RKNN_ZERO_COPY=0</code> 切回原来的拷贝路径。</p>
+<table>
+<thead>
+<tr>
+<th>3 次</th>
+<th>总 CPU</th>
+<th>detect 线程</th>
+<th>NPU 负载</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拷贝</td>
+<td>86.2 / 87.7 / 88.9，平均 <strong>87.6%</strong></td>
+<td>平均 24.2%</td>
+<td>47%</td>
+</tr>
+<tr>
+<td>零拷贝</td>
+<td>72.7 / 72.3 / 73.7，平均 <strong>72.9%</strong></td>
+<td>平均 9.0%</td>
+<td>47～48%</td>
+</tr>
+</tbody>
+</table>
+<p>总 CPU −14.7 个百分点（约 −17%）。正确性只核对了事件里“最多 12
+人”两种方式一样，没有逐帧比检测框（推断一致）。 板子上实际的 rknn
+runtime 是 <strong>1.5.2</strong>（驱动 0.9.2），不是之前记的 2.0.0b0。
+剩下的候选：compose 的 RGA 句柄缓存、qt-main 的 QImage
+缩放（没做）。性能报告 <code>doc/性能报告.md</code> 留给你写。</p>
+<h2 id="第-22-周-m4-24-小时稳定性2026-11-29-写11-30-补-mac-验证">第 22
+周 M4 24 小时稳定性（2026-11-29 写，11-30 补 Mac 验证）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告，最高 GLIBC_2.34；Mac 构建 +
+<code>n5_mac_tests</code> 292 项全过；<strong>板上还没跑</strong>（11-29
+晚上的 15 分钟短验证跑了几分钟就叫停了，没有结果）。</p>
+<ul>
+<li>加了：<code>scripts/monitor_on_board.sh</code>（每 N 秒一行
+CSV：时间、VmRSS、线程、fd、录像盘剩余、CPU）；<code>chaos.sh</code>（Mac
+上随机断一路推流，按板子时间记 CSV）；
+<code>run_long_test.sh start &lt;小时&gt; [asan] / stop / collect</code>；<code>plot_monitor_csv.py</code>（纯
+Python 画 3 张 SVG，算 RSS 增长、把录像空档和断线逐个对照）； CMake
+<code>N5_ASAN</code>（板子没有 libasan，用工具链的
+<code>libasan.so.6</code>，推到
+<code>/userdata/n5/asan</code>）；慢泄漏故障开关
+<code>N5_FAULT_LEAK_BYTES</code>（默认关，埋在哪里不写，留给你用 RSS
+曲线 + ASan 找）。</li>
+<li>第 22 周起板子编译统一
+<code>-include glibc237_compat.h</code>：加泄漏开关时用了
+<code>strtol</code>，-O2 下绑到
+<code>__isoc23_strtol@GLIBC_2.38</code>，板子上一启动就报错（已改
+<code>std::from_chars</code>）。</li>
+<li><strong>分析脚本的 Mac 验证（11-30，造的数据）</strong>：3
+小时监控（预热后 RSS 190.0 → 193.8 MB）算出 +2.00%；2
+次断线对应的空档都对上，另造的 ch3 8
+秒空档报“对不上任何断线”；还在录（结束时间 NULL）的段不算空档。 SVG 加了
+<code>viewBox</code>；用 Chrome 无头模式渲染检查过（Quick Look
+的缩略图会裁掉右边，不是 SVG 的问题）。</li>
+</ul>
+<p><strong>待上板</strong>（要板子，顺序见项目记忆
+project_n5_status.md）：15 分钟短验证 → ASan +
+<code>N5_FAULT_LEAK_BYTES</code> → 24 小时 → 结果补到这里。</p>
+</body>
+</html>

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>x264_NALU源码导读</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#x264-源码导读nalu-的概念在-x264-里落在哪"
+id="toc-x264-源码导读nalu-的概念在-x264-里落在哪">x264 源码导读：NALU
+的概念在 x264 里落在哪</a>
+<ul>
+<li><a href="#0-先看一眼结论一层套一层"
+id="toc-0-先看一眼结论一层套一层">0. 先看一眼结论：一层套一层</a></li>
+<li><a href="#1-数据结构先看-x264h" id="toc-1-数据结构先看-x264h">1.
+数据结构：先看 x264.h</a></li>
+<li><a href="#2-一个-nal-是怎么生出来的调用链"
+id="toc-2-一个-nal-是怎么生出来的调用链">2. 一个 NAL
+是怎么生出来的：调用链</a></li>
+<li><a href="#3-逐个概念" id="toc-3-逐个概念">3. 逐个概念</a>
+<ul>
+<li><a href="#31-起始码00-00-01-和-00-00-00-01"
+id="toc-31-起始码00-00-01-和-00-00-00-01">3.1 起始码：00 00 01 和 00 00
+00 01</a></li>
+<li><a href="#32-nal-头" id="toc-32-nal-头">3.2 NAL 头</a></li>
+<li><a href="#33-rbsp--ebsp防竞争字节-03"
+id="toc-33-rbsp--ebsp防竞争字节-03">3.3 RBSP → EBSP：防竞争字节
+03</a></li>
+<li><a href="#34-sodb--rbsp结尾的-80"
+id="toc-34-sodb--rbsp结尾的-80">3.4 SODB → RBSP：结尾的 80</a></li>
+<li><a href="#35-sps" id="toc-35-sps">3.5 SPS</a></li>
+<li><a href="#36-pps" id="toc-36-pps">3.6 PPS</a></li>
+<li><a href="#37-sei" id="toc-37-sei">3.7 SEI</a></li>
+<li><a href="#38-sps--pps-什么时候写写几次"
+id="toc-38-sps--pps-什么时候写写几次">3.8 SPS / PPS
+什么时候写、写几次</a></li>
+</ul></li>
+<li><a href="#4-实测跑一遍-x264-看输出2026-12-17"
+id="toc-4-实测跑一遍-x264-看输出2026-12-17">4. 实测：跑一遍 x264
+看输出（2026-12-17）</a></li>
+<li><a href="#5-建议的阅读顺序约-1-小时"
+id="toc-5-建议的阅读顺序约-1-小时">5. 建议的阅读顺序（约 1
+小时）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="x264-源码导读nalu-的概念在-x264-里落在哪">x264 源码导读：NALU
+的概念在 x264 里落在哪</h1>
+<p>2026-12-17。x264
+源码：<code>/Users/dev/Documents/AV/third_lib/x264</code>（commit
+<code>0480cb05</code>）。下面的行号都对着这份源码核对过。</p>
+<h2 id="0-先看一眼结论一层套一层">0. 先看一眼结论：一层套一层</h2>
+<pre><code>SODB   编码器一位一位写出来的语法元素（bs_write / bs_write_ue …）
+  + rbsp_trailing_bits（补一个 1，再补 0 到字节对齐）
+= RBSP
+  + 防竞争字节 03（出现 00 00 0x[0-3] 时插进去）
+= EBSP
+  + 1 字节 NAL 头（F | NRI | Type）
+= NAL 单元
+  + 起始码 00 00 01 / 00 00 00 01（Annex B）   或   4 字节大端长度（mp4 / AVCC）
+= 写进文件、送给 RTP 打包的字节</code></pre>
+<p>x264 源码里 <strong>没有</strong> "SODB"、"EBSP" 这两个词，只有
+<code>bs_rbsp_trailing</code> 带
+RBSP。三个概念要靠"哪个函数做了哪一步"对上号，下面这张表就是对照表。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>在 x264 里是哪一步</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SODB</td>
+<td><code>x264_sps_write</code>、<code>x264_pps_write</code>、<code>x264_sei_write</code>、slice
+写函数里一串 <code>bs_write*</code> 调用写出的位</td>
+<td><code>encoder/set.c</code>、<code>encoder/encoder.c</code></td>
+</tr>
+<tr>
+<td>SODB → RBSP</td>
+<td><code>bs_rbsp_trailing</code>：写一个 1，再写 0 直到字节对齐</td>
+<td><code>common/bitstream.h:272-276</code></td>
+</tr>
+<tr>
+<td>RBSP → EBSP</td>
+<td><code>nal_escape_c</code>：前两个输出字节是 00 00、下一个输入字节 ≤
+03 时插一个 03</td>
+<td><code>common/bitstream.c:29-40</code></td>
+</tr>
+<tr>
+<td>NAL 头</td>
+<td><code>( 0x00 &lt;&lt; 7 ) | ( i_ref_idc &lt;&lt; 5 ) | i_type</code></td>
+<td><code>common/bitstream.c:73</code></td>
+</tr>
+<tr>
+<td>起始码 3 字节 / 4 字节</td>
+<td><code>b_long_startcode</code> 为真时多写一个 00</td>
+<td><code>common/bitstream.c:61-68</code></td>
+</tr>
+<tr>
+<td>什么时候用 4 字节</td>
+<td><code>!i || type==SPS || type==PPS || avcintra</code></td>
+<td><code>encoder/encoder.c:2082-2083</code></td>
+</tr>
+<tr>
+<td>AVCC 长度前缀（不用起始码）</td>
+<td>先空 4 字节，写完回填大端长度</td>
+<td><code>common/bitstream.c:69-70</code>、<code>90-99</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-数据结构先看-x264h">1. 数据结构：先看 x264.h</h2>
+<table>
+<thead>
+<tr>
+<th>看什么</th>
+<th>位置</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enum nal_unit_type_e</code></td>
+<td><code>x264.h:86-100</code></td>
+<td>SLICE=1、SLICE_IDR=5、SEI=6、SPS=7、PPS=8、AUD=9、FILLER=12。就是
+NAL 头低 5 位 Type</td>
+</tr>
+<tr>
+<td><code>enum nal_priority_e</code></td>
+<td><code>x264.h:101-107</code></td>
+<td>DISPOSABLE=0、LOW=1、HIGH=2、HIGHEST=3。就是 NAL 头的 NRI 两位</td>
+</tr>
+<tr>
+<td><code>x264_nal_t</code></td>
+<td><code>x264.h:114-131</code></td>
+<td>一个 NAL
+的描述：<code>i_ref_idc</code>、<code>i_type</code>、<code>b_long_startcode</code>、<code>i_payload</code>、<code>p_payload</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>p_payload</code> 的注释值得读：Annex B 模式下它指向的数据
+<strong>带起始码</strong>；否则开头是 4 字节长度。也就是说
+<code>x264_encoder_encode</code> 交给你的 NAL
+已经是"能直接写文件"的样子。</p>
+<h2 id="2-一个-nal-是怎么生出来的调用链">2. 一个 NAL
+是怎么生出来的：调用链</h2>
+<pre><code>nal_start(h, type, ref_idc)              encoder/encoder.c:1981-1992   记下 type、NRI；p_payload 指向位流当前位置
+  └─ x264_sps_write / pps_write / sei_write / slice 写函数     写 SODB
+       └─ bs_rbsp_trailing + bs_flush     common/bitstream.h:272-276、106   SODB → RBSP，字节对齐后刷出
+nal_end(h)                               encoder/encoder.c:2010-2023   算出 i_payload（RBSP 的长度）
+encoder_encapsulate_nals                 encoder/encoder.c:2051-2091   逐个 NAL：决定 3/4 字节起始码（2082 行）
+  └─ x264_nal_encode                     common/bitstream.c:55-104
+       ├─ 写起始码（61-68）或空出 4 字节（69-70）
+       ├─ 写 NAL 头（73）
+       ├─ nal_escape：RBSP → EBSP（75，C 版本在 29-40）
+       └─ AVCC 时回填长度（90-99）</code></pre>
+<p>建议就按这个顺序读：先读 <code>x264_nal_encode</code>（50 行，NAL
+的最后一公里全在这），再往回读 <code>nal_start</code> /
+<code>nal_end</code>，最后读 SPS / PPS / SEI 各自怎么写 SODB。</p>
+<h2 id="3-逐个概念">3. 逐个概念</h2>
+<h3 id="31-起始码00-00-01-和-00-00-00-01">3.1 起始码：00 00 01 和 00 00
+00 01</h3>
+<p><code>common/bitstream.c:61-68</code>：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span> h<span class="op">-&gt;</span>param<span class="op">.</span>b_annexb <span class="op">)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span><span class="op">(</span> nal<span class="op">-&gt;</span>b_long_startcode <span class="op">)</span>   <span class="co">// 要 4 字节起始码时，先多写一个 00</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="bn">0x00</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="bn">0x00</span><span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="bn">0x00</span><span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="bn">0x01</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span> <span class="co">/* save room for size later */</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    dst <span class="op">+=</span> <span class="dv">4</span><span class="op">;</span>                     <span class="co">// mp4 用：不写起始码，空 4 字节，最后回填长度</span></span></code></pre></div>
+<p>谁拿 4 字节，<code>encoder/encoder.c:2082-2083</code> 说了算：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>h<span class="op">-&gt;</span>out<span class="op">.</span>nal<span class="op">[</span>i<span class="op">].</span>b_long_startcode <span class="op">=</span> <span class="op">!</span>i <span class="op">||</span> h<span class="op">-&gt;</span>out<span class="op">.</span>nal<span class="op">[</span>i<span class="op">].</span>i_type <span class="op">==</span> NAL_SPS <span class="op">||</span> h<span class="op">-&gt;</span>out<span class="op">.</span>nal<span class="op">[</span>i<span class="op">].</span>i_type <span class="op">==</span> NAL_PPS <span class="op">||</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                                 h<span class="op">-&gt;</span>param<span class="op">.</span>i_avcintra_class<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>!i</code>：这次输出的第一个
+NAL（也就是一个访问单元的开头）</li>
+<li>SPS、PPS</li>
+<li>其余（同一帧里的 SEI、第 2 个以后的 slice）用 3 字节</li>
+</ul>
+<p><strong>为什么这样分</strong>：H.264 附录 B 规定访问单元的第一个
+NAL、SPS、PPS 前面要有 <code>zero_byte</code>（就是那个多出来的
+00）；其他 NAL 可以省。解析时两种都认：找到 <code>00 00 01</code>
+就行，前面多一个 00 当作上一个 NAL 后面的填充。我们
+<code>annexb_nal_splitter.cpp</code> 就是这样处理的。</p>
+<h3 id="32-nal-头">3.2 NAL 头</h3>
+<p><code>common/bitstream.c:73</code>：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="op">(</span> <span class="bn">0x00</span> <span class="op">&lt;&lt;</span> <span class="dv">7</span> <span class="op">)</span> <span class="op">|</span> <span class="op">(</span> nal<span class="op">-&gt;</span>i_ref_idc <span class="op">&lt;&lt;</span> <span class="dv">5</span> <span class="op">)</span> <span class="op">|</span> nal<span class="op">-&gt;</span>i_type<span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">//          F 位恒为 0      NRI 两位（重要程度）     Type 低 5 位</span></span></code></pre></div>
+<p><code>i_ref_idc</code> 怎么定：</p>
+<ul>
+<li>SPS / PPS：<code>NAL_PRIORITY_HIGHEST</code>（3）→
+<code>67</code>、<code>68</code></li>
+<li>SEI：<code>NAL_PRIORITY_DISPOSABLE</code>（0）→
+<code>06</code>（<code>encoder/encoder.c:3734</code>）</li>
+<li>slice：<code>encoder/encoder.c:3517-3555</code>
+<ul>
+<li>IDR → HIGHEST → <code>65</code></li>
+<li>I、P → HIGH（2）→ <code>41</code></li>
+<li>不作参考的 B → DISPOSABLE → <code>01</code></li>
+</ul></li>
+</ul>
+<h3 id="33-rbsp--ebsp防竞争字节-03">3.3 RBSP → EBSP：防竞争字节 03</h3>
+<p><code>common/bitstream.c:29-40</code>：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">uint8_t</span> <span class="op">*</span>nal_escape_c<span class="op">(</span> <span class="dt">uint8_t</span> <span class="op">*</span>dst<span class="op">,</span> <span class="dt">uint8_t</span> <span class="op">*</span>src<span class="op">,</span> <span class="dt">uint8_t</span> <span class="op">*</span>end <span class="op">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span><span class="op">(</span> src <span class="op">&lt;</span> end <span class="op">)</span> <span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="op">*</span>src<span class="op">++;</span>      <span class="co">// 前两个字节原样拷（前面不可能已有两个 00）</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span><span class="op">(</span> src <span class="op">&lt;</span> end <span class="op">)</span> <span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="op">*</span>src<span class="op">++;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span><span class="op">(</span> src <span class="op">&lt;</span> end <span class="op">)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="co">// 已经输出的最后两个字节都是 00，下一个要输出的字节 ≤ 03</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="co">// → 先插一个 03，防止拼出 00 00 00 / 00 00 01 / 00 00 02 / 00 00 03</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span><span class="op">(</span> src<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="bn">0x03</span> <span class="op">&amp;&amp;</span> <span class="op">!</span>dst<span class="op">[-</span><span class="dv">2</span><span class="op">]</span> <span class="op">&amp;&amp;</span> <span class="op">!</span>dst<span class="op">[-</span><span class="dv">1</span><span class="op">]</span> <span class="op">)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>            <span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="bn">0x03</span><span class="op">;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>dst<span class="op">++</span> <span class="op">=</span> <span class="op">*</span>src<span class="op">++;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dst<span class="op">;</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>注意它看的是 <code>dst[-1]</code>、<code>dst[-2]</code>（
+<strong>已经输出</strong>的字节），所以插进去的 03
+本身也算在里面，不会连续误判。解码端做相反的事：看到
+<code>00 00 03</code> 就把 03 丢掉，EBSP 还原成 RBSP。</p>
+<p>NAL 头在 <code>x264_nal_encode</code> 第 73 行单独写，写在
+<code>nal_escape</code> <strong>之前</strong>，自己不参与转义；它的 Type
+至少是 1，所以这个字节不会是 00，也就不会和后面的字节拼出
+<code>00 00</code>。</p>
+<h3 id="34-sodb--rbsp结尾的-80">3.4 SODB → RBSP：结尾的 80</h3>
+<p><code>common/bitstream.h:272-276</code> 的
+<code>bs_rbsp_trailing</code>：写一个 1
+位（<code>rbsp_stop_one_bit</code>），再写 0 直到字节对齐（
+<code>rbsp_alignment_zero_bit</code>）。</p>
+<p>所以 SPS、PPS、SEI 这种短 NAL 的最后一个字节常常是
+<code>80</code>（1000 0000）：刚好对齐时补了整整一个字节。没刚好对齐时 1
+会落在最后一个字节中间，比如 <code>c0</code>、<code>a0</code>。</p>
+<p>slice 例外：CABAC 编码时 <code>encoder/encoder.c:3082</code> 用 CABAC
+自己的 flush 结束；CAVLC 时 <code>3089-3091</code> 调
+<code>rbsp_slice_trailing_bits</code>。</p>
+<h3 id="35-sps">3.5 SPS</h3>
+<table>
+<thead>
+<tr>
+<th>看什么</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数怎么从配置算出来</td>
+<td><code>x264_sps_init</code>，<code>encoder/set.c:101</code></td>
+</tr>
+<tr>
+<td>怎么一位一位写（SODB）</td>
+<td><code>x264_sps_write</code>，<code>encoder/set.c:305</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>x264_sps_write</code> 开头这几行就是我们 SDP 里
+<code>profile-level-id</code> 的来源：</p>
+<ul>
+<li><code>bs_write( s, 8, sps-&gt;i_profile_idc )</code>：profile，第 1
+字节</li>
+<li>4 个 <code>constraint_set</code> 标志 + 4 位保留：第 2 字节</li>
+<li><code>bs_write( s, 8, sps-&gt;i_level_idc )</code>：level，第 3
+字节</li>
+<li>然后 <code>bs_write_ue( s, sps-&gt;i_id )</code>：SPS
+编号，从这开始是 Exp-Golomb 变长码，不再按字节对齐</li>
+</ul>
+<p>aaa.264 的第一个 SPS <code>67 42 c0 28 …</code>：<code>42</code> =
+Baseline（66），<code>c0</code> = constraint_set0/1 都置 1（Constrained
+Baseline），<code>28</code> = Level 4.0。和上面的写入顺序一一对上。</p>
+<h3 id="36-pps">3.6 PPS</h3>
+<p><code>x264_pps_init</code>（<code>encoder/set.c:479</code>）、<code>x264_pps_write</code>（<code>encoder/set.c:505</code>）。PPS
+很短（aaa.264 里是 <code>68 c9 23 2c 80</code>，5 字节），几乎全是
+Exp-Golomb，最后一个 <code>80</code> 就是 3.4 的 trailing。</p>
+<h3 id="37-sei">3.7 SEI</h3>
+<table>
+<thead>
+<tr>
+<th>看什么</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>payloadType 枚举</td>
+<td><code>common/base.h:120-128</code>：BUFFERING_PERIOD=0、USER_DATA_UNREGISTERED=5、RECOVERY_POINT=6</td>
+</tr>
+<tr>
+<td>通用的 SEI 写法</td>
+<td><code>x264_sei_write</code>，<code>encoder/set.c:80-99</code></td>
+</tr>
+<tr>
+<td>x264 自报家门的 SEI</td>
+<td><code>x264_sei_version_write</code>，<code>encoder/set.c:593-619</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>x264_sei_write</code>
+的格式（<code>encoder/set.c:86-95</code>）：</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;=</span> payload_type<span class="op">-</span><span class="dv">255</span><span class="op">;</span> i <span class="op">+=</span> <span class="dv">255</span> <span class="op">)</span>   <span class="co">// 类型 ≥ 255 时先写若干个 FF</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    bs_write<span class="op">(</span> s<span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">255</span> <span class="op">);</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>bs_write<span class="op">(</span> s<span class="op">,</span> <span class="dv">8</span><span class="op">,</span> payload_type<span class="op">-</span>i <span class="op">);</span>                <span class="co">// 再写余数</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;=</span> payload_size<span class="op">-</span><span class="dv">255</span><span class="op">;</span> i <span class="op">+=</span> <span class="dv">255</span> <span class="op">)</span>    <span class="co">// 长度同样用 FF 续写</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    bs_write<span class="op">(</span> s<span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">255</span> <span class="op">);</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>bs_write<span class="op">(</span> s<span class="op">,</span> <span class="dv">8</span><span class="op">,</span> payload_size<span class="op">-</span>i <span class="op">);</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> payload_size<span class="op">;</span> i<span class="op">++</span> <span class="op">)</span>              <span class="co">// 负载本身</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    bs_write<span class="op">(</span> s<span class="op">,</span> <span class="dv">8</span><span class="op">,</span> payload<span class="op">[</span>i<span class="op">]</span> <span class="op">);</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>bs_rbsp_trailing<span class="op">(</span> s <span class="op">);</span>                           <span class="co">// 3.4 的结尾 80</span></span></code></pre></div>
+<p><code>x264_sei_version_write</code> 写的是 type 5（user data
+unregistered）：16 字节 UUID
+<code>dc45e9bd e6d948b7 962cd820 d923eeef</code> ，后面跟一串文字
+<code>x264 - core 165 - H.264/MPEG-4 AVC codec … options: …</code>（全部编码参数）。</p>
+<p><strong>和 aaa.264 对上</strong>：aaa.264 里唯一那个 SEI 是
+<code>06 05 2f</code> + 同一个 UUID <code>dc45e9bd…</code> +
+<code>"Zencoder Video Encoding System\0"</code> + <code>80</code>。UUID
+和 x264 的完全一样，推断 Zencoder 是在 x264
+上改的，只把文字换掉了（推断，没有其他证据）。</p>
+<h3 id="38-sps--pps-什么时候写写几次">3.8 SPS / PPS
+什么时候写、写几次</h3>
+<ul>
+<li>默认值：<code>common/base.c:471-473</code>，<code>b_repeat_headers=1</code>、<code>b_annexb=1</code>、<code>b_aud=0</code></li>
+<li><code>x264_encoder_headers</code>（<code>encoder/encoder.c:2096-2134</code>）：单独取头，顺序
+SPS → PPS → SEI</li>
+<li><code>b_repeat_headers=1</code> 时，每个关键帧前重新写一遍
+SPS、PPS（<code>encoder/encoder.c:3662-3691</code>）；第 0
+帧还会再带上版本 SEI（ <code>3728-3739</code>）</li>
+<li>AUD（type 9）默认不写（<code>3614</code>）</li>
+</ul>
+<p>这就是为什么 aaa.264 里 SPS、PPS、IDR 都是 36 个：每个 IDR
+前面都带一份。对 RTSP 也有用：客户端中途加入，等到下一个 IDR 就能拿到
+SPS、PPS 开始解码。</p>
+<h2 id="4-实测跑一遍-x264-看输出2026-12-17">4. 实测：跑一遍 x264
+看输出（2026-12-17）</h2>
+<p>为了不动你的源码目录，在 scratch 目录复制了一份 x264，Mac
+上原生编译（你目录里那个 <code>x264</code> 是 Android aarch64 的，Mac
+上跑不了）：</p>
+<pre><code>./configure --disable-asm --disable-opencl --disable-lavf --disable-swscale \
+            --disable-ffms --disable-gpac --disable-lsmash
+make x264</code></pre>
+<p>输入 3 帧 64×64 随机 YUV，<code>--keyint 2</code>（每 2
+帧一个关键帧，好看出 SPS/PPS 重复）。用 Python 按起始码切开，结果：</p>
+<pre><code>序号  起始码  NAL头  Type  NRI  大小
+0     4 字节  67     7 SPS  3    23     最后一字节 20
+1     4 字节  68     8 PPS  3    6      最后一字节 c0
+2     3 字节  06     6 SEI  0    668    最后一字节 80
+3     3 字节  65     5 IDR  3    2787
+4     4 字节  67     7 SPS  3    …      第 2 个关键帧，SPS 又来一遍
+5     4 字节  68     8 PPS  3    …
+6     3 字节  65     5 IDR  3    2785
+7     4 字节  41     1 P    2    2728
+SEI 开头：05 ff ff 98 + UUID dc45e9bd… + &quot;x264 - core 165 - H.264/MPEG-4 AVC codec …&quot;
+全文件 00 00 03 出现 4 次</code></pre>
+<p>每一行对应的源码：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPS、PPS 用 4 字节起始码</td>
+<td><code>encoder.c:2082</code> 的
+<code>type==NAL_SPS || type==NAL_PPS</code></td>
+</tr>
+<tr>
+<td>SEI、IDR slice 用 3 字节</td>
+<td>同一帧里不是第一个 NAL，也不是 SPS/PPS</td>
+</tr>
+<tr>
+<td>第 7 个 P slice 用 4 字节</td>
+<td>它是那一次输出的第一个 NAL，<code>!i</code> 成立</td>
+</tr>
+<tr>
+<td>NRI：SPS/PPS/IDR=3，P=2，SEI=0</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>SEI 长度 <code>ff ff 98</code> = 255+255+152 = 662</td>
+<td><code>set.c:90-92</code> 的 FF 续写</td>
+</tr>
+<tr>
+<td>SEI 最后一字节 <code>80</code></td>
+<td><code>bs_rbsp_trailing</code></td>
+</tr>
+<tr>
+<td>SPS、PPS 最后一字节 <code>20</code>、<code>c0</code></td>
+<td>也是 trailing，只是 1 没落在字节开头</td>
+</tr>
+<tr>
+<td>第 2 个关键帧前 SPS/PPS 重复</td>
+<td><code>b_repeat_headers=1</code>，<code>encoder.c:3662-3691</code></td>
+</tr>
+<tr>
+<td>SPS 第 2 字节 <code>64</code> = High profile</td>
+<td>这次没限制 profile，x264 默认 High；aaa.264 是
+Baseline（<code>42</code>）</td>
+</tr>
+<tr>
+<td><code>00 00 03</code> 出现 4 次</td>
+<td><code>nal_escape_c</code> 插的</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-建议的阅读顺序约-1-小时">5. 建议的阅读顺序（约 1 小时）</h2>
+<ol type="1">
+<li><code>x264.h:86-131</code>：三个定义（Type、NRI、<code>x264_nal_t</code>），5
+分钟</li>
+<li><code>common/bitstream.c:29-104</code>：<code>nal_escape_c</code> +
+<code>x264_nal_encode</code>，NAL 的最后一公里，20 分钟</li>
+<li><code>encoder/encoder.c:2082</code>：3/4
+字节起始码规则，对着上面实测表看，5 分钟</li>
+<li><code>common/bitstream.h:272-276</code>：<code>bs_rbsp_trailing</code>，5
+分钟</li>
+<li><code>encoder/set.c:80-99</code>、<code>593-619</code>：SEI，对着
+aaa.264 的 SEI 字节看，10 分钟</li>
+<li><code>encoder/set.c:305</code> 起的前十几行：SPS 怎么写出 profile /
+level，对着 SDP 的 <code>profile-level-id</code> 看，10 分钟</li>
+</ol>
+<p>SPS 后面的大段 VUI、slice 的宏块编码不用看，不在 N1 的够用线内。</p>
+</body>
+</html>

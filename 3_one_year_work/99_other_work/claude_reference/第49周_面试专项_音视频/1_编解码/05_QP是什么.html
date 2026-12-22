@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>05_QP是什么</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-05qp-是什么qp-调大调小会怎样"
+id="toc-题-05qp-是什么qp-调大调小会怎样">题 05：QP 是什么？QP
+调大调小会怎样？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-05qp-是什么qp-调大调小会怎样">题 05：QP 是什么？QP
+调大调小会怎样？</h1>
+<blockquote>
+<p>线：1 编解码 ｜ 出自：Day 1、N6（<strong>还没上板</strong>） ｜
+难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>QP 是<strong>量化参数</strong>（Quantization
+Parameter），决定编码时"丢掉多少细节"。</p>
+<p>编码时，画面先做预测、求残差，再做变换（类似
+DCT），得到一组频率系数。<strong>量化</strong>就是把这些系数除以一个步长再取整，QP
+决定这个步长：</p>
+<ul>
+<li><strong>QP 大</strong>：步长大，很多小系数变成
+0，码率低，画面糊、有块状感。</li>
+<li><strong>QP 小</strong>：保留的细节多，码率高，画质好。</li>
+</ul>
+<p>H.264/H.265 的 QP 范围是 0～51。经验上 <strong>QP 每加
+6，量化步长翻一倍</strong>，码率大约减半。</p>
+<p>码控模式（CBR、VBR……）本质上就是每一帧、甚至每个块<strong>自动选
+QP</strong>，让码率满足要求（见题 04）。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：MPP 里和 QP 有关的参数有哪些？</summary>
+
+<p>MPP 开发参考第 636～640 行：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rc:qp_init</code></td>
+<td>初始 QP（第一帧用）</td>
+</tr>
+<tr>
+<td><code>rc:qp_min</code> / <code>rc:qp_max</code></td>
+<td>P、B 帧 QP 的下限和上限</td>
+</tr>
+<tr>
+<td><code>rc:qp_min_i</code> / <code>rc:qp_max_i</code></td>
+<td>I 帧 QP 的下限和上限</td>
+</tr>
+</tbody>
+</table>
+<p><code>mpi_enc_test</code> 里用
+<code>-qc qp_init/min/max/min_i/max_i</code> 一次设置（第 987 行）。</p>
+</details>
+
+<details>
+<summary>第 2 层：为什么 I 帧的 QP 要单独限制？</summary>
+
+<ul>
+<li>I 帧是后面整个 GOP 的参考源头。I 帧画质差，后面的 P
+帧都在一个差的基础上预测，<strong>整个 GOP 都会差</strong>。</li>
+<li>但 I 帧又很大，码控为了压码率，可能会给 I 帧一个很高的 QP。</li>
+<li>所以单独给 I 帧设
+<code>qp_max_i</code>，不让它被压得太狠。代价是每个 GOP
+开头码率会冲高一下。</li>
+</ul>
+</details>
+
+<details>
+<summary>第 3 层：怎么客观地衡量"画质好不好"？</summary>
+
+<p>常用
+<strong>PSNR</strong>（峰值信噪比）：把编码后再解码的画面和原图逐像素比较，单位
+dB，越大越好。也可以用 SSIM、VMAF，它们更接近人眼的感受。</p>
+<p>N6 的实验设计是：同一段片源用不同的码控、QP 编码，每次都算
+PSNR，画"码率—PSNR"曲线。参考代码写完了，<strong>还没上板</strong>，所以现在说不出具体数字。</p>
+<p>面试时可以这样说："我知道怎么测，也写好了脚本，具体数字等实验跑完。"</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<p><strong>还没有</strong>。N6 上板以后，补上：同一片源 FIXQP 在 QP = 22
+/ 28 / 34 时的码率和 PSNR，验证"QP 加 6 码率约减半"。</p>
+<h2 id="依据">依据</h2>
+<ul>
+<li>MPP 开发参考第 636～640 行、第 987 行</li>
+<li><a
+href="../../../../N6_work/n6_rate_control/claude_reference/0_计划.html">N6
+0_计划.md</a>、<a
+href="../../../../N6_work/n6_rate_control/claude_reference/1_实现记录.html">N6
+1_实现记录.md</a></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"QP 越大画质越好"。反了。</li>
+<li>说"QP 就是码率"。QP 是手段，码率是结果；同一个
+QP，复杂画面的码率比简单画面高得多。</li>
+<li>"QP 加 6 码率减半"只是<strong>经验规律</strong>，要说"大约"。</li>
+</ul>
+</body>
+</html>

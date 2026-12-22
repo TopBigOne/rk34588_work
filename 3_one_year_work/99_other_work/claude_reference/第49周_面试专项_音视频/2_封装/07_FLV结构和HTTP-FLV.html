@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>07_FLV结构和HTTP-FLV</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-07flv-的结构是什么http-flv-是怎么实现直播的"
+id="toc-题-07flv-的结构是什么http-flv-是怎么实现直播的">题 07：FLV
+的结构是什么？HTTP-FLV 是怎么实现"直播"的？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-07flv-的结构是什么http-flv-是怎么实现直播的">题 07：FLV
+的结构是什么？HTTP-FLV 是怎么实现"直播"的？</h1>
+<blockquote>
+<p>线：2 封装（也涉及传输） ｜ 出自：N7 M1、M2（第 33
+周，<strong>已上板，curl 验证</strong>） ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p><strong>FLV 结构</strong>很简单：</p>
+<ol type="1">
+<li><strong>FLV header</strong>（9
+字节）：<code>46 4C 56</code>（"FLV"）、版本
+<code>01</code>、标志位（<code>01</code> = 只有视频，<code>05</code> =
+音视频都有）、header 长度 <code>00 00 00 09</code>。</li>
+<li>然后是一串 <strong>tag</strong>，每个 tag 前面有 4 字节的
+"PreviousTagSize"（上一个 tag 的大小）。tag 有三种：
+<ul>
+<li><strong>script
+tag</strong>：元数据（onMetaData：宽、高、帧率……）</li>
+<li><strong>video tag</strong>：第一个是 AVC sequence header（就是
+avcC，装 SPS/PPS），之后每个 tag 装一帧（AVCC 格式）</li>
+<li><strong>audio tag</strong></li>
+</ul></li>
+</ol>
+<p><strong>HTTP-FLV</strong>：客户端发一个普通的 HTTP GET，服务器回
+200，然后<strong>不关连接</strong>，用
+<code>Transfer-Encoding: chunked</code> 一直往下发 FLV 数据：先发 header
+和 sequence header，再从<strong>最近的关键帧</strong>开始持续发
+tag。</p>
+<p>N7 板上实测：3 个 curl 同时拉 6 秒，每个收到 171 帧；响应头是
+<code>Transfer-Encoding: chunked</code>；数据开头是
+<code>46 4c 56 01 01 00 00 00 09</code>；解码无报错。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：新客户端连上来，为什么要从关键帧开始发？</summary>
+
+<p>和解码的道理一样（编解码线题 08）：从 P
+帧开始，客户端解不出来，会花屏或者黑屏，直到下一个 IDR。</p>
+<p>所以服务器要：</p>
+<ol type="1">
+<li>先发 FLV header + script tag + <strong>AVC sequence
+header</strong>（不然客户端不知道 SPS/PPS）；</li>
+<li>再从<strong>当前或下一个关键帧</strong>开始发视频 tag。</li>
+</ol>
+<p>N7 的做法是第 2 种里的"等下一个"：前面的 P
+帧直接跳过，等到第一个关键帧才开始发，并打一行日志"第一个关键帧，前面跳过
+N 帧"（<code>http_flv_session.cpp</code> 第 28～50
+行）。所以首屏最多要等一个 GOP（测试码流 GOP 30，就是 1 秒）。</p>
+<p>想让首屏更快，可以缓存"最近一个 GOP"，新客户端连上来先把这个 GOP
+一口气发过去（GOP 缓存，SRS、ZLM 都有）。代价是首屏画面比直播慢一个 GOP
+的时间。N7 <strong>没做</strong>。</p>
+</details>
+
+<details>
+<summary>第 2 层：多个客户端时怎么设计？一个客户端很慢怎么办？</summary>
+
+<p>N7 的设计（<code>HttpFlvHub</code>）：</p>
+<ul>
+<li>一个源，多个客户端，每个客户端一个发送队列；</li>
+<li>源每出一帧，就放进每个客户端的队列，各自的线程往 socket 写；</li>
+<li><strong>慢客户端不能拖住源和别的客户端</strong>：push
+永远不阻塞；某个客户端的队列满了，就<strong>清空它的队列，丢帧直到下一个关键帧</strong>（<code>pipeline/access_unit_queue.h</code>
+第 13～14 行的注释），和系统线题 08 的码流队列是同一个思路。</li>
+</ul>
+<p>实测：3 个客户端时 CPU 3.7%（单核 = 100%），0 个客户端时
+0.0%；客户端断开后服务照常跑，队列丢帧 0。</p>
+</details>
+
+<details>
+<summary>第 3 层：HTTP-FLV 和 RTMP 是什么关系？</summary>
+
+<p>两者用的是<strong>同一种 FLV tag 格式</strong>：</p>
+<ul>
+<li><strong>RTMP</strong>：在 TCP 上跑的专用协议，有握手、chunk
+分块、消息类型，主要用来<strong>推流</strong>（主播 → 服务器）。</li>
+<li><strong>HTTP-FLV</strong>：直接用 HTTP 发 FLV
+文件格式的数据，主要用来<strong>拉流播放</strong>（服务器 → 观众），走
+80/443 端口，防火墙友好，浏览器能用 flv.js / mpegts.js 播。</li>
+</ul>
+<p>所以常见的架构是：RTMP 推上去，HTTP-FLV 拉下来，服务器只需要转发
+tag，不用转封装。</p>
+<p>（RTMP 握手的细节属于 N11，还没写代码。）</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 FLV 文件（板上）</td>
+<td>300 帧，ffprobe <code>h264,1920,1080,300</code>，和 Mac 生成的 md5
+一样</td>
+<td>N7 <code>1_实现记录.md</code> 第 8 行</td>
+</tr>
+<tr>
+<td>M2 HTTP-FLV（板上）</td>
+<td>3 个 curl 各 171 帧；chunked；开头
+<code>46 4c 56 01 01 00 00 00 09</code></td>
+<td>同上 第 9 行</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>0 个客户端 0.0%，3 个客户端 3.7%</td>
+<td>同上 第 10 行</td>
+</tr>
+<tr>
+<td>浏览器播放、延迟</td>
+<td><strong>还没看</strong></td>
+<td>同上 第 21～24 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N7_work/n7_http_flv_hls/claude_reference/1_实现记录.html">N7
+1_实现记录.md</a> 第 3～10 行</li>
+<li>N7 <code>net/http_server.h</code>：<code>sendHttpChunk</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>忘了 AVC sequence header：客户端拿不到
+SPS/PPS，一帧都解不出来。</li>
+<li>说"HTTP-FLV 是 RTMP over HTTP"。不是：它只是用 HTTP 传 FLV
+格式的数据，和 RTMP 协议没关系，只是 tag 格式一样。</li>
+<li>把 header 里的 <code>01</code> 说成"有音频"。<code>01</code>
+是只有视频，<code>04</code> 是只有音频，<code>05</code> 是都有。</li>
+</ul>
+</body>
+</html>

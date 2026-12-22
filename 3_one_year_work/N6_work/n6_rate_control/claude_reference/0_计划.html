@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_计划</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n6_rate_control-计划码控实验报告mpp-硬编-vs-x264-软编"
+id="toc-n6_rate_control-计划码控实验报告mpp-硬编-vs-x264-软编">n6_rate_control
+计划（码控实验报告：MPP 硬编 vs x264 软编）</a>
+<ul>
+<li><a href="#1-做什么为什么做" id="toc-1-做什么为什么做">1.
+做什么、为什么做</a></li>
+<li><a href="#2-前置条件和环境" id="toc-2-前置条件和环境">2.
+前置条件和环境</a></li>
+<li><a href="#3-里程碑总表" id="toc-3-里程碑总表">3. 里程碑总表</a></li>
+<li><a href="#4-架构" id="toc-4-架构">4. 架构</a>
+<ul>
+<li><a href="#41-目录以第-27-周快照为准前两周是它的子集"
+id="toc-41-目录以第-27-周快照为准前两周是它的子集">4.1 目录（以第 27
+周快照为准，前两周是它的子集）</a></li>
+<li><a href="#42-线程模型和所有权" id="toc-42-线程模型和所有权">4.2
+线程模型和所有权</a></li>
+</ul></li>
+<li><a href="#5-每个里程碑" id="toc-5-每个里程碑">5. 每个里程碑</a>
+<ul>
+<li><a href="#m0-素材--编码工具第-25-周任务-23"
+id="toc-m0-素材--编码工具第-25-周任务-23">M0 素材 + 编码工具（第 25
+周任务 2、3）</a></li>
+<li><a href="#m1-4-种码控模式第-25-周任务-14"
+id="toc-m1-4-种码控模式第-25-周任务-14">M1 4 种码控模式（第 25 周任务
+1、4）</a></li>
+<li><a href="#m2-画质psnr--ssim-和拐点第-25-周任务-56"
+id="toc-m2-画质psnr--ssim-和拐点第-25-周任务-56">M2 画质：PSNR / SSIM
+和拐点（第 25 周任务 5、6）</a></li>
+<li><a href="#m3-gop-和存储第-26-周任务-13"
+id="toc-m3-gop-和存储第-26-周任务-13">M3 GOP 和存储（第 26 周任务
+1～3）</a></li>
+<li><a href="#m4-qp-和参考帧第-26-周任务-46"
+id="toc-m4-qp-和参考帧第-26-周任务-46">M4 QP 和参考帧（第 26 周任务
+4～6）</a></li>
+<li><a href="#m5-x264-软编-vs-mpp-硬编--报告第-27-周"
+id="toc-m5-x264-软编-vs-mpp-硬编--报告第-27-周">M5 x264 软编 vs MPP 硬编
++ 报告（第 27 周）</a></li>
+</ul></li>
+<li><a href="#6-风险和还没验证的推断" id="toc-6-风险和还没验证的推断">6.
+风险和还没验证的推断</a></li>
+<li><a href="#7-依赖前面阶段的接口--给后面阶段提供的接口"
+id="toc-7-依赖前面阶段的接口--给后面阶段提供的接口">7.
+依赖前面阶段的接口 / 给后面阶段提供的接口</a></li>
+<li><a href="#8-和周计划readme-不一致的地方"
+id="toc-8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</a></li>
+<li><a href="#9-要用户决定的问题" id="toc-9-要用户决定的问题">9.
+要用户决定的问题</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="n6_rate_control-计划码控实验报告mpp-硬编-vs-x264-软编">n6_rate_control
+计划（码控实验报告：MPP 硬编 vs x264 软编）</h1>
+<blockquote>
+<p>2026-11-20 Claude
+起草，<strong>待用户认可</strong>。依据：<code>2_nvr_work/README.md</code>
+第 2、3、4（N6 小节）、6、7、9
+节，<code>2_nvr_work/JD分析.md</code>，周计划
+<code>one_year_plan/第25周_N6_M1M2_码控模式和画质.md</code>、<code>第26周_N6_M3M4_GOP_QP和参考帧.md</code>、<code>第27周_N6_M5_硬编和x264对比.md</code>。
+标记：<strong>已核对（在哪看到的）</strong> =
+本次打开文件或运行命令看到的；<strong>推断</strong> =
+没核对，要在对应里程碑里确认。 2026-11-20 写计划时
+<code>adb devices</code>
+看不到板子，所以<strong>所有板子上的事实都没有实测</strong>。</p>
+</blockquote>
+<h2 id="1-做什么为什么做">1. 做什么、为什么做</h2>
+<p><strong>一句话</strong>：同一段画面，用 MPP 的 4 种码控（CBR / VBR /
+AVBR / FIXQP）、不同码率、不同 GOP、不同 QP、普通 GOP 和 smart GOP
+分别编码，再用 x264
+软编在相同码率下对比，最后写成一份<strong>码控实验报告</strong>，给 4 路
+1080p 的 NVR 推荐一组编码参数，并算出每路每天占多少硬盘。</p>
+<p><strong>为什么做</strong></p>
+<table>
+<thead>
+<tr>
+<th>依据</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JD 1 第 2 条</td>
+<td>“视频编码及码控策略优化，平衡画质、码率、带宽与存储空间”（README 第
+5 节）</td>
+</tr>
+<tr>
+<td>J03 / J04 / J16</td>
+<td>“码控、GOP、编码参数”3 份；J03
+原文“帧类型、量化参数、码率控制、参考帧管理”，加分项
+x264/x265（JD分析.md 第 2 节表格、README N6 小节）</td>
+</tr>
+<tr>
+<td>一深多浅</td>
+<td>编码能力：MPP 硬编是“深”（Day 1～6 手写过），x264（FFmpeg
+libavcodec）是“浅”，比同码率画质和 CPU（README 第 2 节原则 6）</td>
+</tr>
+<tr>
+<td>给谁用</td>
+<td>报告的推荐参数回填到 N5 <code>n5_mini_nvr</code>
+的录像码流配置、N11/N12 推流的编码参数；作品整理时放进 GitHub
+README（README“作品整理”一节）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这是 JD 直接要求的对比实验，是“不主动做 A/B 对比”的例外（README N6
+小节、<code>memory/feedback_multi_tech_per_capability.md</code>）。</p>
+</blockquote>
+<h2 id="2-前置条件和环境">2. 前置条件和环境</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子</td>
+<td>ATK-DLRK3588 + IMX415，OTG 线接 TypeC0，<code>adb devices</code>
+能看到</td>
+<td>已核对（README 第 6 节）；今天板子不在线</td>
+</tr>
+<tr>
+<td>摄像头设备节点</td>
+<td><code>/dev/video22</code>（ISP0 mainpath）</td>
+<td>已核对（<code>1_base_work/day4_rga/src/app/app_config.h</code> 第 24
+行）</td>
+</tr>
+<tr>
+<td>MPP 库</td>
+<td>板子 <code>/userdata/mpp_build/lib</code>，rpath +
+<code>LD_LIBRARY_PATH</code></td>
+<td>已核对（根目录 <code>CLAUDE.md</code>）</td>
+</tr>
+<tr>
+<td>MPP 编码参数文档</td>
+<td><code>rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md</code>
+第 612～645
+行（<code>rc:mode</code>、<code>rc:bps_*</code>、<code>rc:gop</code>、<code>rc:qp_*</code>
+参数表）</td>
+<td>已核对</td>
+</tr>
+<tr>
+<td>4 种码控的枚举</td>
+<td><code>rk_code/external/mpp/inc/rk_venc_rc.h</code> 第 26～32
+行：VBR=0、CBR=1、FIXQP=2、AVBR=3</td>
+<td>已核对</td>
+</tr>
+<tr>
+<td>x264 要不要交叉编译</td>
+<td><strong>不用</strong>。交叉编译 sysroot 里已有
+<code>usr/include/x264.h</code>（<code>X264_BUILD 161</code>，第 48
+行）、<code>usr/lib/libx264.so.161</code>，以及 FFmpeg 4.4 的
+<code>libavcodec.so.58.134.100</code>，它的编译配置字符串里有
+<code>--enable-libx264 --enable-libx265</code></td>
+<td>已核对（<code>strings</code> 看 sysroot 里的 libavcodec）</td>
+</tr>
+<tr>
+<td>板子上的 FFmpeg 带不带 libx264</td>
+<td>SDK <code>buildroot/configs/rockchip/alientek.config</code> 第 58 行
+<code>BR2_PACKAGE_X264=y</code>、第 60 行
+<code>BR2_PACKAGE_FFMPEG_GPL=y</code>；<code>buildroot/package/ffmpeg/ffmpeg.mk</code>
+第 402～404 行：两者都开时 <code>--enable-libx264</code>。板子和 sysroot
+是同一套 Buildroot 编出来的，所以板子上
+<code>/usr/lib/libavcodec.so.58</code> 应该也带 libx264</td>
+<td><strong>推断</strong>，M5 第一步
+<code>adb shell "ffmpeg -hide_banner -encoders | grep 264"</code>
+确认</td>
+</tr>
+<tr>
+<td>不要用 Day 9 的 FFmpeg 6</td>
+<td><code>~/rk-toolchain/ffmpeg6-rk3588</code>（板子
+<code>/userdata/ffmpeg6/lib</code>）是 <code>--disable-autodetect</code>
+编的，配置里没有 libx264</td>
+<td>已核对（<code>strings</code> 看 <code>libavcodec.so.60.3.100</code>
+的配置）。N6 只链 sysroot 的 FFmpeg 4.4，rpath 里不能有
+<code>/userdata/ffmpeg6/lib</code></td>
+</tr>
+<tr>
+<td>Mac 上的 ffmpeg</td>
+<td><code>/usr/local/ffmpeg/4.4/bin</code>（算 PSNR/SSIM、seek
+测试用）</td>
+<td>已核对路径（<code>memory/reference_rk_work_docs.md</code> 第 14
+行）；<code>psnr</code>、<code>ssim</code> 滤镜是 FFmpeg
+自带的，<strong>推断</strong>可用，M2 第一步
+<code>ffmpeg -filters | grep -E "psnr|ssim"</code> 确认；VMAF 不做</td>
+</tr>
+<tr>
+<td>交叉编译</td>
+<td><code>/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code> + CLion
+自带 cmake/ninja，<code>-Wall -Wextra -Wshadow</code> 0 警告</td>
+<td>已核对（N0 计划“全局约束”）</td>
+</tr>
+<tr>
+<td>画图</td>
+<td>Mac 上 Claude 写的 Python 脚本出 CSV；有 matplotlib 就出
+PNG，没有就用 Numbers 画</td>
+<td>matplotlib 是否装了：<strong>推断</strong>，M2 时确认</td>
+</tr>
+<tr>
+<td>板子存储</td>
+<td>原始 NV12：1920×1080 一帧 3,110,400 字节，10 秒 30fps = 300 帧 ≈
+0.93 GB，两段 ≈ 1.9 GB，放 <code>/userdata/n6/</code></td>
+<td>计算已核对；<code>/userdata</code>
+剩余空间<strong>未实测</strong>，M0 第一步
+<code>adb shell df -h /userdata</code></td>
+</tr>
+<tr>
+<td>Mac 磁盘</td>
+<td>只剩几 GB（README 第 9.4 节）</td>
+<td>已核对（文字）。拉 1.9 GB 原始 YUV 回 Mac 很紧，见第 9
+节“要用户决定的问题 1”</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-里程碑总表">3. 里程碑总表</h2>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>做什么</th>
+<th>周计划</th>
+<th>周子目录（做完时包含）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0</td>
+<td>素材（静态 + 运动两段 NV12）和可批量跑的编码工具</td>
+<td>第 25 周 任务 2、3</td>
+<td><code>第25周_N6_M1M2_码控模式和画质/</code></td>
+</tr>
+<tr>
+<td>M1</td>
+<td>4 种码控 × 2 段素材，设定码率 vs 实际码率、码率波动</td>
+<td>第 25 周 任务 1、4</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>PSNR/SSIM；CBR 扫 1/2/4/6/8 Mbps，找拐点</td>
+<td>第 25 周 任务 5、6</td>
+<td>同上（M0～M2）</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>GOP 30/60/120 对码率、seek 的影响；换算存储量</td>
+<td>第 26 周 任务 1～3</td>
+<td><code>第26周_N6_M3M4_GOP_QP和参考帧/</code>（M0～M4）</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>FIXQP 扫 QP；普通 GOP vs smart GOP</td>
+<td>第 26 周 任务 4～6</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>x264 软编 vs MPP 硬编；写码控实验报告；故障注入</td>
+<td>第 27 周 任务 1～6</td>
+<td><code>第27周_N6_M5_硬编和x264对比/</code>（M0～M5）</td>
+</tr>
+</tbody>
+</table>
+<p>每个周子目录是一份能单独编译、运行的完整工程快照：后一周先复制前一周的整个目录，再加新的里程碑（沿用
+N0
+的做法，<code>3_one_year_work/N0_work/n0_nvr_mosaic/doc/0_设计.md</code>
+第 6 节）。<code>claude_reference/</code> 不提交（根目录
+<code>.gitignore</code>）。</p>
+<h2 id="4-架构">4. 架构</h2>
+<h3 id="41-目录以第-27-周快照为准前两周是它的子集">4.1 目录（以第 27
+周快照为准，前两周是它的子集）</h3>
+<pre><code>第27周_N6_M5_硬编和x264对比/
+├── CMakeLists.txt                  目标 n6_rate_control；链 rockchip_mpp、avcodec、avutil（sysroot 的 4.4）
+├── run_on_board_with_mac.sh        编译 → adb push 到 /tmp/CLion/run → adb shell 运行，参数原样透传（从 day6 claude_reference 复制改名）
+├── scripts/                        全部 Claude 写（样板）
+│   ├── board_run_matrix.sh         在板子上按一张参数表批量编码（M1～M5 各一组参数表）
+│   ├── pull_results.sh             adb pull 编码结果和 CSV 到 Mac 的 results/
+│   ├── mac_quality.sh              对每个 .h264 跑 ffmpeg psnr/ssim，结果写 CSV
+│   ├── mac_seek_test.sh            M3：裸流套 MP4，seek 到中间解 1 帧，记耗时和要解多少帧
+│   └── mac_report.py               汇总 CSV → 码率表、每秒码率、码率-PSNR 曲线、存储量表
+└── src/
+    ├── main.cpp                    按第一个参数分派：capture / encode / x264
+    ├── common/
+    │   ├── log.h、time_utils.h     从 3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/common/ 复制
+    │   ├── mpp_utils.h             同上（ALIGN、MPP_CHECK、FilePtr、MppBufferPtr 等删除器）
+    │   └── process_cpu_meter.h/.cpp  新（Claude）：读 /proc/self/stat 的 utime+stime，算进程 CPU 秒数
+    ├── source/
+    │   ├── camera_raw_capture.h/.cpp 新：从 day4_rga/src/camera/camera_capture 改来，只把 NV12 原样写文件（M0）
+    │   └── yuv_file_reader.h/.cpp    新：按 stride 把 NV12 文件逐帧读进 MppBuffer，支持循环读 N 遍（思路来自 day1_yuv2h264/src/source/read_yuv.cpp）
+    ├── encoder/
+    │   ├── mpp_encoder.h/.cpp       从 day6 claude_reference/src/encoder/ 复制，**扩展 EncoderConfig 和 rc 配置**（M1、M4）
+    │   ├── mpp_smart_gop_ref.h/.cpp 新：自己写 smart GOP 的参考帧配置（M4）
+    │   └── x264_encoder.h/.cpp      新：libavcodec + libx264（M5）
+    ├── sink/
+    │   ├── stream_file_writer.h/.cpp 从 day6 claude_reference/src/sink/ 复制
+    │   └── frame_stats_writer.h/.cpp 新（Claude）：每帧一行 CSV：帧号、字节数、是否 I 帧、平均 QP、编码耗时 us
+    └── app/
+        ├── experiment_args.h/.cpp   新（Claude）：命令行 → ExperimentConfig（--rc --bps --gop --qp --smart-gop --encoder --preset …）
+        ├── run_capture.h/.cpp       M0：录素材
+        ├── run_mpp_encode.h/.cpp    M1～M4：读 YUV → MppEncoder → .h264 + CSV
+        └── run_x264_encode.h/.cpp   M5：读 YUV → X264Encoder → .h264 + CSV</code></pre>
+<p>依赖只往下：<code>app → source / encoder / sink → common</code>；<code>encoder</code>
+和 <code>source</code> 互不 include。</p>
+<h3 id="42-线程模型和所有权">4.2 线程模型和所有权</h3>
+<ul>
+<li><strong>单线程</strong>。一个进程只跑一组参数：读一帧 → 编一帧 →
+写一帧。编码器用 Day 6 的同步用法（<code>encode</code>
+送一帧马上取包），所以“每帧耗时”就是 <code>encode</code>
+调用前后的时间差。批量由脚本循环调用进程，不在程序里开多线程（减少变量，数据好解释）。</li>
+<li><code>run_mpp_encode</code>
+拥有：<code>YuvFileReader</code>、<code>MppEncoder</code>、一块输入
+<code>MppBufferPtr</code>（从 <code>MppBufferGroupPtr</code> 里拿，大小
+<code>horStride × verStride × 3 / 2</code>）、<code>StreamFileWriter</code>、<code>FrameStatsWriter</code>。析构顺序：先
+writer，再 encoder，再 buffer，最后 group（<code>mpp_utils.h</code>
+删除器注释里写的顺序）。</li>
+<li>x264 的输入不需要 MppBuffer，<code>run_x264_encode</code> 用
+<code>std::vector&lt;uint8_t&gt;</code> 装一帧
+NV12；<code>AVCodecContext</code>、<code>AVFrame</code>、<code>AVPacket</code>
+用 <code>unique_ptr</code> +
+删除器包起来（<code>avcodec_free_context</code>、<code>av_frame_free</code>、<code>av_packet_free</code>）。</li>
+</ul>
+<h2 id="5-每个里程碑">5. 每个里程碑</h2>
+<h3 id="m0-素材--编码工具第-25-周任务-23">M0 素材 + 编码工具（第 25
+周任务 2、3）</h3>
+<ul>
+<li><strong>干了什么</strong>：录两段原始 NV12：静态（对着桌面，10
+秒）、运动（手在镜头前晃，10 秒）；做一个命令行能选码控、码率、GOP、QP
+的编码工具。</li>
+<li><strong>输入</strong>：摄像头 <code>/dev/video22</code>，1920×1080
+NV12。</li>
+<li><strong>输出</strong>：<code>/userdata/n6/static_1080p.nv12</code>、<code>/userdata/n6/motion_1080p.nv12</code>，各
+300 帧；一个 <code>n6_rate_control encode ...</code> 能跑出
+<code>.h264</code> 和 <code>.csv</code>。</li>
+<li><strong>新增文件</strong>：<code>source/camera_raw_capture</code>、<code>source/yuv_file_reader</code>、<code>app/experiment_args</code>、<code>app/run_capture</code>、<code>app/run_mpp_encode</code>、<code>sink/frame_stats_writer</code>。</li>
+<li><strong>关键接口</strong>：
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> captureRawNv12ToFile<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>devicePath<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>outputPath<span class="op">,</span> <span class="dt">int</span> frameCount<span class="op">);</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> YuvFileReader <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedPath<span class="op">,</span> <span class="dt">int</span> requestedWidth<span class="op">,</span> <span class="dt">int</span> requestedHeight<span class="op">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>              <span class="dt">int</span> requestedHorStride<span class="op">,</span> <span class="dt">int</span> requestedVerStride<span class="op">,</span> <span class="dt">int</span> requestedLoopCount<span class="op">);</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> readNextFrame<span class="op">(</span>MppBuffer frameBuffer<span class="op">,</span> <span class="dt">bool</span> <span class="op">&amp;</span>isEndOfInput<span class="op">);</span> <span class="co">// 文件里一行 width 字节，拷进 buffer 时按 horStride 排</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getReadFrameCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> FrameStat <span class="op">{</span> <span class="dt">int</span> frameIndex<span class="op">;</span> <span class="dt">size_t</span> sizeBytes<span class="op">;</span> <span class="dt">bool</span> isKeyFrame<span class="op">;</span> <span class="dt">int</span> averageQp<span class="op">;</span> <span class="dt">int64_t</span> encodeDurationUs<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> FrameStatsWriter <span class="op">{</span> <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedPath<span class="op">);</span> <span class="dt">bool</span> writeFrameStat<span class="op">(</span><span class="at">const</span> FrameStat <span class="op">&amp;</span>frameStat<span class="op">);</span> <span class="op">};</span></span></code></pre></div></li>
+<li><strong>验收</strong>：<code>adb shell ls -l /userdata/n6/</code>
+两个文件都是 <code>3110400 × 300 = 933120000</code> 字节；Mac 上抽第 0
+帧转
+PNG（<code>ffmpeg -f rawvideo -pix_fmt nv12 -s 1920x1080 -i x.nv12 -frames:v 1 f0.png</code>）画面正常；<code>n6_rate_control encode --rc cbr --bps 4000000 --gop 60 static</code>
+跑完，CSV 300 行。</li>
+<li><strong>还要先确认</strong>：摄像头出的 NV12 每行是不是正好 1920
+字节（stride 是否 = 宽）。不是的话 <code>captureRawNv12ToFile</code>
+要去掉每行末尾的填充再写，否则 Mac 上 ffmpeg 读出来是斜的。</li>
+<li><strong>学完能回答</strong>：原始 NV12 一帧多大？编码器的
+<code>prep:hor_stride / ver_stride</code>
+和文件里的行宽是什么关系？</li>
+<li><strong>用户敲 / 复制</strong>：<code>yuv_file_reader.cpp</code>
+用户敲（stride 拷贝是 Day 1 的核心点）；<code>camera_raw_capture</code>
+从 Day 4 复制改；参数解析、CSV 直接复制 Claude 写的。</li>
+</ul>
+<h3 id="m1-4-种码控模式第-25-周任务-14">M1 4 种码控模式（第 25 周任务
+1、4）</h3>
+<ul>
+<li><p><strong>干了什么</strong>：4 种码控 × 2 段素材 = 8
+次编码，统计设定码率、实际平均码率、每秒最大和最小码率。</p></li>
+<li><p><strong>输入</strong>：M0 两段素材；目标码率统一 4 Mbps，GOP
+60，FIXQP 用 QP 28。</p></li>
+<li><p><strong>输出</strong>：8 个 <code>.h264</code> + 8 个
+CSV；<code>mac_report.py</code> 出一张 8
+行的码率表和每秒码率曲线。</p></li>
+<li><p><strong>修改文件</strong>：<code>encoder/mpp_encoder.h/.cpp</code>。</p></li>
+<li><p><strong>关键接口</strong>（扩展 Day 6 的
+<code>EncoderConfig</code>；字段名按规范带单位）：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EncoderConfig <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> width <span class="op">=</span> <span class="dv">1920</span><span class="op">;</span> <span class="dt">int</span> height <span class="op">=</span> <span class="dv">1080</span><span class="op">;</span> <span class="dt">int</span> horStride <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="dt">int</span> verStride <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    MppCodingType codingType <span class="op">=</span> MPP_VIDEO_CodingAVC<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    MppEncRcMode rcMode <span class="op">=</span> MPP_ENC_RC_MODE_CBR<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> targetBps <span class="op">=</span> <span class="dv">4</span> <span class="op">*</span> <span class="dv">1000</span> <span class="op">*</span> <span class="dv">1000</span><span class="op">;</span> <span class="co">// rc:bps_target</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> maxBps <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                  <span class="co">// rc:bps_max，0 = 按 mpi_enc_test.c 第 349～360 行的默认比例算</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> minBps <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                  <span class="co">// rc:bps_min，同上</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> fps <span class="op">=</span> <span class="dv">30</span><span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> gopFrameCount <span class="op">=</span> <span class="dv">60</span><span class="op">;</span>          <span class="co">// rc:gop</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> fixedQp <span class="op">=</span> <span class="dv">28</span><span class="op">;</span>                <span class="co">// 只在 FIXQP 时用：qp_init/min/max/min_i/max_i 都设成它</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isSmartGopEnabled <span class="op">=</span> <span class="kw">false</span><span class="op">;</span>  <span class="co">// M4</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> virtualIntraIntervalFrameCount <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// M4，对应 mpi_enc_test 的 vi_len</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EncodedPacket <span class="op">{</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> data<span class="op">;</span> <span class="dt">bool</span> isKeyFrame <span class="op">=</span> <span class="kw">false</span><span class="op">;</span> <span class="dt">bool</span> isEos <span class="op">=</span> <span class="kw">false</span><span class="op">;</span> <span class="dt">int</span> averageQp <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> MppEncoder<span class="op">::</span>init<span class="op">(</span><span class="at">const</span> EncoderConfig <span class="op">&amp;</span>requestedConfig<span class="op">);</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> MppEncoder<span class="op">::</span>encode<span class="op">(</span>MppBuffer frameBuffer<span class="op">,</span> EncodedPacket <span class="op">&amp;</span>encodedPacket<span class="op">,</span> <span class="dt">bool</span> isInputEos<span class="op">);</span></span></code></pre></div>
+<p>rc 部分照 <code>mpi_enc_test.c</code> 第 326～400 行的分支写（CBR
+窄区间 17/16～15/16，VBR/AVBR 宽区间 17/16～1/16，FIXQP 把 10 个 qp
+键都设成同一个值）。每帧平均 QP 从包的 meta 里读
+<code>KEY_ENC_AVERAGE_QP</code>（<code>inc/mpp_meta.h</code> 第 81
+行；用法见 <code>test/mpi_enc_test.c</code> 第 828 行）。</p></li>
+<li><p><strong>验收</strong>（命令：<code>scripts/board_run_matrix.sh m1</code>
+→ <code>scripts/pull_results.sh m1</code> →
+<code>python3 scripts/mac_report.py m1</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>预期现象（<strong>推断</strong>，Claude 先上板 probe
+确认差距明显，再交给用户）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CBR 两段素材的实际平均码率都在 4 Mbps ±10% 以内，每秒码率波动小</td>
+<td>静态场景 CBR 会“浪费”码率：QP 被压得很低</td>
+</tr>
+<tr>
+<td>VBR、AVBR 在静态素材上实际码率明显低于 4 Mbps</td>
+<td>能看出“画面简单就省码率”</td>
+</tr>
+<tr>
+<td>FIXQP 运动素材的码率是静态素材的好几倍（预期 &gt; 3 倍）</td>
+<td>码率完全跟着画面复杂度走</td>
+</tr>
+<tr>
+<td>CSV 里平均 QP：CBR 静态 QP 低、运动 QP 高</td>
+<td>用 QP 解释码率为什么稳</td>
+</tr>
+</tbody>
+</table>
+<p>如果 probe 时某两组几乎没差别，先换素材（运动更剧烈）或降目标码率到 2
+Mbps，不硬做。</p></li>
+<li><p><strong>学完能回答</strong>：周计划第 25 周问题 1、2、3（CBR 和
+VBR 的区别、安防一般选哪个；同码率运动场景为什么差；FIXQP
+用在哪）。</p></li>
+<li><p><strong>用户敲 / 复制</strong>：<code>mpp_encoder.cpp</code> 的
+rc
+配置段用户敲；<code>board_run_matrix.sh</code>、<code>mac_report.py</code>
+复制。</p></li>
+</ul>
+<h3 id="m2-画质psnr--ssim-和拐点第-25-周任务-56">M2 画质：PSNR / SSIM
+和拐点（第 25 周任务 5、6）</h3>
+<ul>
+<li><strong>干了什么</strong>：每个编码结果和原始 NV12 比
+PSNR、SSIM；CBR 下扫 1/2/4/6/8 Mbps，画“码率 vs
+PSNR”曲线，找画质不再明显提升的拐点。</li>
+<li><strong>输入</strong>：M1 的结果 + CBR 5 个码率 × 2 段素材 = 10
+次新编码。</li>
+<li><strong>输出</strong>：每个结果一行
+<code>PSNR(Y/U/V/平均)、SSIM</code>；两条曲线（静态、运动）。</li>
+<li><strong>新增文件</strong>：<code>scripts/mac_quality.sh</code>（不改
+C++）。核心命令：
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ffmpeg</span> <span class="at">-f</span> rawvideo <span class="at">-pix_fmt</span> nv12 <span class="at">-s</span> 1920x1080 <span class="at">-r</span> 30 <span class="at">-i</span> static_1080p.nv12 <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">-r</span> 30 <span class="at">-i</span> cbr_4m_static.h264 <span class="at">-lavfi</span> <span class="st">&quot;[1:v][0:v]psnr=stats_file=psnr.log;[1:v][0:v]ssim&quot;</span> <span class="at">-f</span> null <span class="at">-</span></span></code></pre></div></li>
+<li><strong>验收</strong>：运动素材的曲线上，相邻两点 PSNR 差从 &gt; 1
+dB 降到 &lt; 0.5 dB 的那一段就是拐点，写一句话结论（例：“运动场景 4→6
+Mbps 只涨 0.x
+dB”，数字以实测为准）；静态素材整条曲线都很平（<strong>推断</strong>，正好说明静态场景用不着高码率）。</li>
+<li><strong>学完能回答</strong>：第 25 周问题 4、5（PSNR 和 SSIM
+各衡量什么；码率翻倍画质会不会翻倍）。</li>
+<li><strong>用户敲 / 复制</strong>：全部是脚本，复制；用户自己读懂
+<code>psnr</code>/<code>ssim</code> 滤镜的输出含义。</li>
+</ul>
+<h3 id="m3-gop-和存储第-26-周任务-13">M3 GOP 和存储（第 26 周任务
+1～3）</h3>
+<ul>
+<li><p><strong>干了什么</strong>：同一码控（CBR 4 Mbps）下 GOP 30 / 60 /
+120 各编一次，比码率和 seek 代价；按实测码率换算存储量。</p></li>
+<li><p><strong>输入</strong>：静态、运动素材各<strong>循环 3
+遍</strong>（<code>YuvFileReader</code> 的
+<code>requestedLoopCount = 3</code>，900 帧 = 30 秒）。10 秒素材里 GOP
+120 只有 3 个 I
+帧，太少，看不出规律。循环点会有一次画面跳变，静态素材几乎看不出，运动素材在报告里注明。</p></li>
+<li><p><strong>输出</strong>：码率表、seek 表、存储量表。</p></li>
+<li><p><strong>新增文件</strong>：<code>scripts/mac_seek_test.sh</code>：裸流先
+<code>ffmpeg -r 30 -i x.h264 -c copy x.mp4</code> 套成 MP4，再
+<code>ffmpeg -ss 15 -i x.mp4 -frames:v 1 -f null -</code> 计时（跑 5
+次取平均）；同时用
+<code>ffprobe -show_frames -select_streams v -show_entries frame=key_frame</code>
+算出“从前一个 I 帧到目标帧要解几帧”。</p></li>
+<li><p><strong>验收</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>码率表</td>
+<td>GOP 30/60/120 的实际码率；<strong>推断</strong>：GOP
+越长码率越低，静态素材差得更明显（I 帧占比大）</td>
+</tr>
+<tr>
+<td>seek 表</td>
+<td>要解的帧数（确定的数字，最多 29 / 59 / 119）+ Mac
+上实测耗时。帧数是主要指标，耗时只作参考（Mac 解 1080p
+很快，耗时差可能只有几十 ms）</td>
+</tr>
+<tr>
+<td>存储量表</td>
+<td>每路每天 = 平均码率 × 86400 ÷ 8。例：4 Mbps → 43.2 GB/天；4 路 30 天
+→ 5184 GB ≈ 5.2 TB</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>学完能回答</strong>：第 26 周问题 1、2（GOP 从 30 到 120
+码率怎么变、拖动快慢；4 路 30 天要多大硬盘）。</p></li>
+<li><p><strong>用户敲 / 复制</strong>：只改参数，没有新
+C++；用户手算一遍存储量再和脚本对。</p></li>
+</ul>
+<h3 id="m4-qp-和参考帧第-26-周任务-46">M4 QP 和参考帧（第 26 周任务
+4～6）</h3>
+<ul>
+<li><strong>干了什么</strong>：① FIXQP 下扫 QP 20 / 24 / 28 / 32 / 36 /
+40，记码率和 PSNR；② 读懂并自己写 smart GOP
+的参考帧配置，在静态素材上和普通 GOP 比码率。</li>
+<li><strong>输入</strong>：两段素材（QP 扫描）；静态素材循环 3 遍（smart
+GOP，GOP 长度设 300、虚拟 I 帧间隔 <code>vi_len</code> 设 30
+起步，具体数值 probe 后定）。</li>
+<li><strong>输出</strong>：QP 表和曲线；smart GOP
+对比表；两张参考关系图（手画拍照也行）。</li>
+<li><strong>新增文件</strong>：<code>encoder/mpp_smart_gop_ref.h/.cpp</code>；<code>mpp_encoder.cpp</code>
+在 <code>isSmartGopEnabled</code> 时 <code>mpp_enc_ref_cfg_init</code> →
+调下面的函数 →
+<code>mpp_enc_cfg_set_ptr(cfg, "rc:ref_cfg", refCfg)</code>（照
+<code>test/mpi_enc_test.c</code> 第 486～498 行）。</li>
+<li><strong>关键接口</strong>：
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">/** 照 mpi_enc_utils.c 第 854 行 mpi_enc_gen_smart_gop_ref_cfg 自己写：长期参考帧 + 虚拟 I 帧 */</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> buildSmartGopRefCfg<span class="op">(</span>MppEncRefCfg refCfg<span class="op">,</span> <span class="dt">int</span> gopFrameCount<span class="op">,</span> <span class="dt">int</span> virtualIntraIntervalFrameCount<span class="op">);</span></span></code></pre></div>
+必读：<code>rk_code/external/mpp/utils/mpi_enc_utils.c</code> 第 676 行
+<code>mpi_enc_gen_ref_cfg</code>（第 687 行起按 <code>gop_mode</code>
+分支，第 688 行 <code>case 3</code> 的注释画了 tsvc4 的参考关系）、第
+854 行 <code>mpi_enc_gen_smart_gop_ref_cfg</code>；MPP 文档第 643 行
+<code>rc:qp_vi</code>（虚拟 I 帧和 P 帧的 QP 差）。</li>
+<li><strong>验收</strong>：
+<ul>
+<li>QP 表：QP 每加 6，码率大约变成多少倍，PSNR 降多少
+dB（<strong>只写实测</strong>；“QP 加 6 量化步长翻倍”这条理论在 E
+线核对后再写进报告）。</li>
+<li>smart GOP 表：静态素材同为 CBR/VBR 4 Mbps 上限时，smart GOP 比普通
+GOP（GOP 60）的实际码率省多少 %，PSNR 差多少。<strong>推断</strong> VBR
+下差距更明显（CBR 会把省下的码率花在降 QP 上），所以这一组用 VBR
+做主对比、CBR 做对照。</li>
+<li>用 <code>ffprobe -show_frames</code> 看 smart GOP 码流里 I
+帧确实只在每 300 帧出现一次。</li>
+</ul></li>
+<li><strong>学完能回答</strong>：第 26 周问题 3、4、5（QP 每加 6
+码率和画质怎么变；smart GOP 和普通 GOP
+的参考关系、为什么适合安防；丢一个 P 帧影响哪些帧）。</li>
+<li><strong>用户敲 / 复制</strong>：<code>mpp_smart_gop_ref.cpp</code>
+用户敲（核心）；参考图自己画。</li>
+</ul>
+<h3 id="m5-x264-软编-vs-mpp-硬编--报告第-27-周">M5 x264 软编 vs MPP 硬编
++ 报告（第 27 周）</h3>
+<ul>
+<li><p><strong>干了什么</strong>：同一份 NV12，用 libavcodec 的 libx264
+编码；和 MPP 在相同码率下比画质、CPU、每帧耗时；x264 试
+<code>ultrafast</code>、<code>veryfast</code>、<code>medium</code> 3 个
+preset。最后写报告。</p></li>
+<li><p><strong>输入</strong>：两段素材；码率 2 / 4
+Mbps（低码率差距更大，<strong>推断</strong>）；GOP 60；x264 关 B
+帧（<code>bf=0</code>），让参考结构和 MPP 一样只有 I/P（RK3588 的 H.264
+硬编不出 B 帧：<strong>推断</strong>，M5 用
+<code>ffprobe -show_frames</code> 看 <code>pict_type</code>
+确认）。</p></li>
+<li><p><strong>输出</strong>：对比表；<code>3_one_year_work/N6_work/n6_rate_control/doc/码控实验报告.md</code>（报告放用户工程的
+<code>doc/</code>，周计划第 27 周任务 4 写的路径）。</p></li>
+<li><p><strong>新增文件</strong>：<code>encoder/x264_encoder.h/.cpp</code>、<code>app/run_x264_encode.h/.cpp</code>、<code>common/process_cpu_meter.h/.cpp</code>。</p></li>
+<li><p><strong>关键接口</strong>：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> X264EncoderConfig <span class="op">{</span> <span class="dt">int</span> width <span class="op">=</span> <span class="dv">1920</span><span class="op">;</span> <span class="dt">int</span> height <span class="op">=</span> <span class="dv">1080</span><span class="op">;</span> <span class="dt">int</span> fps <span class="op">=</span> <span class="dv">30</span><span class="op">;</span> <span class="dt">int</span> targetBps <span class="op">=</span> <span class="dv">4</span> <span class="op">*</span> <span class="dv">1000</span> <span class="op">*</span> <span class="dv">1000</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                           <span class="dt">int</span> gopFrameCount <span class="op">=</span> <span class="dv">60</span><span class="op">;</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>presetName <span class="op">=</span> <span class="st">&quot;veryfast&quot;</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> X264Encoder <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> init<span class="op">(</span><span class="at">const</span> X264EncoderConfig <span class="op">&amp;</span>requestedConfig<span class="op">);</span>              <span class="co">// avcodec_find_encoder_by_name(&quot;libx264&quot;) → 设参数 → avcodec_open2</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> encode<span class="op">(</span><span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>nv12Data<span class="op">,</span> <span class="dt">int64_t</span> frameIndex<span class="op">,</span>          <span class="co">// nv12Data == nullptr 表示送 EOS（avcodec_send_frame(ctx, nullptr)）</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                <span class="bu">std::</span>vector<span class="op">&lt;</span>EncodedPacket<span class="op">&gt;</span> <span class="op">&amp;</span>encodedPackets<span class="op">);</span>          <span class="co">// 一次送帧可能取到 0～多个包（avcodec_receive_packet 循环到 EAGAIN）</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ProcessCpuMeter <span class="op">{</span> <span class="dt">void</span> start<span class="op">();</span> <span class="dt">double</span> getCpuSecondsSinceStart<span class="op">()</span> <span class="at">const</span><span class="op">;</span> <span class="dt">double</span> getWallSecondsSinceStart<span class="op">()</span> <span class="at">const</span><span class="op">;</span> <span class="op">};</span></span></code></pre></div>
+<p>调用顺序对照 FFmpeg
+<code>doc/examples/encode_video.c</code>（<code>~/rk-toolchain/ffmpeg6-src/doc/examples/encode_video.c</code>
+有一份 6.0 的；4.4 的这几个 API
+一样：<strong>推断</strong>，编译时确认）。码控：x264 用
+<code>bit_rate</code> + <code>rc_max_rate</code> +
+<code>rc_buffer_size</code> 模拟 CBR。NV12 直接送：libx264 接受
+<code>AV_PIX_FMT_NV12</code> 输入（<strong>推断</strong>，板子上
+<code>ffmpeg -h encoder=libx264</code> 看 “Supported pixel
+formats”）。</p></li>
+<li><p><strong>验收</strong>（板子上跑，CPU 才可比）：</p>
+<table>
+<thead>
+<tr>
+<th>编码器</th>
+<th>码率</th>
+<th>实际码率</th>
+<th>PSNR / SSIM</th>
+<th>进程 CPU 占用（CPU 秒 ÷ 墙钟秒，8 核满载 = 800%）</th>
+<th>每帧耗时</th>
+<th>能否实时 30fps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPP</td>
+<td>2、4 Mbps</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>x264 ultrafast / veryfast / medium</td>
+<td>2、4 Mbps</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>推断</strong>的差距（probe 后改成实测）：MPP 的 CPU
+占用很低（几乎只花在读文件和拷贝上），x264 要占几个核；medium 在 1080p
+上可能达不到 30fps，这正是“NVR 为什么用硬编”的答案。同码率 PSNR
+谁高不预设，以实测为准。 报告：M1～M5 的表格和曲线 + 一节“4 路 1080p NVR
+推荐参数”（码控模式、码率、GOP、要不要 smart
+GOP，每条写理由和对应的实验数据）+ 存储量估算。 故障注入：Claude 给 3
+份“码率明显不对”的结果（例：<code>bps</code> 单位当成 kbps 设了
+4000、FIXQP 但只设了 <code>qp_init</code>、<code>rc:mode</code> 用了
+<code>mpi_enc_utils.c</code> 第 295 行那条写错编号的提示），用户只看 CSV
+和 ffprobe 定位原因。</p></li>
+<li><p><strong>学完能回答</strong>：第 27 周问题
+1～4（同码率谁画质好、为什么 NVR 用硬编；preset 改变了什么；libavcodec
+编码流程和 MPP put frame / get packet 的对应；怎么给 4 路 NVR
+定参数）。</p></li>
+<li><p><strong>用户敲 / 复制</strong>：<code>x264_encoder.cpp</code>
+用户敲（libavcodec
+编码流程是这周的新知识）；<code>process_cpu_meter</code>、<code>run_x264_encode</code>、脚本复制。</p></li>
+</ul>
+<h2 id="6-风险和还没验证的推断">6. 风险和还没验证的推断</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>风险 / 推断</th>
+<th>怎么验证 / 备选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>板子 <code>/userdata</code> 放不下 1.9 GB 原始 YUV</td>
+<td>M0 先 <code>df -h</code>；不够就改成每段 5 秒，或只留运动素材的原始
+YUV</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Mac 磁盘放不下原始 YUV（PSNR 要用）</td>
+<td>见第 9 节问题 1：改在板子上用板子的 ffmpeg 算
+PSNR/SSIM（<code>libavfilter</code> 在板子 FFmpeg 里是开的：sysroot
+的配置里有
+<code>--enable-avfilter</code>，已核对；板子上能不能跑：<strong>推断</strong>）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>板子 FFmpeg 不带 libx264</td>
+<td>第 2 节已核对 sysroot 带；板子没有就把 sysroot 的
+<code>libx264.so.161</code> 和 <code>libavcodec.so.58</code> push 到
+<code>/userdata/n6/lib</code> 用 rpath；再不行在 Mac 上跑
+x264，报告写明“CPU 数据不可比”</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4 种模式在某段素材上差别不明显（比如 VBR 和 CBR 在运动素材上都顶到 4
+Mbps）</td>
+<td>Claude 先
+probe（<code>memory/feedback_experiment_design.md</code>），差距不明显就降码率或换素材，再交给用户</td>
+</tr>
+<tr>
+<td>5</td>
+<td>MPP 文档 <code>rc:mode</code> 一行说“目前支持 CBR、VBR 和 AVBR
+三种”，同一行后面又写了 FIX_QP；<code>mpi_enc_utils.c</code> 第 295
+行的错误提示写“2:avbr 3:cvbr 4:fixqp”，和枚举（第 510 行帮助也是 2:fixqp
+3:avbr）不一致</td>
+<td>以 <code>rk_venc_rc.h</code>
+的枚举为准，代码里只用枚举名，不写数字</td>
+</tr>
+<tr>
+<td>6</td>
+<td>板子上 MPP 版本（<code>/userdata/mpp_build/lib</code>）和
+<code>rk_code/external/mpp</code>
+源码不一致，<code>KEY_ENC_AVERAGE_QP</code> 或 smart GOP 行为不同</td>
+<td>以板子实际为准（README 第 9.4 节）；读不到平均 QP 时 CSV 写
+-1，不影响码率统计</td>
+</tr>
+<tr>
+<td>7</td>
+<td>smart GOP 的 <code>vi_len</code>、GOP 长度取值对结果影响大</td>
+<td>M4 probe 两三组再定，报告写明取值</td>
+</tr>
+<tr>
+<td>8</td>
+<td>CPU 占用受读文件影响</td>
+<td>读文件的时间在两种编码器里一样；另外记一组“只读不编”的 CPU
+作基线</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-依赖前面阶段的接口--给后面阶段提供的接口">7.
+依赖前面阶段的接口 / 给后面阶段提供的接口</h2>
+<p><strong>依赖</strong>：N6 不依赖 N1～N5、N10 的代码。只复用 Day
+工程：</p>
+<table>
+<thead>
+<tr>
+<th>复用</th>
+<th>源路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MppEncoder</code>、<code>mpp_utils.h</code>、<code>log.h</code>、<code>time_utils.h</code>、<code>StreamFileWriter</code>、运行脚本</td>
+<td><code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/</code></td>
+</tr>
+<tr>
+<td>按 stride 读 NV12 的写法</td>
+<td><code>1_base_work/day1_yuv2h264/src/source/read_yuv.cpp</code></td>
+</tr>
+<tr>
+<td>V4L2 采集</td>
+<td><code>1_base_work/day4_rga/src/camera/camera_capture.cpp</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>提供给后面</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>给谁</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N5 <code>n5_mini_nvr</code> 录像（以及 N1 的摄像头编码源）</td>
+<td>报告里的推荐参数，形式就是一个 <code>EncoderConfig</code>
+的取值：<code>rcMode</code>、<code>targetBps</code>、<code>maxBps</code>、<code>minBps</code>、<code>gopFrameCount</code>、<code>isSmartGopEnabled</code>、<code>virtualIntraIntervalFrameCount</code></td>
+</tr>
+<tr>
+<td>N5、N1 的 <code>MppEncoder</code></td>
+<td>M1、M4 扩展后的 <code>EncoderConfig</code> /
+<code>buildSmartGopRefCfg</code> 可以直接复制过去</td>
+</tr>
+<tr>
+<td>N11、N12 推流</td>
+<td>推流场景的码控取舍（报告里加一句：直播一般 CBR、GOP
+短，和录像不同）</td>
+</tr>
+<tr>
+<td>作品整理</td>
+<td>报告里的表格和曲线</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</h2>
+<ol type="1">
+<li><strong>M0 是新加的名字</strong>：README 和第 25 周没有 M0，第 25
+周任务 2（录素材）、3（编码工具）这里叫 M0，内容不变。</li>
+<li><strong>复用哪份编码器</strong>：README N6 小节和第 25
+周“开始前要准备好”都写“复用 Day 1 的编码器”。Day 1 是 snake_case
+的老代码；这里复制 Day 6 <code>claude_reference</code> 的
+<code>MppEncoder</code>（同一套 API、已是驼峰），只从 Day 1 借按 stride
+读文件的写法。</li>
+<li><strong>每秒码率怎么统计</strong>：第 25 周任务 4 写用
+<code>ffprobe -show_packets</code>。裸 <code>.h264</code>
+没有时间戳，ffprobe 会按默认帧率猜。这里改成编码工具自己写每帧
+CSV（还多了平均 QP、耗时），ffprobe 只用来交叉核对帧数。</li>
+<li><strong>seek 测试多一个指标</strong>：第 26 周任务 2
+只记耗时。这里加“要解多少帧”（确定的数字），因为 Mac
+上耗时差可能很小、不稳定。</li>
+<li><strong>GOP 实验的素材长度</strong>：第 26 周没说。10 秒素材里 GOP
+120 只有 3 个 I 帧，这里循环 3 遍成 30 秒。</li>
+<li><strong>README 第 4 节 N6 M4
+的行号</strong>：写“<code>mpi_enc_test.c</code> 第 490 行用
+<code>gop_mode</code> 生成 <code>rc:ref_cfg</code>”，实际
+<code>mpp_env_get_u32("gop_mode", …)</code> 在第 488
+行、两个生成函数在第 494、496 行、<code>rc:ref_cfg</code> 在第 498
+行（第 26 周写的“第 488～499 行”是对的）。</li>
+<li><strong>x264 的前提</strong>：第 27
+周写“<strong>推断</strong>板子上的 FFmpeg 能用
+libx264”。交叉编译那一侧已经核对：sysroot 的 libavcodec 带
+libx264，不用交叉编译 x264；板子那一侧仍要上板确认。另外第 27
+周没提醒：Day 9 编的 FFmpeg 6 没有 libx264，不能链它。</li>
+<li>周计划没写放置位置；参考工程放
+<code>3_one_year_work/N6_work/n6_rate_control/claude_reference/第XX周_*/</code>，README
+第 3 节写的是“每个阶段是 <code>2_nvr_work/</code>
+下的一个工程”，和现在的目录约定不一致。</li>
+</ol>
+<h2 id="9-要用户决定的问题">9. 要用户决定的问题</h2>
+<ol type="1">
+<li><strong>PSNR/SSIM 在哪算</strong>：周计划写 Mac；但原始 YUV 两段约
+1.9 GB，Mac 磁盘只剩几 GB。选项：A 照周计划在 Mac
+上算（每次只拉一段，算完删）；B 在板子上用板子的 ffmpeg 算，只把 CSV
+拉回 Mac（推荐，前提是板子 ffmpeg 有 <code>psnr</code>/<code>ssim</code>
+滤镜，M2 第一步确认）。</li>
+<li><strong>素材</strong>：用板子摄像头自己录（周计划的做法，场景真实，但每次录的画面不能复现）；还是另加一段公开的标准测试序列（运动更剧烈，别人能复现）。默认只用自己录的。</li>
+<li><strong>H.265 要不要也做一遍</strong>：周计划只做 H.264（x265
+在“本周不学”里）。NVR 实际多用 H.265，M1 可以顺带多跑一组 H.265
+CBR，只多 1 小时左右。默认不做。</li>
+</ol>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n6_rate_control-实现记录"
+id="toc-n6_rate_control-实现记录">n6_rate_control 实现记录</a>
+<ul>
+<li><a href="#状态" id="toc-状态">状态</a></li>
+<li><a href="#上板顺序每步都是待上板"
+id="toc-上板顺序每步都是待上板">上板顺序（每步都是“待上板”）</a></li>
+<li><a href="#和计划不一样的地方"
+id="toc-和计划不一样的地方">和计划不一样的地方</a></li>
+<li><a href="#没验证的推断" id="toc-没验证的推断">没验证的推断</a></li>
+<li><a href="#给后面阶段的接口"
+id="toc-给后面阶段的接口">给后面阶段的接口</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n6_rate_control-实现记录">n6_rate_control 实现记录</h1>
+<blockquote>
+<p>2026-11-29 Claude 写。三个周目录都只写了代码 + 交叉编译 + Mac
+测试，<strong>全部没上板</strong>。</p>
+</blockquote>
+<h2 id="状态">状态</h2>
+<table>
+<thead>
+<tr>
+<th>周目录</th>
+<th>内容</th>
+<th>交叉编译（<code>build</code>）</th>
+<th>Mac（<code>build-mac</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第25周_N6_M1M2_码控模式和画质</td>
+<td>M0 录素材、M1 4 种码控、M2 PSNR/SSIM</td>
+<td>0 警告</td>
+<td>单测 50 项全过；quality / report 脚本用 VideoToolbox
+造的码流跑通</td>
+</tr>
+<tr>
+<td>第26周_N6_M3M4_GOP_QP和参考帧</td>
+<td>+ M3 GOP 和 seek、M4 FIXQP 扫描和 smart GOP</td>
+<td>0 警告</td>
+<td>单测 53 项全过；seek 脚本跑通</td>
+</tr>
+<tr>
+<td>第27周_N6_M5_硬编和x264对比</td>
+<td>+ M5 x264、只读基线、故障注入</td>
+<td>0 警告</td>
+<td>单测 71 项全过（x264 流程用 <code>h264_videotoolbox</code>
+走了一遍：120 帧，ffprobe 解出 120 帧）</td>
+</tr>
+</tbody>
+</table>
+<p>板子程序都没有 <code>__isoc23_*</code> 符号（参数解析用
+<code>std::from_chars</code>）。第 27 周链的是 sysroot 的
+<code>libavcodec.so.58</code>（FFmpeg 4.4，带 libx264），rpath 只有
+<code>/userdata/mpp_build/lib</code>。</p>
+<h2 id="上板顺序每步都是待上板">上板顺序（每步都是“待上板”）</h2>
+<pre><code>scripts/board_run_matrix.sh m0                      # 录素材；预期两个文件各 933120000 字节，results/m0/*_f0.png 画面不斜
+scripts/board_run_matrix.sh m1 &amp;&amp; scripts/pull_results.sh m1 &amp;&amp; python3 scripts/mac_report.py m1
+...m2、m3（再加 scripts/mac_seek_test.sh m3）、m4qp、m4sg、m5、fault 同样</code></pre>
+<h2 id="和计划不一样的地方">和计划不一样的地方</h2>
+<ol type="1">
+<li><strong>PSNR/SSIM 默认在板子上算</strong>（计划第 9 节问题 1 的选项
+B），<code>QUALITY_ON=mac</code> 切到 Mac。Mac 现在剩 93 GB，选项 A
+也可行。脚本 <code>quality_of_results.sh</code> 板子和 Mac
+共用（计划里叫 <code>mac_quality.sh</code>）。</li>
+<li><strong>算 PSNR 前两路都 <code>setpts=N/(fps*TB)</code></strong>：裸
+<code>.h264</code> 没有时间戳，psnr 滤镜按时间戳配对会配错。Mac
+上试出来：不重编时间戳时 200k 和 800k 的 PSNR 都是 24.59 dB；重编后 34.2
+/ 51.1 dB。</li>
+<li><strong>CPU 用 <code>getrusage(RUSAGE_SELF)</code></strong>，不读
+<code>/proc/self/stat</code>（结果一样，Mac 上也能用）；第 25
+周就加了，汇总里每次都有 CPU 列。</li>
+<li><strong>M4 拆成两组</strong>
+<code>m4qp</code>、<code>m4sg</code>，报告分开出。smart GOP 每帧 CSV
+多一列
+<code>isUsingLongTermRef</code>（<code>KEY_ENC_USE_LTR</code>），用来数虚拟
+I 帧。</li>
+<li><strong>x264 编码器的包结构</strong> 叫
+<code>X264EncodedPacket</code>（和 MPP 的 <code>EncodedPacket</code>
+分开，免得 x264 头文件 include MPP）。x264 关了场景切换插 I
+帧（<code>scenecut=0</code>、<code>keyint_min = gop</code>），让 I
+帧位置和 MPP 一样。</li>
+<li><strong>故障注入</strong> 用
+<code>encode --fault bps-kbps|fixqp-init-only|rc-number-2</code>，<code>board_run_matrix.sh fault</code>
+跑成 <code>fault_1～3</code>。</li>
+<li>没装 matplotlib：<code>mac_report.py</code> 只用标准库，曲线自己画成
+SVG。</li>
+<li><code>FilePtr</code> 从 <code>mpp_utils.h</code> 拆到
+<code>common/file_ptr.h</code>，让不依赖 MPP 的部分能在 Mac 上编。</li>
+</ol>
+<h2 id="没验证的推断">没验证的推断</h2>
+<ul>
+<li>摄像头 1920×1080 NV12 的 <code>bytesperline</code> 是不是
+1920（程序会打印行尾填充字节数，并且总是去掉填充再写文件）。</li>
+<li><code>KEY_ENC_AVERAGE_QP</code>、<code>KEY_ENC_USE_LTR</code>
+板子上的 MPP 给不给（不给时 CSV 写 -1 / 0）。</li>
+<li>smart GOP：<code>buildSmartGopRefCfg</code> 最后那条
+<code>REF_TO_PREV_INTRA</code> 照抄
+<code>mpi_enc_utils.c</code>，作用没核对；虚拟 I 帧间隔要上板看
+CSV。</li>
+<li>板子 <code>ffmpeg</code> 带不带 libx264、psnr/ssim
+滤镜、<code>ffprobe</code>（<code>m5</code> 组第一步会打印）。</li>
+<li><code>fixqp-init-only</code>、<code>rc-number-2</code>
+两个故障在板子上的表现（可能编出怪码率，也可能
+<code>MPP_ENC_SET_CFG</code> 直接失败），要上板确认后再交给用户。</li>
+</ul>
+<h2 id="给后面阶段的接口">给后面阶段的接口</h2>
+<ul>
+<li><code>src/encoder/mpp_encoder.h</code>：<code>EncoderConfig</code>（<code>rcMode</code>、<code>targetBps</code>、<code>maxBps</code>、<code>minBps</code>、<code>gopFrameCount</code>、<code>fixedQp</code>、<code>isSmartGopEnabled</code>、<code>virtualIntraIntervalFrameCount</code>）、<code>EncodedPacket::averageQp</code></li>
+<li><code>src/encoder/mpp_smart_gop_ref.h</code>：<code>bool buildSmartGopRefCfg(MppEncRefCfg refCfg, int gopFrameCount, int virtualIntraIntervalFrameCount);</code></li>
+<li><code>src/encoder/x264_encoder.h</code>：<code>X264Encoder::init(const X264EncoderConfig &amp;)</code>、<code>encode(const uint8_t *nv12Data, int64_t frameIndex, std::vector&lt;X264EncodedPacket&gt; &amp;)</code></li>
+<li>码控实验报告（<code>n6_rate_control/doc/码控实验报告.md</code>）要等上板数据，没写。</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实施计划</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#cam_dual_stream_push-实施计划"
+id="toc-cam_dual_stream_push-实施计划">cam_dual_stream_push 实施计划</a>
+<ul>
+<li><a href="#global-constraints" id="toc-global-constraints">Global
+Constraints</a></li>
+<li><a href="#review-focus" id="toc-review-focus">Review Focus</a>
+<ul>
+<li><a href="#task-1工程骨架--主码流旋转编码写文件"
+id="toc-task-1工程骨架--主码流旋转编码写文件">Task 1：工程骨架 +
+主码流旋转编码写文件</a></li>
+<li><a href="#task-2rtsppusher--主码流推到-zlm"
+id="toc-task-2rtsppusher--主码流推到-zlm">Task 2：RtspPusher +
+主码流推到 ZLM</a></li>
+<li><a href="#task-3rga-子码流--两路一起推--收尾验证"
+id="toc-task-3rga-子码流--两路一起推--收尾验证">Task 3：RGA 子码流 +
+两路一起推 + 收尾验证</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="cam_dual_stream_push-实施计划">cam_dual_stream_push
+实施计划</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use
+superpowers:subagent-driven-development (recommended) or
+superpowers:executing-plans to implement this plan task-by-task. Steps
+use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+</blockquote>
+<p><strong>Goal</strong>：IMX415 采集 → MPP 旋转编码主码流 + RGA
+缩放后编码子码流 → libavformat 用 RTSP 推到板子上的
+ZLMediaKit（<code>live/main</code>、<code>live/sub</code>）。</p>
+<p><strong>Architecture</strong>：单线程循环（DQBUF → 编主码流 → RGA
+缩放 → QBUF → 编子码流 → 推两路）。摄像头、编码器、RGA 的代码复制自 N13
+/ Day 4，新写的只有 <code>RtspPusher</code> 和主循环。</p>
+<p><strong>Tech
+Stack</strong>：C++20、V4L2、MPP（<code>/userdata/mpp_build/lib</code>）、librga、FFmpeg
+6 libavformat（<code>/Users/dev/rk-toolchain/ffmpeg6-rk3588</code>，板子
+<code>/userdata/ffmpeg6/lib</code>）、CMake + Ninja，Mac
+交叉编译（<code>/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code>）。</p>
+<p><strong>Spec</strong>：<code>doc/0_设计.md</code></p>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li>工程根目录：<code>/Users/dev/Documents/AV/rk_work/3_one_year_work/99_other_work/cam_dual_stream_push/</code>（下文的相对路径都从这里算）</li>
+<li>命名和注释遵守
+<code>rk_work/CLAUDE.md</code>：函数和变量用驼峰；私有成员不加
+<code>_</code>；智能指针变量以 <code>Ptr</code>
+结尾；参数和成员同名时参数叫 <code>requestedXxx</code>；每个函数写全中文
+Doxygen（<code>@brief</code> / <code>@param</code> /
+<code>@return</code> /
+<code>@note</code>）；有知识点的行逐行注释；注释先写字面意思，再写作用</li>
+<li>从 Day 4 复制过来的 snake_case
+函数要改成驼峰（<code>resize_nv12_by_rga</code> →
+<code>resizeNv12ByRga</code>，<code>alloc_nv12_buffer</code> →
+<code>allocNv12Buffer</code>，<code>make_aligned_nv12_picture</code> →
+<code>makeAlignedNv12Picture</code>），只在本工程里改，不动 Day 4
+的原文件</li>
+<li>复制来的文件第一行写 <code>// 来源：&lt;原路径&gt;</code>（N13
+已有这个惯例）</li>
+<li>编译选项 <code>-Wall -Wextra -Wshadow</code>，要求 <strong>0
+警告</strong></li>
+<li>常量（写在 <code>src/app/app_config.h</code>）：摄像头
+<code>/dev/video22</code>，1920×1080；主码流 4 000 000 bps、GOP 30、fps
+30、rotation 3；子码流 640×360（旋转前）、512 000 bps、GOP 30、fps
+30、rotation 3；URL
+<code>rtsp://127.0.0.1:554/live/main</code>、<code>rtsp://127.0.0.1:554/live/sub</code>；RTSP
+走 TCP；开头丢 10 帧</li>
+<li>板子只通过 adb 访问（不用 ssh / scp）；程序推到
+<code>/tmp/CLion/run/</code></li>
+<li><strong>不写 git 提交步骤</strong>：用户要求时才提交</li>
+</ul>
+<h2 id="review-focus">Review Focus</h2>
+<ol type="1">
+<li><strong>ZLM 没有启动</strong> → <code>RtspPusher::open</code>
+失败，打印 URL 和 FFmpeg 的错误文字，程序返回 1，不卡住。（测试：Task 2
+Step 5）</li>
+<li><strong><code>/dev/video22</code> 被占用（GStreamer
+还在推流）</strong> → <code>openAndStart</code>
+失败，日志提示"可能被占用"，返回 1。（测试：Task 1 Step 5）</li>
+<li><strong>推流途中按 Ctrl+C</strong> → 调
+<code>av_write_trailer</code> 发 TEARDOWN，ZLM 的
+<code>getMediaList</code> 里两路流都消失，进程返回 0。（测试：Task 3
+Step 6）</li>
+<li><strong>推流途中 ZLM 被杀</strong> → <code>writeFrame</code>
+返回错误，程序退出并返回 1，不因 SIGPIPE 崩溃、不挂死。（测试：Task 3
+Step 7）</li>
+<li><strong>长时间运行</strong> → pts 严格递增，两路用同一个时间戳，60
+秒后 ffprobe 测出的帧率仍是 30。（测试：Task 3 Step 5）</li>
+</ol>
+<hr />
+<h3 id="task-1工程骨架--主码流旋转编码写文件">Task 1：工程骨架 +
+主码流旋转编码写文件</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create（复制自 N13
+<code>3_one_year_work/N13_work/n13_camera_pipeline/claude_reference/第35周_N13_摄像头链路/</code>）：<code>src/common/log.h</code>、<code>src/common/mpp_utils.h</code>、<code>src/common/file_ptr.h</code>、<code>src/common/stop_signal.h</code>、<code>src/common/time_utils.h</code>、<code>src/camera/camera_capture.h/.cpp</code>、<code>src/encoder/mpp_encoder.h/.cpp</code>、<code>.clang-format</code></li>
+<li>Create：<code>src/app/app_config.h</code>、<code>src/main.cpp</code>、<code>CMakeLists.txt</code>、<code>run_on_board_with_mac.sh</code></li>
+<li>Modify：<code>src/camera/camera_capture.h/.cpp</code>，给
+<code>dequeueFilledBuffer</code> 加出参</li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Produces：
+<ul>
+<li><code>int CameraCapture::dequeueFilledBuffer(int64_t &amp;captureTimeUs);</code>：<code>captureTimeUs</code>
+取自
+<code>v4l2Buf.timestamp</code>（<code>tv_sec * 1000000 + tv_usec</code>，单调时钟），失败时返回
+-1</li>
+<li><code>MppEncoder</code>、<code>EncoderConfig</code>、<code>EncodedPacket</code>
+与 N13
+相同（<code>bool init(const EncoderConfig&amp;)</code>、<code>bool getHeader(std::vector&lt;uint8_t&gt;&amp;)</code>、<code>bool encode(MppBuffer, EncodedPacket&amp;)</code>）</li>
+<li><code>main</code>
+的子命令：<code>./cam_dual_stream_push file &lt;帧数&gt; &lt;输出.h264&gt;</code>（只编主码流写文件，用来单独验证旋转）</li>
+</ul></li>
+</ul>
+<ul class="task-list">
+<li><p><label><input type="checkbox" /><strong>Step 1：复制文件、写
+CMakeLists</strong> <code>CMakeLists.txt</code> 照 N13
+的写法（只允许交叉编译；<code>target_include_directories(... src)</code>），再加上：FFmpeg
+6 的 include 目录
+<code>/Users/dev/rk-toolchain/ffmpeg6-rk3588/include</code>；链接
+<code>rockchip_mpp rga</code> 以及 FFmpeg 6 的
+<code>libavformat.so</code>、<code>libavcodec.so</code>、<code>libavutil.so</code>（全路径）；<code>-Wl,-rpath,/userdata/mpp_build/lib:/userdata/ffmpeg6/lib</code>；如果链接时报找不到
+FFmpeg 的间接依赖，加
+<code>-Wl,-rpath-link,/Users/dev/rk-toolchain/ffmpeg6-rk3588/lib</code>。
+<code>run_on_board_with_mac.sh</code> 照 N13
+的写法：<code>BIN_NAME=cam_dual_stream_push</code>；子命令
+<code>file</code> 运行完把 <code>.h264</code> pull 回
+<code>/tmp/cam_dual_stream_push/</code>；其余参数原样转给程序。</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 2：修改
+<code>dequeueFilledBuffer</code> 的签名，写
+<code>app_config.h</code>，写 <code>main.cpp</code> 的 <code>file</code>
+子命令</strong> 流程照 N13 的 <code>runM2CaptureEncode</code>，但
+<code>rotation = kMainRotation</code>（3），<code>width</code> /
+<code>height</code> / <code>stride</code> 仍填摄像头给的
+1920×1080。<code>main</code> 开头调用
+<code>installStopSignalHandlers()</code>。</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 3：编译</strong>
+Run：<code>./run_on_board_with_mac.sh file 90 /userdata/av/cam_main.h264</code>
+Expected：编译 0 警告，板子上打印"90 帧"，返回 0</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step
+4：验证画面方向</strong>
+Run：<code>ffprobe -v error -show_entries stream=codec_name,width,height -of csv=p=0 /tmp/cam_dual_stream_push/cam_main.h264</code>
+Expected：<code>h264,1080,1920</code>。再用 ffmpeg 抽第 60 帧存成
+JPG，用 Read 工具看，画面应该是正的（Day 3 已验证 rotation=3
+是正的）</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step
+5：验证摄像头被占用时的报错（Review Focus 2）</strong>
+先在板子上起一个占用摄像头的
+GStreamer：<code>gst-launch-1.0 v4l2src device=/dev/video22 ! fakesink &amp;</code>，然后运行
+Step 3 的命令。 Expected：日志提示打不开或可能被占用，返回 1。最后
+<code>pkill gst-launch</code> 收尾。</label></p></li>
+</ul>
+<h3 id="task-2rtsppusher--主码流推到-zlm">Task 2：RtspPusher +
+主码流推到 ZLM</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create：<code>src/common/ffmpeg_utils.h</code>（复制自 N5
+<code>第22周_N5_M4_24小时稳定性/src/common/ffmpeg_utils.h</code>，只保留
+<code>AvOutputFormatContextPtr</code>、<code>AvPacketPtr</code>、<code>allocateAvPacket</code>、<code>convertFfmpegErrorToString</code>）</li>
+<li>Create：<code>src/stream/rtsp_pusher.h/.cpp</code></li>
+<li>Modify：<code>src/main.cpp</code> 加子命令
+<code>push</code>（这一步只推主码流）、<code>CMakeLists.txt</code>
+加源文件</li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes：Task 1 的
+<code>CameraCapture</code>、<code>MppEncoder</code></li>
+<li>Produces：
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtspPusher <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// url 如 rtsp://127.0.0.1:554/live/main；width/height 填旋转后的；spsPpsAnnexB 来自 MppEncoder::getHeader</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>requestedUrl<span class="op">,</span> <span class="dt">int</span> width<span class="op">,</span> <span class="dt">int</span> height<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>spsPpsAnnexB<span class="op">);</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> writeFrame<span class="op">(</span><span class="at">const</span> EncodedPacket <span class="op">&amp;</span>encodedPacket<span class="op">,</span> <span class="dt">int64_t</span> ptsIn90kHz<span class="op">);</span> <span class="co">// 空包直接返回 true；pts 不大于上一帧时丢弃并 LOGW、返回 true</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> close<span class="op">();</span>        <span class="co">// av_write_trailer（发 TEARDOWN）+ 释放；没 open 过也可以调用</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isOpen<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+实现照 N5 的
+<code>Mp4FileWriter::open/writeFrame/close</code>，有以下不同：
+<ul>
+<li>用
+<code>avformat_alloc_output_context2(&amp;ctx, nullptr, "rtsp", url)</code></li>
+<li><strong>不调用</strong> <code>avio_open</code>（RTSP
+封装器自己负责连接）</li>
+<li><code>avformat_write_header</code> 时传
+<code>rtsp_transport=tcp</code></li>
+<li>输入时间基 <code>{1, 90000}</code>，用
+<code>av_packet_rescale_ts</code> 换算到
+<code>stream-&gt;time_base</code></li>
+<li>写帧用 <code>av_write_frame</code>，不用 interleaved 版本（每个
+context 只有一路）</li>
+<li>析构时自动调用 <code>close()</code></li>
+</ul></li>
+</ul>
+<ul class="task-list">
+<li><p><label><input type="checkbox" /><strong>Step 1：复制
+<code>ffmpeg_utils.h</code>，写
+<code>rtsp_pusher.h/.cpp</code></strong></label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 2：在
+<code>main.cpp</code> 里写 <code>push</code>
+子命令（只推主码流）</strong> <code>open()</code> 之前先
+<code>getHeader</code>；pts 计算方式为
+<code>(captureTimeUs - 第一帧 captureTimeUs) * 9 / 100</code>；循环到
+<code>isStopRequested()</code> 为真时退出，退出时
+<code>close()</code>。</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step
+3：编译并在后台运行</strong> 板子上 ZLM
+已经在运行（<code>/userdata/zlm</code>，HTTP 端口 8080）。先
+<code>adb shell pkill gst-launch</code> 停掉 GStreamer，再运行：
+<code>adb shell '(/tmp/CLion/run/cam_dual_stream_push push &gt; /tmp/cdsp.log 2&gt;&amp;1 &amp;)'</code>
+Expected：编译 0 警告，log 里有"打开
+rtsp://127.0.0.1:554/live/main"</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 4：在 Mac
+上验证</strong>
+Run：<code>ffprobe -v error -select_streams v -show_entries stream=codec_name,width,height,r_frame_rate -of csv=p=0 rtsp://192.168.1.63/live/main</code>
+Expected：<code>h264,1080,1920,30/1</code></label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 5：验证 ZLM
+没启动时的报错（Review Focus 1）</strong>
+<code>adb shell 'pkill cam_dual_stream_push; pkill -f "MediaServer -d"'</code>
+之后运行 <code>push</code>。 Expected：日志里有 URL 和 FFmpeg
+的错误文字（比如 Connection refused），返回 1，5 秒内退出。最后重启
+ZLM：<code>adb shell 'cd /userdata/zlm &amp;&amp; (./MediaServer -d &gt; /dev/null 2&gt;&amp;1 &amp;)'</code></label></p></li>
+</ul>
+<h3 id="task-3rga-子码流--两路一起推--收尾验证">Task 3：RGA 子码流 +
+两路一起推 + 收尾验证</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create：<code>src/common/nv12_picture.h/.cpp</code>、<code>src/rga/rga_resizer.h/.cpp</code>（复制自
+Day 4 <code>1_base_work/day4_rga/src/</code>，函数改成驼峰，只保留
+<code>makeAlignedNv12Picture</code>、<code>allocNv12Buffer</code>、<code>resizeNv12ByRga</code>）</li>
+<li>Create：<code>src/app/dual_stream_push.h/.cpp</code>：主循环
+<code>int runDualStreamPush();</code></li>
+<li>Modify：<code>src/main.cpp</code>，<code>push</code> 子命令改为调用
+<code>runDualStreamPush()</code>；<code>CMakeLists.txt</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes：Task 1、Task 2 的全部接口</li>
+<li>Produces：<code>int runDualStreamPush();</code>（0 = 收到 Ctrl+C
+后正常收尾，1 = 某一步失败）</li>
+</ul>
+<ul class="task-list">
+<li><p><label><input type="checkbox" /><strong>Step 1：复制并改名 Day 4
+的 RGA 和 NV12 文件</strong></label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 2：写
+<code>runDualStreamPush</code></strong></label></p>
+<ul>
+<li>子码流
+buffer：<code>mpp_buffer_group_get_internal(MPP_BUFFER_TYPE_DRM | MPP_BUFFER_FLAGS_CACHABLE)</code>
++ <code>makeAlignedNv12Picture(640, 360)</code> +
+<code>allocNv12Buffer</code></li>
+<li>子码流编码器：<code>width=640, height=360</code>，stride
+用对齐后的值，<code>rotation=3</code></li>
+<li>子码流
+pusher：<code>open(kSubUrl, 360, 640, 子码流 header)</code></li>
+<li>每帧顺序：<code>dequeue</code> → 主码流 <code>encode</code> →
+<code>resizeNv12ByRga(摄像头画面, 子码流画面)</code> →
+<code>queueBuffer</code> → 子码流 <code>encode</code> → 两路
+<code>writeFrame</code>（同一个 pts）</li>
+<li>声明顺序要保证析构时 pusher 先关、编码器后关，最后释放 buffer 和
+group</li>
+<li>每 300 帧打印一行：帧数、两路累计字节数</li>
+</ul></li>
+<li><p><label><input type="checkbox" /><strong>Step
+3：编译并在后台运行</strong>（同 Task 2 Step 3） Expected：0 警告；log
+里两路都打开了</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step
+4：验证两路的格式和画面</strong> Run：对
+<code>rtsp://192.168.1.63/live/main</code> 和
+<code>rtsp://192.168.1.63/live/sub</code> 各跑一次 Task 2 Step 4 的
+ffprobe Expected：<code>h264,1080,1920,30/1</code> 和
+<code>h264,360,640,30/1</code>。两路各抽一帧 JPG，用 Read
+工具看，画面都是正的</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step
+5：长时间运行（Review Focus 5）+ CPU</strong> 运行 60 秒后：子码流用
+ffprobe 读 5
+秒（<code>-read_intervals %+5 -count_frames</code>），<code>nb_read_frames</code>
+应在 150±5；板子上
+<code>top -b -n 2 -d 2</code>，<code>cam_dual_stream_push</code> 的 CPU
+应低于 30%；log 里不能有"pts 不大于上一帧"</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 6：Ctrl+C
+收尾（Review Focus 3）</strong>
+Run：<code>adb shell 'pkill -INT cam_dual_stream_push'</code>，2 秒后从
+Mac 调
+<code>getMediaList</code>（<code>rtk proxy curl -s "http://192.168.1.63:8080/index/api/getMediaList?secret=&lt;板子 config.ini 里的 secret&gt;"</code>）
+Expected：log 末尾是正常收尾的日志，返回码 0；<code>getMediaList</code>
+的 <code>data</code> 里没有
+<code>live/main</code>、<code>live/sub</code></label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 7：ZLM
+中途被杀（Review Focus 4）</strong> 后台运行程序，10 秒后
+<code>adb shell 'pkill -f "MediaServer -d"'</code> Expected：程序在 5
+秒内退出，返回 1，log 里有写帧失败的原因，没有段错误。最后重启
+ZLM</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Step 8：补文档</strong>
+<code>doc/2_使用说明.md</code>：怎么编译、怎么运行、播放地址、怎么停止、上面各项实测数字（写明日期
+2026-12-07）</label></p></li>
+</ul>
+</body>
+</html>

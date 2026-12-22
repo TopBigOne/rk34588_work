@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_跨阶段接口</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#跨阶段接口约定n1n14-参考代码都按这份写"
+id="toc-跨阶段接口约定n1n14-参考代码都按这份写">跨阶段接口约定（N1～N14
+参考代码都按这份写）</a>
+<ul>
+<li><a href="#1-公共类型n1-定义后面复制"
+id="toc-1-公共类型n1-定义后面复制">1. 公共类型（N1
+定义，后面复制）</a></li>
+<li><a href="#2-n1--n9n11n7n12码流来源"
+id="toc-2-n1--n9n11n7n12码流来源">2. N1 →
+N9、N11、N7、N12（码流来源）</a></li>
+<li><a href="#3-n2--n3n4n5n8n10接收端"
+id="toc-3-n2--n3n4n5n8n10接收端">3. N2 →
+N3、N4、N5、N8、N10（接收端）</a></li>
+<li><a href="#4-n3--n4n5n10录像" id="toc-4-n3--n4n5n10录像">4. N3 →
+N4、N5、N10（录像）</a></li>
+<li><a href="#41-第-3-节的两处补充n3n5-计划提出claude-定n2-代码照做"
+id="toc-41-第-3-节的两处补充n3n5-计划提出claude-定n2-代码照做">4.1 第 3
+节的两处补充（N3、N5 计划提出，Claude 定，N2 代码照做）</a></li>
+<li><a href="#5-补给-n2-的两项claude-定给-n8-接真-ipc-用"
+id="toc-5-补给-n2-的两项claude-定给-n8-接真-ipc-用">5. 补给 N2
+的两项（Claude 定，给 N8 接真 IPC 用）</a></li>
+<li><a href="#6-交叉编译环境里已有--没有的库2026-11-20-查-sysroot"
+id="toc-6-交叉编译环境里已有--没有的库2026-11-20-查-sysroot">6.
+交叉编译环境里已有 / 没有的库（2026-11-20 查 sysroot）</a></li>
+<li><a href="#7-na--n3n4n9n12音频2026-12-05-加"
+id="toc-7-na--n3n4n9n12音频2026-12-05-加">7. NA →
+N3、N4、N9、N12（音频，2026-12-05 加）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="跨阶段接口约定n1n14-参考代码都按这份写">跨阶段接口约定（N1～N14
+参考代码都按这份写）</h1>
+<blockquote>
+<p>2026-11-20 Claude 定。来源：N1、N2 的
+<code>claude_reference/0_计划.md</code>（它们先定，后面阶段跟着用）。各阶段计划里标“假设”的接口，以本文件为准；名字不一致时改后面阶段的，不改
+N1/N2。</p>
+</blockquote>
+<h2 id="1-公共类型n1-定义后面复制">1. 公共类型（N1 定义，后面复制）</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> VideoCodec <span class="op">{</span> H264<span class="op">,</span> H265 <span class="op">};</span>                       <span class="co">// common/video_codec.h</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> ParameterSets <span class="op">{</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> vps<span class="op">,</span> sps<span class="op">,</span> pps<span class="op">;</span> <span class="op">};</span> <span class="co">// 都不带起始码；H.264 的 vps 为空</span></span></code></pre></div>
+<h2 id="2-n1--n9n11n7n12码流来源">2. N1 →
+N9、N11、N7、N12（码流来源）</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> AccessUnit <span class="op">{</span>                         <span class="co">// 一帧：同一个时间戳的所有 NAL</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;&gt;</span> nalUnits<span class="op">;</span> <span class="co">// 不带起始码</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isKeyFrame <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> captureTimeUs <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>              <span class="co">// 摄像头源用；文件源为 0</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> SourceReadResult <span class="op">{</span> Ok<span class="op">,</span> EndOfStream<span class="op">,</span> Error <span class="op">};</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AccessUnitSource <span class="op">{</span>                    <span class="co">// 实现：FileAccessUnitSource（文件，按 30 fps 节流）、CameraAccessUnitSource（Day 4 摄像头 + MppEncoder）</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>AccessUnitSource<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> VideoCodec getCodec<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="at">const</span> ParameterSets <span class="op">&amp;</span>getParameterSets<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">bool</span> isLiveSource<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> SourceReadResult readNextAccessUnit<span class="op">(</span>AccessUnit <span class="op">&amp;</span>outputUnit<span class="op">)</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>推流类阶段（N9 PS、N11 RTMP/FLV、N7 HTTP-FLV/HLS、N12 WebRTC）都从
+<code>AccessUnitSource</code> 取帧，自己按协议封装。</p>
+<h2 id="3-n2--n3n4n5n8n10接收端">3. N2 →
+N3、N4、N5、N8、N10（接收端）</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> StreamInfo <span class="op">{</span>                         <span class="co">// 一次连接的码流信息（重连后可能变）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    VideoCodec codec <span class="op">=</span> VideoCodec<span class="op">::</span>H264<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> clockRateHz <span class="op">=</span> <span class="dv">90000</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> vps<span class="op">,</span> sps<span class="op">,</span> pps<span class="op">;</span>     <span class="co">// 来自 SDP，不带起始码</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EncodedFrame <span class="op">{</span>                       <span class="co">// 一帧码流</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> annexBData<span class="op">;</span>        <span class="co">// 每个 NAL 前面都有 00 00 00 01</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint32_t</span> rtpTimestamp <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> extendedRtpTimestamp <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>       <span class="co">// 展开成 64 位，单调递增；PTS = 它（time_base 1/90000）</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isKeyFrame <span class="op">=</span> <span class="kw">false</span><span class="op">;</span>                <span class="co">// 含 IDR（H.264 type 5；H.265 type 16～21）</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> frameIndex <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                 <span class="co">// 这次连接里的第几帧</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> ReceiveResult <span class="op">{</span> FrameReady<span class="op">,</span> StreamEnded<span class="op">,</span> Timeout<span class="op">,</span> Error <span class="op">};</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtspReceiver <span class="op">{</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> connectAndPlay<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>requestedUrl<span class="op">);</span>  <span class="co">// URL 可带 用户:密码@（Digest 鉴权，见第 5 节）</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    ReceiveResult receiveNextFrame<span class="op">(</span>EncodedFrame <span class="op">&amp;</span>outputFrame<span class="op">);</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> StreamInfo <span class="op">&amp;</span>getStreamInfo<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> teardownAndClose<span class="op">();</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getLostPacketCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> ReconnectingReceiveResult <span class="op">{</span> FrameReady<span class="op">,</span> StreamRestarted<span class="op">,</span> Stopped <span class="op">};</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ReconnectingReceiver <span class="op">{</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    ReconnectingReceiver<span class="op">(</span><span class="bu">std::</span>string requestedUrl<span class="op">,</span> <span class="dt">int</span> requestedReceiveTimeoutMs<span class="op">,</span> <span class="dt">int</span> requestedMaxBackoffMs<span class="op">);</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    ReconnectingReceiveResult receiveNextFrame<span class="op">(</span>EncodedFrame <span class="op">&amp;</span>outputFrame<span class="op">);</span> <span class="co">// StreamRestarted：要重建解码器 / 开新录像文件</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> StreamInfo <span class="op">&amp;</span>getStreamInfo<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> requestStop<span class="op">();</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getReconnectCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> StreamDecodeStage <span class="op">{</span>                   <span class="co">// EncodedFrame → MPP 解码（内部用 Day 6 的 MppDecoder）</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span>VideoCodec codec<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedLogName<span class="op">);</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> decodeFrame<span class="op">(</span><span class="at">const</span> EncodedFrame <span class="op">&amp;</span>encodedFrame<span class="op">);</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> finishAndDrain<span class="op">();</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> resetDecoder<span class="op">();</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getDecodedFrameCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getErrorFrameCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>MppCodingType toMppCodingType<span class="op">(</span>VideoCodec codec<span class="op">);</span></span></code></pre></div>
+<ul>
+<li>N2 是单线程、类不加锁；N5 在外面加线程和队列，一帧用
+<code>std::shared_ptr&lt;const EncodedFrame&gt;</code>
+同时给录像和解码。</li>
+<li>后面阶段里出现的 <code>AccessUnit</code>（N10 计划里的 annexBData
+版）、<code>VideoStreamInfo</code>、<code>RtspClient::readAccessUnit</code>、<code>readEncodedFrame</code>
+都改成上面的
+<code>EncodedFrame</code>、<code>StreamInfo</code>、<code>RtspReceiver::receiveNextFrame</code>。</li>
+</ul>
+<h2 id="4-n3--n4n5n10录像">4. N3 → N4、N5、N10（录像）</h2>
+<p>来源：N3 计划第 7.2 节（2026-11-20）。N10 计划第 7.1 节假设的
+<code>open(path, VideoStreamInfo)</code> + <code>writeAccessUnit</code>
+作废，以这里为准。</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> VideoTrackParams <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    VideoCodec codec<span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> width<span class="op">;</span>                               <span class="co">// 像素；来自 StreamInfo.widthPixels（见第 3 节补充），为 0 时用 app_config.h 写死的 1920×1080</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> height<span class="op">;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> extradataAnnexb<span class="op">;</span>    <span class="co">// vps/sps/pps 各自前面补 00 00 00 01 拼起来</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>VideoTrackParams buildVideoTrackParams<span class="op">(</span><span class="at">const</span> StreamInfo <span class="op">&amp;</span>streamInfo<span class="op">,</span> <span class="dt">int</span> width<span class="op">,</span> <span class="dt">int</span> height<span class="op">);</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Mp4FileWriter <span class="op">{</span>                        <span class="co">// libavformat 写 MP4（N10 事件录像也用它）</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>requestedFilePath<span class="op">,</span> <span class="at">const</span> VideoTrackParams <span class="op">&amp;</span>trackParams<span class="op">,</span> <span class="dt">bool</span> shouldFragment<span class="op">);</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> writeFrame<span class="op">(</span><span class="at">const</span> EncodedFrame <span class="op">&amp;</span>frame<span class="op">,</span> <span class="dt">int64_t</span> ptsIn90kHz<span class="op">);</span> <span class="co">// 文件内从 0 开始</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> close<span class="op">();</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isOpen<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> getWrittenBytes<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getWrittenFrameCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SegmentRecorder <span class="op">{</span>                      <span class="co">// 按时间 + IDR 切段</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> SegmentRecorderConfig <span class="op">&amp;</span>requestedConfig<span class="op">,</span> <span class="at">const</span> VideoTrackParams <span class="op">&amp;</span>trackParams<span class="op">);</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> writeFrame<span class="op">(</span><span class="at">const</span> EncodedFrame <span class="op">&amp;</span>frame<span class="op">);</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> markDiscontinuity<span class="op">();</span>                <span class="co">// 上游 StreamRestarted 时调</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> updateTrackParams<span class="op">(</span><span class="at">const</span> VideoTrackParams <span class="op">&amp;</span>trackParams<span class="op">);</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> close<span class="op">();</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getClosedSegmentCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RecordIndex <span class="op">{</span>                          <span class="co">// SQLite recordings 表；N10 在同一个库里加 events 表</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>databaseFilePath<span class="op">);</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> insertRecordingStart<span class="op">(</span><span class="dt">int</span> channelIndex<span class="op">,</span> <span class="dt">int64_t</span> startTimeMs<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>filePath<span class="op">);</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> finishRecording<span class="op">(</span><span class="dt">int64_t</span> recordingId<span class="op">,</span> <span class="dt">int64_t</span> endTimeMs<span class="op">,</span> <span class="dt">int64_t</span> sizeBytes<span class="op">);</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>RecordingEntry<span class="op">&gt;</span> queryOverlapping<span class="op">(</span><span class="dt">int</span> channelIndex<span class="op">,</span> <span class="dt">int64_t</span> rangeStartMs<span class="op">,</span> <span class="dt">int64_t</span> rangeEndMs<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>另有
+<code>StorageReclaimer</code>（循环覆盖）、<code>repairUnfinishedRecordings</code>（启动修复），签名见
+N3 计划。</p>
+<h2 id="41-第-3-节的两处补充n3n5-计划提出claude-定n2-代码照做">4.1 第 3
+节的两处补充（N3、N5 计划提出，Claude 定，N2 代码照做）</h2>
+<ul>
+<li><code>StreamInfo</code> 加
+<code>int widthPixels = 0, heightPixels = 0;</code>：H.264 用 N2 的
+<code>parseH264Sps</code> 填；H.265 暂不解析，保持
+0（调用方用默认值）。</li>
+<li><code>StreamDecodeStage</code>
+加解码帧出口：<code>void setFrameOutput(std::function&lt;void(MppFramePtr)&gt; requestedFrameOutput);</code>，设置了就把每个正常帧交出去（所有权跟着走），没设置就像现在一样只计数后释放。N5
+用它接到拼图队列。</li>
+<li>H.265 关键帧按 IRAP：NAL type 16～21（BLA 16～18、IDR 19～20、CRA
+21），H.265 规范定义；N2 周计划写的 19/20 只是 IDR。</li>
+</ul>
+<h2 id="5-补给-n2-的两项claude-定给-n8-接真-ipc-用">5. 补给 N2
+的两项（Claude 定，给 N8 接真 IPC 用）</h2>
+<ul>
+<li><strong>H.265 解包</strong>：N1 M3 已经发 H.265（FU 类型 49），N2 的
+<code>RtpDepacketizer</code> 同时支持 H.264 FU-A 和 H.265 FU。</li>
+<li><strong>RTSP Digest 鉴权</strong>：URL 带 <code>user:pass@</code>
+时，收到 401 按 RFC 2617 算 Digest 重发。MD5 用 OpenSSL（sysroot 里有
+libcrypto）。代码放 N2 的 <code>rtsp/rtsp_digest_auth.h/.cpp</code>，N9
+的 SIP Digest 复用同一份 MD5 函数。</li>
+<li>这两项放在 N2 第 09 周快照（M4）之后，作为“M5 接真 IPC
+的准备”，用户读懂即可，不在手敲清单里。</li>
+</ul>
+<h2 id="6-交叉编译环境里已有--没有的库2026-11-20-查-sysroot">6.
+交叉编译环境里已有 / 没有的库（2026-11-20 查 sysroot）</h2>
+<ul>
+<li>有：rockchip_mpp、rga、avformat/avcodec（FFmpeg 4.4，带
+libx264）、x264、ssl/crypto、rknnrt（2.0.0b0）、asound、Qt5、curl</li>
+<li>没有：libdatachannel、libsrtp（N12
+要先交叉编译）、libosip2/eXosip2（N9 手写 SIP，不用）、gSOAP（N8 手写
+SOAP，不用）</li>
+<li>sysroot：<code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot</code>；工具链文件
+<code>/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code></li>
+</ul>
+<h2 id="7-na--n3n4n9n12音频2026-12-05-加">7. NA →
+N3、N4、N9、N12（音频，2026-12-05 加）</h2>
+<p>NA M5 给 N3 的 <code>Mp4FileWriter</code>
+加音频轨。只加不改：原来只写视频的调用方不受影响。</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> AudioCodec <span class="op">{</span> AAC<span class="op">,</span> G711A<span class="op">,</span> G711U<span class="op">,</span> OPUS <span class="op">};</span>  <span class="co">// common/audio_codec.h</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> AudioTrackParams <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    AudioCodec codec<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> sampleRateHz<span class="op">;</span>                        <span class="co">// AAC 48000；G.711 固定 8000；Opus 固定 48000</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> channelCount<span class="op">;</span>                        <span class="co">// 声道数</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> extradata<span class="op">;</span>          <span class="co">// AAC：AudioSpecificConfig（2 字节，不是 ADTS）；G.711 为空</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EncodedAudioPacket <span class="op">{</span>                  <span class="co">// 一帧编码后的音频（AAC 不带 ADTS 头）</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> data<span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> ptsInSamples <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                <span class="co">// time_base = 1 / sampleRateHz，按累计样本数算</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Mp4FileWriter <span class="op">{</span>                        <span class="co">// 第 4 节的类，新增两个方法</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> addAudioTrack<span class="op">(</span><span class="at">const</span> AudioTrackParams <span class="op">&amp;</span>trackParams<span class="op">);</span>   <span class="co">// 必须在 open 之后、写第一帧之前调</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> writeAudioPacket<span class="op">(</span><span class="at">const</span> EncodedAudioPacket <span class="op">&amp;</span>packet<span class="op">);</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<ul>
+<li>MP4 只收 AAC：IPC 来的 G.711 先解码再编成 AAC。G.711 能不能直接写进
+<code>.mp4</code>，NA M5 实测后写在这里。</li>
+<li>视频 PTS 是 90 kHz，音频 PTS 是采样率，两条轨都由
+<code>av_interleaved_write_frame</code>
+交错写入；两者的时间起点要对齐到同一个 <code>CLOCK_MONOTONIC</code>
+时刻（NA M5 第 1 步）。</li>
+</ul>
+</body>
+</html>

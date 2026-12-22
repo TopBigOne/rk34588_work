@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>09_录像怎么分段和建索引</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-09nvr-录像为什么要分段分段在哪里切怎么按时间找到录像"
+id="toc-题-09nvr-录像为什么要分段分段在哪里切怎么按时间找到录像">题
+09：NVR 录像为什么要分段？分段在哪里切？怎么按时间找到录像？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据macn3-还没上板"
+id="toc-我的实测数据macn3-还没上板">我的实测数据（Mac，N3
+还没上板）</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-09nvr-录像为什么要分段分段在哪里切怎么按时间找到录像">题
+09：NVR 录像为什么要分段？分段在哪里切？怎么按时间找到录像？</h1>
+<blockquote>
+<p>线：2 封装（存储） ｜ 出自：N3 M2、M3、M4（Mac
+实测，<strong>还没上板</strong>）；N5 里复用 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p><strong>为什么分段</strong>：</p>
+<ol type="1">
+<li>一个文件无限大不现实：出错时整个文件都坏，回放时打开太慢。</li>
+<li><strong>循环覆盖</strong>要按段删：磁盘满了，删最早的那一段。</li>
+<li>按时间查录像时，只需要打开相关的那几段。</li>
+</ol>
+<p><strong>在哪里切</strong>：每段 60
+秒，但<strong>只能在关键帧上切</strong>：时间到了以后，等下一个 IDR
+来了再开新文件，保证每个文件第一帧都是
+IDR、单独能播。所以每段的实际长度会比 60 秒多一点。</p>
+<p><strong>怎么找</strong>：每开一段，往 <strong>SQLite
+索引</strong>里插一条记录（通道、开始时间、文件路径），关段时补上结束时间和文件大小。按时间查就是一条
+SQL：找和 [开始, 结束) 有重叠的段。</p>
+<p>N3 Mac 实测：10 分钟、每段 60 秒 → 10 个文件，前 9 个都是 60.100
+秒，每个文件首帧 key_frame=1，帧数加起来 18000 = 写入的帧数，10
+个文件解码 0 报错；10 条索引，相邻两条首尾相差最大 0 ms。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：查询"某通道某段时间的录像"，SQL 怎么写？会不会很慢？</summary>
+
+<p>和区间 [rangeStart, rangeEnd) 有重叠的条件是：<strong>段开始 &lt;
+rangeEnd 且 段结束 &gt; rangeStart</strong>（还在录的段，结束时间是
+NULL，当作还没结束）。</p>
+<p>要建索引 <code>(channel_index, start_time_ms)</code>。N3 用
+<code>EXPLAIN QUERY PLAN</code> 核对过，走的是：</p>
+<pre><code>SEARCH recordings USING INDEX idx_recordings_channel_start (channel_index=? AND start_time_ms&lt;?)</code></pre>
+<p>不是全表扫描。实测查第 2 段 30 秒处起 3 分钟，返回正好第 2～5 段（4
+个文件）。</p>
+</details>
+
+<details>
+<summary>第 2 层：磁盘满了怎么循环覆盖？删的顺序有什么讲究？</summary>
+
+<p>开新段之前，按上一段的大小估算这一段要多少空间，不够就删最早的段，直到够为止。</p>
+<p>两个讲究：</p>
+<ol type="1">
+<li><strong>先删文件，再删记录</strong>。反过来的话，删完记录还没删文件就断电，会留下一个没有记录、永远不会被删的文件。</li>
+<li><strong>不能删正在录的段</strong>：N5 是 4
+路一起录，某一路正在录的段可能恰好是"最早的"。N5 里改成跳过
+<code>end_time_ms IS NULL</code> 的段。</li>
+</ol>
+<p>N3 Mac 实测：配额 200 MB，录 10 段，回收删了 7 段，最后剩 3 段 166
+MB；<code>du</code> 和索引里 <code>sum(size_bytes)</code> 一致。</p>
+</details>
+
+<details>
+<summary>第 3 层：录像目录被人删了，程序会怎样？</summary>
+
+<p>这是 N3 的一道故障注入题（录到第 14 秒
+<code>rm -rf ch0</code>）：</p>
+<ul>
+<li><strong>现象</strong>：程序不报错，继续录。正在写的那一段关闭时
+<code>file_size</code> 失败，索引里
+<code>size_bytes = 0</code>；下一段重新建目录，照常录。</li>
+<li><strong>根因</strong>：Linux
+删文件只是删<strong>目录项</strong>，已经打开的 fd
+照样能写，数据写进去了，但目录里看不到。程序没检查"文件还在不在"。</li>
+<li><strong>收尾</strong>：重启后启动修复，把 2
+条"文件不在"的记录删掉。</li>
+</ul>
+<p>这个现象说明：<strong>fd
+和文件名是两回事</strong>。（这道题的定位过程应该自己做一遍，实现记录里故意只写了现象和根因。）</p>
+</details>
+
+<h2 id="我的实测数据macn3-还没上板">我的实测数据（Mac，N3
+还没上板）</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 分钟分段</td>
+<td>10 个文件，前 9 个 60.100 秒，帧数合计 18000，解码 0 报错</td>
+<td>N3 <code>1_实现记录.md</code> 第 38 行</td>
+</tr>
+<tr>
+<td>索引</td>
+<td>10 条，首尾差最大 0 ms；查询走索引</td>
+<td>同上 第 60～61 行</td>
+</tr>
+<tr>
+<td>循环覆盖</td>
+<td>配额 200 MB → 删 7 段，剩 3 段 166 MB</td>
+<td>同上 第 85 行</td>
+</tr>
+<tr>
+<td>N5 板上 4 分钟</td>
+<td>每路 4 段、索引 4 条、没有未结束的段</td>
+<td>N5 <code>1_实现记录.md</code> 第 46 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N3_work/n3_recorder/claude_reference/1_实现记录.html">N3
+1_实现记录.md</a> 第 32～103 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/1_实现记录.html">N5
+1_实现记录.md</a> 第 20 行：跳过正在录的段</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"每 60 秒准时切一刀"。必须等到关键帧。</li>
+<li>用文件名里的时间查录像，不建索引：文件一多，扫目录很慢，也没法表达"这一段在哪里断过"。</li>
+<li>回收时先删记录再删文件。</li>
+</ul>
+</body>
+</html>

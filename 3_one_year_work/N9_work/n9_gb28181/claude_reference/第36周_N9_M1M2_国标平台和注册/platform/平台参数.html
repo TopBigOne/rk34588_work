@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>平台参数</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n9-m1-平台参数wvp-pro--zlmediakit"
+id="toc-n9-m1-平台参数wvp-pro--zlmediakit">N9 M1 平台参数（WVP-PRO +
+ZLMediaKit）</a>
+<ul>
+<li><a href="#1-版本和位置" id="toc-1-版本和位置">1. 版本和位置</a></li>
+<li><a href="#2-设备注册要用的参数板子-app_configh-对应这些"
+id="toc-2-设备注册要用的参数板子-app_configh-对应这些">2.
+设备注册要用的参数（板子 <code>app_config.h</code> 对应这些）</a></li>
+<li><a href="#3-媒体rtp-收流" id="toc-3-媒体rtp-收流">3. 媒体（RTP
+收流）</a></li>
+<li><a href="#4-网页" id="toc-4-网页">4. 网页</a></li>
+<li><a href="#5-已验证的现象2026-11-30"
+id="toc-5-已验证的现象2026-11-30">5. 已验证的现象（2026-11-30）</a></li>
+<li><a href="#6-对-wvp-仓库做的改动" id="toc-6-对-wvp-仓库做的改动">6.
+对 WVP 仓库做的改动</a></li>
+<li><a href="#7-常用操作" id="toc-7-常用操作">7. 常用操作</a></li>
+<li><a href="#8-要注意的地方" id="toc-8-要注意的地方">8.
+要注意的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n9-m1-平台参数wvp-pro--zlmediakit">N9 M1 平台参数（WVP-PRO +
+ZLMediaKit）</h1>
+<p>2026-11-30 在 Mac 上用
+docker（OrbStack）起好平台后记录。表里的值都是从<strong>正在运行的容器</strong>里读出来的（<code>docker exec docker-polaris-wvp-1 env</code>、<code>docker compose logs</code>、<code>docker/media/config.ini</code>），不是照
+README 抄的。</p>
+<blockquote>
+<p>网页"国标设置"页面还没人打开核对过。WVP 的配置文件
+<code>application-default.yml</code> 里用的是 <code>${SIP_ID:...}</code>
+这类占位符，容器启动时由环境变量填进去，所以网页上显示的值<strong>推断</strong>和下面一致；登录后看一眼，对得上就把这行删掉。</p>
+</blockquote>
+<h2 id="1-版本和位置">1. 版本和位置</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WVP 仓库</td>
+<td><code>/Users/dev/Documents/AV/third_lib/wvp-GB28181-pro</code>，commit
+<code>0b6786666</code>（2026-11-25），WVP v3.0.0</td>
+</tr>
+<tr>
+<td>WVP 镜像</td>
+<td><code>wvp-service:latest</code>（本地用 <code>docker/build.sh</code>
+构建，2026-11-30）</td>
+</tr>
+<tr>
+<td>ZLM 镜像</td>
+<td><code>zlmediakit/zlmediakit:master</code>（2026-11-25 构建，compose
+自动拉取）</td>
+</tr>
+<tr>
+<td>ZLM 源码</td>
+<td><code>/Users/dev/Documents/AV/third_lib/ZLMediaKit</code>（master
+edb4e002，2026-11-30；子模块没拉；docker 方案用不到，留着看源码）</td>
+</tr>
+<tr>
+<td>国标版本</td>
+<td>WVP 开源版对的是 GB28181-2016</td>
+</tr>
+<tr>
+<td>容器名</td>
+<td><code>docker-polaris-wvp-1</code>、<code>docker-polaris-media-1</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-设备注册要用的参数板子-app_configh-对应这些">2.
+设备注册要用的参数（板子 <code>app_config.h</code> 对应这些）</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+<th>对应 <code>app_config.h</code></th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIP 服务器 IP</td>
+<td><code>10.20.8.100</code></td>
+<td>运行时传参</td>
+<td>Mac 的局域网 IP（en0），也就是 <code>.env</code> 里的
+<code>SIP_ShowIP</code></td>
+</tr>
+<tr>
+<td>SIP 端口</td>
+<td><code>8116</code>（UDP 和 TCP 都开）</td>
+<td><code>kPlatformSipPort</code></td>
+<td>不是常见的 5060</td>
+</tr>
+<tr>
+<td>SIP 服务器 ID</td>
+<td><code>34020000002000000001</code></td>
+<td><code>kPlatformId</code></td>
+<td>平台的 20 位国标编码，REGISTER 的 Request-URI 里会用到</td>
+</tr>
+<tr>
+<td>SIP 域</td>
+<td><code>3402000000</code></td>
+<td><code>kPlatformDomain</code></td>
+<td>10 位，等于平台 ID 的前 10 位</td>
+</tr>
+<tr>
+<td>注册密码</td>
+<td><code>12345678</code></td>
+<td><code>kSipPassword</code></td>
+<td>用于 Digest 认证（401 之后算 MD5 响应）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么是这组值</strong>：这版 WVP 自带的默认值是
+<code>3502000000</code> / <code>35020000002000000001</code> /
+<code>wvp_sip_password</code>，和板子代码里按"常见默认值"推断写的
+<code>3402...</code> / <code>12345678</code> 对不上。我们选择改 WVP 的
+<code>docker/.env</code> 去对齐板子代码，板子代码不用改。</p>
+<p>板子这边自己的编号（在 <code>app_config.h</code>
+里，平台不需要事先配置）：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设备 ID</td>
+<td><code>34020000001320000001</code>（第 11～13 位 <code>132</code> =
+网络摄像机）</td>
+</tr>
+<tr>
+<td>通道 ID</td>
+<td><code>34020000001310000001</code>（<code>131</code> = 摄像机）</td>
+</tr>
+<tr>
+<td>设备本地 SIP 端口</td>
+<td><code>5060</code></td>
+</tr>
+<tr>
+<td>设备本地 RTP 端口</td>
+<td><code>30000</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-媒体rtp-收流">3. 媒体（RTP 收流）</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ZLM RTP 收流端口</td>
+<td><code>10003</code>（UDP 和 TCP）</td>
+<td>单端口模式（<code>RTP_ENABLE=false</code>）：所有设备推到这一个端口，ZLM
+靠 RTP 头里的 SSRC 区分是哪一路</td>
+</tr>
+<tr>
+<td>SDP 里的 IP</td>
+<td><code>10.20.8.100</code></td>
+<td><code>SDP_IP</code>。WVP 发 INVITE 时把它写进
+SDP，告诉设备"往哪推"；板子推流的目的地址以 INVITE 里的 SDP
+为准，不要写死</td>
+</tr>
+<tr>
+<td>播放地址 IP</td>
+<td><code>10.20.8.100</code></td>
+<td><code>Stream_IP</code>，网页播放器拉流用</td>
+</tr>
+<tr>
+<td>级联发送端口段</td>
+<td><code>40001-40500</code></td>
+<td>平台往上级平台转发用，本阶段用不到</td>
+</tr>
+</tbody>
+</table>
+<p>ZLM 其他端口（<code>docker/media/config.ini</code> 和
+<code>.env</code>）：RTMP <code>10001</code>，RTSP
+<code>10004</code>，HTTP 在容器内是 <code>80</code>，没有映射到 Mac，WVP
+在 docker 网络里通过服务名 <code>polaris-media:80</code> 访问。</p>
+<h2 id="4-网页">4. 网页</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>地址</td>
+<td><code>http://10.20.8.100:18978</code>（Mac 本机也可以用
+<code>http://127.0.0.1:18978</code>）</td>
+</tr>
+<tr>
+<td>默认账号</td>
+<td><code>admin</code> / <code>admin123</code>，第一次登录后要改</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-已验证的现象2026-11-30">5. 已验证的现象（2026-11-30）</h2>
+<ul>
+<li><code>docker compose ps</code>：WVP 是 <code>healthy</code>，ZLM 是
+<code>Up</code></li>
+<li><code>curl http://10.20.8.100:18978/</code> 返回
+<code>200</code></li>
+<li>WVP 日志：<code>[SIP SERVER] udp://0.0.0.0:8116 启动成功</code>（tcp
+也一样）</li>
+<li>WVP
+日志：<code>[ZLM-连接成功] ID：polaris, 地址： polaris-media:80</code>、<code>[媒体节点] 上线 ID：polaris</code></li>
+<li>日志里 TLS keystore 的几条 WARN 不用管：国标走 UDP，用不到 TLS</li>
+<li><strong>还没验证</strong>：板子能不能 ping 通
+Mac（要接网线，<code>adb shell ping -c 3 10.20.8.100</code>）</li>
+</ul>
+<h2 id="6-对-wvp-仓库做的改动">6. 对 WVP 仓库做的改动</h2>
+<p>只改了 <code>docker/.env</code> 的 6 行（原文件在 git
+里，<code>git -C /Users/dev/Documents/AV/third_lib/wvp-GB28181-pro diff docker/.env</code>
+能看到）：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 设备看到的 SIP 服务器地址、SDP 里的媒体地址、播放地址：都改成 Mac 的局域网 IP</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">SIP_ShowIP</span><span class="ot">=</span><span class="st">10.20.8.100</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">Stream_IP</span><span class="ot">=</span><span class="st">10.20.8.100</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">SDP_IP</span><span class="ot">=</span><span class="st">10.20.8.100</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># SIP 的域、ID、密码：改成和板子 app_config.h 一致</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">SIP_Domain</span><span class="ot">=</span><span class="dv">3402000000</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">SIP_Id</span><span class="ot">=</span><span class="dv">34020000002000000001</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">SIP_Password</span><span class="ot">=</span><span class="dv">12345678</span></span></code></pre></div>
+<h2 id="7-常用操作">7. 常用操作</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/third_lib/wvp-GB28181-pro/docker</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span>          <span class="co"># 启动（只改 .env 的话，这一步就能让新值生效，不用重新构建）</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose ps             <span class="co"># 看状态</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose logs <span class="at">-f</span> polaris-wvp    <span class="co"># 看 WVP 日志</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose down           <span class="co"># 停止</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 重新构建 WVP 镜像（改了 WVP 的 Java 或前端代码才需要）</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># pom.xml 要求 JDK 21；系统默认的 java 是 17，所以先切到 JBR 21</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">JAVA_HOME</span><span class="op">=</span>/Users/dev/Library/Java/JavaVirtualMachines/jbr-21.0.11/Contents/Home</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$JAVA_HOME</span><span class="st">/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> build.sh                 <span class="co"># 依次：npm 构建前端 → mvn 打 jar → docker build</span></span></code></pre></div>
+<h2 id="8-要注意的地方">8. 要注意的地方</h2>
+<ul>
+<li><strong>WVP 仓库 2026-12-01 前从
+<code>/Users/dev/Documents/AV/wvp-GB28181-pro</code> 搬到了
+<code>third_lib/</code> 下</strong>（<code>docker/.env</code> 的 6
+行改动跟着搬过来了）。11-30
+起的容器挂载的还是旧路径（<code>docker inspect docker-polaris-media-1</code>
+能看到），旧目录已经没了。下次先
+<code>docker compose down</code>，再到新目录下
+<code>docker compose up -d</code>，挂载就换成新路径</li>
+<li><strong>Mac 的 IP 会变</strong>：换 Wi-Fi 或者 DHCP
+重新分配后，<code>.env</code> 里的三个 IP 都要改，然后
+<code>docker compose up -d</code>。症状是：板子注册能通，但点播没画面（SDP
+里给的地址不对）</li>
+<li><strong>WVP 的 SIP 日志默认是关的</strong>：启动日志里有
+<code>[SIP日志]已关闭</code>（配置文件里
+<code>sip-log: false</code>）。M2 调注册时，要么用 Wireshark 在 Mac 上抓
+UDP 8116，要么把 <code>docker/wvp/config/application-default.yml</code>
+里的 <code>sip-log</code> 改成 <code>true</code> 后
+<code>docker compose restart polaris-wvp</code></li>
+<li><strong><code>docker/wvp/config/</code>
+是容器第一次启动时生成的</strong>：里面的
+<code>application-default.yml</code>
+是从镜像里复制出来的，之后改这份文件才生效，改
+<code>docker/wvp/application-default.yml</code> 不生效</li>
+</ul>
+</body>
+</html>

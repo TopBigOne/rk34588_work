@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>03_难题_fMP4断电保护</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-03录像断电或者进程被杀怎么保证录好的内容还能播最多丢多少"
+id="toc-题-03录像断电或者进程被杀怎么保证录好的内容还能播最多丢多少">题
+03：录像断电或者进程被杀，怎么保证录好的内容还能播？最多丢多少？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据macn3-还没上板"
+id="toc-我的实测数据macn3-还没上板">我的实测数据（Mac，N3
+还没上板）</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-03录像断电或者进程被杀怎么保证录好的内容还能播最多丢多少">题
+03：录像断电或者进程被杀，怎么保证录好的内容还能播？最多丢多少？</h1>
+<blockquote>
+<p>线：2 封装 ｜ 出自：N3 M4（Mac 实测，<strong>还没上板</strong>） ｜
+难度：★★★ ｜ 可以当"遇到过什么难题"讲</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，按 <strong>现象 → 定位 → 根因 → 修复</strong>
+讲一遍，录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p><strong>做法</strong>：录像用 <strong>fMP4</strong>，movflags 设
+<code>frag_keyframe+empty_moov+default_base_moof</code>：</p>
+<ul>
+<li><code>empty_moov</code>：开头先写一个<strong>不含帧索引</strong>的
+moov（只有编码参数）。</li>
+<li><code>frag_keyframe</code>：<strong>每个关键帧开一个新片段</strong>，每个片段是
+<code>moof</code>（这一段的索引）+
+<code>mdat</code>（这一段的数据）。</li>
+<li>一个片段写完，它就是完整、可播的。断电只丢<strong>还没写完的那一个片段</strong>，也就是最多一个
+GOP。</li>
+</ul>
+<p><strong>我碰到的问题</strong>（N3 M4，Mac 上测 kill -9）：</p>
+<ul>
+<li><strong>现象</strong>：25 秒时 kill -9，最后一段应该有约 117
+帧，<strong>只救回 54 帧</strong>，比"最多丢一个 GOP"多丢了不少。</li>
+<li><strong>定位</strong>：丢的帧数比"一个片段"还多，说明有些<strong>已经写完</strong>的片段也没进文件。数据卡在哪一层？从程序到磁盘中间有：我的代码
+→ libavformat 的 AVIO 缓冲区 → 内核 → 磁盘。kill -9 时内核还在，所以怀疑
+AVIO
+缓冲区。（实现记录里只记了现象和根因；这里的推理过程是写题时整理的，讲的时候按自己的理解说。）</li>
+<li><strong>根因</strong>：片段虽然"写完"了，但还在 <strong>libavformat
+的 AVIO
+缓冲区</strong>里，没真正交给内核。进程一死，缓冲区里的数据就没了。</li>
+<li><strong>修复</strong>：打开
+<code>AVFMT_FLAG_FLUSH_PACKETS</code>，每个包写完就刷出 AVIO
+缓冲区。再测：25 秒时杀，应有约 98 帧，<strong>救回 60
+帧</strong>，只丢内存里还没写出的那个片段（计划算的上限是 60
+帧，实测符合）。</li>
+</ul>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：被杀以后，索引数据库里那一条记录怎么办？</summary>
+
+<p>开始录一段时先插一条记录，<code>end_time_ms</code> 是
+NULL；正常关闭时补上结束时间和文件大小。kill -9 以后这一条就一直是
+NULL。</p>
+<p>所以程序<strong>启动时先修复</strong>（<code>m4repair</code>）：</p>
+<ol type="1">
+<li>找出所有 <code>end_time_ms IS NULL</code> 的记录；</li>
+<li>探测对应文件真实能读到多长（跳过截断的最后一帧），补上结束时间；</li>
+<li>读不出帧的（比如刚开段就被杀，文件只有
+<code>ftyp moov</code>），<strong>连文件带记录一起删</strong>；</li>
+<li>文件已经不在的记录也删掉。</li>
+</ol>
+<p>Mac 实测修复后 NULL 为 0；再跑一次，修 0 条。</p>
+</details>
+
+<details>
+<summary>第 2 层：flush 到内核就安全了吗？真断电呢？</summary>
+
+<p>不完全安全。</p>
+<ul>
+<li><code>AVFMT_FLAG_FLUSH_PACKETS</code>
+只保证数据从<strong>进程</strong>交给了<strong>内核</strong>（page
+cache）。进程被 kill -9 时，内核还在，数据会被写到磁盘，所以 kill -9
+没问题。</li>
+<li><strong>真断电</strong>时，page cache
+里还没落盘的数据也会丢。要更保险，得定期 <code>fsync</code>，但每次
+fsync 都要等磁盘，频繁调用会拖慢写盘、缩短 eMMC / U 盘寿命。</li>
+</ul>
+<p>我<strong>只测了 kill
+-9</strong>，没做真断电测试（计划里写的是"断电测试不做，N3 已经用 kill
+-9 模拟"）。面试时要分清这两个。</p>
+</details>
+
+<details>
+<summary>第 3 层：fMP4 没有 mfra，seek 会不会很慢？</summary>
+
+<p>我原来推断会慢，<strong>实测不成立</strong>（N4，Mac）：同一个文件，正常关闭的（末尾有
+<code>mfra</code>，片段的随机访问索引）和截掉 <code>mfra</code>
+的副本，各打开 + seek 3 次，<strong>都是 50～54 ms</strong>，其中
+<code>av_seek_frame</code> 只占 0.07～0.35 ms。</p>
+<p>推断原因：打开文件时 libavformat 已经把所有 <code>moof</code>
+扫了一遍。60 秒的文件每个 GOP 一个片段，大约 36 个，扫一遍很快。</p>
+</details>
+
+<h2 id="我的实测数据macn3-还没上板">我的实测数据（Mac，N3
+还没上板）</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加 FLUSH_PACKETS 之前</td>
+<td>25 秒杀，应有约 117 帧，救回 54 帧</td>
+<td>N3 <code>1_实现记录.md</code> 第 88 行</td>
+</tr>
+<tr>
+<td>加之后</td>
+<td>25 秒杀，应有约 98 帧，救回 60 帧；33 秒杀（刚开段）只有
+<code>ftyp moov</code>，修复时删掉</td>
+<td>同上 第 89 行</td>
+</tr>
+<tr>
+<td>修复后</td>
+<td><code>end_time_ms IS NULL</code> 为 0</td>
+<td>同上 第 90 行</td>
+</tr>
+<tr>
+<td>有无 mfra 的 seek</td>
+<td>都是 50～54 ms</td>
+<td>N4 <code>1_实现记录.md</code> 第 13 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N3_work/n3_recorder/claude_reference/1_实现记录.html">N3
+1_实现记录.md</a> 第 79～103 行</li>
+<li><a
+href="../../../../N4_work/n4_playback/claude_reference/1_实现记录.html">N4
+1_实现记录.md</a> 第 13 行</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"用了 fMP4 就一帧都不丢"。最多丢一个片段（一个 GOP）。</li>
+<li>把 kill -9
+和断电混为一谈：一个是进程死了，内核还在；一个是内核也没了。</li>
+<li>把"板子上测过"说出口：N3 的这组数据是 <strong>Mac
+上</strong>测的。</li>
+</ul>
+</body>
+</html>

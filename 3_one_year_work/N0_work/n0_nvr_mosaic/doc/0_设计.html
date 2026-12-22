@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_设计</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n0_nvr_mosaic-设计"
+id="toc-n0_nvr_mosaic-设计">n0_nvr_mosaic 设计</a>
+<ul>
+<li><a href="#1-为什么做" id="toc-1-为什么做">1. 为什么做</a></li>
+<li><a href="#2-目标不做的事算失败的情况"
+id="toc-2-目标不做的事算失败的情况">2.
+目标、不做的事、算失败的情况</a></li>
+<li><a href="#3-约束" id="toc-3-约束">3. 约束</a></li>
+<li><a href="#4-m5-的做法已选定" id="toc-4-m5-的做法已选定">4. M5
+的做法（已选定）</a></li>
+<li><a href="#5-m5按主时钟对齐拼图" id="toc-5-m5按主时钟对齐拼图">5.
+M5：按主时钟对齐拼图</a>
+<ul>
+<li><a href="#51-输入" id="toc-51-输入">5.1 输入</a></li>
+<li><a href="#52-主时钟" id="toc-52-主时钟">5.2 主时钟</a></li>
+<li><a href="#53-每一格的判断核心" id="toc-53-每一格的判断核心">5.3
+每一格的判断（核心）</a></li>
+<li><a href="#54-输出" id="toc-54-输出">5.4 输出</a></li>
+<li><a href="#55-验收预期数字允许几帧的误差误差原因要说得清"
+id="toc-55-验收预期数字允许几帧的误差误差原因要说得清">5.5
+验收（预期数字，允许几帧的误差，误差原因要说得清）</a></li>
+</ul></li>
+<li><a href="#6-工程结构和分工" id="toc-6-工程结构和分工">6.
+工程结构和分工</a></li>
+<li><a href="#7-留给实现者决定的" id="toc-7-留给实现者决定的">7.
+留给实现者决定的</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n0_nvr_mosaic-设计">n0_nvr_mosaic 设计</h1>
+<blockquote>
+<p>2026-11-19 和用户定下。所属阶段：N0（第 01、02 周，见
+<code>one_year_plan/</code> 里的第 01、02 周计划）</p>
+</blockquote>
+<h2 id="1-为什么做">1. 为什么做</h2>
+<p>NVR（Network Video
+Recorder，网络录像机）的预览画面是多格拼图：同时解多路码流，缩放后拼成一张大图，再编码或显示。n0_nvr_mosaic
+就做这个核心：<strong>4 路解码 → RGA 拼 2×2 → MPP 编码 /
+上屏</strong>。</p>
+<p>另外加一个里程碑 <strong>M5</strong>：4
+路<strong>不同帧率</strong>的输入，按一个统一的主时钟、按时间戳对齐拼图。真实
+NVR 里各路摄像头的帧率、到达时间都不一样，必须处理这个问题；后面 N5
+整合会用到。</p>
+<h2 id="2-目标不做的事算失败的情况">2. 目标、不做的事、算失败的情况</h2>
+<p><strong>目标</strong></p>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>做什么</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>4 路同时解码，只数帧数</td>
+<td>帧数 1803/1803/60/60，错误帧 0</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>RGA 把 4 路缩放贴进 2×2 大图</td>
+<td>每路贴进大图的帧数 = 解出的帧数，1803 张大图；抓图第 30、300
+张画面正确</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>大图编码成 <code>mosaic.h265</code></td>
+<td>ffprobe：hevc、1920×1080、1803
+帧；<code>ffmpeg -i mosaic.h265 -f null -</code> 0 报错；跑两次比
+md5</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>拼好的画面显示到板子屏幕：M3 的编码输出写进 FIFO，板子上
+<code>gst-launch-1.0 ... mppvideodec ! waylandsink</code> 显示</td>
+<td>屏幕上 2×2 画面在动。<strong>播得快是允许的</strong>（Claude
+定）：裸码流没有时间戳，记下实际现象写进问题案例库；正常速度留给 M5
+的主时钟解决，M4 不加节流</td>
+</tr>
+<tr>
+<td><strong>M5</strong></td>
+<td>4 路不同帧率，按主时钟对齐拼图，实时速度输出</td>
+<td>见第 5 节</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不做的事（非目标）</strong></p>
+<ul>
+<li>不加音频。</li>
+<li>M5 不做“音频当主时钟”，主时钟就是系统单调时钟。</li>
+<li>不做命令行参数解析，常量都写死在
+<code>app/app_config.h</code>。</li>
+<li>不做性能实验、A/B 对比（见项目记忆“别学偏”）。</li>
+</ul>
+<p><strong>算失败的情况（即使能跑）</strong></p>
+<ul>
+<li>用户手敲的代码只是照抄，读完讲不清每一步为什么。所以每个里程碑都有流程文档和“学完能回答的问题”。</li>
+<li>M5 的统计数字（显示 / 重复 / 丢弃）对不上预期，却说不清原因。</li>
+<li>为了 M5 把 M1～M3 的结构改乱，M1～M3 的验收结果变了。</li>
+</ul>
+<h2 id="3-约束">3. 约束</h2>
+<ul>
+<li>运行、调试一律走 USB/adb（规则见根目录
+<code>CLAUDE.md</code>），不用 scp/ssh/IP。</li>
+<li>工具链：<code>/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code>
++ CLion 自带 cmake/ninja；MPP 库用板子上
+<code>/userdata/mpp_build/lib</code>（rpath +
+<code>LD_LIBRARY_PATH</code>）。</li>
+<li>命名、注释按 <code>CLAUDE.md</code>
+的代码规范（驼峰、<code>requestedXxx</code> 参数、<code>Ptr</code>
+后缀、Doxygen 四项、逐行知识点注释），CMake 加
+<code>-Wshadow</code>。</li>
+<li>RK3588 上 RGA <code>imfill</code> 不能用（只有 RGA2 能填色，RGA2
+只能访问 4GB 内存），涂黑用 CPU memset。</li>
+<li>板子喇叭不涉及（没有音频）。</li>
+<li>时间：N0 计划 2 周、每周主线约 15 小时。</li>
+</ul>
+<h2 id="4-m5-的做法已选定">4. M5 的做法（已选定）</h2>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>内容</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>只给 M4 上屏加时钟节流：大图早了就等</td>
+<td>未选：单路匀速输入几乎不会“晚”，丢帧那一半学不到</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>4 路不同帧率，每格按时间戳决定换帧 / 重复 /
+丢弃</strong></td>
+<td><strong>选定</strong>；上屏节流也包含在里面</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-m5按主时钟对齐拼图">5. M5：按主时钟对齐拼图</h2>
+<h3 id="51-输入">5.1 输入</h3>
+<p>4 路都从 <code>aaa.264</code>（H.264 1080p，约 30 fps，1803 帧，约 60
+秒）用 ffmpeg 在 Mac 上转出来，内容相同、帧率不同，时长都约 60 秒：</p>
+<table>
+<thead>
+<tr>
+<th>格子</th>
+<th>帧率</th>
+<th>帧数（约）</th>
+<th>怎么来</th>
+<th>要演示的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch0</td>
+<td>30 fps</td>
+<td>1803</td>
+<td>原文件</td>
+<td>和主时钟同速：每次都换新帧</td>
+</tr>
+<tr>
+<td>ch1</td>
+<td>15 fps</td>
+<td>约 900</td>
+<td>抽帧转出</td>
+<td>帧比时钟慢：每帧显示两次（重复）</td>
+</tr>
+<tr>
+<td>ch2</td>
+<td>60 fps</td>
+<td>约 3600</td>
+<td>插帧（复制帧）转出</td>
+<td>帧比时钟快：一半的帧来不及显示（丢弃）</td>
+</tr>
+<tr>
+<td>ch3</td>
+<td>30 fps</td>
+<td>1803</td>
+<td>原文件，<strong>解码线程中途人为停顿</strong>（例如第 300 帧时睡 2
+秒）</td>
+<td>一路卡住：卡的时候格子停住（重复），恢复后积压的帧丢掉追上时钟</td>
+</tr>
+</tbody>
+</table>
+<p>编码格式（H.264 还是 H.265）、转码命令由实现者定，转好的文件
+<code>adb push</code> 到 <code>/userdata/av/</code>，文件名写进
+<code>app_config.h</code>。</p>
+<p><strong>时间戳</strong>：裸码流里不可靠，每一路在配置里写明帧率，解码段给每一帧算时间戳：<code>ptsUs = 第几帧 × 1000000 / 帧率</code>，用
+<code>mpp_frame_set_pts</code> 存进帧里。</p>
+<h3 id="52-主时钟">5.2 主时钟</h3>
+<ul>
+<li>一个时钟类（名字由实现者按规范定，例如
+<code>MasterClock</code>），用 <code>CLOCK_MONOTONIC</code>。</li>
+<li>起点：4 路<strong>都拿到第一帧</strong>之后开始计时（位置 =
+0）。这样启动时解码器初始化的时间不算“晚”。</li>
+<li>拼图节拍：输出 30 fps，第 k 张大图在时钟走到
+<code>k × 33333 us</code>
+时拼。早了就睡到那个时间（这就是“早了等”）。</li>
+</ul>
+<h3 id="53-每一格的判断核心">5.3 每一格的判断（核心）</h3>
+<p>到了第 k 张大图的时间，时钟位置记为
+<code>nowUs</code>，每一格独立做：</p>
+<ol type="1">
+<li>看这一路队列最前面的帧（<strong>不阻塞</strong>）：
+<ul>
+<li>时间戳 ≤
+<code>nowUs</code>：这帧该显示了，取出来；接着看下一帧，如果也 ≤
+<code>nowUs</code>，前一帧作废（<strong>丢弃
++1</strong>），只留最新的那帧。</li>
+<li>时间戳 &gt; <code>nowUs</code>，或者队列暂时空：不取。</li>
+</ul></li>
+<li>这次取到了新帧 → 贴进格子（<strong>显示 +1</strong>）；没取到 →
+格子保持上一帧（<strong>重复 +1</strong>）。</li>
+<li>这一路已经解完（EOS）而且队列空：格子停在最后一帧，不再计数。</li>
+</ol>
+<p>全部结束的条件：4 路都 EOS 且队列都取空。</p>
+<blockquote>
+<p>和普通播放器的区别（写进 m5
+文档）：普通播放器是单路，一帧晚了超过一个阈值（例如 100
+ms）才丢；这里是多路固定节拍，“同一个节拍里有更新的帧可以显示”就丢旧的。都是“画面追时钟”：早了等、晚了丢。</p>
+</blockquote>
+<p>因此 <code>FrameQueue</code> 需要加“不阻塞地看最前面一帧 /
+取一帧”的接口，M1～M4 用的阻塞 <code>pop</code> 保持不变。</p>
+<h3 id="54-输出">5.4 输出</h3>
+<ul>
+<li>大图走 M3 的编码，写成文件
+<code>/userdata/av/mosaic_m5.h265</code>，用来验收；同一条流水线也可以像
+M4 那样写进 FIFO 显示到屏幕，看实时效果。M5 跑一次大约 60
+秒（实时速度），这是预期的。</li>
+<li>每一路打印：显示几帧、重复几帧、丢弃几帧，以及总大图张数、总用时。</li>
+</ul>
+<h3 id="55-验收预期数字允许几帧的误差误差原因要说得清">5.5
+验收（预期数字，允许几帧的误差，误差原因要说得清）</h3>
+<table>
+<thead>
+<tr>
+<th>格子</th>
+<th>显示</th>
+<th>重复</th>
+<th>丢弃</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch0 30 fps</td>
+<td>≈ 1803</td>
+<td>≈ 0</td>
+<td>≈ 0</td>
+</tr>
+<tr>
+<td>ch1 15 fps</td>
+<td>≈ 900</td>
+<td>≈ 900</td>
+<td>0</td>
+</tr>
+<tr>
+<td>ch2 60 fps</td>
+<td>≈ 1803</td>
+<td>≈ 0</td>
+<td>≈ 1800</td>
+</tr>
+<tr>
+<td>ch3 30 fps + 停顿 2 秒</td>
+<td>≈ 1803 − 60</td>
+<td>≈ 60</td>
+<td>≈ 60</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>总大图张数 ≈ 60 秒 × 30 = 1800 张左右，总用时 ≈ 60 秒。</li>
+<li><code>mosaic_m5.h265</code> 用 ffprobe 数帧数 =
+打印的大图张数；<code>ffmpeg -f null</code> 0 报错。</li>
+<li>抽一张停顿期间的大图看：ch3 那格停住，其他三格在动。</li>
+</ul>
+<h2 id="6-工程结构和分工">6. 工程结构和分工</h2>
+<ul>
+<li><strong>目录</strong>：<code>3_one_year_work/N0_work/n0_nvr_mosaic/</code>
+是一个独立的工程，不引用其他目录里的代码和文档。
+<ul>
+<li>工程根目录：<code>.clang-format</code>、运行脚本；用户用 CLion 建的
+<code>CMakeLists.txt</code>、<code>main.cpp</code> 在 2026-12-05 挪进了
+<code>src/</code>（CMake 工程目录就是
+<code>src/</code>）；用户自己写的代码放 <code>src/</code>，分层是 common
+/ source / decoder / rga / encoder / sink / pipeline / app，M5
+新增的类按同样分层放（时钟放 <code>sync/</code> 或
+<code>../src/common/</code>，由实现者定）</li>
+<li><code>claude_reference/</code>：Claude
+的参考实现，按周分子目录（2026-11-20 用户定，全年 52
+周都这样建好了）。每个周目录是一份能单独编译、运行的完整工程：第 01
+周目录是 M1～M3；第 02 周目录在第 01 周那份的基础上复制一份，再加
+M4、M5（Claude
+定：每周一份完整快照，比拆散在几个目录里好编译、好对照）。<strong>要提交</strong>（<code>.gitignore</code>
+只忽略 <code>build/</code>、<code>build-*/</code>）</li>
+<li><code>doc/</code>：本设计、执行计划，以及
+<code>m1流程.md</code>～<code>m5流程.md</code>；图放
+<code>doc/img/</code></li>
+<li>运行脚本 <code>run_on_board_with_mac.sh</code> 放在
+<code>claude_reference/</code>
+里（随参考代码一起），用户的工程需要时自己复制一份</li>
+</ul></li>
+<li><strong>谁写</strong>：每个里程碑先由 Claude
+写参考实现、上板跑通、写流程文档（代码和实测数据来自上板）；用户再照文档手敲。用户手敲重点是
+<code>m1流程.md</code> 里“哪些要自己敲”一节列的核心文件，加上 M5
+的时钟类和对齐拼图那一段；样板代码直接复制。</li>
+<li><strong>Git</strong>：分支
+<code>n0_nvr_mosaic</code>（用户已建好，初始提交
+ecea121），提交前缀沿用用户初始提交的
+<code>[oy_n0_nvr_mosaic]</code>；md、脚本、代码分开提交；只在用户要求时提交，提交后
+push。</li>
+</ul>
+<h2 id="7-留给实现者决定的">7. 留给实现者决定的</h2>
+<ul>
+<li>M5 输入转码的具体命令和编码格式；ch3
+停顿的帧号和时长（只要能看出“停住 + 追上”）。</li>
+<li>时钟类、新增队列接口、M5 拼图段的类名和文件位置（按命名规范）。</li>
+<li>M5 和 M3/M4 共用多少代码：<code>runMosaicEncodePipeline</code>
+能复用就复用，但不能改变 M1～M3 的验收结果。</li>
+</ul>
+</body>
+</html>

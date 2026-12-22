@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>06_GOP长度怎么选</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-06gop-设多长合适设长了设短了各有什么问题"
+id="toc-题-06gop-设多长合适设长了设短了各有什么问题">题 06：GOP
+设多长合适？设长了、设短了各有什么问题？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-06gop-设多长合适设长了设短了各有什么问题">题 06：GOP
+设多长合适？设长了、设短了各有什么问题？</h1>
+<blockquote>
+<p>线：1 编解码 ｜ 出自：N0 M3、N3、N4、N12 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>GOP 长度是<strong>码率和"随机访问"之间的取舍</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>GOP 长</th>
+<th>GOP 短</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>码率</td>
+<td>低（I 帧少）</td>
+<td>高（I 帧多）</td>
+</tr>
+<tr>
+<td>seek / 回放跳转</td>
+<td>要从更远的 IDR 解起，慢</td>
+<td>快</td>
+</tr>
+<tr>
+<td>丢包、断线后恢复</td>
+<td>要等更久才有下一个 IDR</td>
+<td>快</td>
+</tr>
+<tr>
+<td>新用户打开直播</td>
+<td>首屏慢</td>
+<td>首屏快</td>
+</tr>
+<tr>
+<td>录像切段</td>
+<td>段的边界只能在 IDR 上，不准</td>
+<td>准</td>
+</tr>
+</tbody>
+</table>
+<p>监控常见的设法是 <strong>1～2 秒一个 IDR</strong>。我 N0 M3
+编码用的是 GOP 60，30 fps 下就是 2 秒。</p>
+<p>如果双向都能通信（比如 WebRTC），GOP 可以设得很长，丢包时由接收端发
+PLI，让发送端<strong>马上</strong>补一个 IDR。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：GOP 长度对回放 seek 有什么实际影响？你测过吗？</summary>
+
+<p>测过（N4，板上）。回放时 seek 要先跳到目标前面最近的
+IDR，再往后解到目标帧：</p>
+<ul>
+<li>测试片源 60 秒有 36 个 IDR，随机 seek 10 个点：IDR
+离目标<strong>最远 1945 ms</strong>。</li>
+<li>也就是说，最坏情况要先解将近 2
+秒的帧，才能显示目标画面。从请求到目标帧用了 126～192 ms。</li>
+</ul>
+<p>GOP 设成 10 秒的话，最坏要解 10 秒，跳转就会明显卡。</p>
+</details>
+
+<details>
+<summary>第 2 层：GOP 长度对倍速播放有什么影响？</summary>
+
+<p>8×、16× 快进时，每秒要处理的帧太多，我在 N4 的做法是<strong>只解
+IDR</strong>。这时屏幕上每秒能换几张画面，取决于 IDR 的密度：</p>
+<ul>
+<li>每秒显示的 IDR 数 ≈ 倍速 × 每秒 IDR 数。</li>
+<li>片源 60 秒 36 个 IDR：8× 时理论 4.8 张/秒，实测 4.8；16× 时理论
+9.6，实测 8.9。</li>
+</ul>
+<p>GOP 越长，快进时画面跳得越"卡"。</p>
+</details>
+
+<details>
+<summary>第 3 层：WebRTC 里的 PLI 是怎么解决长 GOP 问题的？你测过多快？</summary>
+
+<p>PLI（Picture Loss Indication）是接收端发给发送端的 RTCP
+消息，意思是"我丢图了，给我一个关键帧"。发送端收到以后让编码器<strong>马上</strong>出一个
+IDR，不用等 GOP 走完。</p>
+<p>N12 板上回环实测（发送和接收都在板子上）：</p>
+<table>
+<thead>
+<tr>
+<th>源</th>
+<th>PLI → 收到 IDR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>摄像头（实时编码，能强制 IDR）</td>
+<td>平均 <strong>45.3 ms</strong>（3 次）</td>
+</tr>
+<tr>
+<td>文件（已经编好，做不出新的 IDR）</td>
+<td>平均 <strong>1037 ms</strong>（只能等文件里下一个自然 IDR）</td>
+</tr>
+</tbody>
+</table>
+<p>这组对比说明：<strong>只有实时编码才能响应
+PLI</strong>；转发已经编好的流时，恢复时间就取决于 GOP。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N4 seek（10 个随机点）</td>
+<td>IDR 离目标最远 1945 ms；请求到目标帧 126～192 ms</td>
+<td>N4 <code>1_实现记录.md</code> 第 17 行</td>
+</tr>
+<tr>
+<td>N4 I 帧倍速</td>
+<td>8× 实测 4.8 张/秒，16× 实测 8.9 张/秒</td>
+<td>同上 第 56～62 行</td>
+</tr>
+<tr>
+<td>N12 PLI → IDR</td>
+<td>摄像头 45.3 ms；文件源 1037 ms</td>
+<td>N12 <code>1_实现记录.md</code> 第 10、14 行</td>
+</tr>
+<tr>
+<td>N0 M3 编码 GOP</td>
+<td>60（2 秒）</td>
+<td>N0 <code>app/app_config.h</code> 第 45 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N4_work/n4_playback/claude_reference/1_实现记录.html">N4
+1_实现记录.md</a> 第 11～19 行、第 56～65 行</li>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/1_实现记录.html">N12
+1_实现记录.md</a> 第 10、14 行</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>只说"GOP 短画质好"。GOP
+长短主要影响的是<strong>码率和随机访问</strong>，不是单帧画质。</li>
+<li>忘了"录像分段只能在 IDR 上切"，所以 GOP
+也决定了分段边界的精度。</li>
+<li>说 PLI 是 RTP 消息。它是 <strong>RTCP</strong> 的反馈消息。</li>
+</ul>
+</body>
+</html>

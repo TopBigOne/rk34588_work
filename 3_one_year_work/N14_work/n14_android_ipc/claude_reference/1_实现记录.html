@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n14-实现记录" id="toc-n14-实现记录">N14 实现记录</a>
+<ul>
+<li><a href="#状态" id="toc-状态">状态</a></li>
+<li><a href="#和计划不一样的地方"
+id="toc-和计划不一样的地方">和计划不一样的地方</a></li>
+<li><a href="#没验证的推断手机上第一件事确认"
+id="toc-没验证的推断手机上第一件事确认">没验证的推断（手机上第一件事确认）</a></li>
+<li><a href="#给后面阶段的接口"
+id="toc-给后面阶段的接口">给后面阶段的接口</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n14-实现记录">N14 实现记录</h1>
+<blockquote>
+<p>2026-11-29 Claude 写。三周 Android
+工程（Kotlin）都写完了，都能编译。<strong>手机没连上</strong>（<code>adb devices</code>
+里只有板子），所以凡是要用到
+Camera2、MediaCodec、MediaMuxer、MediaExtractor
+的部分<strong>都没在真机上跑过</strong>。在 Mac 上验证过的是：纯 Kotlin
+的部分，以及 RTMP 推流（JVM 单测里真的推到 SRS）。</p>
+</blockquote>
+<h2 id="状态">状态</h2>
+<table>
+<thead>
+<tr>
+<th>周目录</th>
+<th>编译</th>
+<th>Mac 上验证</th>
+<th>手机上（待做）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第41周_N14_M1</td>
+<td><code>assembleDebug</code> 通过，Kotlin 0 警告</td>
+<td>JVM 单测 3 条（Annex-B 切分、起始码判断）</td>
+<td><code>scripts/record_on_phone.sh both 30</code>：CBR / VBR 各录 30
+秒，打印平均码率、最大 1 秒码率、I 帧间隔、开头字节</td>
+</tr>
+<tr>
+<td>第42周_N14_M2</td>
+<td>同上（多了 RootEncoder <code>rtmp:2.8.2</code>）</td>
+<td>JVM 单测 5
+条；<code>test_on_mac.sh</code>：<code>RtmpPushSink</code> 在 JVM 里把
+aaa.264 推 20 秒到本机 SRS，<strong>600 帧全部发出</strong>，连上时请求
+1 次关键帧；ffmpeg 当 NVR 拉 RTMP 154 帧、拉 SRS 转出的 RTSP 187
+帧，都解码 0 报错</td>
+<td><code>scripts/push_on_phone.sh 60</code>：经
+USB（<code>adb reverse tcp:1935</code>）推到 Mac 的 SRS，Mac 拉 RTSP
+检查；延迟要人看</td>
+</tr>
+<tr>
+<td>第43周_N14_M3</td>
+<td>同上</td>
+<td>同第 42 周，全过</td>
+<td><code>scripts/mp4_on_phone.sh 20</code>：录 MP4 → ffprobe + 顶层 box
+顺序 → 回放 + seek 自测 → 录到一半 force-stop → 8192x8192
+编码器报错不崩</td>
+</tr>
+</tbody>
+</table>
+<p>手机上的脚本都是“装 APK → <code>am start --es autoAction ...</code>
+自动开始和停止 → 拉回 Mac
+分析”，不用人碰手机。板子和手机同时插着时要设置
+<code>PHONE_SERIAL</code>。</p>
+<h2 id="和计划不一样的地方">和计划不一样的地方</h2>
+<ul>
+<li><strong>构建</strong>：照 N7 的 Android 工程，用 AGP 9.1.1 + Gradle
+9.3.1（本机缓存里已有），用的是 AGP 自带的 Kotlin，compileSdk 36、minSdk
+26。没有 gradlew 脚本，命令行直接用
+<code>~/.gradle/wrapper/dists/gradle-9.3.1-bin/.../bin/gradle</code>。</li>
+<li><strong>RootEncoder
+的用法已经核对</strong>（计划里写的是推断）：读了 2.8.2 的源码，用的是
+<code>RtmpClient(ConnectChecker)</code>、<code>setVideoInfo(sps, pps, null)</code>、<code>connect(url)</code>、<code>sendVideo(ByteBuffer, MediaCodec.BufferInfo)</code>。它会自己去掉起始码，拼
+FLV 的 AVC sequence header（<code>H264Packet.kt</code>）。只依赖
+<code>rtmp</code> 模块，没有引入整个 library。
+<ul>
+<li>它的连接回调走 <code>Dispatchers.Main</code>，所以 JVM 单测里要用
+<code>kotlinx-coroutines-test</code> 的 <code>setMain</code>
+换掉主线程调度器。</li>
+<li>JVM 单测里 <code>MediaCodec.BufferInfo.set()</code>
+是空实现，所以代码里改成直接给字段赋值。</li>
+</ul></li>
+<li><strong>服务器用 SRS，不用 mediaMTX</strong>：按“RTSP
+会用就行”的约定，SRS 用 N12 第 32 周的
+<code>tools/start_srs_on_mac.sh</code>，RTMP 1935 进，RTMP / RTSP 8554
+出。</li>
+<li><strong>NVR 端暂时用 Mac 上的 ffmpeg 代替</strong>：板子没网线，N2 /
+N5 也还没写。</li>
+<li><strong>默认经 USB 推流</strong>：手机的 adbd 支持
+<code>adb reverse</code>（板子的不支持，见 N12），所以默认推
+<code>rtmp://127.0.0.1:1935/live/phone</code>；走 Wi-Fi 时用
+<code>--es rtmpUrl</code> 换掉。</li>
+<li><strong><code>EncodedFrameFanOut</code> 从第 41
+周就有</strong>（计划放在第 42 周）：编码器按需启动，第一个 sink
+加进来时启动，最后一个拿掉时排空停止，录像和推流可以同时开、共用一个编码器。中途加进来的
+sink，会先补发一次 output format（csd），并从关键帧开始写。</li>
+<li><strong>界面全部用代码搭</strong>，没有
+XML；只做横屏；回放窗口是按钮下面的一个小 SurfaceView。</li>
+<li>对照表文档（MediaCodec↔︎MPP、Android↔︎FFmpeg/MPP
+总表）还没写（参考代码阶段只要代码）。</li>
+</ul>
+<h2
+id="没验证的推断手机上第一件事确认">没验证的推断（手机上第一件事确认）</h2>
+<ul>
+<li>MediaCodec 输出是 Annex-B、<code>csd-0</code>
+带起始码：<code>record_on_phone.sh</code> 会打印文件开头 5 个字节。</li>
+<li>手机编码器支不支持 CBR：不支持时日志会写“CBR
+不支持，用编码器默认”（<code>isBitrateModeSupported</code> 返回
+false）。</li>
+<li><code>Mp4Player</code> 的 seek：异步模式下 <code>flush()</code>
+之后再 <code>start()</code>；flush 前已经排进消息队列的旧回调，靠捕获
+<code>IllegalStateException</code> 忽略掉。</li>
+<li>录到一半被杀，普通 MP4 没有 moov
+播不了；<code>mp4_on_phone.sh</code> 第 3 步会验证。</li>
+<li>预览 SurfaceView <code>setFixedSize(1920, 1080)</code>
+的拉伸比例在不同手机上可能不对，只影响预览，不影响编码。</li>
+</ul>
+<h2 id="给后面阶段的接口">给后面阶段的接口</h2>
+<ul>
+<li><code>pipeline/EncodedFrame</code>、<code>sink/EncodedFrameSink</code>、<code>pipeline/EncodedFrameFanOut</code>：Android
+端“一路编码分给多个输出”，结构和 rk_work 的 <code>source → sink</code>
+一样。</li>
+<li><code>sink/RtmpPushSink</code>：<code>startWithParameterSets(sps, pps, width, height)</code>
+可以脱离 MediaFormat 单独用（JVM 测试就是这样用的）。</li>
+<li><code>encoder/H264SurfaceEncoder.requestKeyFrame()</code> ≈ MPP 的
+<code>requestIdrFrame()</code>（N12）。</li>
+</ul>
+</body>
+</html>

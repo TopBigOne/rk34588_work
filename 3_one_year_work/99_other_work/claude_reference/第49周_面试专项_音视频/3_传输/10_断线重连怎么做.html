@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>10_断线重连怎么做</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-10ipc-断线了nvr-怎么发现怎么重连重连以后要注意什么"
+id="toc-题-10ipc-断线了nvr-怎么发现怎么重连重连以后要注意什么">题
+10：IPC 断线了，NVR 怎么发现、怎么重连？重连以后要注意什么？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-10ipc-断线了nvr-怎么发现怎么重连重连以后要注意什么">题
+10：IPC 断线了，NVR 怎么发现、怎么重连？重连以后要注意什么？</h1>
+<blockquote>
+<p>线：3 传输 ｜ 出自：N5（板上实测）、N12、N9 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p><strong>怎么发现断了</strong>：</p>
+<ul>
+<li>读超时：N5 拉 RTSP 设 <code>stimeout</code> = 5 秒，5
+秒收不到数据，<code>av_read_frame</code> 返回错误；</li>
+<li>对方关了连接：TCP 读到 EOF；</li>
+<li>信令层的心跳：GB28181 连续 3 次心跳没回（本线题 09）。</li>
+</ul>
+<p><strong>怎么重连</strong>（N5
+<code>nvr_channel.cpp</code>）：每路一个接收线程，断了就关掉输入，<strong>隔
+2
+秒</strong>（<code>source.reconnect_interval_ms = 2000</code>）再试，连不上继续每
+2 秒试；等待期间收到退出信号立刻返回，不会卡住退出。</p>
+<p><strong>重连后要注意的</strong>：</p>
+<ol type="1">
+<li>第一帧打上 <code>isAfterGap</code>
+标记：录像<strong>开新段</strong>（封装线题
+09），时间戳从头开始也不会被当成倒退；</li>
+<li>解码：在第一个关键帧前补上 VPS/SPS/PPS（参数可能变了，有的源只在 SDP
+里给），关键帧之前的帧丢掉（编解码线题 08）；</li>
+<li>码流队列里堆着的旧帧要丢到下一个关键帧。</li>
+</ol>
+<p>N5 板上实测：ch2 断 20 秒 →
+录像里<strong>正好一个空档</strong>，恢复约 <strong>1.2
+秒</strong>连上。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：重连间隔为什么用固定 2 秒，不用指数退避？</summary>
+
+<p>NVR 拉的是<strong>自己局域网里的
+IPC</strong>，数量有限，固定间隔不会把对方打垮；而且断线期间录像是空的，越快恢复越好。</p>
+<p>指数退避（1、2、4、8……秒，有上限）适合<strong>大量客户端连同一个服务器</strong>的情况，避免服务器一恢复就被同时涌来的重连压垮。比如很多设备注册同一个
+GB28181 平台。</p>
+<p>这是设计考虑，<strong>两种方案没做对比实测</strong>。</p>
+</details>
+
+<details>
+<summary>第 2 层：推流方断线（NVR 往外推）和拉流方断线有什么不一样？</summary>
+
+<p>推流方（N12 的 RTMP 推流）重连后，<strong>对方的播放器</strong>要从
+IDR 开始解，所以：</p>
+<ul>
+<li>连上后<strong>主动请求一个
+IDR</strong>（编码器在自己手里，可以立刻出 IDR）；</li>
+<li>关键帧之前的帧丢掉。</li>
+</ul>
+<p>拉流方（N5）控制不了 IPC 什么时候出
+IDR，只能<strong>等</strong>下一个自然 IDR，等待时间最多一个 GOP。</p>
+</details>
+
+<details>
+<summary>第 3 层：怎么证明重连长时间跑也没问题？</summary>
+
+<p>N5 M4 准备了 24 小时稳定性测试（<code>run_long_test.sh</code>）：Mac
+那边每路推流"断了 1 秒后重推"，板子上记录每次断线和录像空档，最后用
+<code>plot_monitor_csv.py</code>
+逐个对照：<strong>每个空档都要对得上一次断线</strong>，对不上的就是
+bug。</p>
+<p>分析脚本 11-30 在 Mac 上用造的数据验证过（2
+次断线的空档都对上；另造的 8 秒空档报"对不上任何断线"）。<strong>24
+小时测试本身还没在板上跑。</strong></p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N5 ch2 断 20 秒（板上）</td>
+<td>正好一个空档，恢复约 1.2 秒</td>
+<td>N5 <code>1_实现记录.md</code> 第 46 行</td>
+</tr>
+<tr>
+<td>重连间隔、读超时</td>
+<td>2000 ms；stimeout 5 秒</td>
+<td><code>configs/nvr.conf</code> 第 21
+行；<code>ffmpeg_frame_source.cpp</code> 第 41 行</td>
+</tr>
+<tr>
+<td>N9 心跳没回（Mac，1 秒心跳）</td>
+<td>3 次没回，4.0 秒重新注册上</td>
+<td>N9 <code>1_实现记录.md</code> 第 10 行</td>
+</tr>
+<tr>
+<td>24 小时断线对照</td>
+<td><strong>没在板上跑</strong></td>
+<td>N5 <code>1_实现记录.md</code> 第 76～79 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第22周_N5_M4_24小时稳定性/src/pipeline/nvr_channel.cpp">N5
+nvr_channel.cpp</a> 第 78～138 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/1_实现记录.html">N5
+1_实现记录.md</a> 第 33～46 行</li>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/第32周_N12_M3_延迟对比和弱网/src/pipeline/rtmp_push_worker.cpp">N12
+rtmp_push_worker.cpp</a> 第 50～75 行</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>不设读超时：对方拔网线时，TCP 可能很久都不报错，线程一直卡在
+read。</li>
+<li>重连上就接着往旧文件里写、接着送解码器：参数和时间戳都可能变了。</li>
+<li>重连循环里用不可打断的
+<code>sleep</code>：程序退出时要多等一个重连间隔。</li>
+</ul>
+</body>
+</html>

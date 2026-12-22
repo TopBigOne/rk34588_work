@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>07_回放怎么精确seek到某一帧</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-07录像回放时用户拖到第-305-秒你怎么精确地显示那一帧"
+id="toc-题-07录像回放时用户拖到第-305-秒你怎么精确地显示那一帧">题
+07：录像回放时，用户拖到第 30.5 秒，你怎么精确地显示那一帧？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-07录像回放时用户拖到第-305-秒你怎么精确地显示那一帧">题
+07：录像回放时，用户拖到第 30.5 秒，你怎么精确地显示那一帧？</h1>
+<blockquote>
+<p>线：1 编解码（也涉及封装） ｜ 出自：N4 M1（第 39 周，上板通过） ｜
+难度：★★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>不能直接跳到那一帧去解：它多半是 P 帧，单独解不出来。分三步：</p>
+<ol type="1">
+<li><strong>找文件</strong>：查 SQLite
+录像索引，找到包含这个时间的那一段 MP4。</li>
+<li><strong>跳到前面最近的 IDR</strong>：<code>av_seek_frame</code> 带
+<code>AVSEEK_FLAG_BACKWARD</code>，落在目标时间<strong>之前</strong>的那个关键帧上。</li>
+<li><strong>从 IDR
+往后解，丢掉目标之前的帧</strong>：一直解，解出的帧时间戳小于目标的都不显示，直到第一帧大于等于目标，才显示出来。</li>
+</ol>
+<p>N4 板上实测，随机 seek 10 个点：显示出来的帧和目标时间<strong>差
+3～31 ms</strong>（30 fps 下不到一帧），错误帧 0。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：为什么误差最大是 31 ms，不是 0？</summary>
+
+<p>因为录像是一帧一帧的，30 fps 时每帧间隔 33.3
+ms。用户拖到的时间点一般落在两帧之间，我显示的是"<strong>第一个大于等于目标的帧</strong>"，所以误差在
+0～33 ms 之间。实测最大 31 ms，小于一帧，符合预期。</p>
+</details>
+
+<details>
+<summary>第 2 层：seek 慢在哪里？怎么优化的？</summary>
+
+<p>实测的时间分布：</p>
+<ul>
+<li>打开 + seek：98～115 ms；<code>av_seek_frame</code> 本身只占
+0.07～0.35 ms，<strong>时间几乎全花在打开文件上</strong>。</li>
+<li>从请求到目标帧：126～192 ms，其中还包括从 IDR 往后解（最坏要解将近 2
+秒的帧）。</li>
+</ul>
+<p>优化：<strong>同一段内 seek
+不重新打开文件</strong>，目标还在当前打开的这一段时，直接
+<code>av_seek_frame</code>。板上进出 16× 时的重新 seek，从 130～150 ms
+降到了 0.1～0.2 ms。</p>
+</details>
+
+<details>
+<summary>第 3 层：拖动进度条的时候，每动一下都要精确 seek 吗？</summary>
+
+<p>不用，那样会卡死。N4 的做法分两种：</p>
+<ul>
+<li><strong>拖动中</strong>（预览）：只显示 seek 落到的那个 IDR
+就停，不往后解。请求只保留最新的一个，拖得快时中间的请求直接被覆盖。</li>
+<li><strong>松手时</strong>：才做一次精确 seek。</li>
+</ul>
+<p>这和检测线程用的"只留最新"槽是同一个思路。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>随机 seek 10 个点</td>
+<td>差值 3～31 ms；IDR 离目标最远 1945 ms；错误帧 0</td>
+<td>N4 <code>1_实现记录.md</code> 第 17 行</td>
+</tr>
+<tr>
+<td>耗时</td>
+<td>打开 + seek 98～115 ms；请求到目标帧 126～192 ms</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>同段内 seek 优化</td>
+<td>130～150 ms → 0.1～0.2 ms</td>
+<td>同上 第 79 行</td>
+</tr>
+<tr>
+<td>解码正确性</td>
+<td>MPP 解出的帧和 ffmpeg 软解 md5 一致</td>
+<td>项目记忆 <code>project_n0_status.md</code> N4 一节</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N4_work/n4_playback/claude_reference/1_实现记录.html">N4
+1_实现记录.md</a> 第 11～19 行、第 76～79 行</li>
+<li>N4
+<code>src/playback/decoded_frame_source.h</code>：<code>seekTo(ms)</code>、<code>decodeNextFrame</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"直接 seek 到那一帧"。必须先到 IDR。</li>
+<li>忘了丢掉 IDR 到目标之间的帧：显示出来的会是 IDR 的画面，误差可能将近
+2 秒。</li>
+<li><code>AVSEEK_FLAG_BACKWARD</code>
+的意思是"找目标<strong>之前</strong>的关键帧"，不是"往回播"。</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_参考代码编写约定</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#参考代码编写约定写-n1n14-的-claude_reference-时用"
+id="toc-参考代码编写约定写-n1n14-的-claude_reference-时用">参考代码编写约定（写
+N1～N14 的 claude_reference 时用）</a>
+<ul>
+<li><a href="#必读" id="toc-必读">必读</a></li>
+<li><a href="#只要代码" id="toc-只要代码">只要代码</a></li>
+<li><a href="#目录和产出" id="toc-目录和产出">目录和产出</a></li>
+<li><a href="#rtsp-不自己写2026-11-20-用户定"
+id="toc-rtsp-不自己写2026-11-20-用户定">RTSP 不自己写（2026-11-20
+用户定）</a></li>
+<li><a href="#验证" id="toc-验证">验证</a></li>
+<li><a href="#做完回复" id="toc-做完回复">做完回复</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="参考代码编写约定写-n1n14-的-claude_reference-时用">参考代码编写约定（写
+N1～N14 的 claude_reference 时用）</h1>
+<blockquote>
+<p>2026-11-20 Claude
+定；同日按用户要求改成“只要代码”：注释、技术方案、流程文档等学到那个阶段再补。</p>
+</blockquote>
+<h2 id="必读">必读</h2>
+<ul>
+<li><code>/Users/dev/Documents/AV/rk_work/CLAUDE.md</code>
+的<strong>命名规范</strong>（驼峰、参数
+<code>requestedXxx</code>、智能指针变量 <code>Ptr</code> 结尾、bool
+<code>is/has/can/should</code>
+开头、单位后缀、缩写白名单）。命名照常遵守：以后补注释时不用再改名。</li>
+<li>本阶段计划：<code>claude_reference/0_计划.md</code>（和周计划冲突以它为准；计划开头的“变更”说明优先于正文）</li>
+<li>跨阶段接口：<code>3_one_year_work/0_跨阶段接口.md</code>（类型名、签名保持一致）</li>
+<li>样板工程：<code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第02周_N0_M4和M5上板/</code>（CMakeLists、<code>run_on_board_with_mac.sh</code>、<code>common/log.h</code>、<code>mpp_utils.h</code>、MppDecoder/MppEncoder、FrameQueue、RGA
+拼图都可以复制）</li>
+</ul>
+<h2 id="只要代码">只要代码</h2>
+<ul>
+<li><strong>不写</strong>：Doxygen
+注释、逐行知识点注释、README、流程文档、技术方案。</li>
+<li><strong>只写</strong>：代码本身；必要时一两行说明“为什么”（容易看错的地方、没核对过的假设写“推断”）。</li>
+<li><code>claude_reference/1_实现记录.md</code>
+只记几行：和计划不一样的地方、没验证的事、给后面阶段的接口（头文件路径和签名）。</li>
+</ul>
+<h2 id="目录和产出">目录和产出</h2>
+<ul>
+<li>每个周子目录（已存在，名字 =
+周计划文件名）放一份<strong>能单独编译的完整工程快照</strong>。先写第一周，复制到下一周再加。</li>
+<li>从前面阶段复用代码：<strong>复制</strong>进自己的工程，文件头一行写来源路径。</li>
+<li>只在本阶段的 <code>claude_reference/</code>
+下写文件；<code>claude_reference/</code>
+<strong>要提交</strong>（2026-11-20 用户改）；编译目录
+<code>build/</code>、<code>build-*/</code> 被 <code>.gitignore</code>
+忽略，不提交。按项目约定代码、脚本、md 分开提交。临时文件放当前会话的
+scratchpad。</li>
+</ul>
+<h2 id="rtsp-不自己写2026-11-20-用户定">RTSP 不自己写（2026-11-20
+用户定）</h2>
+<ul>
+<li>RTSP 会用就行，不研究协议。N1（自写 RTSP 服务端）、N2（自写 RTSP
+客户端）<strong>跳过</strong>。</li>
+<li>需要 RTSP 流时：服务端用 SRS（源码
+<code>/Users/dev/Documents/AV/srs</code>，7.0，<code>trunk/conf/rtsp.conf</code>：RTMP
+推进去、RTSP 拉出来）；拉流用 FFmpeg
+libavformat（<code>avformat_open_input("rtsp://...")</code>，sysroot
+里有 FFmpeg 4.4.1）。</li>
+<li>后面阶段计划里写“来自 N1 / N2”的输入，一律换成 libavformat
+读文件或拉 RTSP，输出类型仍按 <code>0_跨阶段接口.md</code> 的
+<code>EncodedFrame</code> / <code>StreamInfo</code>。</li>
+</ul>
+<h2 id="验证">验证</h2>
+<ol type="1">
+<li><strong>交叉编译</strong>，每个周目录 0
+警告（<code>-Wall -Wextra -Wshadow</code>）：
+<pre><code>CMAKE=/Applications/CLion.app/Contents/bin/cmake/mac/aarch64/bin/cmake
+NINJA=/Applications/CLion.app/Contents/bin/ninja/mac/aarch64/ninja
+$CMAKE -G Ninja -DCMAKE_MAKE_PROGRAM=$NINJA -DCMAKE_TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake -B build &amp;&amp; $CMAKE --build build</code></pre>
+sysroot：<code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot</code>（有
+MPP、RGA、FFmpeg 4.4.1、x264、OpenSSL、rknnrt
+2.0.0b0、ALSA、Qt5、curl、SQLite 3.39.2、libxml2；没有
+libdatachannel、libsrtp）。</li>
+<li><strong>Mac 上能跑的就跑</strong>：不依赖 MPP/RGA/RKNN/V4L2
+的部分（封装、索引、状态机）在 Mac 上编一个测试程序（自写 check
+宏，不引入 gtest），<code>-B build-mac</code> 构建并跑通。Mac 上的
+FFmpeg 是 <code>/usr/local/ffmpeg/4.4</code>。命令要有超时保护。</li>
+<li>板子上才能验证的，在 <code>1_实现记录.md</code>
+写一行命令和预期，标“待上板”。<strong>不能编造实测数字。</strong></li>
+<li>测试数据：<code>/Users/dev/Documents/AV/rk_test_data/aaa.264</code>（H.264
+1080p，29.97 fps，1803 帧，36 个
+IDR）、<code>n0_ch1_15fps.h264</code>、<code>n0_ch2_60fps.h264</code>。</li>
+</ol>
+<h2 id="做完回复">做完回复</h2>
+<p>每周目录状态（交叉编译 / Mac
+测试，带数字）、和计划的偏差、本阶段实际用的 token。</p>
+</body>
+</html>

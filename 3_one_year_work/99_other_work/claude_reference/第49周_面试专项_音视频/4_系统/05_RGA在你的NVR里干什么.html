@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>05_RGA在你的NVR里干什么</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-05rga-是什么在你的-nvr-里用在哪几个地方"
+id="toc-题-05rga-是什么在你的-nvr-里用在哪几个地方">题 05：RGA
+是什么？在你的 NVR 里用在哪几个地方？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-05rga-是什么在你的-nvr-里用在哪几个地方">题 05：RGA
+是什么？在你的 NVR 里用在哪几个地方？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：Day 4、Day 6、N0、N5 ｜ 难度：★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>RGA 是 Rockchip 芯片上的 <strong>2D
+图像处理硬件</strong>，能做缩放、裁剪、旋转、颜色格式转换、贴图合成。用它代替
+CPU 做这些逐像素的活，CPU 就省下来了。</p>
+<p>在 mini NVR 里用在三个地方：</p>
+<ol type="1">
+<li><strong>拼图</strong>：把 4 路解码帧各自缩小，贴进一张 1920×1080
+的大图（2×2 宫格）。</li>
+<li><strong>检测前处理</strong>：把第 0 路的解码帧做
+letterbox（等比缩放、四周补边），同时把 NV12 转成模型要的 RGB。</li>
+<li><strong>显示前的颜色转换</strong>：把拼好的 NV12 大图转成 RGBX，交给
+Qt 显示。</li>
+</ol>
+<p>三处都是用 dma-buf fd 直接导入 MPP 的 buffer，不拷贝（见题 02）。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：RGA 用起来的基本步骤是什么？</summary>
+
+<p>以 im2d API 为例（N5 <code>rga_compositor.cpp</code>）：</p>
+<ol type="1">
+<li><code>importbuffer_fd(fd, 字节数)</code>：把 dma-buf 导入成 RGA
+句柄。</li>
+<li><code>wrapbuffer_handle(句柄, 宽, 高, 格式, horStride, verStride)</code>：描述这张图长什么样。</li>
+<li>调用操作，比如
+<code>imresize</code>、<code>improcess</code>（带源区域、目标区域）。</li>
+<li>用完 <code>releasebuffer_handle</code>。</li>
+</ol>
+<p>注意第 2 步：源图要用<strong>这一帧自己的 stride</strong>（见题
+04）。</p>
+</details>
+
+<details>
+<summary>第 2 层：RK3588 上 RGA 有几个核？有什么区别？</summary>
+
+<p>RK3588 上有 <strong>2 个 RGA3 核、1 个 RGA2 核</strong>（RGA FAQ 第
+1440 行）。我真正碰到的区别是：</p>
+<ul>
+<li><strong>RGA2 只能访问 4GB 以内的内存</strong>，RGA3
+没有这个限制。</li>
+<li>有些功能、格式只有 RGA2 能做：填色（color fill），以及 YUV422/420
+<strong>planar</strong>（三平面）格式。我们用的 NV12 是
+semi-planar，不受影响。</li>
+</ul>
+<p>这两条加在一起，就是我在 Day 6 碰到的那个坑（见题 06）。</p>
+</details>
+
+<details>
+<summary>第 3 层：RGA 的负载你看过吗？会不会成为瓶颈？</summary>
+
+<p>看过。N5 M3 基线（4 路 + 预览 + 检测）里 <strong>RGA 负载
+26%</strong>，还有余量，不是瓶颈。</p>
+<p>如果路数加到 8 路、16 路，RGA
+每秒要做的缩放次数成倍增加，就要看负载会不会顶满。可以降预览帧率，或者让小格子用解码器的缩小输出，减少
+RGA 的工作量（后一种是<strong>推断</strong>，没试过）。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RGA 负载</td>
+<td>26%（4 路 + 预览 + 检测）</td>
+<td>N5 <code>1_实现记录.md</code> 第 58 行</td>
+</tr>
+<tr>
+<td>Day 6 拼图</td>
+<td>1803 张大图，7164 ms，251.7 张/秒</td>
+<td>项目记忆 <code>project_day6_status.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a href="../../../../../1_base_work/day4_rga/doc/">Day 4
+文档</a>：M1～M3 的需求和代码</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/rga/rga_compositor.cpp">N5
+rga_compositor.cpp</a>、<a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/rga/rga_preprocessor.cpp">rga_preprocessor.cpp</a></li>
+<li>RGA
+开发文档：<code>rk_code/external/linux-rga/docs/Rockchip_Developer_Guide_RGA_CN.md</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"RGA 是 GPU"。不是：GPU 是 Mali，RGA 是单独的 2D 硬件。</li>
+<li>只说"缩放"，说不出在自己项目里的三个具体用途。面试官要听的是你用它做了什么。</li>
+</ul>
+</body>
+</html>

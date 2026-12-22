@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>09_解码帧不及时还会怎样</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-09解码出来的帧如果下游一直攥着不还会发生什么你怎么防"
+id="toc-题-09解码出来的帧如果下游一直攥着不还会发生什么你怎么防">题
+09：解码出来的帧，如果下游一直攥着不还，会发生什么？你怎么防？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-09解码出来的帧如果下游一直攥着不还会发生什么你怎么防">题
+09：解码出来的帧，如果下游一直攥着不还，会发生什么？你怎么防？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：Day 6、N5 M2 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>会让<strong>解码器饿死</strong>。</p>
+<p>解码器每解一帧，都要从内存池里拿一块空
+buffer。池子是有上限的（我设的每路 24
+块）。下游攥着的帧越多，池子里空的越少；全部被攥住时，解码器拿不到
+buffer，就停下来不解了。上游的码流队列接着就会满，然后开始丢帧。</p>
+<p>我的防法有三条：</p>
+<ol type="1">
+<li><strong>用 RAII 管帧</strong>：帧包成
+<code>MppFramePtr</code>（<code>unique_ptr</code>
+加删除器），离开作用域自动 <code>mpp_frame_deinit</code>，buffer
+就回到池子。不会因为某条出错路径忘了还。</li>
+<li><strong>解码之后的队列都很小</strong>：预览 3 帧，检测 1 帧，远小于
+24。</li>
+<li><strong>下游只要最新的就丢旧的</strong>：预览满了丢最旧，检测新的覆盖旧的。丢掉的帧一析构，buffer
+就还回去了。</li>
+</ol>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：同一帧既要给预览、又要给检测，怎么办？拷两份吗？</summary>
+
+<p>不拷。N5 M2 的做法：新建一个
+<code>MppFrame</code>，指向<strong>同一块
+buffer</strong>。<code>mpp_frame_set_buffer</code> 会给 buffer
+加一次引用（读 MPP 源码确认过）。</p>
+<p>这样预览和检测各自持有一个 MppFrame，各自用完各自
+deinit；两边都释放了，引用数归零，buffer 才回到池子。</p>
+</details>
+
+<details>
+<summary>第 2 层：怎么发现"解码器饿死"了？</summary>
+
+<p>看现象和计数：</p>
+<ul>
+<li>解码线程的 CPU 很低，但解码队列（码流）在涨，最后开始丢帧。</li>
+<li>解码器每秒输出的帧数掉下来，低于输入帧率。</li>
+<li>加日志：每次 <code>decode_get_frame</code> 等了多久才拿到帧。</li>
+</ul>
+<p>还可以故意制造：让检测线程 sleep
+很久、不还帧，看多久之后解码停下来。这正好是计划里"故障注入"的一种（buffer
+不归还）。我<strong>还没做过这个实验</strong>。</p>
+</details>
+
+<details>
+<summary>第 3 层：unique_ptr 管的是 MppFrame 句柄，析构顺序有什么讲究？</summary>
+
+<p>有。<strong>所有帧都必须在解码器和内存池销毁之前释放</strong>：</p>
+<ul>
+<li>帧还在，池子先没了：deinit 时 buffer
+要还给一个已经不存在的池子，可能崩溃。</li>
+<li>MPP
+文档在"纯内部分配模式"里也提醒过：解码器销毁时内存还没释放，可能泄漏或崩溃（<code>Rockchip_Developer_Guide_MPP_CN.md</code>
+第 478 行）。</li>
+</ul>
+<p>所以退出顺序是：先停下游、清空队列（帧都析构了）→ 再销毁解码器 →
+最后销毁内存池。在类里，就是靠<strong>成员声明顺序</strong>保证析构顺序。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每路内存池上限</td>
+<td>24 块</td>
+<td>N5 <code>mpp_decoder.h</code> 第 92 行</td>
+</tr>
+<tr>
+<td>预览、检测队列</td>
+<td>3 帧、1 帧</td>
+<td>N5 <code>configs/nvr.conf</code> 第 20
+行、<code>latest_slot.h</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/common/mpp_utils.h">N5
+mpp_utils.h</a> 第 60～70 行：<code>MppFrameDeleter</code> 的注释</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/pipeline/frame_queue.h">N5
+frame_queue.h</a> 第 34、48～49 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/1_实现记录.html">N5
+1_实现记录.md</a> 第 18 行：同一帧给预览和检测</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"会内存泄漏"。不准确：只是暂时占着，还回去就好了；真正的现象是<strong>解码停住</strong>。</li>
+<li>说"把池子开大就好了"。开大只是推迟，下游一直不还，多大都会用完。</li>
+</ul>
+</body>
+</html>

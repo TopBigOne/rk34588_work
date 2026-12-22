@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>08_丢帧或断线后为什么要等IDR</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-08网络丢包或者断线重连以后为什么要等-idr-才能继续解码不等会怎样"
+id="toc-题-08网络丢包或者断线重连以后为什么要等-idr-才能继续解码不等会怎样">题
+08：网络丢包或者断线重连以后，为什么要等 IDR
+才能继续解码？不等会怎样？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="题-08网络丢包或者断线重连以后为什么要等-idr-才能继续解码不等会怎样">题
+08：网络丢包或者断线重连以后，为什么要等 IDR
+才能继续解码？不等会怎样？</h1>
+<blockquote>
+<p>线：1 编解码 ｜ 出自：N5 M2、N12 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>因为 P
+帧只存"和参考帧的差别"。参考帧丢了，或者解码器里的参考帧已经不是它当初参考的那一帧，解出来的就是<strong>错的画面</strong>：</p>
+<ul>
+<li>常见现象是<strong>花屏、马赛克、拖影</strong>，而且会<strong>一直错下去</strong>，因为后面的帧又参考这些错的帧。</li>
+<li>直到下一个 IDR 清空参考帧，画面才恢复。</li>
+</ul>
+<p>所以 N5
+的做法是：只要中间少了帧（断线重连，或者队列满了丢帧），解码段就设
+<code>isWaitingForKeyFrame</code>，<strong>非关键帧一律不送</strong>，等到关键帧，在它前面补上参数集再送进去。宁可画面停在最后一帧一会儿，也不显示花屏。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：等 IDR 最多要等多久？能不能更快？</summary>
+
+<ul>
+<li>被动等：最多要等<strong>一个 GOP</strong>。GOP 2 秒，就最多 2
+秒。</li>
+<li>主动要：如果能和发送端通信，就发请求让它马上出一个 IDR：
+<ul>
+<li>WebRTC：RTCP <strong>PLI</strong>（或者 FIR）。N12
+板上回环实测，摄像头源 PLI → IDR 平均 <strong>45.3 ms</strong>。</li>
+<li>GB28181 / 私有协议：一般有"强制关键帧"的信令。</li>
+<li>RTSP 拉流：协议里没有标准的办法，只能等。</li>
+</ul></li>
+</ul>
+</details>
+
+<details>
+<summary>第 2 层：N5 断线 20 秒，恢复花了多久？录像里是什么样的？</summary>
+
+<p>板上实测：ch2 断 20 秒，恢复后<strong>约 1.2
+秒</strong>重新连上；录像里<strong>正好一个空档</strong>，索引里也能对上。</p>
+<p>这 1.2 秒包括重连
+RTSP、等到第一个关键帧。录像那边看到"有缺口"的标记，就
+<code>markDiscontinuity</code>，开一个新段，不会把断线前后两段硬接在一起。</p>
+</details>
+
+<details>
+<summary>第 3 层：MPP 解码器会自己处理错误帧吗？</summary>
+
+<p>MPP 能检测到部分错误：解出的 <code>MppFrame</code> 可以用
+<code>mpp_frame_get_errinfo</code>、<code>mpp_frame_get_discard</code>
+判断这一帧有没有问题，有问题的可以不显示。</p>
+<p>但它<strong>判断不了"参考帧不对"这种语义上的错</strong>：码流本身语法正确，只是参考关系断了，它照样能解出一张（错的）图。所以在应用层"丢到关键帧"仍然是必须的。</p>
+<p>（errinfo 的具体判定规则在够用线以外；我的代码里统计了错误帧数，N4
+回放实测错误帧 0。）</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N5 ch2 断线 20 秒</td>
+<td>约 1.2 秒恢复，录像正好一个空档</td>
+<td>N5 <code>1_实现记录.md</code> 第 47 行</td>
+</tr>
+<tr>
+<td>N12 PLI → IDR</td>
+<td>摄像头 45.3 ms；文件源 1037 ms</td>
+<td>N12 <code>1_实现记录.md</code> 第 10、14 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li>N5 <code>src/pipeline/stream_decode_stage.cpp</code> 第 83～101
+行：<code>isWaitingForKeyFrame</code>、补参数集</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/pipeline/encoded_frame_queue.h">N5
+encoded_frame_queue.h</a> 第 15～19 行：<code>isAfterGap</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"丢了一帧，花一帧就好了"。错：会一直花到下一个 IDR。</li>
+<li>说"等下一个 I 帧"。严格来说要等
+<strong>IDR</strong>（或者能干净解的随机访问点）；普通 I
+帧之后的帧可能还参考它之前的帧（见题 01）。</li>
+</ul>
+</body>
+</html>

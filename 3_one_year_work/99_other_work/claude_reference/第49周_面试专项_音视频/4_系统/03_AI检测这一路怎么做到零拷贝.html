@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>03_AI检测这一路怎么做到零拷贝</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-03你的-nvr-里-ai-检测这一路怎么做到零拷贝效果怎么样"
+id="toc-题-03你的-nvr-里-ai-检测这一路怎么做到零拷贝效果怎么样">题
+03：你的 NVR 里 AI 检测这一路，怎么做到零拷贝？效果怎么样？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-03你的-nvr-里-ai-检测这一路怎么做到零拷贝效果怎么样">题
+03：你的 NVR 里 AI 检测这一路，怎么做到零拷贝？效果怎么样？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：N5 M3（第 21 周） ｜ 难度：★★★ ｜
+<strong>这是你的招牌题，一定要讲熟</strong></p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>检测这一路的数据流是：<strong>解码帧 → RGA 做 letterbox
+缩放和颜色转换 → NPU 推理</strong>。</p>
+<p>优化前，RGA 的输出放在一块 MPP buffer 里，但每帧调用
+<code>rknn_inputs_set</code> 时，rknn 会在 CPU
+上把输入<strong>再拷贝、转换一遍</strong>。</p>
+<p>优化后，我在初始化时用 <code>rknn_create_mem_from_fd</code> 把 RGA
+输出的那块 buffer 直接绑成模型输入，再
+<code>rknn_set_io_mem</code>。之后每帧只调用 <code>rknn_run</code>，CPU
+不再碰像素。</p>
+<p>实测 4 路解码加 1 路检测，<strong>总 CPU 从 87.6% 降到
+72.9%</strong>，各测 3 次取平均。降了 14.7 个百分点，约 17%。检测线程从
+24.2% 降到 9.0%，NPU 负载不变（47%）。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：你是怎么发现这里是瓶颈的？</summary>
+
+<p>按"先看线程，再看函数"的顺序：</p>
+<ol type="1">
+<li>先给每个线程起名字（<code>chN-recv/record/decode</code>、<code>detect</code>、<code>compose</code>、<code>qt-main</code>），用
+<code>top -H</code> 看各线程的 CPU。基线里检测线程最高，占 23.1%。</li>
+<li>再用 <code>perf record</code> 看检测线程的热点：约 18% 在 libc
+里，调用链是 <code>RknnModel::runWithRgbInput</code> →
+<code>rknn_inputs_set</code>，也就是 CPU 在拷贝、转换输入。</li>
+<li>板子上的 perf 不解析符号（<strong>推断</strong>是编译时没带
+libelf），我用 <code>perf script --show-mmap-events</code>
+拿到基址，再在 Mac 上用 <code>addr2line</code> 换算成函数名。</li>
+</ol>
+</details>
+
+<details>
+<summary>第 2 层：怎么证明优化后结果还是对的？</summary>
+
+<p>老实说，我只核对了一项：事件录像里"最多 12
+人"这个数字，拷贝和零拷贝两种方式<strong>一样</strong>。<strong>没有逐帧比较检测框</strong>，所以"完全一致"是推断。</p>
+<p>要做严谨的话：同一段片源跑两遍，把每帧的检测框（类别、坐标、置信度）都打印出来逐项比较，允许坐标有很小的误差。</p>
+<p>我还留了一个开关
+<code>N5_RKNN_ZERO_COPY=0</code>，可以随时切回拷贝路径做对比（<code>object_detector.cpp</code>
+第 147 行）。</p>
+</details>
+
+<details>
+<summary>第 3 层：零拷贝之后 CPU 还有 72.9%，剩下的花在哪？还能怎么降？</summary>
+
+<p>从基线的线程分布看，剩下的大头：</p>
+<table>
+<thead>
+<tr>
+<th>线程</th>
+<th>基线 CPU</th>
+<th>在干什么</th>
+<th>还能怎么降</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>qt-main</td>
+<td>22.3%</td>
+<td>libQt5Gui 约 20%：QImage 缩放和显示</td>
+<td>让 RGA 直接缩到窗口大小；或者改用 DRM/GPU 直接显示</td>
+</tr>
+<tr>
+<td>compose</td>
+<td>16.3%</td>
+<td>内核 <code>rk_iommu_map/zap</code> 约 11%</td>
+<td>缓存 RGA 句柄，不每帧导入</td>
+</tr>
+<tr>
+<td>mpp_dec_parser</td>
+<td>14.6%</td>
+<td>MPP 自己在 CPU 上解析码流</td>
+<td>这是 MPP 内部的，基本动不了</td>
+</tr>
+</tbody>
+</table>
+<p>后两项在 M3
+都列为候选，<strong>没做</strong>。面试时可以说："我知道下一步做什么，也知道预期收益在哪。"</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>3 次</th>
+<th>总 CPU</th>
+<th>detect 线程</th>
+<th>NPU 负载</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拷贝</td>
+<td>86.2 / 87.7 / 88.9，平均 <strong>87.6%</strong></td>
+<td>平均 24.2%</td>
+<td>47%</td>
+</tr>
+<tr>
+<td>零拷贝</td>
+<td>72.7 / 72.3 / 73.7，平均 <strong>72.9%</strong></td>
+<td>平均 9.0%</td>
+<td>47～48%</td>
+</tr>
+</tbody>
+</table>
+<p>测试条件：4 路 1080p（H.264 30/15 fps，H.265 30/60 fps）+ 预览 + 第 0
+路检测，-O2，单核 = 100%。板子上实际的 rknn runtime 是 1.5.2。</p>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/1_实现记录.html">N5
+1_实现记录.md</a> 第 50～70 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/npu/rknn_model.cpp">N5
+rknn_model.cpp</a> 第 228～241 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/rga/rga_preprocessor.cpp">N5
+rga_preprocessor.cpp</a> 第 30～40 行：RGA 输出 buffer 是从 MPP buffer
+group 里申请的，所以有 fd</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li><strong>单位要说清</strong>："CPU 72.9%"是单核 = 100% 的算法（RK3588
+8 核，满载是 800%）。不说清，面试官会以为快满了。</li>
+<li>说"降了 17 个百分点"。错：是降了 <strong>14.7
+个百分点</strong>，相对降了约 17%。</li>
+<li>说成"NPU 变快了"。NPU 负载没变，省下的是 <strong>CPU</strong>。</li>
+</ul>
+</body>
+</html>

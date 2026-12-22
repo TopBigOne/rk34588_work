@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>09_GB28181注册和点播流程</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-09gb28181-设备从上线到被点播出画面经过哪些信令"
+id="toc-题-09gb28181-设备从上线到被点播出画面经过哪些信令">题
+09：GB28181 设备从上线到被点播出画面，经过哪些信令？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据mac假平台"
+id="toc-我的实测数据mac假平台">我的实测数据（Mac，假平台）</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-09gb28181-设备从上线到被点播出画面经过哪些信令">题
+09：GB28181 设备从上线到被点播出画面，经过哪些信令？</h1>
+<blockquote>
+<p>线：3 传输 ｜ 出自：N9 M2、M3（Mac
+上和<strong>假平台</strong>跑通，<strong>没上板、没接真平台</strong>）
+｜ 难度：★★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>GB28181 的信令是 <strong>SIP</strong>（N9 走 UDP），媒体是 <strong>PS
+over RTP</strong>（封装线题 06）。分三段：</p>
+<p><strong>1. 注册</strong>（设备 → 平台）：</p>
+<pre><code>REGISTER → 401（带 realm、nonce） → 带 Digest 的 REGISTER → 200</code></pre>
+<p>Digest：<code>response = MD5(HA1:nonce:HA2)</code>，<code>HA1 = MD5(用户:realm:密码)</code>，<code>HA2 = MD5(方法:URI)</code>；平台带
+<code>qop=auth</code> 时公式里还要加 nc、cnonce。</p>
+<p><strong>2. 保活</strong>：设备定时发 MESSAGE（Keepalive），平台回
+200；连续 3 次没回就认为掉线，重新注册。</p>
+<p><strong>3. 点播</strong>（平台 → 设备）：</p>
+<pre><code>平台：MESSAGE（Catalog 查询）     → 设备：200，再发 Catalog 响应（通道列表）
+平台：INVITE（SDP：收流的 IP、端口、y=SSRC）
+设备：100 Trying → 200 OK（SDP：a=sendonly）
+平台：ACK                         → 设备开始推 RTP/PS
+平台：BYE                         → 设备 200，停止推流</code></pre>
+<p>N9 Mac 上整套跑通：ACK 前不推，ACK 后推 3 秒收到 1928 个 RTP 包、74
+帧；BYE 后 0.7 秒内没有新包。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：点播里有哪些异常情况要处理？</summary>
+
+<p>N9 假平台都测过（Mac）：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一个 INVITE 又来一次（UDP 重传）</td>
+<td>回<strong>同一份</strong> 200，不再起一路推流</td>
+</tr>
+<tr>
+<td>推流中来了别的 Call-ID 的 INVITE</td>
+<td>回 <strong>486</strong>（忙）</td>
+</tr>
+<tr>
+<td>INVITE 要 TCP 传媒体</td>
+<td>回 <strong>488</strong>（N9 只做了 UDP）</td>
+</tr>
+<tr>
+<td>200 发出去了，平台不回 ACK</td>
+<td>200 按 0.5、1、2、4 秒重发；测试里 3 秒内收到 3 次 200，2
+秒后放弃，不推流；之后新的 INVITE 照常</td>
+</tr>
+</tbody>
+</table>
+<p>不回 ACK
+时<strong>不推流</strong>很重要：否则平台没准备好，设备就往外灌流量。</p>
+</details>
+
+<details>
+<summary>第 2 层：注册失败、平台重启，设备怎么办？</summary>
+
+<p>N9 Mac 实测：</p>
+<ul>
+<li><strong>密码错</strong>：一共只发 2 个 REGISTER（第一个拿
+401，第二个带 Digest
+仍被拒），打印"鉴权失败"后<strong>不再重试</strong>。密码错了重试也没用，还会刷屏、被平台拉黑。</li>
+<li><strong>平台不回</strong>：超时 1 秒 + 重试间隔 1 秒，4.5 秒内发 3
+个 REGISTER，不刷屏。</li>
+<li><strong>心跳没回</strong>（测试时 1 秒一次）：连续 3
+次没回，<strong>4.0 秒</strong>后重新注册上。</li>
+</ul>
+<p>"没回"的判定：到下一次该发心跳时，上一条还没回，算 1 次。</p>
+</details>
+
+<details>
+<summary>第 3 层：SDP 里的 y= 和 SSRC 是什么关系？</summary>
+
+<p>GB28181 在 SDP 里加了一行 <code>y=</code>，是 10 位十进制数：第 1
+位表示实时还是历史（0 = 实时、1 =
+历史），后面是域编号和流序号。设备推流时，RTP 头里的 <strong>SSRC
+必须等于这个数</strong>，平台靠它把收到的流和这次点播对上。</p>
+<p>N9 实测：RTP 包的 SSRC = <code>y=</code> 那串数字的十进制值。</p>
+<p>"第 1 位 0 = 实时、1 =
+历史"是按标准附录的常见写法，<strong>没对照原文</strong>（实现记录里列为推断）。</p>
+</details>
+
+<h2 id="我的实测数据mac假平台">我的实测数据（Mac，假平台）</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digest</td>
+<td>RFC 2617 3.5 的例子算出 <code>6629fae4…</code>，和 RFC 一致</td>
+<td>N9 <code>1_实现记录.md</code> 第 8 行</td>
+</tr>
+<tr>
+<td>注册、心跳、密码错、平台不回</td>
+<td>见第 2 层</td>
+<td>同上 第 9～12 行</td>
+</tr>
+<tr>
+<td>点播整套</td>
+<td>1928 个包、74 帧；486、488、ACK 重发都通过</td>
+<td>同上 第 39 行</td>
+</tr>
+<tr>
+<td>单测</td>
+<td>127 条全过</td>
+<td>同上 第 33 行</td>
+</tr>
+<tr>
+<td>真 WVP + ZLM 平台、上板</td>
+<td><strong>没做</strong>（平台 11-30 在 Mac 起好，等网线）</td>
+<td>同上 第 54～57 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N9_work/n9_gb28181/claude_reference/1_实现记录.html">N9
+1_实现记录.md</a> 第 3～57 行</li>
+<li><a
+href="../../../../N9_work/n9_gb28181/claude_reference/第37周_N9_M3_PS封装推流/src/rtp/rtp_ps_sender.cpp">N9
+rtp_ps_sender.cpp</a></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"设备收到 INVITE 就推流"。要等 <strong>ACK</strong>。</li>
+<li>说"GB28181 用 RTSP"。信令是 SIP，媒体是 RTP/PS。</li>
+<li>把假平台测通说成"对接过国标平台"。我只和<strong>自己写的假平台</strong>测过，有"自己验证自己"的风险，面试时照实说。</li>
+</ul>
+</body>
+</html>

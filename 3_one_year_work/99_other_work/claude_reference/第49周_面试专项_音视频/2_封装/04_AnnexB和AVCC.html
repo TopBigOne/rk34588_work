@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>04_AnnexB和AVCC</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-04annex-b-和-avcc-有什么区别什么时候要互相转换"
+id="toc-题-04annex-b-和-avcc-有什么区别什么时候要互相转换">题
+04：Annex-B 和 AVCC 有什么区别？什么时候要互相转换？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-04annex-b-和-avcc-有什么区别什么时候要互相转换">题
+04：Annex-B 和 AVCC 有什么区别？什么时候要互相转换？</h1>
+<blockquote>
+<p>线：2 封装 ｜ 出自：N3 M1（Mac 核对）、N5、N9 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>两种都是把一个个 NAL
+单元<strong>排在一起</strong>的方式，区别在<strong>怎么分隔</strong>和<strong>参数集放在哪</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Annex-B</th>
+<th>AVCC（MP4 用的）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分隔方式</td>
+<td>起始码 <code>00 00 00 01</code> 或 <code>00 00 01</code></td>
+<td>每个 NAL 前面放它的<strong>长度</strong>（一般 4 字节，大端）</td>
+</tr>
+<tr>
+<td>SPS/PPS 放哪</td>
+<td>作为普通 NAL 混在码流里（一般在 IDR 前）</td>
+<td>放在容器头的 <code>avcC</code> box（extradata）里</td>
+</tr>
+<tr>
+<td>谁用</td>
+<td>裸 <code>.h264</code> 文件、RTSP 收到的流、TS、PS、MPP</td>
+<td>MP4、FLV、MKV</td>
+</tr>
+</tbody>
+</table>
+<p><strong>什么时候要转</strong>：</p>
+<ul>
+<li>写 MP4 / FLV：Annex-B → AVCC。</li>
+<li>从 MP4 读出来送给 MPP 解码：AVCC → Annex-B，而且要把
+<code>avcC</code> 里的 SPS/PPS 补到关键帧前面。</li>
+</ul>
+<p>N3 在 Mac 上核对过：写出的 MP4 里，<code>mdat</code> 第一帧开头是
+<code>00 00 00 33</code>（长度 0x33 = 51
+字节），不是起始码；<code>avcC</code> 的 configurationVersion =
+1。说明是 libavformat 的 mp4 封装器自动转的。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：为什么 Annex-B 里会出现"防竞争字节" 00 00 03？</summary>
+
+<p>起始码是 <code>00 00 01</code>。如果 NAL 内容里刚好也出现
+<code>00 00 01</code>，解析器就会误以为是新的 NAL 开始了。</p>
+<p>所以编码器在 NAL 内容里只要遇到连续两个 <code>00</code> 后面跟着
+<code>00</code>～<code>03</code>，就<strong>插一个
+<code>03</code></strong>（emulation prevention byte）。解析 SPS
+这类内容时，要先把这些 <code>03</code> 去掉，才能按位读字段。</p>
+<p>AVCC 用长度分隔，本来不会误判，但 NAL 内容是同一份，所以里面照样有
+<code>03</code>。</p>
+</details>
+
+<details>
+<summary>第 2 层：avcC 里除了 SPS/PPS 还有什么？</summary>
+
+<p>主要有：</p>
+<ul>
+<li>configurationVersion（= 1）</li>
+<li>profile、兼容性标志、level（就是 SPS 里的那几个字节）</li>
+<li><strong>lengthSizeMinusOne</strong>：长度字段占几个字节减 1，一般是
+3，也就是 4 字节长度</li>
+<li>SPS 的个数和内容、PPS 的个数和内容</li>
+</ul>
+<p>H.265 对应的是 <code>hvcC</code>，还多了 VPS。</p>
+</details>
+
+<details>
+<summary>第 3 层：在你的项目里，哪些地方处理过这种转换？</summary>
+
+<table>
+<thead>
+<tr>
+<th>地方</th>
+<th>做了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N3 录像</td>
+<td>Annex-B 交给 libavformat，它转成 AVCC 写 MP4（自己没写转换）</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>从 extradata 里挑出
+VPS/SPS/PPS（<code>common/annexb_utils</code>）</td>
+</tr>
+<tr>
+<td>N4 回放</td>
+<td>从 MP4 读出的包转回 Annex-B 送给 MPP（<code>VideoPacket</code> 是
+Annex-B 包）</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>关键帧前补 SDP 里的参数集（见编解码线题 03）</td>
+</tr>
+<tr>
+<td>N9 PS 封装</td>
+<td>关键帧缺 SPS/PPS 时补上（<code>annexb_frame_builder</code>）</td>
+</tr>
+</tbody>
+</table>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MP4 <code>mdat</code> 第一帧开头</td>
+<td><code>00 00 00 33</code>（4 字节长度）</td>
+<td>N3 <code>1_实现记录.md</code> 第 11 行（Mac）</td>
+</tr>
+<tr>
+<td><code>avcC</code></td>
+<td>configurationVersion = 1；<code>extradata[0] = 1</code></td>
+<td>同上 第 8、11 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N3_work/n3_recorder/claude_reference/1_实现记录.html">N3
+1_实现记录.md</a> 第 8～11 行、第 16 行</li>
+<li><a
+href="../../../../N4_work/n4_playback/claude_reference/1_实现记录.html">N4
+1_实现记录.md</a> 第 25 行</li>
+<li><a
+href="../../../../N9_work/n9_gb28181/claude_reference/1_实现记录.html">N9
+1_实现记录.md</a> 第 44 行</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"起始码是 NAL 的一部分"。它只是分隔符。</li>
+<li>说"MP4 里也有起始码"。没有，是长度。</li>
+<li>从 MP4 读出来直接送 MPP，忘了补参数集，第一帧就解不出来。</li>
+</ul>
+</body>
+</html>

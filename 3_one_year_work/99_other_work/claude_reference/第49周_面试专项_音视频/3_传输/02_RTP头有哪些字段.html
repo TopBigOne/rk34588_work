@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>02_RTP头有哪些字段</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-02rtp-头有哪些字段一帧视频怎么变成一串-rtp-包"
+id="toc-题-02rtp-头有哪些字段一帧视频怎么变成一串-rtp-包">题 02：RTP
+头有哪些字段？一帧视频怎么变成一串 RTP 包？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据macn9-还没上板"
+id="toc-我的实测数据macn9-还没上板">我的实测数据（Mac，N9
+还没上板）</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-02rtp-头有哪些字段一帧视频怎么变成一串-rtp-包">题 02：RTP
+头有哪些字段？一帧视频怎么变成一串 RTP 包？</h1>
+<blockquote>
+<p>线：3 传输 ｜ 出自：N9 M3（手写 RTP 发送，Mac
+实测，<strong>没上板</strong>）、N12 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>RTP 固定头 <strong>12 字节</strong>：</p>
+<pre><code> 0                   1                   2                   3
+|V=2|P|X| CC  |M|     PT      |       sequence number         |
+|                         timestamp                            |
+|                           SSRC                               |</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>位数</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V</td>
+<td>2</td>
+<td>版本，固定是 2（所以第一个字节常常是 <code>0x80</code>）</td>
+</tr>
+<tr>
+<td>P / X / CC</td>
+<td>1 / 1 / 4</td>
+<td>填充、扩展头、CSRC 个数，一般都是 0</td>
+</tr>
+<tr>
+<td><strong>M</strong></td>
+<td>1</td>
+<td>marker：视频里表示"这是这一帧的<strong>最后一个包</strong>"</td>
+</tr>
+<tr>
+<td><strong>PT</strong></td>
+<td>7</td>
+<td>载荷类型，动态类型用 96～127，具体是什么看 SDP 的
+<code>rtpmap</code></td>
+</tr>
+<tr>
+<td><strong>seq</strong></td>
+<td>16</td>
+<td>每发一个包加 1，接收端用它发现<strong>丢包、乱序</strong></td>
+</tr>
+<tr>
+<td><strong>timestamp</strong></td>
+<td>32</td>
+<td>采样时刻，视频按
+90kHz；<strong>同一帧的所有包时间戳相同</strong></td>
+</tr>
+<tr>
+<td><strong>SSRC</strong></td>
+<td>32</td>
+<td>这路流的身份号，区分不同的流</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一帧变成一串包</strong>：按 MTU 切。N9 手写的
+<code>RtpPsSender</code>：每包载荷最多 1400 字节（12 + 1400 + IP/UDP 头
+28 = 1440 &lt; 1500，不会被 IP 分片），每包 seq 加
+1，时间戳都一样，最后一个包 M=1。</p>
+<p>N9 Mac 实测推 3 秒：收到 1928 个 RTP 包、74 帧，PT 96、seq
+连续，换帧前一个包 M=1。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：seq 只有 16 位，很快就绕回了，接收端怎么判断谁先谁后？</summary>
+
+<p>30 fps、每帧二十几个包，65536 个包不到一分钟就绕回 0。</p>
+<p>做法是<strong>扩展成 64 位</strong>：用"新序号 − 上一个序号"按
+<strong>int16</strong> 算差值，差值在 ±32768
+以内就认为是离得最近的那个。N12 测试接收端的 <code>NackRequester</code>
+就是这么写的：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int64_t</span> extendedSequence <span class="op">=</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    highestExtendedSequence <span class="op">+</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int16_t</span><span class="op">&gt;(</span>sequenceNumber <span class="op">-</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                                                   <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint16_t</span><span class="op">&gt;(</span>highestExtendedSequence<span class="op">));</span></span></code></pre></div>
+<p>时间戳 32 位绕回也是同一个思路（封装线题 08）。</p>
+</details>
+
+<details>
+<summary>第 2 层：seq 和 timestamp 的起点为什么是随机的？SSRC 是怎么定的？</summary>
+
+<ul>
+<li>RFC 3550 建议 seq 和时间戳的起点随机，让已知明文的攻击更难（N9
+代码注释引用了 5.1 节）。所以接收端只能看<strong>差值</strong>。</li>
+<li>SSRC 一般随机生成，保证同一个会话里不撞。<strong>GB28181
+例外</strong>：平台在 INVITE 的 SDP 里用 <code>y=</code> 指定
+SSRC，设备必须照着填。N9 实测 SSRC = <code>y=</code>
+那串数字的十进制值（本线题 09）。</li>
+</ul>
+</details>
+
+<details>
+<summary>第 3 层：N9 推的是 PS，切包的方式和推裸 H.264 有什么不一样？</summary>
+
+<ul>
+<li><strong>PS over RTP</strong>（N9）：PS
+已经是一整块字节流，<strong>按 1400 字节直接切</strong>，不管里面的 NAL
+边界。接收端按 M 位把一帧的包拼回来，再交给 PS 解复用器。</li>
+<li><strong>H.264 over RTP</strong>（RFC 6184，N12 用 libdatachannel
+打包）：要<strong>按 NAL 打包</strong>：小 NAL 一个包一个，大 NAL 用
+FU-A 分片，每片都带分片头（本线题 03）。</li>
+</ul>
+<p>这也是 GB28181 用 PS 的一个好处：发送端简单，不用懂 H.264 的
+NAL。代价是多了一层 PS 头。</p>
+</details>
+
+<h2 id="我的实测数据macn9-还没上板">我的实测数据（Mac，N9
+还没上板）</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACK 后推 3 秒</td>
+<td>1928 个 RTP 包、74 帧；PT 96、SSRC = y=、seq 连续、换帧前 M=1</td>
+<td>N9 <code>1_实现记录.md</code> 第 39 行</td>
+</tr>
+<tr>
+<td>每包载荷上限</td>
+<td>1400 字节</td>
+<td><code>rtp_ps_sender.h</code> 第 10 行</td>
+</tr>
+<tr>
+<td>1803 帧 → PS</td>
+<td>58502558 字节，1939 个 PES</td>
+<td>N9 <code>1_实现记录.md</code> 第 36 行</td>
+</tr>
+</tbody>
+</table>
+<p>74 帧发 1928 个包，平均一帧约 26 个包：这是 1080p、约 4 Mbps 的
+aaa.264（约 16 KB 一帧）。<strong>这是推算，没逐帧统计。</strong></p>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N9_work/n9_gb28181/claude_reference/第37周_N9_M3_PS封装推流/src/rtp/rtp_ps_sender.cpp">N9
+rtp_ps_sender.cpp</a> 第 44～80 行</li>
+<li><a
+href="../../../../N9_work/n9_gb28181/claude_reference/第37周_N9_M3_PS封装推流/src/rtp/rtp_ps_sender.h">N9
+rtp_ps_sender.h</a> 第 9～10 行</li>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/第32周_N12_M3_延迟对比和弱网/test_receiver/n12_test_receiver.cpp">N12
+n12_test_receiver.cpp</a> 第 56～63 行：seq 扩展</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"每个 RTP
+包的时间戳都不一样"。同一帧的包时间戳<strong>相同</strong>，靠 seq
+排序。</li>
+<li>把 M 位说成"关键帧标志"。它在视频里是"一帧结束"。</li>
+<li>载荷切得接近 1500 字节。要给 RTP、UDP、IP 头留空间（还有
+SRTP、隧道等），否则会被 IP 分片，丢一片整包都没了。</li>
+</ul>
+</body>
+</html>

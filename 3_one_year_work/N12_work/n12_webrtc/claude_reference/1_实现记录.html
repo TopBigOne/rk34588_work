@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n12-实现记录" id="toc-n12-实现记录">N12 实现记录</a>
+<ul>
+<li><a href="#状态" id="toc-状态">状态</a></li>
+<li><a href="#和计划不一样的地方"
+id="toc-和计划不一样的地方">和计划不一样的地方</a></li>
+<li><a href="#待上板要网线板子和-mac-在同一个局域网"
+id="toc-待上板要网线板子和-mac-在同一个局域网">待上板（要网线，板子和
+Mac 在同一个局域网）</a></li>
+<li><a href="#给后面阶段的接口"
+id="toc-给后面阶段的接口">给后面阶段的接口</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n12-实现记录">N12 实现记录</h1>
+<blockquote>
+<p>2026-11-29 Claude
+写。三周参考代码都写完了。板子目前<strong>没有网线</strong>（<code>ip -4 addr</code>
+只有 <code>lo</code>），所以还没和 Mac 上的 Chrome
+连过；板子上的验证都是“发送端和测试接收端都在板子上，走回环地址”。</p>
+</blockquote>
+<h2 id="状态">状态</h2>
+<table>
+<thead>
+<tr>
+<th>周目录</th>
+<th>交叉编译</th>
+<th>Mac 自测（<code>test_on_mac.sh</code>）</th>
+<th>板子上（回环，<code>test_on_board_loopback.sh</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第30周_N12_M1</td>
+<td>0 警告，最高 GLIBC_2.34</td>
+<td>单测 17 条 + M1 3 项全过</td>
+<td>m0 能跑（0 个 candidate，因为没网卡地址）；m1 回环：connected 13.3
+ms，DataChannel 30 个 pong，平均往返 1.01 ms</td>
+</tr>
+<tr>
+<td>第31周_N12_M2</td>
+<td>0 警告</td>
+<td>单测 28 条 + M1 + M2 共 8 项全过</td>
+<td>m2 camera：296 帧 High 1080×1920，解码 0 报错，<strong>PLI → IDR
+平均 45.3 ms</strong>（3 次）；<code>--baseline</code>：176 帧
+Constrained Baseline，PLI → IDR 32.2 ms</td>
+</tr>
+<tr>
+<td>第32周_N12_M3</td>
+<td>0 警告</td>
+<td>单测 36 条 + M1 + M2 + M3 共 16 项全过（含 SRS）</td>
+<td>m3 camera <code>--drop-percent 5</code>：296 帧，接收端发现缺 220
+个包，NACK 后 220 个全补回，解码 0 报错</td>
+</tr>
+</tbody>
+</table>
+<p>Mac 上的数字（文件源 aaa.264，2026-11-29）：</p>
+<ul>
+<li>M2：约 280 帧 / 10 秒，解码 0 报错；文件源做不出 IDR，PLI
+到关键帧平均 1037 ms（等文件里下一个自然 IDR），和摄像头的 45 ms
+正好是一组对比。</li>
+<li>M3 丢 5%：缺 354 个包全补回；同时推 RTMP 到 SRS，拉 RTMP 102
+帧、RTSP 158 帧（各拉 5 秒），都解码 0 报错，RTMP 队列 0 丢帧、只连 1
+次。</li>
+</ul>
+<h2 id="和计划不一样的地方">和计划不一样的地方</h2>
+<ul>
+<li><strong>库</strong>：libdatachannel v0.24.9。交叉编译要加
+<code>-include glibc237_compat.h</code>，否则会依赖
+<code>__isoc23_strtol@GLIBC_2.38</code>。详见
+<code>../doc/交叉编译libdatachannel和libwebrtc.md</code>。</li>
+<li><strong>不依赖 N1、N11</strong>（它们还没写）：摄像头、编码器从 Day
+4 复制并改名；<code>AccessUnit</code>、文件源、NAL 工具、队列从 N7
+复制；RTMP 推流用 FFmpeg
+libavformat（<code>sink/ffmpeg_rtmp_publisher</code>）；RTSP
+不自己写，由 SRS 把 RTMP
+转出来（<code>tools/srs_n12.conf</code>、<code>tools/start_srs_on_mac.sh</code>，用的是
+Mac 上 CLion 编好的 SRS 7.0.150）。</li>
+<li><strong><code>AccessUnitSource</code> 加了
+<code>virtual void requestKeyFrame() {}</code></strong>（默认什么都不做），摄像头源重写它：只置原子标志，编码线程下一帧前调
+<code>MppEncoder::requestIdrFrame()</code>。</li>
+<li><strong><code>profile-level-id</code> 要规范化</strong>：MPP 的 SPS
+是 <code>64 10 28</code>（constraint_set3 = 1），Chrome 只认 High 配
+<code>00</code> / <code>0c</code>（本地 webrtc 源码
+<code>api/video_codecs/h264_profile_level_id.cc</code> 第 84～89
+行），所以 SDP 里写成 <code>640028</code>。没和真的 Chrome 验证过。</li>
+<li><strong>FFmpeg 推 RTMP 必须填宽高</strong>：否则
+<code>avformat_write_header</code> 返回 EINVAL（Mac 实测）。为此加了
+<code>source/h264_sps_parser</code>，单测用的是板子真实码流里取出来的
+SPS。</li>
+<li><strong>多了测试接收端
+<code>test_receiver/n12_test_receiver.cpp</code></strong>：代替浏览器做应答方，用来自动验证。第
+32 周版加了 NackRequester，负责发
+NACK，再加一个最小的重排缓冲：不重排的话，重传包晚到，libdatachannel
+的拆包器会把一帧拆成两段交出来，ffmpeg 解码就报错（Mac 实测 294 行报错 →
+加重排后 0 行）。</li>
+<li><strong>WebRTC 发送端丢包开关</strong>
+<code>--drop-percent</code>（<code>webrtc/rtp_packet_dropper</code>），挂在处理链最后，Network
+Link Conditioner 管不到时可以用它。</li>
+<li><strong>信令</strong>：<code>m1</code> 有 stdin（复制粘贴）和 ws
+两种；<code>m2</code>、<code>m3</code> 只走
+WebSocket（刷新网页会自动重连）。网页用 8081 端口（8080
+让给别的服务）。</li>
+<li><strong>板子的限制</strong>（2026-11-29 实测）：板子的 adbd 不支持
+<code>adb reverse</code>（报 <code>error: closed</code>），板子推不到
+Mac 上的端口；板子 FFmpeg 4.4.1 的 RTMP 是 librtmp，不支持
+<code>-listen</code>。所以板子上的 RTMP、RTSP 只能等网线接好再测。</li>
+<li><code>app/app_config.h</code> 里的 ICE 配置和超时，第 31 周起挪到
+<code>webrtc/rtc_defaults.h</code>（<code>webrtc/</code> 不依赖
+<code>app/</code>）。</li>
+</ul>
+<h2 id="待上板要网线板子和-mac-在同一个局域网">待上板（要网线，板子和
+Mac 在同一个局域网）</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tools/build_libdatachannel_for_board.sh</span> <span class="kw">&amp;&amp;</span> <span class="ex">tools/push_libdatachannel_to_board.sh</span>   <span class="co"># 已推过一次</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> http.server 8081 <span class="at">-d</span> web        <span class="co"># Chrome 打开 http://localhost:8081/webrtc_viewer.html</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m1 stdin       <span class="co"># 复制粘贴 SDP；预期 3 秒内 connected，offer 里有 eth0 的 host candidate</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m2 camera      <span class="co"># 预期 2 秒内出画面，webrtc-internals 约 30 fps；刷新网页首帧 ≤ 1 秒</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m2 camera <span class="at">--no-pli-idr</span>   <span class="co"># 对比：首帧要等自然 IDR（GOP 60，最多约 2 秒）</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">tools/start_srs_on_mac.sh</span><span class="kw">;</span> <span class="ex">./run_on_board_with_mac.sh</span> m3 camera   <span class="co"># 脚本会打印 ffplay 命令；用 tools/latency_timer.html 截图测延迟</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m3 camera <span class="at">--drop-percent</span> 5             <span class="co"># 看 webrtc-internals 的 nackCount、pliCount</span></span></code></pre></div>
+<p>没验证过的推断：Chrome 能不能接受 <code>640028</code>；Chrome 的 mDNS
+candidate 会不会影响连通（计划第 5
+节写过退路）；三种协议的延迟数字。</p>
+<h2 id="给后面阶段的接口">给后面阶段的接口</h2>
+<ul>
+<li><code>encoder/mpp_encoder.h</code>：<code>bool MppEncoder::requestIdrFrame();</code>（N7
+的 HTTP-FLV、N1 的 RTSP 新客户端连上时可以用，缩短首屏）</li>
+<li><code>source/access_unit_source.h</code>：<code>virtual void requestKeyFrame()</code>；<code>source/camera_access_unit_source.h</code>：<code>CameraAccessUnitSource::open(const CameraSourceConfig &amp;)</code></li>
+<li><code>source/h264_sps_parser.h</code>：<code>bool parseH264SpsResolution(const std::vector&lt;uint8_t&gt; &amp;sps, int &amp;width, int &amp;height);</code></li>
+<li><code>sink/ffmpeg_rtmp_publisher.h</code>：<code>open(url, parameterSets)</code>
+/ <code>writeAccessUnit(accessUnit, ptsMs)</code> /
+<code>close()</code>；<code>pipeline/rtmp_push_worker.h</code>（断线重连、连上后请求
+IDR）</li>
+<li><code>webrtc/webrtc_live_service.h</code>：<code>start(source, WebRtcLiveOptions)</code>
+/ <code>sendAccessUnit(accessUnit, ptsUs)</code> /
+<code>stop()</code>（N14 手机推流可以参考
+<code>PeerSession</code>）</li>
+</ul>
+</body>
+</html>

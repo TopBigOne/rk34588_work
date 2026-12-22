@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>07_多路NVR的线程模型</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-07你的-4-路-nvr-是怎么分线程的为什么这样分"
+id="toc-题-07你的-4-路-nvr-是怎么分线程的为什么这样分">题 07：你的 4 路
+NVR 是怎么分线程的？为什么这样分？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-07你的-4-路-nvr-是怎么分线程的为什么这样分">题 07：你的 4 路
+NVR 是怎么分线程的？为什么这样分？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：N5 M1 架构（第 19 周） ｜ 难度：★★★ ｜
+"能设计系统"的核心题，<strong>最好能边说边画图</strong></p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先在纸上画出数据流，再讲一遍，录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>按"<strong>一件会阻塞的事，一个线程</strong>"来分。每一路 3
+个线程，全局再加 3 个：</p>
+<table>
+<thead>
+<tr>
+<th>线程</th>
+<th>个数</th>
+<th>干什么</th>
+<th>在哪里等</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接收</td>
+<td>每路 1</td>
+<td>拉 RTSP，收一帧码流</td>
+<td>网络读（<code>av_read_frame</code>）</td>
+</tr>
+<tr>
+<td>录像</td>
+<td>每路 1</td>
+<td>码流写 MP4 分段、写索引</td>
+<td>录像队列空</td>
+</tr>
+<tr>
+<td>解码</td>
+<td>每路 1</td>
+<td>MPP 硬解</td>
+<td>解码队列空，或 MPP 内存池用完</td>
+</tr>
+<tr>
+<td>检测</td>
+<td>1</td>
+<td>第 0 路跑 YOLO</td>
+<td>最新帧槽空</td>
+</tr>
+<tr>
+<td>拼图</td>
+<td>1</td>
+<td>按 30 fps 节拍把 4 路拼成一张大图</td>
+<td>睡到下一拍</td>
+</tr>
+<tr>
+<td>Qt 主线程</td>
+<td>1</td>
+<td>显示</td>
+<td>Qt 事件循环</td>
+</tr>
+</tbody>
+</table>
+<p>4 路一共 15 个自己建的线程。实测 <code>top -H</code> 一共 29
+个，多出来的是 MPP、Qt、rknn 库内部的线程。</p>
+<p>线程之间<strong>只通过队列传数据</strong>。一帧码流收进来以后只存一份（<code>shared_ptr</code>），录像队列和解码队列各拿一个引用，不拷贝。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：为什么录像和解码要分成两个线程？放一起不行吗？</summary>
+
+<p>因为它们<strong>慢的原因不一样，不能互相拖累</strong>：</p>
+<ul>
+<li>录像会被<strong>磁盘</strong>拖慢（写 U 盘、SQLite
+写索引、循环覆盖时删旧文件）。</li>
+<li>解码会被<strong>下游</strong>拖慢（预览、检测处理不过来，MPP
+内存池被占满）。</li>
+</ul>
+<p>放在一起的话，磁盘一卡，预览就跟着卡；预览一卡，录像就丢帧。对 NVR
+来说，<strong>录像不能丢是第一位的</strong>，所以录像要和其他东西隔开。</p>
+</details>
+
+<details>
+<summary>第 2 层：接收线程为什么不能被阻塞？</summary>
+
+<p>接收线程要是停下来不读 socket：</p>
+<ol type="1">
+<li>TCP 接收窗口很快就满了，对端（IPC 或流媒体服务器）发不出去。</li>
+<li>对端可能因为发送缓冲区满而断开连接，或者自己开始丢帧。</li>
+<li>断了以后要重连、等下一个关键帧，丢的就不只是几帧了。</li>
+</ol>
+<p>所以接收线程往两个队列 push
+时<strong>都不阻塞</strong>，队列满了就丢帧（见题
+08），宁可在我这一侧丢，也不能把对端拖住。</p>
+</details>
+
+<details>
+<summary>第 3 层：路数从 4 路加到 16 路，这个模型还行吗？</summary>
+
+<p>线程数是 <code>3 × 路数 + 3</code>，16 路就是 51
+个，线程本身不是大问题。真正要看的是：</p>
+<ol type="1">
+<li><strong>硬件解码能力</strong>：MPP 解码核每秒能处理的帧数有上限。N5
+4 路实测解码核每秒 136.9 次任务，等于 4 路帧率之和（135）。16
+路就要算一下总帧率有没有超过上限。</li>
+<li><strong>录像串行</strong>：现在 4
+路写盘共用一把锁（<code>SharedRecordStorage::mutex</code>），因为 SQLite
+连接和覆盖回收器都不是线程安全的。路数多了，这把锁可能成为热点。</li>
+<li><strong>接收</strong>：16 路的话，可以改成 epoll
+一个线程收多路，但用 libavformat 拉流就很难这样做了。</li>
+</ol>
+<p>这些都<strong>没实测</strong>，面试时说"我会先测这三项"就行。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线程数</td>
+<td>29（自己建 15 个）</td>
+<td>N5 <code>1_实现记录.md</code> 第 58 行</td>
+</tr>
+<tr>
+<td>MPP 解码核</td>
+<td>136.9 次/秒（= 4 路帧率之和 135）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>板上 4 分钟实测</td>
+<td>4 路收到 = 解出，录像、解码队列 0 丢帧；ch2 断 20 秒恢复约 1.2
+秒；退出 60 ms</td>
+<td>同上 第 46～47 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/0_计划.html">N5
+0_计划.md</a> 第 101～128 行：数据流图和线程表</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/1_实现记录.html">N5
+1_实现记录.md</a> 第 12～20 行：录像串行的原因</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/pipeline/encoded_frame_queue.h">N5
+encoded_frame_queue.h</a> 第 12～13 行：一帧码流只存一份</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>只列线程，不说"为什么这样分"。面试官要听的是<strong>分线程的原则</strong>。</li>
+<li>说"线程越多越快"。线程是为了<strong>隔离阻塞</strong>，不是为了快。</li>
+<li>退出顺序答不上来：先停接收 → 关队列输入 → 录像写完 trailer →
+解码器送 EOS 排空 → 停检测、拼图 → join 全部 → 析构（计划第 4.2
+节最后一段）。最好能顺口说出来。</li>
+</ul>
+</body>
+</html>

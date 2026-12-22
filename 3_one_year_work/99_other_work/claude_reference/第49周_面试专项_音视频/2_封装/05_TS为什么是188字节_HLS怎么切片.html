@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>05_TS为什么是188字节_HLS怎么切片</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-05ts-为什么是-188-字节一个包hls-是怎么用-ts-切片的"
+id="toc-题-05ts-为什么是-188-字节一个包hls-是怎么用-ts-切片的">题 05：TS
+为什么是 188 字节一个包？HLS 是怎么用 TS 切片的？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据macn7-m3-还没上板"
+id="toc-我的实测数据macn7-m3-还没上板">我的实测数据（Mac，N7 M3
+还没上板）</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-05ts-为什么是-188-字节一个包hls-是怎么用-ts-切片的">题 05：TS
+为什么是 188 字节一个包？HLS 是怎么用 TS 切片的？</h1>
+<blockquote>
+<p>线：2 封装 ｜ 出自：N7 M3（第 34 周，Mac
+实测，<strong>还没上板</strong>） ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p><strong>TS</strong>（MPEG-2 Transport
+Stream）是为<strong>广播</strong>设计的：信道会出错、观众随时会中途接入。所以它切成固定的
+<strong>188 字节小包</strong>，每个包以同步字节 <code>0x47</code>
+开头：</p>
+<ul>
+<li>包是定长的，丢了一个、错了一个，找下一个 <code>0x47</code>
+就能重新同步，不会全乱。</li>
+<li>每个包头有
+<strong>PID</strong>，标明这个包属于哪路数据（视频、音频、节目表）。</li>
+<li>188 这个数字是历史原因，和当年 ATM 网络的信元大小配合（4 个 ATM
+信元的负载），记住"定长、方便同步"就够了。</li>
+</ul>
+<p><strong>节目表</strong>：<code>PAT</code>（PID 0）告诉你 PMT 在哪个
+PID；<code>PMT</code> 告诉你视频、音频各在哪个
+PID、是什么编码。播放器从任意位置接入，等到下一个 PAT/PMT
+就能开始解。</p>
+<p><strong>HLS</strong>：把直播流按时间切成一个个 TS 小文件（比如 2
+秒一个），再用一个 <code>.m3u8</code>
+文本列表告诉播放器有哪些分片。播放器反复下载
+m3u8，看到新分片就下载、播放。<strong>每个分片必须以关键帧开头</strong>，并且带上
+PAT/PMT，才能单独解。</p>
+<p>N7 Mac 实测：2 秒分片，每个分片 993204 字节（= 188 × 5283），ffprobe
+是 h264 1920×1080、60 帧、1.999989
+秒，第一帧是关键帧，<strong>单独解码无报错</strong>。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：m3u8 里有哪些关键字段？</summary>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#EXT-X-TARGETDURATION</code></td>
+<td>分片最长多少秒（取整）</td>
+</tr>
+<tr>
+<td><code>#EXT-X-MEDIA-SEQUENCE</code></td>
+<td>列表里第一个分片的序号，每删掉一个旧分片就 +1</td>
+</tr>
+<tr>
+<td><code>#EXTINF:2.000,</code></td>
+<td>下面这个分片的时长</td>
+</tr>
+<tr>
+<td><code>#EXT-X-PROGRAM-DATE-TIME</code></td>
+<td>这个分片对应的墙上时间（N7
+用来算延迟，<strong>推断</strong>可用，没实测）</td>
+</tr>
+</tbody>
+</table>
+<p>N7 实测：2 秒分片时 MEDIA-SEQUENCE 每 2 秒 +1，EXTINF 都是
+2.000；目录里最多保留 7 个分片，旧的会删。1 秒、6 秒分片时
+TARGETDURATION 分别是 1、6。</p>
+</details>
+
+<details>
+<summary>第 2 层：HLS 的延迟为什么大？怎么降？</summary>
+
+<p>延迟大约 = <strong>分片时长 ×
+播放器缓冲的分片数</strong>，再加上下载时间。播放器一般要先攒 3
+个分片才开播，2 秒分片就是 6 秒以上。</p>
+<p>降延迟的办法：</p>
+<ul>
+<li>分片切短（1 秒），但分片太短，请求太频繁，开销变大；</li>
+<li>分片时长必须是 GOP 的整数倍（每片要从关键帧开始），所以 GOP
+也得跟着变短；</li>
+<li>LL-HLS（低延迟 HLS）：把分片再拆成更小的 part。</li>
+</ul>
+<p>N7
+的网页延迟测量<strong>还没上板</strong>，所以我说不出实测数字。</p>
+</details>
+
+<details>
+<summary>第 3 层：TS 里的 PCR 是干什么的？</summary>
+
+<p>PCR（节目时钟参考）是写在 TS
+包的适配字段里的时间戳，让接收端<strong>恢复发送端的时钟</strong>，按正确的速度播放、不漂移。这在广播里很重要：接收端没有别的办法知道发送端的时钟。</p>
+<p>N7 的 <code>TsMuxer::writeVideoAccessUnit</code> 有一个
+<code>shouldWritePcr</code> 参数，决定这一帧要不要带 PCR。</p>
+<p>对 HLS 来说，播放器主要靠 PTS，PCR 不太关键；但写 TS
+的时候按规范要带。</p>
+</details>
+
+<h2 id="我的实测数据macn7-m3-还没上板">我的实测数据（Mac，N7 M3
+还没上板）</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 秒分片</td>
+<td>993204 字节（188 × 5283）；60 帧；1.999989
+秒；首帧关键帧；单独解码无报错</td>
+<td>N7 <code>1_实现记录.md</code> 第 17 行</td>
+</tr>
+<tr>
+<td>m3u8</td>
+<td>MEDIA-SEQUENCE 每 2 秒 +1；最多 7 个分片</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>测试码流</td>
+<td>GOP 30、1803 帧、61 个 IDR、无 B 帧（板子上 libx264 生成）</td>
+<td>同上 第 29 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N7_work/n7_http_flv_hls/claude_reference/1_实现记录.html">N7
+1_实现记录.md</a> 第 14～29 行、第 36 行起（接口）</li>
+<li>N7
+<code>mux/ts_muxer.h</code>、<code>sink/hls_segmenter.h</code>、<code>mux/crc32_mpeg2.h</code>（PAT/PMT
+要算 CRC32）</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"HLS 只能用 TS"。新版 HLS 也支持 fMP4 分片。</li>
+<li>分片不从关键帧开始：单独下载这个分片解不出来，播放器会卡。</li>
+<li>把延迟的原因说成"TS
+封装慢"。延迟主要来自<strong>分片和缓冲</strong>，不是封装本身。</li>
+</ul>
+</body>
+</html>

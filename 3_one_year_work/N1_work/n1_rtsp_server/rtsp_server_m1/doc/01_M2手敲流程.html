@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>01_M2手敲流程</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-04-周-n1-m2手敲流程" id="toc-第-04-周-n1-m2手敲流程">第
+04 周 N1 M2：手敲流程</a>
+<ul>
+<li><a href="#m2-干了什么" id="toc-m2-干了什么">M2 干了什么</a></li>
+<li><a href="#claude-已经做好的不用敲"
+id="toc-claude-已经做好的不用敲">Claude 已经做好的（不用敲）</a></li>
+<li><a href="#你敲的3-个-cpp按顺序"
+id="toc-你敲的3-个-cpp按顺序">你敲的：3 个
+<code>.cpp</code>，按顺序</a></li>
+<li><a href="#验证" id="toc-验证">验证</a>
+<ul>
+<li><a href="#先在-mac-上验不用板子最快"
+id="toc-先在-mac-上验不用板子最快">先在 Mac
+上验（不用板子，最快）</a></li>
+<li><a href="#再上板" id="toc-再上板">再上板</a></li>
+</ul></li>
+<li><a href="#学完能回答的问题周计划第-04-周"
+id="toc-学完能回答的问题周计划第-04-周">学完能回答的问题（周计划第 04
+周）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-04-周-n1-m2手敲流程">第 04 周 N1 M2：手敲流程</h1>
+<blockquote>
+<p>2026-12-16 Claude 写。用户定：M2 不另开工程，直接在
+<code>rtsp_server_m1</code> 里做；为了快，只手敲 RTP 打包的 3 个
+<code>.cpp</code>，其余由 Claude 准备好。
+参考代码：<code>../claude_reference/第04周_N1_M2_RTP打包/src/</code>。</p>
+</blockquote>
+<h2 id="m2-干了什么">M2 干了什么</h2>
+<p>PLAY 之后起一个发送线程：把 aaa.264 切成 NAL → 按帧分组 → 每个 NAL
+打成一个或多个 RTP 包 → 每个包前面加 4 字节 interleaved 头 → 按 30 fps
+发出去。ffplay 出画面。</p>
+<pre class="text"><code>aaa.264（整个读进内存）
+  → splitAnnexBNals          切成 1876 个 NAL                    media/annexb_nal_splitter（M1 已有）
+  → groupNalsIntoAccessUnits 分成 1803 帧                        media/access_unit（已复制）
+  → FramePacer               第 k 帧在 k / 30 秒发               common/frame_pacer（已复制）
+  → RtpPacketizer            NAL → 单 NAL 包 或 FU-A 分片         rtp/rtp_packetizer   ← 你敲
+      └ writeRtpHeader       12 字节 RTP 头                       rtp/rtp_header       ← 你敲
+  → appendInterleavedFrame   &#39;$&#39; + 通道 + 长度 + RTP 包           rtp/interleaved_frame ← 你敲
+  → RtspSession::sendBytesLocked  和 RTSP 回复抢同一把锁写 socket  rtsp/rtsp_session（Claude 改好）</code></pre>
+<h2 id="claude-已经做好的不用敲">Claude 已经做好的（不用敲）</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>做了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>media/nal_unit.*</code>、<code>media/access_unit.*</code></td>
+<td>复制。NAL 类型判断、按帧分组</td>
+</tr>
+<tr>
+<td><code>common/frame_pacer.*</code>、<code>common/time_utils.h</code></td>
+<td>复制。30 fps 节流、取时间</td>
+</tr>
+<tr>
+<td><code>pipeline/stream_sender.*</code></td>
+<td>复制。发送线程：节流 → 打包 → 加 interleaved 头 → 发；每 300
+帧打印一次统计</td>
+</tr>
+<tr>
+<td><code>app/m2_h264_file_stream.*</code></td>
+<td>复制。m2 入口：读文件、切 NAL、分帧、监听</td>
+</tr>
+<tr>
+<td><code>rtp/rtp_header.h</code>、<code>rtp/interleaved_frame.h</code>、<code>rtp/rtp_packetizer.h</code></td>
+<td>复制。接口必须和 <code>stream_sender</code>
+对上，所以头文件直接用参考代码的；<strong>先把这 3
+个头文件读一遍</strong>，注释里有字节布局</td>
+</tr>
+<tr>
+<td><code>rtp/*.cpp</code> 三个</td>
+<td>占位：函数体是空的，写了 <code>TODO(手敲 第 N 步)</code>
+提示。现在能编译（会有 unused parameter 警告），但发出去的是空的</td>
+</tr>
+<tr>
+<td><code>rtsp/rtsp_session.*</code></td>
+<td>改了你 M1 的代码：构造函数多一个帧列表；SETUP 记下 RTP 通道号（用
+<code>from_chars</code>）；PLAY 回复带 <code>RTP-Info</code>
+并起发送线程；TEARDOWN / 析构先停发送线程；新增
+<code>stopStreamSender</code>、<code>closeConnectionAfterStreamEnd</code>；<code>sendBytesLocked</code>
+挪到 public</td>
+</tr>
+<tr>
+<td><code>app/app_config.h</code></td>
+<td><code>kPayloadType</code> 改成 <code>uint8_t</code>；加了
+<code>kFramesPerSecond</code>、<code>kRtpTimestampStepPerFrame</code>、<code>kMaxRtpPayloadBytes</code></td>
+</tr>
+<tr>
+<td><code>main.cpp</code></td>
+<td>加 <code>m2</code>，<strong>不写参数时默认跑 m2</strong></td>
+</tr>
+<tr>
+<td><code>app/m1_signaling_only.cpp</code></td>
+<td>给会话传空的帧列表</td>
+</tr>
+<tr>
+<td><code>CMakeLists.txt</code></td>
+<td>加了上面所有新文件</td>
+</tr>
+<tr>
+<td><code>tools/check_rtp_stream.py</code></td>
+<td>复制。Mac 上逐包检查 RTP 的脚本，见下面“验证”</td>
+</tr>
+</tbody>
+</table>
+<p>Claude 已经用参考代码的 3 个 <code>.cpp</code> 临时替换占位，在 Mac
+上跑通过一次（2026-12-16）：1803 帧、42781 个 RTP 包（FU 分片 42707
+个），用时 60.07 秒，相邻帧时间戳差全是 3000，拼回来的 1876 个 NAL
+和原文件逐字节相同。所以只要你敲的 3 个 <code>.cpp</code>
+对，结果应该一样。</p>
+<h2 id="你敲的3-个-cpp按顺序">你敲的：3 个
+<code>.cpp</code>，按顺序</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>文件</th>
+<th>函数</th>
+<th>大约行数</th>
+<th>学的是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>rtp/rtp_header.cpp</code></td>
+<td><code>writeRtpHeader</code></td>
+<td>15</td>
+<td>RTP 固定头 12 字节：V、M、PT、seq、timestamp、SSRC，大端</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>rtp/interleaved_frame.cpp</code></td>
+<td><code>appendInterleavedFrame</code></td>
+<td>7</td>
+<td>RTP 怎么塞进 RTSP 的 TCP 连接：<code>$</code> + 通道 + 长度</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>rtp/rtp_packetizer.cpp</code></td>
+<td><code>appendPacket</code></td>
+<td>12</td>
+<td>一个包 = RTP 头 + 前缀 + 负载；seq 每包 +1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>同上</td>
+<td><code>packetizeNal</code></td>
+<td>12</td>
+<td>小 NAL 直接放（单 NAL 包），大 NAL 去分片</td>
+</tr>
+<tr>
+<td>5</td>
+<td>同上</td>
+<td><code>packetizeH264FuA</code></td>
+<td>25</td>
+<td><strong>本周重点</strong>：FU-A 的 indicator、header、S/E 位、M
+位</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>每个函数上面都有 <code>TODO</code> 注释写了要点；头文件里的
+<code>@note</code> 也要看</li>
+<li>构造函数和 3 个 <code>get</code> 已经写好</li>
+<li>敲完一步编译一次。5 步都敲完，unused parameter 警告应该全部消失</li>
+</ul>
+<h2 id="验证">验证</h2>
+<h3 id="先在-mac-上验不用板子最快">先在 Mac 上验（不用板子，最快）</h3>
+<p>板子的脚本会让 adb 占住 Mac 的 8554 端口，所以 Mac 上测之前
+<strong>先停掉板子的
+<code>run_on_board_with_mac.sh</code></strong>（Ctrl+C）。</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> rtsp_server_m1</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build-mac <span class="kw">&amp;&amp;</span> <span class="fu">cmake</span> <span class="at">--build</span> build-mac       <span class="co"># build-*/ 已在 .gitignore 里</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./build-mac/rtsp_server_m1</span> m2 ~/Documents/AV/rk_test_data/aaa.264</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 另一个终端：</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_rtp_stream.py rtsp://127.0.0.1:8554/aaa.264 <span class="at">--file</span> ~/Documents/AV/rk_test_data/aaa.264</span></code></pre></div>
+<p>最后打印 <code>全部检查通过</code>
+就对了。脚本报错时，按它说的位置查：</p>
+<table>
+<thead>
+<tr>
+<th>脚本报的问题</th>
+<th>多半是哪里错了</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>seq 不连续</td>
+<td><code>appendPacket</code> 里 <code>nextSequenceNumber</code> 没
++1，或者字节 2～3 写反</td>
+</tr>
+<tr>
+<td>时间戳差不是 3000</td>
+<td>字节 4～7 的移位写错</td>
+</tr>
+<tr>
+<td>M=1 的帧数不是 1803</td>
+<td>只有“最后一个 NAL 的最后一片”才 M=1</td>
+</tr>
+<tr>
+<td>FU 的 S/E 不成对</td>
+<td><code>packetizeH264FuA</code> 里第一片、最后一片的判断</td>
+</tr>
+<tr>
+<td>NAL 逐字节不同</td>
+<td>FU 负载没从 <code>nal + 1</code> 开始，或者 indicator 的高 3
+位没照抄</td>
+</tr>
+</tbody>
+</table>
+<h3 id="再上板">再上板</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span>            <span class="co"># 不带参数就是 m2</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-rtsp_transport</span> tcp rtsp://localhost:8554/aaa.264</span></code></pre></div>
+<p>验收（<code>claude_reference/0_计划.md</code> 第 257～261 行）：</p>
+<ol type="1">
+<li>ffplay 出画面、不花屏</li>
+<li>服务端日志“发送结束：1803 帧……总用时”在 60.1 ± 1 秒</li>
+<li>每 300 帧打印一次已发帧数、包数、FU 包数</li>
+<li>播超过 30 秒时，看服务端日志里有没有 ffplay 的保活
+OPTIONS（没出现就记下实际现象）</li>
+</ol>
+<h2 id="学完能回答的问题周计划第-04-周">学完能回答的问题（周计划第 04
+周）</h2>
+<ol type="1">
+<li>RTP 固定头 12 字节里各字段是什么，哪些每包变、哪些整路流不变？</li>
+<li>视频时间戳为什么用 90 kHz，30 fps 时每帧加多少？</li>
+<li>FU-A 的 indicator 和 header 各放了什么，接收端怎么把原 NAL
+头拼回来？</li>
+<li>M 位什么时候置 1，接收端拿它干什么？</li>
+<li>interleaved 的 4 个字节是什么，接收端怎么区分 RTSP 文本和 RTP
+数据？</li>
+</ol>
+</body>
+</html>

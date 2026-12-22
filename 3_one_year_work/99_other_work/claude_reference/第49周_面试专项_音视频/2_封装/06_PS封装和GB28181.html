@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>06_PS封装和GB28181</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-06gb28181-为什么用-ps-封装ps-里有哪些结构"
+id="toc-题-06gb28181-为什么用-ps-封装ps-里有哪些结构">题 06：GB28181
+为什么用 PS 封装？PS 里有哪些结构？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据mac--假平台n9-还没上板没接真平台"
+id="toc-我的实测数据mac--假平台n9-还没上板没接真平台">我的实测数据（Mac
++ 假平台，<strong>N9 还没上板、没接真平台</strong>）</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-06gb28181-为什么用-ps-封装ps-里有哪些结构">题 06：GB28181
+为什么用 PS 封装？PS 里有哪些结构？</h1>
+<blockquote>
+<p>线：2 封装（也涉及传输） ｜ 出自：N9 M3（第 37 周，Mac +
+假平台实测，<strong>还没上板、没接真平台</strong>） ｜ 难度：★★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p><strong>PS</strong>（MPEG-2 Program Stream）是 MPEG-2
+的另一种封装，和 TS 是"兄弟"。TS 面向会出错的信道，PS
+面向<strong>可靠的存储</strong>（DVD 用的就是 PS）。GB28181
+国标规定设备推流时，码流用 <strong>PS 封装，再装进 RTP</strong>
+发给平台。这是标准规定的，跟着做就行。</p>
+<p>PS 的结构，从外到内：</p>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>起始码</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pack header</strong></td>
+<td><code>00 00 01 BA</code></td>
+<td>每个 pack 一个，带 SCR（系统时钟）</td>
+</tr>
+<tr>
+<td><strong>system header</strong></td>
+<td><code>00 00 01 BB</code></td>
+<td>码率上限、有几路流（我只在 IDR 前写）</td>
+</tr>
+<tr>
+<td><strong>PSM</strong>（节目流映射）</td>
+<td><code>00 00 01 BC</code></td>
+<td>每路流的类型，比如 H.264 的 stream_type 是 0x1B；带 CRC32（我只在
+IDR 前写）</td>
+</tr>
+<tr>
+<td><strong>PES</strong></td>
+<td><code>00 00 01 E0</code>（视频）</td>
+<td>真正装码流的包，带 PTS/DTS；一个 PES 最长约 64 KB，大的 I
+帧要拆成多个</td>
+</tr>
+</tbody>
+</table>
+<p>我的做法：<strong>每帧一个 pack</strong>；只在 IDR 前带 system header
++ PSM；PES 最多 65000 字节。</p>
+<p>N9 Mac 实测：aaa.264 1803 帧（36 个 IDR）封成 PS，58502558
+字节、<strong>1939 个 PES</strong>（大 I 帧拆开了）；pack header 1803
+个，system header 和 PSM 各 36 个；ffprobe 识别为
+<code>mpeg</code>、1803 帧；从 PS 里抽回的 H.264 和原文件 <strong>md5
+一致</strong>。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：ffmpeg 不就能写 PS 吗？为什么要自己写？</summary>
+
+<p>我拿 ffmpeg 对照过：<code>ffmpeg -f mpeg</code> 写的是
+<strong>MPEG-1</strong> 的 pack header（第 5 字节是
+<code>0x21</code>），而且<strong>没有 PSM</strong>。GB28181 要的是
+<strong>MPEG-2</strong> 的 pack header（第 5 字节 <code>0x44</code>）+
+PSM。所以 <code>-f mpeg</code> 不能直接用。</p>
+<p>ffmpeg 的 <code>-f vob</code> 或 <code>-f dvd</code>
+可能更接近，<strong>没试过</strong>。</p>
+</details>
+
+<details>
+<summary>第 2 层：PS 装进 RTP 时怎么切？</summary>
+
+<ul>
+<li>一帧的 PS 数据（pack header + 可能的 system header/PSM +
+PES）通常比一个 RTP 包大，要<strong>按 MTU 切成多个 RTP
+包</strong>；</li>
+<li>同一帧的所有包，RTP 时间戳一样（90kHz）；</li>
+<li><strong>一帧的最后一个包，RTP 头的 M 位 =
+1</strong>，接收端靠它知道一帧结束了；</li>
+<li>payload type 用 SDP 里协商的（我的是 96），SSRC 用 INVITE 的 SDP 里
+<code>y=</code> 字段给的值（转成十进制）。</li>
+</ul>
+<p>N9 假平台实测：ACK 后推 3 秒，收到 1928 个 RTP 包、74 帧，PT 96，SSRC
+= <code>y=</code> 的十进制，seq 连续，换帧前一个包 M=1；包里的 PS
+拼起来结构正确，ES 和源文件前 74 帧逐字节相同。</p>
+</details>
+
+<details>
+<summary>第 3 层：平台收不到画面，你怎么排查？</summary>
+
+<p>按层往下查：</p>
+<ol type="1">
+<li><strong>信令</strong>：INVITE 收到没有？回了 200 吗？平台有没有回
+ACK？（没 ACK 不该推；我的实现会在 0.5、1.5 秒重发 200，2
+秒后放弃）</li>
+<li><strong>RTP 有没有发出去</strong>：抓包看目标 IP、端口对不对，UDP
+还是 TCP（平台要 TCP 时我回 488，还不支持）。</li>
+<li><strong>RTP 头</strong>：SSRC 和 <code>y=</code>
+对不对得上（很多平台按 SSRC 认流）、PT、M 位。</li>
+<li><strong>PS 结构</strong>：pack header 是 MPEG-2 吗？IDR 前有 PSM
+吗？stream_type 对吗？</li>
+</ol>
+<p>另外一个坑：ffplay / ffmpeg 4.4 <strong>不能直接收
+RTP/PS</strong>（SDP 写 <code>MP2P/90000</code> 时显示
+<code>Video: none</code>），所以要验证只能上 ZLM 平台看，或者抓包把 PS
+拼出来。</p>
+</details>
+
+<h2 id="我的实测数据mac--假平台n9-还没上板没接真平台">我的实测数据（Mac
++ 假平台，<strong>N9 还没上板、没接真平台</strong>）</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PS 文件</td>
+<td>58502558 字节，1939 个 PES；抽回的 H.264 md5 一致</td>
+<td>N9 <code>1_实现记录.md</code> 第 36 行</td>
+</tr>
+<tr>
+<td>结构自检</td>
+<td>pack header 1803、system header 和 PSM 各 36、PSM CRC 全对；PTS
+每帧差 3000</td>
+<td>同上 第 37 行</td>
+</tr>
+<tr>
+<td>ffmpeg 对照</td>
+<td><code>-f mpeg</code> 是 MPEG-1（<code>0x21</code>）、无 PSM；我们是
+MPEG-2（<code>0x44</code>）+ PSM</td>
+<td>同上 第 38 行</td>
+</tr>
+<tr>
+<td>RTP 推流 3 秒</td>
+<td>1928 个包、74 帧；PT 96；M 位正确</td>
+<td>同上 第 39 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N9_work/n9_gb28181/claude_reference/1_实现记录.html">N9
+1_实现记录.md</a> 第 31～57 行</li>
+<li>N7 <code>mux/crc32_mpeg2.h</code>：PSM 的 CRC32 和 TS 的 PAT/PMT
+用的是同一种算法</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"PS 和 TS 一样都是 188 字节一个包"。PS 的 pack
+是<strong>变长</strong>的。</li>
+<li>说自己"对接过 GB28181
+平台"：目前只对接过<strong>自己写的假平台</strong>；WVP + ZLM 已在 Mac
+上起好，还没接网线上板。</li>
+<li>忘了 M 位：平台可能一直等不到帧结束，画面出不来。</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_计划</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n1-n1_rtsp_server-计划" id="toc-n1-n1_rtsp_server-计划">N1
+n1_rtsp_server 计划</a>
+<ul>
+<li><a href="#1-做什么为什么" id="toc-1-做什么为什么">1.
+做什么、为什么</a></li>
+<li><a href="#2-前置条件和环境" id="toc-2-前置条件和环境">2.
+前置条件和环境</a></li>
+<li><a href="#3-里程碑总表" id="toc-3-里程碑总表">3. 里程碑总表</a></li>
+<li><a href="#4-架构" id="toc-4-架构">4. 架构</a>
+<ul>
+<li><a href="#41-分层目录第-06-周快照最终样子"
+id="toc-41-分层目录第-06-周快照最终样子">4.1 分层目录（第 06
+周快照，最终样子）</a></li>
+<li><a href="#42-从前面复制的文件" id="toc-42-从前面复制的文件">4.2
+从前面复制的文件</a></li>
+<li><a href="#43-线程模型和对象所有权"
+id="toc-43-线程模型和对象所有权">4.3 线程模型和对象所有权</a></li>
+<li><a href="#44-和-n2-共用的约定n2-计划第-44-节是同一张表"
+id="toc-44-和-n2-共用的约定n2-计划第-44-节是同一张表">4.4 和 N2
+共用的约定（N2 计划第 4.4 节是同一张表）</a></li>
+</ul></li>
+<li><a href="#5-里程碑" id="toc-5-里程碑">5. 里程碑</a>
+<ul>
+<li><a href="#m1-rtsp-信令第-03-周" id="toc-m1-rtsp-信令第-03-周">M1
+RTSP 信令（第 03 周）</a></li>
+<li><a href="#m2-rtp-打包第-04-周" id="toc-m2-rtp-打包第-04-周">M2 RTP
+打包（第 04 周）</a></li>
+<li><a href="#m3-h265--摄像头实时源第-05-周"
+id="toc-m3-h265--摄像头实时源第-05-周">M3 H.265 + 摄像头实时源（第 05
+周）</a></li>
+<li><a href="#m4-多客户端--抓包对照第-06-周"
+id="toc-m4-多客户端--抓包对照第-06-周">M4 多客户端 + 抓包对照（第 06
+周）</a></li>
+</ul></li>
+<li><a href="#6-风险和还没验证的推断" id="toc-6-风险和还没验证的推断">6.
+风险和还没验证的推断</a></li>
+<li><a href="#7-给后面阶段提供的接口" id="toc-7-给后面阶段提供的接口">7.
+给后面阶段提供的接口</a></li>
+<li><a href="#8-和周计划--readme-不一致的地方"
+id="toc-8-和周计划--readme-不一致的地方">8. 和周计划 / README
+不一致的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n1-n1_rtsp_server-计划">N1 n1_rtsp_server 计划</h1>
+<blockquote>
+<p>2026-11-20 Claude 写。所属：Q1 第 03～06 周（2026-12-07 ～
+2027-01-03）。总纲 <code>2_nvr_work/README.md</code> 第 4 节“N1”，周计划
+<code>one_year_plan/第03周～第06周_N1_*.md</code>。
+本文是计划：只写目录、职责、接口签名和验收，不写函数体。每个里程碑的流程文档（<code>m1流程.md</code>～<code>m4流程.md</code>）在写参考实现、上板跑通以后再写。
+标注约定：<strong>已核对</strong>（写明在哪看到的）/
+<strong>推断</strong>（还没核对，写明怎么核对）。</p>
+<p><strong>2026-12-22 用户改学法：N1 改用 media-server
+库</strong>（<code>rtsp_server_*</code>
+处理信令、<code>sdp_h264/h265</code> 生成
+SDP、<code>rtp_payload_encode_*</code> 打 RTP 包）。手写版
+<code>rtsp_server_m1</code>（M1～M3 已提交）保留；新工程
+<code>n1_rtsp_server/rtsp_server_lib/</code>，M4（多客户端 +
+故障注入）在库版上做。知识点分层见
+<code>N1_work/RTSP技术知识点总结.html</code>。</p>
+</blockquote>
+<hr />
+<h2 id="1-做什么为什么">1. 做什么、为什么</h2>
+<p><strong>一句话</strong>：不用 live555，自己写一个 RTSP 服务端，把
+H.264 / H.265 码流（先是文件，后是摄像头实时编码）用 RTP over
+TCP（interleaved）发出去，ffplay / VLC / N2
+的客户端都能看。板子就成了一台 IPC。</p>
+<p><strong>为什么做</strong></p>
+<table>
+<thead>
+<tr>
+<th>对应 JD（<code>2_nvr_work/README.md</code> 第 5
+节、<code>JD分析.md</code>）</th>
+<th>N1 怎么对应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTSP/RTP（JD 1 原文 “RTSP/RTP、HLS、HTTP-FLV”）</td>
+<td>手写信令状态机、SDP、RTP 打包、FU-A / H.265 FU 分片</td>
+</tr>
+<tr>
+<td>音视频采集、编解码、传输</td>
+<td>摄像头 → MPP 编码 → RTP 发送，端到端延迟实测</td>
+</tr>
+<tr>
+<td>多种传输协议对比（N11、N12）</td>
+<td>N1 是“一深多浅”里手写的那个“深”，后面 RTMP、WebRTC
+的延迟都和它比</td>
+</tr>
+</tbody>
+</table>
+<p><strong>给后面谁用</strong>：N2（客户端默认连 N1，板子上
+<code>127.0.0.1:8554</code>）、N3（录像的输入来自 N2 收 N1 的流）、N5（4
+个 N1 实例当 4 台 IPC）、N9 / N12（RTP 打包代码直接复用）。</p>
+<hr />
+<h2 id="2-前置条件和环境">2. 前置条件和环境</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子</td>
+<td>ATK-DLRK3588，OTG 线接 TypeC0，<code>adb devices</code> 能看到</td>
+<td>已核对（根目录 <code>CLAUDE.md</code>）；<strong>2026-11-20 写计划时
+<code>adb devices</code> 为空</strong>，开工前再确认</td>
+</tr>
+<tr>
+<td>端口转发</td>
+<td><code>adb forward tcp:8554 tcp:8554</code>：Mac 8554 → 板子
+8554。adb 只能转 TCP</td>
+<td>已核对（README 第 3 节“硬件限制”，Day 5
+<code>run_rtsp_server_via_usb.sh</code>）</td>
+</tr>
+<tr>
+<td>板子端口选 8554 不选 554</td>
+<td>live555 占 554，N1 用 8554，M4 抓包对照时两个服务可以同时跑</td>
+<td>Claude 定；live555 用 554 已核对（Day 5 <code>m3_RTSP 播放.md</code>
+第 4.5 节）</td>
+</tr>
+<tr>
+<td>MPP 库</td>
+<td>板子 <code>/userdata/mpp_build/lib</code>，程序用 rpath
+写死这个路径</td>
+<td>已核对（<code>CLAUDE.md</code>，Day 6
+<code>CMakeLists.txt</code>）</td>
+</tr>
+<tr>
+<td>工具链</td>
+<td><code>/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code> + CLion
+自带 cmake/ninja</td>
+<td>已核对（N0 <code>1_计划.md</code> 全局约束）</td>
+</tr>
+<tr>
+<td>输入文件 <code>aaa.264</code></td>
+<td>板子 <code>/userdata/av/aaa.264</code>。Mac 副本
+<code>/Users/dev/Documents/AV/rk_test_data/aaa.264</code>：Constrained
+Baseline、1920×1080、1803 帧、<strong>没有 B
+帧</strong>、<code>r_frame_rate=3003/100</code>（29.97）；36 个
+IDR，<strong>每个 IDR 前都有 SPS+PPS</strong>，IDR 最大间隔 60
+帧；每帧只有 1 个 slice（VCL NAL 共 1803 个 = 帧数）；起始码全是 4
+字节；第一个 NAL 是 SEI；SPS 字节 1～3 = <code>42 C0 28</code>；1802 个
+NAL 大于 1400 字节，最大 339853 字节</td>
+<td>已核对（2026-11-20 在 Mac 上 ffprobe + Python 扫起始码）</td>
+</tr>
+<tr>
+<td>输入文件 H.265</td>
+<td><code>/userdata/av/out_720p.h265</code>（1280×720，1803
+帧）、<code>/userdata/av/out.h265</code>（1080p，60 帧）</td>
+<td>文件存在：周计划第 05 周写的，Mac
+上没有副本，<strong>推断</strong>；每帧 1 个 slice、IDR 类型是
+19：<strong>推断</strong>，M3 第 1 步打印 NAL 类型确认</td>
+</tr>
+<tr>
+<td>摄像头</td>
+<td>IMX415，<code>/dev/video22</code>（ISP0 mainpath），1920×1080
+NV12</td>
+<td>节点已核对（<code>1_base_work/day4_rga/src/app/app_config.h</code>
+第 24 行）；摄像头现在装没装：<strong>推断装着</strong>（Day 4 M3 11-08
+跑过），M3 前 <code>adb shell ls /dev/video22</code> 确认</td>
+</tr>
+<tr>
+<td>Mac 工具</td>
+<td>ffplay / ffprobe / ffmpeg
+4.4（<code>/usr/local/ffmpeg/4.4/bin/</code>）、VLC、Wireshark</td>
+<td>已核对（2026-11-20
+<code>which</code>、<code>ls /Applications</code>）</td>
+</tr>
+<tr>
+<td>live555</td>
+<td>板子自带 <code>live555MediaServer</code>，M1 抄样本、M4
+抓包对照用</td>
+<td>已核对（README 第 9.2 节，<code>alientek_rk3588_defconfig</code> 第
+70 行）</td>
+</tr>
+<tr>
+<td>板子上抓包</td>
+<td>板子上大概率没有 tcpdump，抓包在 Mac 的 <code>lo0</code> 上做</td>
+<td>tcpdump：README 第 9.2 节（推断）；<code>lo0</code> 能抓到 adb
+转发的流量：<strong>推断</strong>，第 03 周并行任务 E 实测</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-里程碑总表">3. 里程碑总表</h2>
+<p>周子目录都在 <code>claude_reference/</code>
+下，每个都是一份能单独编译、运行的完整工程（这周做完时的样子）。</p>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>一句话</th>
+<th>周计划文件</th>
+<th>周子目录（做完时包含）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 RTSP 信令</td>
+<td>OPTIONS / DESCRIBE（带 SDP）/ SETUP / PLAY / TEARDOWN，没有画面</td>
+<td><code>第03周_N1_M1_RTSP信令.md</code></td>
+<td><code>第03周_N1_M1_RTSP信令/</code>：M1</td>
+</tr>
+<tr>
+<td>M2 RTP 打包</td>
+<td>H.264 文件 → NAL → 访问单元 → 单 NAL 包 / FU-A → interleaved
+发出，30 fps 节流，出画面</td>
+<td><code>第04周_N1_M2_RTP打包.md</code></td>
+<td><code>第04周_N1_M2_RTP打包/</code>：M1 + M2</td>
+</tr>
+<tr>
+<td>M3 H.265 + 摄像头</td>
+<td>H.265 FU 打包和 SDP；输入换成摄像头 + MPP
+编码；抽出“码流源”接口；测延迟</td>
+<td><code>第05周_N1_M3_H265和摄像头.md</code></td>
+<td><code>第05周_N1_M3_H265和摄像头/</code>：M1 + M2 + M3</td>
+</tr>
+<tr>
+<td>M4 多客户端 + 抓包</td>
+<td>一路源分发给多个客户端，慢客户端丢到下一个 IDR；故障注入开关；和
+live555 抓包对照</td>
+<td><code>第06周_N1_M4_多客户端和抓包.md</code></td>
+<td><code>第06周_N1_M4_多客户端和抓包/</code>：M1～M4 + 故障注入开关（N2
+第 09 周要用的丢包开关也在这里）</td>
+</tr>
+</tbody>
+</table>
+<p>每个周子目录：<code>CMakeLists.txt</code>、<code>run_on_board_with_mac.sh</code>（编译
+→ <code>adb push</code> 到 <code>/tmp/CLion/run</code> →
+<code>adb forward</code> → <code>adb shell</code>
+运行）、<code>src/</code>。用户自己的工程在 <code>n1_rtsp_server/</code>
+根目录（CLion 建，Claude 不动），结构照参考实现。</p>
+<hr />
+<h2 id="4-架构">4. 架构</h2>
+<h3 id="41-分层目录第-06-周快照最终样子">4.1 分层目录（第 06
+周快照，最终样子）</h3>
+<p>依赖只能往下：<code>app → pipeline → rtsp / rtp / source → media / camera / encoder → common</code>，同层之间不互相
+include。</p>
+<pre><code>src/
+├── main.cpp                      按第 1 个参数选里程碑：m1 / m2 / m3 / m4
+├── app/
+│   ├── app_config.h              常量：端口 8554、payload type 96、RTP 负载上限 1400 字节、帧率 30、文件路径、摄像头节点
+│   ├── command_line.h/.cpp       解析命令行（源类型、文件路径、故障注入开关）【样板，Claude 写】
+│   ├── m1_signaling_only.h/.cpp  M1 入口：只走信令，PLAY 后不发数据
+│   ├── m2_h264_file_stream.h/.cpp M2 入口：单客户端，H.264 文件
+│   ├── m3_single_client_stream.h/.cpp M3 入口：单客户端，文件（H.264/H.265）或摄像头
+│   └── m4_multi_client_stream.h/.cpp  M4 入口：多客户端共享一路源
+├── common/
+│   ├── log.h  time_utils.h  mpp_utils.h   日志、单调时钟、MPP 智能指针【复制】
+│   ├── socket_utils.h/.cpp       sendAll、带超时的 recv、忽略 SIGPIPE【样板；sendAll 是第 04 周并行任务 F，用户写】
+│   ├── base64.h/.cpp             base64 编码（SDP 的 sprop-*）【样板】
+│   ├── file_utils.h/.cpp         整个文件读进内存【样板】
+│   └── frame_pacer.h/.cpp        按“第 k 帧应该在什么时刻发出”睡到点（文件源节流）
+├── media/
+│   ├── video_codec.h             enum class VideoCodec { H264, H265 }
+│   ├── nal_unit.h/.cpp           NAL 类型、是不是 VCL、是不是关键帧（H.264 / H.265 两套规则）
+│   ├── annexb_nal_splitter.h/.cpp 按起始码 00 00 01 / 00 00 00 01 切 NAL
+│   ├── access_unit.h/.cpp        AccessUnit 结构 + 把 NAL 序列按帧分组
+│   └── parameter_sets.h/.cpp     从 NAL 里挑出 VPS/SPS/PPS
+├── camera/camera_capture.h/.cpp  V4L2 + DMA-BUF 采集（M3）【复制】
+├── encoder/mpp_encoder.h/.cpp    MPP 编码（M3）【复制】
+├── source/                       （M3 起）“码流从哪来”
+│   ├── access_unit_source.h      抽象接口：读下一帧、拿参数集
+│   ├── file_access_unit_source.h/.cpp   文件源（可循环）
+│   └── camera_access_unit_source.h/.cpp 摄像头 + 编码器源
+├── rtp/
+│   ├── rtp_header.h/.cpp         写 12 字节 RTP 固定头
+│   ├── rtp_packetizer.h/.cpp     一个 NAL → 一个或多个 RTP 包（单 NAL 包 / FU-A / H.265 FU）
+│   └── interleaved_frame.h/.cpp  `$` + 通道号 + 2 字节长度 + RTP 包
+├── rtsp/
+│   ├── rtsp_request.h/.cpp       解析一个完整请求（请求行 + 头）
+│   ├── rtsp_response.h/.cpp      拼回复文本
+│   ├── sdp_builder.h/.cpp        生成 SDP（H.264 / H.265）
+│   └── rtsp_session.h/.cpp       一个客户端连接：状态机 + 收发（核心）
+└── pipeline/
+    ├── rtsp_server.h/.cpp        监听、accept、管理会话列表【监听、accept 是样板】
+    ├── stream_sender.h/.cpp      （M2、M3）单客户端：读源 → 节流 → 打包 → 发
+    ├── stream_hub.h/.cpp         （M4）一路源的线程，把每一帧分发给所有订阅者
+    └── client_frame_queue.h/.cpp （M4）每个客户端一个有界队列，满了丢到下一个关键帧</code></pre>
+<h3 id="42-从前面复制的文件">4.2 从前面复制的文件</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>源路径</th>
+<th>复制时改什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common/log.h</code>、<code>time_utils.h</code>、<code>mpp_utils.h</code></td>
+<td><code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/common/</code></td>
+<td>不改</td>
+</tr>
+<tr>
+<td><code>encoder/mpp_encoder.h/.cpp</code></td>
+<td><code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/encoder/</code>（Day
+5 整理后的版本，已有
+<code>codingType</code>、<code>MPP_ENC_HEADER_MODE_EACH_IDR</code>，第
+68～69 行）</td>
+<td>不改</td>
+</tr>
+<tr>
+<td><code>camera/camera_capture.h/.cpp</code></td>
+<td><code>1_base_work/day4_rga/src/camera/</code></td>
+<td>Day 4 是 snake_case 时期的代码，按 Day 5
+起的命名规范整理（<code>getMppBuffer</code> 等已是驼峰的保持）</td>
+</tr>
+<tr>
+<td><code>run_on_board_with_mac.sh</code></td>
+<td><code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/run_on_board_with_mac.sh</code></td>
+<td><code>BIN_NAME=n1_rtsp_server</code>，加
+<code>adb forward tcp:8554 tcp:8554</code>，结束时
+<code>adb forward --remove tcp:8554</code></td>
+</tr>
+<tr>
+<td><code>CMakeLists.txt</code></td>
+<td>同上目录</td>
+<td>工程名、源文件列表；保留 <code>-Wall -Wextra -Wshadow</code> 和
+rpath</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-线程模型和对象所有权">4.3 线程模型和对象所有权</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>线程</th>
+<th>所有权</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>主线程
+accept；一次只服务一个连接，<code>RtspSession::runRequestLoop()</code>
+在主线程里跑，连接断开后回去 accept</td>
+<td><code>RtspServer</code> 栈上；<code>RtspSession</code> 由 accept
+循环创建，连接结束时析构（关 socket）</td>
+</tr>
+<tr>
+<td>M2、M3</td>
+<td>主线程 accept + 跑会话；收到 PLAY
+时会话起一个<strong>发送线程</strong>（<code>StreamSender</code>）；会话线程继续读
+socket（TEARDOWN、ffplay 30 秒一次的保活 OPTIONS、VLC 发来的
+<code>$</code> RTCP）</td>
+<td><code>RtspSession</code> 拥有
+<code>std::unique_ptr&lt;StreamSender&gt;</code>；TEARDOWN 或断开时先
+<code>stop()</code> 再 <code>join()</code>，然后关 socket</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>主线程 accept；<strong>每个客户端一个会话线程 +
+一个发送线程</strong>；<strong>一个源线程</strong>（<code>StreamHub</code>，第一个客户端
+PLAY 时启动，最后一个离开或文件结束时停）</td>
+<td><code>RtspServer</code> 拥有
+<code>std::vector&lt;std::unique_ptr&lt;RtspSession&gt;&gt;</code>（加锁），定期回收已结束的会话；<code>StreamHub</code>
+由 <code>RtspServer</code> 拥有；一帧编码结果用
+<code>std::shared_ptr&lt;const AccessUnit&gt;</code>
+在各客户端队列之间共享（只读，最后一个用完的释放）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>同一个 socket 两个线程写</strong>：会话线程写 RTSP
+回复，发送线程写 interleaved RTP。两边都通过
+<code>RtspSession::sendBytesLocked()</code>，用
+<code>socketWriteMutex</code> 串起来，否则一条 RTSP 回复可能插进一个
+<code>$</code> 帧中间，客户端拆包错位。</p>
+<h3 id="44-和-n2-共用的约定n2-计划第-44-节是同一张表">4.4 和 N2
+共用的约定（N2 计划第 4.4 节是同一张表）</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>约定</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL</td>
+<td><code>rtsp://&lt;host&gt;:8554/&lt;streamName&gt;</code>；文件源
+<code>streamName</code> =
+文件名（<code>aaa.264</code>、<code>out_720p.h265</code>），摄像头源 =
+<code>camera</code>；名字对不上回 <code>404 Not Found</code></td>
+<td>Claude 定（和 live555 按文件名点播的习惯一致）</td>
+</tr>
+<tr>
+<td>支持的方法</td>
+<td><code>Public: OPTIONS, DESCRIBE, SETUP, PLAY, TEARDOWN</code>（<strong>不列</strong>
+GET_PARAMETER，所以 ffplay 保活发的是 OPTIONS）</td>
+<td>FFmpeg 6.0 <code>libavformat/rtspdec.c</code> 第 941～950
+行（<code>timeout/2</code> 秒发一次，有 GET_PARAMETER 才发它，否则发
+OPTIONS）；Mac 的 ffplay 是 4.4，行为相同：<strong>推断</strong></td>
+</tr>
+<tr>
+<td>Session</td>
+<td>8 位十六进制随机数；<code>Session: 1A2B3C4D;timeout=60</code></td>
+<td>RFC 2326 第 12.37 节；FFmpeg 默认
+<code>rt-&gt;timeout = 60</code>（<code>rtsp.c</code> 第 1471 行）</td>
+</tr>
+<tr>
+<td>Content-Base</td>
+<td>DESCRIBE 回复带
+<code>Content-Base: rtsp://&lt;请求里的 host:port&gt;/&lt;streamName&gt;/</code>，<strong>用请求
+URL 里的 host</strong>，不写板子 IP</td>
+<td>Claude 定；RFC 2326 第 C.1.1 节</td>
+</tr>
+<tr>
+<td>SDP</td>
+<td>会话级 <code>a=control:*</code>，媒体级
+<code>a=control:track0</code>；SETUP 的 URL = Content-Base +
+<code>track0</code></td>
+<td>RFC 2326 附录 C.1.1</td>
+</tr>
+<tr>
+<td>H.264 SDP</td>
+<td><code>m=video 0 RTP/AVP 96</code>，<code>a=rtpmap:96 H264/90000</code>，<code>a=fmtp:96 packetization-mode=1;profile-level-id=&lt;SPS 字节 1～3 的十六进制&gt;;sprop-parameter-sets=&lt;SPS base64&gt;,&lt;PPS base64&gt;</code>（aaa.264
+是 <code>42C028</code>）</td>
+<td>RFC 6184 第 8.1 节；<code>42C028</code> 已核对</td>
+</tr>
+<tr>
+<td>H.265 SDP</td>
+<td><code>a=rtpmap:96 H265/90000</code>，<code>a=fmtp:96 sprop-vps=..;sprop-sps=..;sprop-pps=..</code></td>
+<td>RFC 7798 第 7.1 节；Day 5 <code>m3_RTSP 播放.md</code> 第 99～100 行
+live555 实测样本</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td>只接受
+<code>RTP/AVP/TCP;unicast;interleaved=a-b</code>，原样回给客户端；客户端要
+UDP 时回 <code>461 Unsupported Transport</code></td>
+<td>RFC 2326 第 12.39 节、第 11.3.11 节（461）</td>
+</tr>
+<tr>
+<td>通道号</td>
+<td>视频 RTP 走通道 0，RTCP 预留通道 1（N1 不发 RTCP）；收到客户端发来的
+<code>$</code> 帧（任何通道）读完丢掉</td>
+<td>RFC 2326 第 10.12 节；ffplay 走 TCP 时不发 RR：FFmpeg 6.0
+<code>rtsp.c</code> 第 2170～2190 行（只在 UDP 和 CUSTOM 分支调
+<code>ff_rtp_check_and_send_back_rr</code>）；VLC
+会不会发：<strong>推断会发</strong>，所以必须能丢</td>
+</tr>
+<tr>
+<td>RTP 头</td>
+<td>V=2，P=0，X=0，CC=0，PT=96；每个会话独立的随机 SSRC、随机初始
+seq、随机初始时间戳；故障注入可以指定初始 seq（测回绕）</td>
+<td>RFC 3550 第 5.1 节（初始值建议随机）</td>
+</tr>
+<tr>
+<td>时间戳</td>
+<td>90 kHz。文件源：每帧固定 +3000（按 30 fps 发，aaa.264 实际 29.97
+fps，差别不影响播放）；摄像头源：用采集时刻（单调时钟，微秒 × 90 /
+1000），相邻帧约 3000 但不精确</td>
+<td>RFC 6184 第 5.1 节、RFC 7798 第 4.1 节</td>
+</tr>
+<tr>
+<td>打包</td>
+<td>H.264：NAL ≤ 1400 字节单 NAL 包，否则 FU-A（type 28）；H.265：单 NAL
+包或 FU（type 49）。<strong>不用</strong> STAP-A / AP</td>
+<td>RFC 6184 第 5.6、5.8 节；RFC 7798 第 4.4.1、4.4.3 节</td>
+</tr>
+<tr>
+<td>M 位</td>
+<td>一帧（访问单元）的最后一个 RTP 包置 1</td>
+<td>RFC 6184 第 5.1 节；RFC 7798 第 4.1 节</td>
+</tr>
+<tr>
+<td>参数集</td>
+<td>文件源：文件里每个 IDR 前已有 SPS/PPS（aaa.264
+已核对），照原样发；摄像头源：编码器开了 <code>EACH_IDR</code>，每个 IDR
+前带</td>
+<td>见第 2 节；Day 6 <code>mpp_encoder.cpp</code> 第 68 行</td>
+</tr>
+<tr>
+<td>文件结束</td>
+<td>文件源不循环时，发完最后一帧，服务端关掉这个客户端的连接（N2 据此在
+M2/M3 结束统计）；<code>--loop</code> 时从头再来，时间戳继续递增</td>
+<td>Claude 定</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-里程碑">5. 里程碑</h2>
+<blockquote>
+<p>每节最后的“用户敲 / 复制”按周计划里的 C 方案（用户还没确认，见第 8
+节）。</p>
+</blockquote>
+<h3 id="m1-rtsp-信令第-03-周">M1 RTSP 信令（第 03 周）</h3>
+<ul>
+<li><strong>干了什么</strong>：TCP 监听 8554，读一个以
+<code>\r\n\r\n</code> 结尾的请求，解析请求行和头，按状态机回复 5
+个方法；DESCRIBE 的 SDP 用文件开头的 SPS/PPS 生成。PLAY
+后不发数据。</li>
+<li><strong>输入</strong>：ffplay 的请求；板子上
+<code>/userdata/av/aaa.264</code>（只读开头的 SPS/PPS）。</li>
+<li><strong>输出</strong>：服务端日志打印每个请求和回复；ffplay
+停在等数据。</li>
+<li><strong>新增文件</strong>：<code>app/m1_signaling_only.*</code>、<code>rtsp/*</code>、<code>common/socket_utils.*</code>、<code>common/base64.*</code>、<code>common/file_utils.*</code>、<code>media/annexb_nal_splitter.*</code>、<code>media/parameter_sets.*</code>、<code>media/video_codec.h</code>、<code>pipeline/rtsp_server.*</code>。</li>
+<li><strong>关键接口</strong>：</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> RtspMethod <span class="op">{</span> Options<span class="op">,</span> Describe<span class="op">,</span> Setup<span class="op">,</span> Play<span class="op">,</span> Teardown<span class="op">,</span> Unknown <span class="op">};</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> RtspRequest <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    RtspMethod method <span class="op">=</span> RtspMethod<span class="op">::</span>Unknown<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string methodText<span class="op">;</span>   <span class="co">// 原文，Unknown 时回 501 用</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string url<span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string version<span class="op">;</span>      <span class="co">// &quot;RTSP/1.0&quot;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> cseq <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span>            <span class="co">// 没有 CSeq 头时是 -1</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>string<span class="op">&gt;</span> headers<span class="op">;</span> <span class="co">// 头名统一转小写</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string findHeader<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>lowerCaseName<span class="op">)</span> <span class="at">const</span><span class="op">;</span> <span class="co">// 没有返回空串</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> RequestParseResult <span class="op">{</span> Complete<span class="op">,</span> NeedMoreData<span class="op">,</span> Malformed <span class="op">};</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>RequestParseResult parseRtspRequest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>receivedText<span class="op">,</span> RtspRequest <span class="op">&amp;</span>outputRequest<span class="op">,</span> <span class="dt">size_t</span> <span class="op">&amp;</span>consumedBytes<span class="op">);</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string buildRtspResponse<span class="op">(</span><span class="dt">int</span> statusCode<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>reasonPhrase<span class="op">,</span> <span class="dt">int</span> cseq<span class="op">,</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                              <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>pair<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>string<span class="op">&gt;&gt;</span> <span class="op">&amp;</span>extraHeaders<span class="op">,</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                              <span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>body<span class="op">);</span>   <span class="co">// body 非空时自动加 Content-Length</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> NalView <span class="op">{</span> <span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>data <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span> <span class="dt">size_t</span> sizeBytes <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="op">};</span>  <span class="co">// 指向内存里的一个 NAL（不带起始码），不拥有内存</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> splitAnnexBNals<span class="op">(</span><span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>streamData<span class="op">,</span> <span class="dt">size_t</span> streamSizeBytes<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>NalView<span class="op">&gt;</span> <span class="op">&amp;</span>outputNals<span class="op">);</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> ParameterSets <span class="op">{</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> vps<span class="op">,</span> sps<span class="op">,</span> pps<span class="op">;</span> <span class="op">};</span>  <span class="co">// 都不带起始码；H.264 时 vps 为空</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> StreamDescription <span class="op">{</span> <span class="bu">std::</span>string streamName<span class="op">;</span> VideoCodec codec<span class="op">;</span> ParameterSets parameterSets<span class="op">;</span> <span class="op">};</span> <span class="co">// DESCRIBE 要的全部信息</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> findParameterSets<span class="op">(</span>VideoCodec codec<span class="op">,</span> <span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>streamData<span class="op">,</span> <span class="dt">size_t</span> streamSizeBytes<span class="op">,</span> ParameterSets <span class="op">&amp;</span>outputSets<span class="op">);</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string buildSdp<span class="op">(</span>VideoCodec codec<span class="op">,</span> <span class="at">const</span> ParameterSets <span class="op">&amp;</span>parameterSets<span class="op">,</span> <span class="dt">uint8_t</span> payloadType<span class="op">);</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string encodeBase64<span class="op">(</span><span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>data<span class="op">,</span> <span class="dt">size_t</span> sizeBytes<span class="op">);</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> SessionState <span class="op">{</span> Init<span class="op">,</span> Ready<span class="op">,</span> Playing<span class="op">,</span> Closed <span class="op">};</span>   <span class="co">// RFC 2326 附录 A.2 的服务端状态</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtspSession <span class="op">{</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    RtspSession<span class="op">(</span><span class="dt">int</span> requestedSocketFd<span class="op">,</span> <span class="at">const</span> StreamDescription <span class="op">&amp;</span>requestedStream<span class="op">);</span> <span class="co">// 接管 socket，析构时 close</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> runRequestLoop<span class="op">();</span>             <span class="co">// 一直读、解析、回复，直到 TEARDOWN 或 recv 返回 0</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> handleRequest<span class="op">(</span><span class="at">const</span> RtspRequest <span class="op">&amp;</span>request<span class="op">);</span>  <span class="co">// false = 该断开了</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> sendBytesLocked<span class="op">(</span><span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>data<span class="op">,</span> <span class="dt">size_t</span> sizeBytes<span class="op">);</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> socketFd<span class="op">;</span> SessionState state <span class="op">=</span> SessionState<span class="op">::</span>Init<span class="op">;</span> <span class="bu">std::</span>string sessionId<span class="op">;</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string receivedText<span class="op">;</span> <span class="bu">std::</span>mutex socketWriteMutex<span class="op">;</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtspServer <span class="op">{</span> <span class="kw">public</span><span class="op">:</span> <span class="dt">bool</span> listenOnPort<span class="op">(</span><span class="dt">uint16_t</span> port<span class="op">);</span> <span class="dt">int</span> acceptClient<span class="op">();</span> <span class="op">};</span>   <span class="co">// 返回新连接的 fd，-1 = 失败</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> sendAll<span class="op">(</span><span class="dt">int</span> socketFd<span class="op">,</span> <span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>data<span class="op">,</span> <span class="dt">size_t</span> sizeBytes<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><strong>验收</strong>：
+<ol type="1">
+<li><code>./run_on_board_with_mac.sh m1</code>，Mac 另一个终端
+<code>ffplay -v debug -rtsp_transport tcp rtsp://localhost:8554/aaa.264</code>；服务端日志依次
+OPTIONS → DESCRIBE → SETUP → PLAY，每个回复的 <code>CSeq</code> = 请求的
+<code>CSeq</code>。</li>
+<li>ffplay 日志里出现 <code>h264</code> 和 <code>1920x1080</code>（SDP
+被解析，SPS 来自 <code>sprop-parameter-sets</code>）。</li>
+<li>关 ffplay：服务端打印 TEARDOWN 或 “recv 返回 0”，回到
+accept，不崩溃；再连一次照样能走完。</li>
+<li><code>rtsp://localhost:8554/xxx.264</code> 回
+404；<code>ffplay</code> 不加 <code>-rtsp_transport tcp</code> 时 SETUP
+收到 461（ffplay 之后会不会自动改用
+TCP：<strong>推断会</strong>，实测记下来）。</li>
+<li>和 live555 的样本（第 03 周任务 2）逐行对照，差异写进 m1 文档。</li>
+</ol></li>
+<li><strong>学完能回答的问题</strong>：周计划第 03 周 5 题（RTSP 和 HTTP
+的区别、SDP 三行、Transport 头、CSeq/Session、为什么必须走 TCP）。</li>
+<li><strong>用户敲</strong>：<code>rtsp_request.*</code>、<code>rtsp_session.*</code>（状态机）、<code>sdp_builder.*</code>。<strong>复制</strong>：<code>rtsp_server.*</code>
+的监听/accept、<code>socket_utils</code>、<code>base64</code>、<code>file_utils</code>、M1
+用的
+<code>annexb_nal_splitter</code>、<code>parameter_sets</code>、日志、脚本。</li>
+</ul>
+<h3 id="m2-rtp-打包第-04-周">M2 RTP 打包（第 04 周）</h3>
+<ul>
+<li><strong>干了什么</strong>：PLAY 后起发送线程：把 aaa.264 切成 NAL →
+按帧分组 → 每个 NAL 打成一个或多个 RTP 包 → 加 interleaved 头 → 按 30
+fps 节流发出。</li>
+<li><strong>输入</strong>：<code>/userdata/av/aaa.264</code>（整个读进内存，58
+MB）。</li>
+<li><strong>输出</strong>：ffplay 出画面；日志每 300
+帧打印一次已发帧数、包数、FU-A 包数。</li>
+<li><strong>新增 /
+修改</strong>：<code>media/nal_unit.*</code>、<code>media/access_unit.*</code>、<code>rtp/*</code>、<code>common/frame_pacer.*</code>、<code>pipeline/stream_sender.*</code>、<code>app/m2_h264_file_stream.*</code>；<code>rtsp_session</code>
+在 PLAY 时启动发送线程、TEARDOWN 时停掉。</li>
+<li><strong>关键接口</strong>：</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> getNalType<span class="op">(</span>VideoCodec codec<span class="op">,</span> <span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>nalHeader<span class="op">);</span>   <span class="co">// H.264: nal[0] &amp; 0x1F；H.265: (nal[0] &gt;&gt; 1) &amp; 0x3F</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> isVclNal<span class="op">(</span>VideoCodec codec<span class="op">,</span> <span class="dt">int</span> nalType<span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> isKeyFrameNal<span class="op">(</span>VideoCodec codec<span class="op">,</span> <span class="dt">int</span> nalType<span class="op">);</span>            <span class="co">// H.264: 5；H.265: 16～21（IRAP）</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> AccessUnit <span class="op">{</span>                    <span class="co">// 一帧：同一个时间戳的所有 NAL</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;&gt;</span> nalUnits<span class="op">;</span>   <span class="co">// 不带起始码</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isKeyFrame <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> captureTimeUs <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>         <span class="co">// 摄像头源用；文件源为 0</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">// 分组规则：非 VCL NAL（SEI/SPS/PPS）先攒着，遇到 VCL NAL 就连同攒着的一起凑成一帧。</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">// 只对“一帧一个 slice”成立（aaa.264 已核对）；多 slice 要看 first_mb_in_slice，不学</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> groupNalsIntoAccessUnits<span class="op">(</span>VideoCodec codec<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>NalView<span class="op">&gt;</span> <span class="op">&amp;</span>nals<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>AccessUnit<span class="op">&gt;</span> <span class="op">&amp;</span>outputUnits<span class="op">);</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> writeRtpHeader<span class="op">(</span><span class="dt">uint8_t</span> <span class="op">*</span>headerBytes12<span class="op">,</span> <span class="dt">bool</span> isMarker<span class="op">,</span> <span class="dt">uint8_t</span> payloadType<span class="op">,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">uint16_t</span> sequenceNumber<span class="op">,</span> <span class="dt">uint32_t</span> rtpTimestamp<span class="op">,</span> <span class="dt">uint32_t</span> ssrc<span class="op">);</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtpPacketizer <span class="op">{</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    RtpPacketizer<span class="op">(</span>VideoCodec requestedCodec<span class="op">,</span> <span class="dt">uint8_t</span> requestedPayloadType<span class="op">,</span> <span class="dt">uint32_t</span> requestedSsrc<span class="op">,</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>                  <span class="dt">uint16_t</span> requestedInitialSequenceNumber<span class="op">,</span> <span class="dt">size_t</span> requestedMaxPayloadBytes<span class="op">);</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 一个 NAL → 1 个单 NAL 包或 N 个 FU 包，追加到 outputPackets；isLastNalOfFrame 时最后一个包 M=1</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> packetizeNal<span class="op">(</span><span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>nal<span class="op">,</span> <span class="dt">size_t</span> nalSizeBytes<span class="op">,</span> <span class="dt">uint32_t</span> rtpTimestamp<span class="op">,</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">bool</span> isLastNalOfFrame<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;&gt;</span> <span class="op">&amp;</span>outputPackets<span class="op">);</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint16_t</span> getNextSequenceNumber<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> appendInterleavedFrame<span class="op">(</span><span class="dt">uint8_t</span> channel<span class="op">,</span> <span class="at">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>rtpPacket<span class="op">,</span> <span class="dt">size_t</span> packetSizeBytes<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>output<span class="op">);</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> FramePacer <span class="op">{</span> <span class="kw">public</span><span class="op">:</span> <span class="dt">void</span> start<span class="op">();</span> <span class="dt">void</span> sleepUntilFrame<span class="op">(</span><span class="dt">int64_t</span> frameIndex<span class="op">,</span> <span class="dt">int</span> framesPerSecond<span class="op">);</span> <span class="op">};</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> StreamSender <span class="op">{</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> start<span class="op">(</span>RtspSession <span class="op">&amp;</span>requestedSession<span class="op">,</span> <span class="dt">uint8_t</span> requestedChannel<span class="op">);</span>  <span class="co">// 起线程</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> stop<span class="op">();</span>                                                            <span class="co">// 设标志 + join</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>伪代码（FU-A，RFC 6184 第 5.8
+节）：<code>indicator = (nal[0] &amp; 0xE0) | 28</code>；<code>header = S&lt;&lt;7 | E&lt;&lt;6 | (nal[0] &amp; 0x1F)</code>；负载从
+<code>nal + 1</code> 开始切，每片 ≤ 1400 − 2 字节；第一片 S=1，最后一片
+E=1。</p>
+<ul>
+<li><strong>验收</strong>：
+<ol type="1">
+<li><code>./run_on_board_with_mac.sh m2</code>，<code>ffplay -rtsp_transport tcp rtsp://localhost:8554/aaa.264</code>
+出画面、不花屏。</li>
+<li>1803 帧用时 60.1 秒 ± 1 秒（服务端日志打印总用时；1803 / 30 =
+60.1）。</li>
+<li>Wireshark（<code>lo0</code>，<code>tcp.port == 8554</code>，Decode
+As RTSP）：seq 每包 +1；同一帧时间戳相同、相邻帧差 3000；FU-A 的 S/E
+位正确；每帧最后一个包 M=1。</li>
+<li>播放超过 30 秒时，服务端日志能看到 ffplay 的保活 OPTIONS
+并正常回复（第 4.4 节；没出现就记下实际现象）。</li>
+</ol></li>
+<li><strong>学完能回答的问题</strong>：周计划第 04 周 5 题（RTP
+头字段、90 kHz、FU-A、M 位、interleaved 的 4 个字节）。</li>
+<li><strong>用户敲</strong>：<code>annexb_nal_splitter</code>（重写 M1
+的版本）、<code>nal_unit</code>、<code>access_unit</code>、<code>rtp_header</code>、<code>rtp_packetizer</code>（FU-A）、<code>interleaved_frame</code>、<code>frame_pacer</code>。<strong>复制</strong>：<code>stream_sender</code>
+的线程启停骨架、统计打印。</li>
+</ul>
+<h3 id="m3-h265--摄像头实时源第-05-周">M3 H.265 + 摄像头实时源（第 05
+周）</h3>
+<ul>
+<li><strong>干了什么</strong>：<code>RtpPacketizer</code> 和
+<code>buildSdp</code> 加上 H.265；把“码流从哪来”抽成
+<code>AccessUnitSource</code>
+接口（文件源、摄像头源两种实现，所以这里才加虚接口）；摄像头源 = V4L2
+采集 → MPP 编码 → 拆成 NAL → 一帧；实时源不节流。</li>
+<li><strong>输入</strong>：<code>/userdata/av/out_720p.h265</code>；摄像头
+<code>/dev/video22</code>。</li>
+<li><strong>输出</strong>：ffplay 播 H.265
+文件；摄像头实时画面；延迟表（两种 ffplay 参数各测 3 次）写进 m3
+文档，标日期。</li>
+<li><strong>新增 /
+修改</strong>：<code>source/*</code>、<code>camera/*</code>、<code>encoder/*</code>、<code>app/m3_single_client_stream.*</code>；<code>rtp_packetizer</code>、<code>sdp_builder</code>、<code>nal_unit</code>
+加 H.265 分支；<code>stream_sender</code> 改成从
+<code>AccessUnitSource</code> 读。</li>
+<li><strong>关键接口</strong>：</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> SourceReadResult <span class="op">{</span> Ok<span class="op">,</span> EndOfStream<span class="op">,</span> Error <span class="op">};</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AccessUnitSource <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>AccessUnitSource<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> VideoCodec getCodec<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="at">const</span> ParameterSets <span class="op">&amp;</span>getParameterSets<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>   <span class="co">// DESCRIBE 生成 SDP 用</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">bool</span> isLiveSource<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                       <span class="co">// true = 不节流</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> SourceReadResult readNextAccessUnit<span class="op">(</span>AccessUnit <span class="op">&amp;</span>outputUnit<span class="op">)</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// 摄像头源会阻塞到下一帧编完</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> FileAccessUnitSource <span class="op">:</span> <span class="kw">public</span> AccessUnitSource <span class="op">{</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span> <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>filePath<span class="op">,</span> VideoCodec requestedCodec<span class="op">,</span> <span class="dt">bool</span> requestedShouldLoop<span class="op">);</span> <span class="co">/* ... */</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CameraAccessUnitSource <span class="op">:</span> <span class="kw">public</span> AccessUnitSource <span class="op">{</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span> <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>devicePath<span class="op">,</span> <span class="at">const</span> EncoderConfig <span class="op">&amp;</span>requestedConfig<span class="op">);</span>  <span class="co">// 参数集来自 MppEncoder::getHeader</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>伪代码（H.265 FU，RFC 7798 第 4.4.3
+节）：<code>payloadHdr[0] = (nal[0] &amp; 0x81) | (49 &lt;&lt; 1)</code>，<code>payloadHdr[1] = nal[1]</code>；<code>fuHeader = S&lt;&lt;7 | E&lt;&lt;6 | nalType</code>；负载从
+<code>nal + 2</code> 开始切。</p>
+<ul>
+<li><strong>验收</strong>：
+<ol type="1">
+<li><code>./run_on_board_with_mac.sh m3 file /userdata/av/out_720p.h265</code>，<code>ffplay -rtsp_transport tcp rtsp://localhost:8554/out_720p.h265</code>
+画面正常，约 60 秒播完。</li>
+<li>日志打印 out_720p.h265 开头 NAL 顺序：VPS(32) SPS(33) PPS(34) IDR(19
+或 20)。</li>
+<li><code>./run_on_board_with_mac.sh m3 camera</code>，<code>ffplay -fflags nobuffer -flags low_delay -rtsp_transport tcp rtsp://localhost:8554/camera</code>
+延迟 &lt; 500 ms（3 次平均）。</li>
+<li>文件源、摄像头源走同一个 <code>StreamSender</code> +
+<code>RtpPacketizer</code>（代码里只有一处打包调用）。</li>
+<li>M2 的验收用 m3 入口跑 aaa.264 重测一次，结果不变。</li>
+</ol></li>
+<li><strong>学完能回答的问题</strong>：周计划第 05 周 5 题（H.265 NAL
+头、FU 差别、三个参数集、实时源要不要节流、延迟由哪几段组成）。</li>
+<li><strong>用户敲</strong>：H.265 打包分支、<code>buildSdp</code> 的
+H.265 分支、<code>AccessUnitSource</code>
+接口和两个实现里“拆成一帧”的部分。<strong>复制</strong>：<code>camera_capture</code>、<code>mpp_encoder</code>、摄像头源里的采集—编码循环（照
+Day 4 M3 的第 4、5 步）。</li>
+</ul>
+<h3 id="m4-多客户端--抓包对照第-06-周">M4 多客户端 + 抓包对照（第 06
+周）</h3>
+<ul>
+<li><strong>干了什么</strong>：<code>StreamHub</code>
+一个源线程读帧，<code>std::shared_ptr&lt;const AccessUnit&gt;</code>
+推给每个订阅者的
+<code>ClientFrameQueue</code>；每个客户端自己的发送线程从队列取、用<strong>自己的</strong>
+<code>RtpPacketizer</code>（独立
+seq/SSRC/时间戳）打包发送；新订阅者和溢出后的订阅者都从下一个关键帧开始收。加故障注入开关；和
+live555 抓包对照。</li>
+<li><strong>输入</strong>：摄像头或文件（<code>--loop</code>）。</li>
+<li><strong>输出</strong>：2 个 ffplay 同时看；差异表、故障注入记录写进
+m4 文档。</li>
+<li><strong>新增 /
+修改</strong>：<code>pipeline/stream_hub.*</code>、<code>pipeline/client_frame_queue.*</code>、<code>app/m4_multi_client_stream.*</code>、<code>app/command_line.*</code>；<code>rtsp_server</code>
+改成每个连接一个线程并回收已结束的会话；<code>StreamSender</code> 改成从
+<code>ClientFrameQueue</code> 取。</li>
+<li><strong>关键接口</strong>：</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ClientFrameQueue <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> ClientFrameQueue<span class="op">(</span><span class="dt">size_t</span> requestedCapacityFrameCount<span class="op">);</span>          <span class="co">// 默认 30 帧（约 1 秒）</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> pushOrDropUntilKeyFrame<span class="op">(</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="at">const</span> AccessUnit<span class="op">&gt;</span> accessUnitPtr<span class="op">);</span> <span class="co">// 满了：清空，丢到下一个关键帧；不阻塞源线程</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> popWait<span class="op">(</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="at">const</span> AccessUnit<span class="op">&gt;</span> <span class="op">&amp;</span>accessUnitPtr<span class="op">);</span>         <span class="co">// false = 已 abort</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> abort<span class="op">();</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getDroppedFrameCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> StreamHub <span class="op">{</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> StreamHub<span class="op">(</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>AccessUnitSource<span class="op">&gt;</span> requestedSourcePtr<span class="op">);</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span>ClientFrameQueue<span class="op">&gt;</span> subscribe<span class="op">();</span>      <span class="co">// 第一个订阅者到来时启动源线程</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> unsubscribe<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span>ClientFrameQueue<span class="op">&gt;</span> <span class="op">&amp;</span>queuePtr<span class="op">);</span>  <span class="co">// 最后一个离开时停源线程</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> AccessUnitSource <span class="op">&amp;</span>getSource<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co">// 命令行开关（N2 计划第 5 节 M4 用的就是这几个名字）：--loop  --port N  --drop-every N  --initial-seq N</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co">//   --timestamp-jump-at N  --corrupt-sdp-sps  --omit-fu-end-bit  --close-after-half-response</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> FaultInjectionConfig <span class="op">{</span>                <span class="co">// 【Claude 写】故障注入，默认全关</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> dropEveryNthPacket <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>              <span class="co">// 每 N 个 RTP 包少发 1 个，seq 照样 +1（N2 第 09 周用）</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> initialSequenceNumber <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span>          <span class="co">// ≥0 时固定初始 seq，例如 65500 测回绕</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> timestampJumpAtFrameIndex <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span>      <span class="co">// 到这一帧时间戳突然 +90000</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> shouldCorruptSdpSps <span class="op">=</span> <span class="kw">false</span><span class="op">;</span>        <span class="co">// SDP 里放一个和码流不一致的 SPS</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> shouldOmitFuEndBit <span class="op">=</span> <span class="kw">false</span><span class="op">;</span>         <span class="co">// FU-A 最后一片不置 E</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> shouldCloseAfterHalfResponse <span class="op">=</span> <span class="kw">false</span><span class="op">;</span> <span class="co">// 回复只发一半就断开（N2 第 09 周用）</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<ul>
+<li><strong>验收</strong>：
+<ol type="1">
+<li><code>./run_on_board_with_mac.sh m4 camera</code>，Mac 上开 2 个
+ffplay 看
+<code>rtsp://localhost:8554/camera</code>，都不卡；关掉一个，另一个继续，服务端日志打印会话回收，不崩溃。</li>
+<li>第二个 ffplay 中途连进来，2 秒内出画面（GOP 60、30 fps）。</li>
+<li>暂停一个 ffplay（Mac
+上按空格），另一个不受影响；服务端日志打印被暂停那个的丢帧数 &gt;
+0。</li>
+<li>Wireshark：每个客户端的 seq 连续、时间戳连续、SSRC 不同。</li>
+<li>live555（板子
+554，<code>adb forward tcp:8555 tcp:554</code>）播同一个文件抓一份，和
+N1 对照 RTSP 回复、SDP、RTP 头，差异表写进 m4 文档。</li>
+<li>故障注入至少 3 个，每个写“现象 → 定位 → 根因”。</li>
+<li><code>m4 file /userdata/av/aaa.264 --drop-every 100</code>
+跑通，日志打印“已丢 N 个包”（给 N2 第 09 周对数用）。</li>
+</ol></li>
+<li><strong>学完能回答的问题</strong>：周计划第 06 周 4
+题（中途加入为什么黑屏、一路分发多路、seq/SSRC 独立还是共用、和 live555
+的差别）。</li>
+<li><strong>用户敲</strong>：<code>stream_hub</code>、<code>client_frame_queue</code>（分发和丢到关键帧的逻辑）。<strong>复制</strong>：<code>command_line</code>、<code>FaultInjectionConfig</code>
+的各个开关、会话回收。</li>
+</ul>
+<hr />
+<h2 id="6-风险和还没验证的推断">6. 风险和还没验证的推断</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>风险 / 推断</th>
+<th>怎么处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>adb 只转发 TCP，所以 RTP 必须 interleaved；UDP
+要等接网线（可选）</td>
+<td>已核对（README 第 3 节）；SETUP 收到 UDP 回 461</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ffplay 30 秒发一次保活 OPTIONS（FFmpeg 6.0 源码核对，Mac 上 4.4
+是<strong>推断</strong>）</td>
+<td>M2 验收第 4 条实测；会话线程在 PLAY
+后继续收请求，所以不管发不发都能处理</td>
+</tr>
+<tr>
+<td>3</td>
+<td>VLC 走 TCP 时会在通道 1 上发 RTCP RR：<strong>推断</strong></td>
+<td>会话线程读到 <code>$</code> 就按长度读完丢掉；M4 用 VLC 试一次</td>
+</tr>
+<tr>
+<td>4</td>
+<td>两个线程写同一个 socket，回复插进 <code>$</code> 帧中间</td>
+<td><code>socketWriteMutex</code>；故障注入可以作为一道题</td>
+</tr>
+<tr>
+<td>5</td>
+<td>客户端断开后 <code>send</code> 触发 SIGPIPE，整个进程退出</td>
+<td><code>send(..., MSG_NOSIGNAL)</code>；第 06 周并行任务 F</td>
+</tr>
+<tr>
+<td>6</td>
+<td>分组规则只对“一帧一个 slice”成立；out_720p.h265
+和摄像头码流是不是一帧一个 slice：<strong>推断是</strong>（MPP 默认不切
+slice）</td>
+<td>M3 第 1 步打印每帧 VCL NAL 个数确认</td>
+</tr>
+<tr>
+<td>7</td>
+<td>在 Mac 的 <code>lo0</code> 能抓到 ffplay ↔︎ adb
+的流量：<strong>推断</strong></td>
+<td>第 03 周并行任务 E 实测</td>
+</tr>
+<tr>
+<td>8</td>
+<td>摄像头源的时间戳用 dequeue 时刻近似采集时刻（V4L2 buffer 自带的
+timestamp 没用）</td>
+<td>够用线内；m3 文档写明</td>
+</tr>
+<tr>
+<td>9</td>
+<td>整个文件读进内存（58 MB）；板子内存够：<strong>推断</strong>（RK3588
+板子至少 4 GB）</td>
+<td>M2 上板时 <code>free -m</code> 看一眼</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>/userdata/av/out_720p.h265</code>
+还在板子上：<strong>推断</strong></td>
+<td>M3 前 <code>adb shell ls -l /userdata/av/</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>端到端延迟 &lt; 500 ms 能不能达到：<strong>推断能</strong>（ffplay
+加 nobuffer）</td>
+<td>M3 实测；达不到就记数字、写进问题案例库，不在 N1
+里调编码参数（周计划“本周不学”）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-给后面阶段提供的接口">7. 给后面阶段提供的接口</h2>
+<table>
+<thead>
+<tr>
+<th>谁用</th>
+<th>用什么</th>
+<th>怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N2</td>
+<td>服务端程序本身 + 第 4.4 节约定</td>
+<td>N2 的运行脚本把第 06 周快照编出的 <code>n1_rtsp_server</code> 一起
+push 到板子，后台启动，客户端连
+<code>rtsp://127.0.0.1:8554/aaa.264</code></td>
+</tr>
+<tr>
+<td>N2 第 09 周</td>
+<td><code>FaultInjectionConfig</code>（丢包、固定初始
+seq、回复一半断开）</td>
+<td>命令行开关，例如
+<code>n1_rtsp_server m4 file /userdata/av/aaa.264 --drop-every 100</code></td>
+</tr>
+<tr>
+<td>N5</td>
+<td>4 个服务端实例当 4 台 IPC</td>
+<td>端口参数化（<code>--port 8554～8557</code>），每个实例一个文件源 +
+<code>--loop</code></td>
+</tr>
+<tr>
+<td>N9、N12、N14</td>
+<td><code>media/</code>（NAL
+切分、访问单元）、<code>rtp/rtp_packetizer</code></td>
+<td>直接复制；N9 的 PS over RTP 复用 RTP 头；N12 对照 libdatachannel
+的打包</td>
+</tr>
+<tr>
+<td>N11</td>
+<td><code>source/access_unit_source.h</code></td>
+<td>RTMP 推流的输入和 N1 一样是“一帧一帧的码流”</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-和周计划--readme-不一致的地方">8. 和周计划 / README
+不一致的地方</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>哪里</th>
+<th>周计划 / README 写的</th>
+<th>本计划</th>
+<th>需要用户决定吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>工程目录</td>
+<td>第 03 周、README 第 3
+节：<code>2_nvr_work/n1_rtsp_server/</code></td>
+<td>实际已建的是
+<code>3_one_year_work/N1_work/n1_rtsp_server/</code>，本计划按实际目录</td>
+<td>否（建议以后改周计划时顺手改）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>提交前缀</td>
+<td>第 03 周：分支 <code>n1_rtsp_server</code>，前缀
+<code>[n1_rtsp_server_M1]</code></td>
+<td>N0 实际用的是 <code>[oy_n0_nvr_mosaic]</code>，N1 是否改成
+<code>[oy_n1_rtsp_server]</code> 不确定</td>
+<td><strong>是</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>编码器每个 IDR 带 SPS/PPS</td>
+<td>第 06 周任务 1：要设 <code>MPP_ENC_HEADER_MODE_EACH_IDR</code></td>
+<td>复制来的 <code>mpp_encoder.cpp</code>（Day 5、Day 6
+都是）<strong>已经设了</strong>（Day 6 第 68～69 行），M4
+这一项变成“读代码确认 + 中途加入实测”</td>
+<td>否</td>
+</tr>
+<tr>
+<td>4</td>
+<td>编码器源路径</td>
+<td>第 05 周：复制 <code>day5_transcoder/src/encoder/</code></td>
+<td>复制
+<code>n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/encoder/</code>（同一份代码整理过的版本）</td>
+<td>否</td>
+</tr>
+<tr>
+<td>5</td>
+<td>读文件</td>
+<td>README 第 4 节 N1“复用 Day 5 的
+<code>stream_file_reader</code>”</td>
+<td>整个文件读进内存再切 NAL（StreamFileReader 按 64 KB 分块，NAL 最大
+34
+万字节会跨块，切分要多处理一层）；文件源和摄像头源用同一个切分函数</td>
+<td>否</td>
+</tr>
+<tr>
+<td>6</td>
+<td>时长</td>
+<td>README 第 3 节：N1 估计 2 周</td>
+<td>周计划排了 4 周（第 03～06 周），本计划按周计划</td>
+<td>否</td>
+</tr>
+<tr>
+<td>7</td>
+<td>M1 的 NAL 切分</td>
+<td>第 04 周任务 2 才写切 NAL</td>
+<td>M1 生成 SDP 就要找 SPS/PPS，M1 先用 Claude 给的切分函数，第 04
+周用户重写替换</td>
+<td>否</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ffplay 保活</td>
+<td>第 03 周“本周不学：GET_PARAMETER 心跳”</td>
+<td>不实现 GET_PARAMETER，但 ffplay 30 秒后会发保活 OPTIONS，PLAY
+之后会话线程要继续回复请求（M2 起）</td>
+<td>否</td>
+</tr>
+<tr>
+<td>9</td>
+<td>端口</td>
+<td>第 03 周写
+<code>adb forward tcp:8554 tcp:8554</code>，没说板子为什么不用 554</td>
+<td>板子监听 8554，与 live555（554）错开，M4 能同时跑两个对照</td>
+<td>否</td>
+</tr>
+<tr>
+<td>10</td>
+<td>计划文档位置</td>
+<td>—</td>
+<td>本文件在 <code>claude_reference/</code> 下，根目录
+<code>.gitignore</code> 忽略
+<code>claude_reference/</code>，<strong>不会被提交</strong></td>
+<td><strong>是</strong>（要不要挪到
+<code>n1_rtsp_server/doc/</code>）</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

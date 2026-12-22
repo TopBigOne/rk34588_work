@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>4_CLion远程调试</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#在-clion-里远程调试板子上的程序"
+id="toc-在-clion-里远程调试板子上的程序">在 CLion
+里远程调试板子上的程序</a>
+<ul>
+<li><a href="#1-原理" id="toc-1-原理">1. 原理</a></li>
+<li><a href="#2-第一次用之前的准备" id="toc-2-第一次用之前的准备">2.
+第一次用之前的准备</a></li>
+<li><a href="#3-日常使用" id="toc-3-日常使用">3. 日常使用</a></li>
+<li><a href="#4-调试用的-sysrootusersdevrk-toolchainboard-sysroot"
+id="toc-4-调试用的-sysrootusersdevrk-toolchainboard-sysroot">4. 调试用的
+sysroot：<code>/Users/dev/rk-toolchain/board-sysroot</code></a></li>
+<li><a href="#5-两个运行配置的内容" id="toc-5-两个运行配置的内容">5.
+两个运行配置的内容</a></li>
+<li><a href="#6-不用-clion用命令行调" id="toc-6-不用-clion用命令行调">6.
+不用 CLion，用命令行调</a></li>
+<li><a href="#7-常见问题" id="toc-7-常见问题">7. 常见问题</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="在-clion-里远程调试板子上的程序">在 CLion
+里远程调试板子上的程序</h1>
+<blockquote>
+<p>2026-12-07 配好并验证：CLion 2026.2，板子 gdbserver 11.2。</p>
+</blockquote>
+<h2 id="1-原理">1. 原理</h2>
+<pre><code>Mac：CLion 自带的 gdb ──localhost:2345──&gt; adb forward ──USB──&gt; 板子：gdbserver :2345 cam_dual_stream_push push</code></pre>
+<ul>
+<li>程序在板子上运行，gdb 在 Mac 上运行，两边通过 gdbserver
+协议通信。</li>
+<li>端口由 <code>adb forward</code> 转到 USB 上，不需要知道板子的
+IP，也不需要 ssh。</li>
+<li>gdb 读调试符号用的是 Mac 上
+<code>cmake-build-rk3588-debug/cam_dual_stream_push</code>，它和推到板子上的是同一个文件。</li>
+</ul>
+<h2 id="2-第一次用之前的准备">2. 第一次用之前的准备</h2>
+<ol type="1">
+<li>用 CLion 打开本目录。CMake Profile 用 <code>RK3588-Debug</code>：
+<ul>
+<li>Build type 选 Debug；</li>
+<li>CMake options 填
+<code>-DCMAKE_TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code>。</li>
+</ul></li>
+<li>右上角的运行配置下拉框里应该有 <code>RK3588远程调试</code> 和
+<code>板子启动gdbserver</code> 两项。它们来自 <code>.run/</code>
+目录。看不到的话，用 File → Reload All from Disk。</li>
+<li>调试推流（<code>push</code>）时，板子上的 ZLMediaKit 要先启动（见
+<code>3_ZLMediaKit版本.md</code> 第 4 节），否则程序连不上 RTSP
+服务器会直接退出。</li>
+</ol>
+<h2 id="3-日常使用">3. 日常使用</h2>
+<ol type="1">
+<li>在源码里打断点。</li>
+<li>运行配置选 <code>RK3588远程调试</code>，点小虫子按钮（Debug）。</li>
+<li>CLion 会先自动运行 <code>板子启动gdbserver</code>，也就是
+<code>./run_on_board_with_mac.sh debug push</code>。它做这几件事：
+<ul>
+<li>增量编译 Debug 版，推到板子的 <code>/tmp/CLion/run/</code>；</li>
+<li>停掉板子上正在跑的推流和上一次的
+gdbserver（摄像头同一时间只能被一个进程打开）；</li>
+<li>第一次调试时，把板子上的库拉到 Mac 上（见第 4 节）；</li>
+<li><code>adb forward tcp:2345 tcp:2345</code>；</li>
+<li>在板子上
+<code>gdbserver :2345 程序 push</code>，程序停在第一条指令等待连接。</li>
+</ul></li>
+<li>CLion 连上后，程序还停在入口。按
+<strong>F9（Resume）</strong>，它会运行到你的断点。</li>
+<li>调试结束时点红色方块（Stop），板子上的程序和 gdbserver
+会一起退出。</li>
+</ol>
+<p>看程序日志：程序输出不在 CLion 里，写在板子的
+<code>/tmp/gdbserver.log</code></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell tail <span class="at">-f</span> /tmp/gdbserver.log</span></code></pre></div>
+<h2 id="4-调试用的-sysrootusersdevrk-toolchainboard-sysroot">4. 调试用的
+sysroot：<code>/Users/dev/rk-toolchain/board-sysroot</code></h2>
+<p>gdb 要读到程序加载的每个
+.so，才能算出库里的地址、显示完整的调用栈。这里没用 SDK 的
+sysroot，因为：</p>
+<ul>
+<li>SDK 里的 libc 是 2.38，板子上是 2.37。gdb 会报
+<code>.dynamic section ... is not at the expected address (wrong library or version mismatch?)</code>，进了
+libc 的调用栈会看不准。</li>
+<li>SDK 里没有板子上自己编的
+MPP（<code>/userdata/mpp_build/lib</code>）和 FFmpeg
+6（<code>/userdata/ffmpeg6/lib</code>）。</li>
+</ul>
+<p>所以 <code>debug</code> 子命令第一次运行时，会把板子上程序实际加载的
+12 个库拉到这个目录。它们按板子上的路径存放，比如
+<code>board-sysroot/lib/libc.so.6</code>、<code>board-sysroot/userdata/mpp_build/lib/librockchip_mpp.so.1</code>，大约
+118 MB。</p>
+<ul>
+<li>路径要和动态加载器报给 gdb 的一致，要看 gdb 里
+<code>info sharedlibrary</code> 那一列。比如 librga 报的是
+<code>/lib/librga.so.2</code>，不是 <code>/usr/lib/</code>。</li>
+<li><strong>板子刷机、或者重新编译了 MPP / FFmpeg
+之后</strong>，删掉这个目录：<code>rm -rf /Users/dev/rk-toolchain/board-sysroot</code>。下次调试会重新拉。</li>
+<li>程序新链接了别的库时，要在 <code>run_on_board_with_mac.sh</code> 的
+<code>debug</code> 分支里补上路径。</li>
+<li>在 <code>info sharedlibrary</code> 里，库的 <code>Syms Read</code>
+显示 <code>No</code>
+是正常的：板子上的库都剥掉了调试信息。只要地址那一列有值，就说明对上了。</li>
+</ul>
+<h2 id="5-两个运行配置的内容">5. 两个运行配置的内容</h2>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>类型</th>
+<th>关键设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>板子启动gdbserver</code></td>
+<td>Shell Script</td>
+<td>脚本 <code>run_on_board_with_mac.sh</code>，参数
+<code>debug push</code>，解释器
+<code>/bin/sh</code>，不在终端里运行（这样脚本跑完 CLion 才继续）</td>
+</tr>
+<tr>
+<td><code>RK3588远程调试</code></td>
+<td>Remote Debug</td>
+<td>'target remote' args：<code>localhost:2345</code><br>Symbol
+file：<code>cmake-build-rk3588-debug/cam_dual_stream_push</code><br>Sysroot：<code>/Users/dev/rk-toolchain/board-sysroot</code><br>Debugger：Bundled
+GDB（和 Toolchains 里 RK3588-GDB 是同一个，CLion 自带的 gdb 支持
+aarch64）<br>Before launch：先运行 <code>板子启动gdbserver</code></td>
+</tr>
+</tbody>
+</table>
+<p>调试 <code>file</code> 模式：把 <code>板子启动gdbserver</code>
+的参数改成例如 <code>debug file 30 /userdata/av/dbg.h264</code>。</p>
+<h2 id="6-不用-clion用命令行调">6. 不用 CLion，用命令行调</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> debug push</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/Applications/CLion.app/Contents/bin/gdb/mac/aarch64/bin/gdb</span> <span class="at">-nx</span> <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-ex</span> <span class="st">&quot;set sysroot /Users/dev/rk-toolchain/board-sysroot&quot;</span> <span class="dt">\</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-ex</span> <span class="st">&quot;file cmake-build-rk3588-debug/cam_dual_stream_push&quot;</span> <span class="dt">\</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-ex</span> <span class="st">&quot;target remote localhost:2345&quot;</span> <span class="dt">\</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-ex</span> <span class="st">&quot;break resizeNv12ByRga&quot;</span> <span class="at">-ex</span> <span class="st">&quot;continue&quot;</span></span></code></pre></div>
+<p>2026-12-07 实测：断点停在 <code>rga_resizer.cpp:28</code>，调用栈
+<code>resizeNv12ByRga ← runDualStreamPush (dual_stream_push.cpp:137) ← main</code>，12
+个库全部对上了地址。</p>
+<h2 id="7-常见问题">7. 常见问题</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 / 解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gdbserver 没起来</code></td>
+<td>看脚本打印出来的 <code>/tmp/gdbserver.log</code>。常见原因是 2345
+端口还被上一次的 gdbserver
+占着：<code>adb shell killall gdbserver</code></td>
+</tr>
+<tr>
+<td>CLion 报连不上 <code>localhost:2345</code></td>
+<td>adb 重新插拔后转发会失效。重新运行一次调试，脚本会重新
+<code>adb forward</code>；或者手动执行
+<code>adb forward tcp:2345 tcp:2345</code></td>
+</tr>
+<tr>
+<td>断点是空心的、停不住</td>
+<td>Profile 不是 Debug，或者板子上的程序和
+<code>cmake-build-rk3588-debug</code>
+里的不是同一个文件。重新运行一次调试，脚本会重新编译、推送</td>
+</tr>
+<tr>
+<td>程序一运行就退出，日志里写着 <code>Connection refused</code></td>
+<td>板子上的 ZLMediaKit 没启动</td>
+</tr>
+<tr>
+<td>打开摄像头失败（设备忙）</td>
+<td>后台还有别的进程占着 <code>/dev/video22</code>。脚本会先
+<code>killall -INT cam_dual_stream_push</code>；如果是别的程序（比如
+GStreamer）占着，要手动停掉</td>
+</tr>
+<tr>
+<td>进了库函数的调用栈显示 <code>??</code></td>
+<td>sysroot 里的库和板子上的对不上，删掉 <code>board-sysroot</code>
+重新拉</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

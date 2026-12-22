@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_设计</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#cam_dual_stream_push-设计"
+id="toc-cam_dual_stream_push-设计">cam_dual_stream_push 设计</a>
+<ul>
+<li><a href="#1-做什么为什么" id="toc-1-做什么为什么">1.
+做什么、为什么</a></li>
+<li><a href="#2-目标--不做--失败标准" id="toc-2-目标--不做--失败标准">2.
+目标 / 不做 / 失败标准</a></li>
+<li><a href="#3-方案选择" id="toc-3-方案选择">3. 方案选择</a></li>
+<li><a href="#4-数据流" id="toc-4-数据流">4. 数据流</a></li>
+<li><a href="#5-工程结构复用为主" id="toc-5-工程结构复用为主">5.
+工程结构（复用为主）</a></li>
+<li><a href="#6-验证" id="toc-6-验证">6. 验证</a></li>
+<li><a href="#7-留给实现时决定" id="toc-7-留给实现时决定">7.
+留给实现时决定</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="cam_dual_stream_push-设计">cam_dual_stream_push 设计</h1>
+<blockquote>
+<p>2026-12-07 Claude
+起草，等用户确认。工具程序，不属于一年计划的某个阶段；代码由 Claude
+写。</p>
+</blockquote>
+<h2 id="1-做什么为什么">1. 做什么、为什么</h2>
+<p><strong>一句话</strong>：板子上的 IMX415 摄像头采集 1080p 画面，用
+MPP 编出转正的主码流，再用 RGA 缩小后编出子码流，两路都用 RTSP
+推到板子上运行的 ZLMediaKit。</p>
+<p><strong>为什么</strong>：</p>
+<ul>
+<li>现在用 GStreamer 推的流画面侧了 90°，GStreamer 的 MPP
+插件没有旋转参数。</li>
+<li>双码流是 NVR / IPC
+的标准形态：主码流用来录像和全屏看，子码流用来多画面预览和手机看。</li>
+</ul>
+<h2 id="2-目标--不做--失败标准">2. 目标 / 不做 / 失败标准</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>目标</strong></td>
+<td>两路 H.264 同时推流，画面是正的；Mac 上用 ffplay 拉
+<code>live/main</code>、<code>live/sub</code> 都能看；摄像头 → RGA → MPP
+全程零拷贝</td>
+</tr>
+<tr>
+<td><strong>不做</strong></td>
+<td>音频；断线自动重连（ZLM
+重启后程序报错退出，手动重启程序）；命令行参数（全部写成常量，放在
+<code>app_config.h</code>）；H.265；OSD</td>
+</tr>
+<tr>
+<td><strong>失败标准</strong></td>
+<td>画面方向不对、两路不能同时播；为了 RGA 或推流把摄像头的 buffer 拷到
+CPU 上</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-方案选择">3. 方案选择</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旋转：MPP <code>prep:rotation</code> vs RGA 旋转</td>
+<td><strong>MPP</strong>（用户定）。编码器读帧时顺带转，不用多一次
+RGA；Day 3 已在这颗摄像头上验证 <code>rotation = 3</code> 是正的</td>
+</tr>
+<tr>
+<td>缩放：RGA vs MPP</td>
+<td><strong>RGA</strong>（用户定）。MPP 编码器不能缩放</td>
+</tr>
+<tr>
+<td>推流方式：A libavformat 推 RTSP / B 嵌入 ZLM（mk_api） / C
+mk_pusher</td>
+<td><strong>A</strong>（用户定）。和"RTSP 用
+libavformat"的约定一致，程序和服务器分开，换成 SRS / mediaMTX
+不用改代码</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-数据流">4. 数据流</h2>
+<pre><code>/dev/video22（V4L2，NV12 1920×1080，4 块 dma-buf，导入成 MppBuffer）
+  │  DQBUF
+  ├─→ 编码器 main（rotation=3，4 Mbps，GOP 30）→ 1080×1920 H.264 → RtspPusher → rtsp://127.0.0.1:554/live/main
+  └─→ RGA 缩放 → 子码流 buffer（NV12 640×360，DRM MppBuffer）
+        │  QBUF（主码流和 RGA 都读完了，摄像头 buffer 先还回去）
+        └─→ 编码器 sub（rotation=3，512 kbps，GOP 30）→ 360×640 H.264 → RtspPusher → rtsp://127.0.0.1:554/live/sub</code></pre>
+<ul>
+<li>单线程循环，每帧依次执行：DQBUF → 编主码流 → RGA 缩放 → QBUF →
+编子码流 → 推两路。编码都是同步的，沿用 Day 4 M3 的顺序。</li>
+<li>子码流<strong>先缩放再旋转</strong>：RGA 输出
+640×360，编码器旋转后变成 360×640。</li>
+<li>时间戳：用 V4L2 buffer 的采集时间换算成 90 kHz；第一帧记为
+0，两路用同一个值，方便播放端对齐。</li>
+<li>每路一个 <code>AVFormatContext</code>（格式 <code>rtsp</code>，参数
+<code>rtsp_transport=tcp</code>）。extradata 用编码器
+<code>getHeader()</code> 拿到的 SPS/PPS，供 RTSP 的 SDP
+使用；<code>codecpar</code> 的宽高填<strong>旋转后</strong>的值。</li>
+<li>Ctrl+C（SIGINT）时退出循环，按顺序收尾：写 trailer（发 TEARDOWN）→
+关编码器 → 停摄像头。</li>
+</ul>
+<h2 id="5-工程结构复用为主">5. 工程结构（复用为主）</h2>
+<p>位置：<code>3_one_year_work/99_other_work/cam_dual_stream_push/</code></p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/camera/camera_capture.*</code></td>
+<td>复制 N13，给 <code>dequeueFilledBuffer</code>
+加一个出参返回采集时间戳</td>
+</tr>
+<tr>
+<td><code>src/encoder/mpp_encoder.*</code></td>
+<td>复制 N13（已有 <code>rotation</code>）</td>
+</tr>
+<tr>
+<td><code>src/rga/rga_resizer.*</code>、<code>src/common/nv12_picture.*</code></td>
+<td>复制 Day 4，按 Day 5 起的命名规范改名</td>
+</tr>
+<tr>
+<td><code>src/common/*</code>（log、mpp_utils、stop_signal、time_utils）</td>
+<td>复制 N13</td>
+</tr>
+<tr>
+<td><code>src/stream/rtsp_pusher.*</code></td>
+<td><strong>新写</strong>。结构参照 N5 的
+<code>Mp4FileWriter</code>：<code>open(url, 宽, 高, SPS/PPS)</code> /
+<code>writeFrame(包, pts90k)</code> / <code>close()</code></td>
+</tr>
+<tr>
+<td><code>src/app/app_config.h</code>、<code>src/main.cpp</code></td>
+<td><strong>新写</strong>：常量和主循环</td>
+</tr>
+<tr>
+<td><code>CMakeLists.txt</code>、<code>run_on_board_with_mac.sh</code></td>
+<td>照 N13 的写法；增加链接 FFmpeg
+6（<code>/Users/dev/rk-toolchain/ffmpeg6-rk3588</code>）和
+<code>rga</code>，rpath 加 <code>/userdata/ffmpeg6/lib</code></td>
+</tr>
+</tbody>
+</table>
+<p>命名和注释遵守 rk_work 的
+<code>CLAUDE.md</code>（驼峰命名、<code>Ptr</code> 后缀、中文 Doxygen
+注释、带知识点的行逐行注释）。</p>
+<h2 id="6-验证">6. 验证</h2>
+<ol type="1">
+<li>交叉编译 0 警告（<code>-Wall -Wextra -Wshadow</code>）。</li>
+<li>上板前先停掉 GStreamer 推流（它占着
+<code>/dev/video22</code>），确认 ZLM 在运行。</li>
+<li>在 Mac 上用 <code>ffprobe</code> 检查：<code>live/main</code> 是
+h264 1080×1920、<code>live/sub</code> 是 h264 360×640，帧率都是
+30。</li>
+<li>每路各截一帧 JPG，人工确认画面是正的。</li>
+<li>跑 60 秒后看 <code>top</code>：CPU
+占用低（编码和缩放都在硬件里做），推流不断。</li>
+</ol>
+<h2 id="7-留给实现时决定">7. 留给实现时决定</h2>
+<ul>
+<li>开头丢几帧（N13 丢 10 帧）。</li>
+<li>推流失败时的日志措辞，以及统计信息（帧数、码率）多久打印一次。</li>
+<li><code>RtspPusher</code> 内部的错误处理细节。</li>
+</ul>
+</body>
+</html>

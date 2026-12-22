@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>04_RTCP是干什么的</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-04rtcp-是干什么的srrrnackpli-各是什么"
+id="toc-题-04rtcp-是干什么的srrrnackpli-各是什么">题 04：RTCP
+是干什么的？SR、RR、NACK、PLI 各是什么？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-04rtcp-是干什么的srrrnackpli-各是什么">题 04：RTCP
+是干什么的？SR、RR、NACK、PLI 各是什么？</h1>
+<blockquote>
+<p>线：3 传输 ｜ 出自：N12 M2、M3（板上回环） ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>RTP 只管"送数据"，<strong>RTCP
+是它的控制和反馈通道</strong>：收发双方互相报告情况、提要求。常见的包类型（第
+2 个字节）：</p>
+<table>
+<thead>
+<tr>
+<th>PT</th>
+<th>名字</th>
+<th>谁发</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><strong>SR</strong> 发送端报告</td>
+<td>发送端</td>
+<td>发了多少包和字节；<strong>NTP 时间 ↔︎ RTP
+时间戳</strong>的对应关系</td>
+</tr>
+<tr>
+<td>201</td>
+<td><strong>RR</strong> 接收端报告</td>
+<td>接收端</td>
+<td>丢包率、累计丢包、最大 seq、抖动（jitter）</td>
+</tr>
+<tr>
+<td>202 / 203</td>
+<td>SDES / BYE</td>
+<td>都可以</td>
+<td>描述信息（CNAME）/ 离开</td>
+</tr>
+<tr>
+<td>205</td>
+<td>RTPFB（FMT=1 是 <strong>NACK</strong>）</td>
+<td>接收端</td>
+<td>"seq 为 X 的包丢了，重发一下"</td>
+</tr>
+<tr>
+<td>206</td>
+<td>PSFB（FMT=1 是 <strong>PLI</strong>，FMT=4 是 FIR）</td>
+<td>接收端</td>
+<td>"画面坏了，给我一个关键帧"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>这几个在 NVR 里的作用</strong>：</p>
+<ul>
+<li>RR 的丢包率、抖动 → 发送端据此调码率；</li>
+<li>SR 的时间对应 →
+接收端把音频、视频对到同一个时钟上（音画同步）；</li>
+<li>NACK → 补个别丢包；PLI → 补不回来时要 IDR。</li>
+</ul>
+<p>N12 实测（板上回环）：PLI → IDR 平均 <strong>45.3
+ms</strong>（摄像头源，MPP 下一帧直接出 IDR）；文件源做不出
+IDR，要等下一个自然 IDR，平均 <strong>1037 ms</strong>（Mac）。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：NACK 包长什么样？</summary>
+
+<p>N12 的测试接收端是自己拼的（libdatachannel 的接收端不发 NACK）：</p>
+<pre><code>0x81      ：V=2，FMT=1（通用 NACK）
+205       ：PT = RTPFB
+长度      ：按 4 字节为单位减 1
+发送方 SSRC：接收端随便填
+媒体 SSRC ：要重传的是哪一路
+FCI 若干项：每项 4 字节 = PID（丢的第一个 seq）+ BLP（后面 16 个 seq 哪些也丢了，按位）</code></pre>
+<p>一项最多能报 17
+个丢包，连续丢包时很省。（<code>buildNackPacket</code>，<code>n12_test_receiver.cpp</code>
+第 115～140 行。）</p>
+</details>
+
+<details>
+<summary>第 2 层：RTP 和 RTCP 混在一起时怎么区分？</summary>
+
+<ul>
+<li>传统 RTSP/UDP：<strong>分两个端口</strong>，RTP 偶数、RTCP 是它加
+1；TCP interleaved 用不同的 channel（本线题 01）。</li>
+<li>WebRTC：<strong>同一个端口</strong>（rtcp-mux），靠第 2
+个字节区分。RTCP 的 PT 在 192～223（RFC 5761 规定的范围），RTP 的 PT
+加上 M 位不会落在这里。</li>
+</ul>
+<p>N12 的 <code>NackRequester</code>
+就是这么判断的：<code>bytes[1] &gt;= 192 &amp;&amp; bytes[1] &lt;= 223</code>
+直接放行当 RTCP。</p>
+</details>
+
+<details>
+<summary>第 3 层：音画同步为什么要靠 SR？RTP 时间戳不够吗？</summary>
+
+<p>不够。音频、视频是两路
+RTP，<strong>时间戳起点都随机，时钟频率也不同</strong>（视频
+90kHz，音频常用采样率 48000），彼此没法直接比较。</p>
+<p>SR 里同时给出"这一刻的 NTP 绝对时间"和"这一刻对应的 RTP
+时间戳"。两路各有一个对应关系，就都能换算到 NTP 时间上，再对齐。</p>
+<p>我项目里的音画同步（Day 9 播放器）是读本地 MP4，用容器里的
+pts，<strong>没用过 RTCP SR</strong>。这一层是协议知识。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PLI → IDR（板上，摄像头，High）</td>
+<td>平均 45.3 ms（3 次）</td>
+<td>N12 <code>1_实现记录.md</code> 第 10 行</td>
+</tr>
+<tr>
+<td>PLI → IDR（板上，Baseline）</td>
+<td>32.2 ms</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>PLI → 关键帧（Mac，文件源）</td>
+<td>平均 1037 ms</td>
+<td>同上 第 14 行</td>
+</tr>
+<tr>
+<td>NACK（板上，丢 5%）</td>
+<td>缺 220 个包，全补回</td>
+<td>同上 第 11 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/第32周_N12_M3_延迟对比和弱网/test_receiver/n12_test_receiver.cpp">N12
+n12_test_receiver.cpp</a> 第 40～140 行</li>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/1_实现记录.html">N12
+1_实现记录.md</a> 第 10～14 行、第 21
+行（<code>requestKeyFrame</code>）</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"RTCP 是可靠传输"。它也是 UDP，也会丢，只是频率低、包小。</li>
+<li>把 PLI 和 NACK 混成一个：NACK 要的是<strong>包</strong>，PLI
+要的是<strong>关键帧</strong>。</li>
+<li>说"PLI 之后马上有画面"。发送端要能<strong>立刻编出
+IDR</strong>才快；转发文件、转发 IPC 的流时只能等下一个自然 IDR（45 ms
+和 1037 ms 就是这个区别）。</li>
+</ul>
+</body>
+</html>

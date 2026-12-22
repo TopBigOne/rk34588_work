@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>01_RTSP一次完整的交互</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-01rtsp-一次完整的交互是什么样的rtp-走-udp-还是-tcp"
+id="toc-题-01rtsp-一次完整的交互是什么样的rtp-走-udp-还是-tcp">题
+01：RTSP 一次完整的交互是什么样的？RTP 走 UDP 还是 TCP？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-01rtsp-一次完整的交互是什么样的rtp-走-udp-还是-tcp">题
+01：RTSP 一次完整的交互是什么样的？RTP 走 UDP 还是 TCP？</h1>
+<blockquote>
+<p>线：3 传输 ｜ 出自：N5、N8（用 libavformat 拉流；N1、N2 手写 RTSP
+<strong>跳过了</strong>） ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>RTSP 是<strong>控制</strong>协议，长得像 HTTP（文本、请求行 + 头 +
+状态码），默认端口 554。它本身不传视频，视频走
+RTP。拉流一次完整的交互：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>干什么</th>
+<th>回来什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OPTIONS</td>
+<td>问服务器支持哪些方法</td>
+<td><code>Public: DESCRIBE, SETUP, PLAY…</code></td>
+</tr>
+<tr>
+<td>DESCRIBE</td>
+<td>要这路流的描述</td>
+<td><strong>SDP</strong>：有几路（视频/音频）、编码、PT、参数集</td>
+</tr>
+<tr>
+<td>SETUP</td>
+<td>每一路 track 发一次，协商怎么传</td>
+<td><code>Transport:</code> 头 + <code>Session:</code> 号</td>
+</tr>
+<tr>
+<td>PLAY</td>
+<td>开始发</td>
+<td>之后 RTP 包源源不断过来</td>
+</tr>
+<tr>
+<td>TEARDOWN</td>
+<td>结束</td>
+<td>释放会话</td>
+</tr>
+</tbody>
+</table>
+<p>推流方向（往服务器推）是 ANNOUNCE（带上 SDP）→ SETUP → RECORD。</p>
+<p><strong>UDP 还是 TCP</strong>：SETUP 时在 <code>Transport</code>
+里选。</p>
+<ul>
+<li><strong>UDP</strong>：<code>client_port=5000-5001</code>，RTP
+用偶数端口，RTCP 用奇数端口。延迟低，丢了就丢了。</li>
+<li><strong>TCP interleaved</strong>：<code>interleaved=0-1</code>，RTP
+包夹在 RTSP 那条 TCP
+连接里传。能穿防火墙、不丢包，但丢包会变成重传，延迟会抖。</li>
+</ul>
+<p>我的 NVR（N5）用的是
+<strong>TCP</strong>：<code>rtsp_transport=tcp</code>。这个协议我没手写，按计划"RTSP
+会用就行"，直接用 libavformat 拉流。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：TCP interleaved 时，RTP 包和 RTSP 文本混在一条连接里，怎么分开？</summary>
+
+<p>每个 RTP/RTCP 包前面加 4 字节：</p>
+<pre><code>&#39;$&#39;（0x24） | channel（1 字节） | 长度（2 字节，大端） | RTP 或 RTCP 包</code></pre>
+<p>channel 就是 SETUP 时 <code>interleaved=0-1</code> 里的数字：0
+是这一路的 RTP，1 是它的 RTCP。读到 <code>$</code>
+开头就按长度取一个包，否则就是 RTSP 文本应答。</p>
+<p><strong>为什么 N5 选 TCP</strong>：</p>
+<ol type="1">
+<li>板子没网线，只能走 USB。adb 只能转发 TCP（N12 实测 adbd 不支持
+<code>adb reverse</code>，只能用 <code>adb forward</code>），UDP
+根本过不去；</li>
+<li>真实项目里 IPC 和 NVR 中间常有 NAT、防火墙，TCP 更容易通。</li>
+</ol>
+<p>代价：网络差的时候，TCP 重传会让帧整体往后推，延迟变大；UDP
+则是花屏。NVR 录像宁可晚一点也不要花，所以 TCP
+更合适。（这是选择理由，不是实测对比。）</p>
+</details>
+
+<details>
+<summary>第 2 层：DESCRIBE 回来的 SDP 里，NVR 最关心哪几行？</summary>
+
+<pre><code>m=video 0 RTP/AVP 96
+a=rtpmap:96 H264/90000
+a=fmtp:96 packetization-mode=1;profile-level-id=...;sprop-parameter-sets=Z0Ia...,aM4...
+a=control:trackID=0</code></pre>
+<ul>
+<li><code>rtpmap</code>：PT 96 是 H.264，时钟 90kHz（封装线题
+08）；</li>
+<li><code>packetization-mode=1</code>：允许 FU-A 分片（本线题
+03）；</li>
+<li><code>sprop-parameter-sets</code>：base64 编码的
+SPS、PPS。<strong>有的源只在这里给参数集，码流里不带</strong>。N5
+就踩过这个坑：MPP 一帧都解不出来，后来在第一个关键帧前补上（编解码线题
+03）；</li>
+<li><code>control</code>：SETUP 时用的地址。</li>
+</ul>
+</details>
+
+<details>
+<summary>第 3 层：拉流卡住、对方没反应时，程序会不会一直挂着？</summary>
+
+<p>会，所以一定要设超时。N5 用的是 FFmpeg 4.4 的选项：</p>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>意思</th>
+<th>N5 的值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stimeout</code></td>
+<td>socket 读写超时（微秒）</td>
+<td>5 秒</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td><strong>监听模式</strong>下等对方连上来的时间（秒），和上面那个不是一回事</td>
+<td>3 秒</td>
+</tr>
+<tr>
+<td><code>analyzeduration</code></td>
+<td>开头探测码流参数花多久</td>
+<td>1 秒</td>
+</tr>
+</tbody>
+</table>
+<p><code>timeout</code> 和 <code>stimeout</code> 在 FFmpeg 4.4
+里含义不同，很容易设错（代码注释里专门写了）。</p>
+<p>另外板子没网线，N5 最后改成<strong>板子当 RTSP
+服务端</strong>（<code>rtsp_flags=listen</code>），Mac 经
+<code>adb forward</code> 把 4 路 RTSP 推进来。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N5 4 路上板（USB，板子 listen）</td>
+<td>收到 = 解出，0 丢帧；ch2 断 20 秒，恢复约 1.2 秒</td>
+<td>N5 <code>1_实现记录.md</code> 第 33～35 行、第 46 行</td>
+</tr>
+<tr>
+<td>N8 用 libavformat 拉 SRS（Mac）</td>
+<td>h264 1920x1080，拉到 60 个包</td>
+<td>N8 <code>1_实现记录.md</code> 第 11 行</td>
+</tr>
+<tr>
+<td>手写 RTSP 信令</td>
+<td><strong>没写</strong>（N1、N2 跳过）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第22周_N5_M4_24小时稳定性/src/source/ffmpeg_frame_source.cpp">N5
+ffmpeg_frame_source.cpp</a> 第 37～48 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/1_实现记录.html">N5
+1_实现记录.md</a> 第 30～46 行</li>
+<li><a
+href="../../../../N8_work/n8_onvif/claude_reference/1_实现记录.html">N8
+1_实现记录.md</a> 第 18
+行：<code>rtsp_transport=tcp</code>、<code>stimeout=5000000</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"RTSP 传视频"。RTSP 只管控制，视频走 RTP。</li>
+<li>SETUP 只发一次。不对：<strong>每个 track
+发一次</strong>（有音频就是两次）。</li>
+<li>说自己"手写过 RTSP"。我没写过，面试时照实说用的是
+libavformat，讲清楚为什么跳过、知道到哪一层。</li>
+</ul>
+</body>
+</html>

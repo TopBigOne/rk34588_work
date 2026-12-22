@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>10_直播用什么协议和封装</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-10nvr-要把画面给浏览器手机平台看分别用什么协议和封装怎么选"
+id="toc-题-10nvr-要把画面给浏览器手机平台看分别用什么协议和封装怎么选">题
+10：NVR
+要把画面给浏览器、手机、平台看，分别用什么协议和封装？怎么选？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="题-10nvr-要把画面给浏览器手机平台看分别用什么协议和封装怎么选">题
+10：NVR
+要把画面给浏览器、手机、平台看，分别用什么协议和封装？怎么选？</h1>
+<blockquote>
+<p>线：2 封装（和传输线重叠） ｜ 出自：N7、N9、N12、N5 ｜ 难度：★★ ｜
+考的是<strong>选型思路</strong></p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>封装</th>
+<th>延迟（常见说法）</th>
+<th>适合谁</th>
+<th>我做到哪一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTSP</td>
+<td>RTP（H.264 按 RFC 6184 分包）</td>
+<td>低，约 1 秒内</td>
+<td>IPC → NVR、VLC、专业客户端</td>
+<td>N5 用 libavformat 拉流，上板通过</td>
+</tr>
+<tr>
+<td>HTTP-FLV</td>
+<td>FLV</td>
+<td>1～3 秒</td>
+<td>浏览器（mpegts.js）、国内直播</td>
+<td>N7 M2 上板，curl 验证；浏览器还没看</td>
+</tr>
+<tr>
+<td>HLS</td>
+<td>TS（或 fMP4）分片 + m3u8</td>
+<td>秒级到十几秒</td>
+<td>手机、Safari 原生、CDN 分发</td>
+<td>N7 M3 Mac 通过，<strong>没上板</strong></td>
+</tr>
+<tr>
+<td>WebRTC</td>
+<td>RTP（SRTP）</td>
+<td>最低，几百毫秒</td>
+<td>浏览器实时对讲、低延迟预览</td>
+<td>N12 板上回环通过，<strong>没连过 Chrome</strong></td>
+</tr>
+<tr>
+<td>GB28181</td>
+<td>PS over RTP</td>
+<td>低</td>
+<td>接入公安、政府平台</td>
+<td>N9 假平台通过，<strong>没接真平台</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>选型思路</strong>：</p>
+<ol type="1">
+<li>先看<strong>谁来看</strong>：浏览器不能直接播 RTSP，要转成
+HTTP-FLV、HLS 或 WebRTC。</li>
+<li>再看<strong>要多低的延迟</strong>：对讲、云台控制要 WebRTC；普通预览
+HTTP-FLV 够用；回看、分发给大量用户用 HLS。</li>
+<li>最后看<strong>有没有标准要求</strong>：接国标平台就必须
+GB28181。</li>
+</ol>
+<p>表里的"延迟"是常见说法，<strong>我自己还没测过</strong>（N7
+的网页延迟测量还没上板）。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：为什么 HLS 延迟这么大，HTTP-FLV 小？</summary>
+
+<ul>
+<li><strong>HLS</strong>
+是"一段一段"的：分片切完才能放进列表，播放器还要攒几个分片才开播。延迟 ≈
+分片时长 × 缓冲的分片数。</li>
+<li><strong>HTTP-FLV</strong>
+是"一帧一帧"的：服务器收到一帧就往长连接里推一帧，延迟主要是播放器的缓冲。</li>
+</ul>
+<p>所以 HLS 天生比 FLV 慢；但 HLS 是普通的文件下载，<strong>CDN
+很好缓存</strong>，适合大量观众。</p>
+</details>
+
+<details>
+<summary>第 2 层：同一路码流要同时给几种协议，怎么做才不浪费？</summary>
+
+<p><strong>编一次（或者收一次），多路转封装</strong>：</p>
+<ul>
+<li>码流只有一份（N5 里是
+<code>shared_ptr&lt;const EncodedFrame&gt;</code>，录像、解码各拿一个引用，不拷贝）；</li>
+<li>每种输出各自转封装：MP4 写录像、FLV 给 HTTP 客户端、TS 切 HLS
+分片、PS 打 RTP 发平台；</li>
+<li>转封装很便宜（见题 01），所以可以同时开好几种。</li>
+</ul>
+<p>N7 实测 HTTP-FLV 3 个客户端，CPU 只有 3.7%。</p>
+</details>
+
+<details>
+<summary>第 3 层：Chrome 播 WebRTC，H.264 的 profile 有什么讲究？</summary>
+
+<p>浏览器对 H.264 的 profile 支持不一样，最稳的是 <strong>Constrained
+Baseline</strong>。N12 里用的是 High（SDP 里
+<code>profile-level-id=640028</code>），<strong>Chrome
+接不接受还没验证</strong>（板子没网线，还没连过 Chrome）。</p>
+<p>N12 回环里也测过 <code>--baseline</code>：176 帧 Constrained
+Baseline，PLI → IDR 32.2 ms。如果 Chrome 不接受 High，就切到
+baseline。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP-FLV（板上）</td>
+<td>3 个客户端 CPU 3.7%</td>
+<td>N7 <code>1_实现记录.md</code> 第 10 行</td>
+</tr>
+<tr>
+<td>N12 回环（板上）</td>
+<td>High：PLI → IDR 45.3 ms；Baseline：32.2 ms</td>
+<td>N12 <code>1_实现记录.md</code> 第 10 行</td>
+</tr>
+<tr>
+<td>各方式的端到端延迟</td>
+<td><strong>都没测</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N7_work/n7_http_flv_hls/claude_reference/1_实现记录.html">N7
+1_实现记录.md</a></li>
+<li><a
+href="../../../../N9_work/n9_gb28181/claude_reference/1_实现记录.html">N9
+1_实现记录.md</a></li>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/1_实现记录.html">N12
+1_实现记录.md</a></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"浏览器能直接播 RTSP"。不能。</li>
+<li>只说协议名，不说<strong>为什么</strong>选它。</li>
+<li>把常见说法的延迟当成自己测的。</li>
+</ul>
+</body>
+</html>

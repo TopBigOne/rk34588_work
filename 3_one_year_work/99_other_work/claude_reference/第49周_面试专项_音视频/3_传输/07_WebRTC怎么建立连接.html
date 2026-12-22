@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>07_WebRTC怎么建立连接</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-07webrtc-从打开网页到出画面经过了哪几步icedtlssrtp-各干什么"
+id="toc-题-07webrtc-从打开网页到出画面经过了哪几步icedtlssrtp-各干什么">题
+07：WebRTC 从打开网页到出画面，经过了哪几步？ICE、DTLS、SRTP
+各干什么？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据板上回环和-chrome-的都没测"
+id="toc-我的实测数据板上回环和-chrome-的都没测">我的实测数据（板上回环；和
+Chrome 的都没测）</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="题-07webrtc-从打开网页到出画面经过了哪几步icedtlssrtp-各干什么">题
+07：WebRTC 从打开网页到出画面，经过了哪几步？ICE、DTLS、SRTP
+各干什么？</h1>
+<blockquote>
+<p>线：3 传输 ｜ 出自：N12 M1、M2（板上回环通过，<strong>没连过
+Chrome</strong>） ｜ 难度：★★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>五步：</p>
+<ol type="1">
+<li><strong>信令</strong>：双方交换 SDP 和 candidate。WebRTC
+标准<strong>不规定</strong>信令怎么传，WebSocket、HTTP、甚至复制粘贴都行。N12
+的 m1 支持复制粘贴和 WebSocket 两种，m2、m3 用 WebSocket。</li>
+<li><strong>offer / answer</strong>：一方发
+offer（我有什么：编码、PT、方向、DTLS 指纹、ICE 用户名密码），另一方回
+answer。N12 是<strong>板子发 offer</strong>、浏览器回 answer。</li>
+<li><strong>ICE</strong>：收集自己的候选地址（candidate），和对方的候选两两配对，用
+STUN 包做<strong>连通检查</strong>，选出一条能通的路。
+<ul>
+<li>host：本机网卡地址</li>
+<li>srflx：经 STUN 服务器看到的公网地址</li>
+<li>relay：TURN 中转</li>
+</ul></li>
+<li><strong>DTLS 握手</strong>：在选好的那条 UDP 路上做 TLS 握手，用 SDP
+里的 <code>a=fingerprint</code> 核对对方证书，防止中间人。</li>
+<li><strong>SRTP</strong>：用 DTLS 协商出的密钥加密
+RTP（DTLS-SRTP），开始发视频。DataChannel 则是 SCTP 跑在 DTLS 上。</li>
+</ol>
+<p>N12 板上回环实测：从交换完 SDP 到 <strong>connected 13.3
+ms</strong>；DataChannel 收到 30 个 pong，平均往返 <strong>1.01
+ms</strong>。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：为什么板子不能用 USB 和 Chrome 连 WebRTC？</summary>
+
+<p>WebRTC 的媒体默认走 <strong>UDP</strong>（ICE 检查、DTLS、SRTP 都在
+UDP 上），而 adb 只能转发 <strong>TCP</strong>。</p>
+<p>N12 计划里比较过几种办法：</p>
+<ul>
+<li>ICE-TCP + <code>adb forward</code>：能连，但媒体走
+TCP，丢包变成重传，NACK/PLI 实验就没意义了；</li>
+<li>TURN over TCP：同样的问题，还多一跳。</li>
+</ul>
+<p>所以选的是<strong>插网线</strong>，板子和 Mac 在同一个局域网，双方的
+host candidate 直接互通，不需要
+STUN/TURN。网线还没接，所以只做了回环（发送端和测试接收端都在板子上）。没网卡时
+m0 收集到 <strong>0 个 candidate</strong>，这也印证了 candidate
+来自网卡地址。</p>
+</details>
+
+<details>
+<summary>第 2 层：SDP 里的 profile-level-id 为什么要改？</summary>
+
+<p>浏览器要从 SDP 判断自己能不能解这路 H.264。MPP 编出来的 SPS
+前三个字节是 <code>64 10 28</code>：</p>
+<ul>
+<li><code>64</code> = High profile</li>
+<li><code>10</code> = constraint_set3 = 1</li>
+<li><code>28</code> = level 4.0</li>
+</ul>
+<p>但 Chrome 只认 High 配 <code>00</code> 或 <code>0c</code>
+的写法（本地 webrtc 源码 <code>h264_profile_level_id.cc</code> 第 84～89
+行），所以 SDP 里规范化成 <code>640028</code>。</p>
+<p><strong>Chrome 到底接不接受，还没验证</strong>。不接受就改用
+<code>--baseline</code>（Constrained Baseline，回环里测过 176 帧、PLI →
+IDR 32.2 ms）。</p>
+</details>
+
+<details>
+<summary>第 3 层：Chrome 给的 candidate 是 xxxx.local，板子解析不了，能连上吗？</summary>
+
+<p>Chrome 为了隐私，默认用 <strong>mDNS 名字</strong>代替本机
+IP。板子这边（libjuice）解析不了也<strong>可能没关系</strong>：</p>
+<ul>
+<li>板子的 host candidate 是真实 IP，Chrome
+会往这个地址发连通检查；</li>
+<li>板子收到检查包，就知道了对方的真实地址（peer-reflexive
+candidate），反向也能通。</li>
+</ul>
+<p>这是<strong>推断</strong>，没和真 Chrome 测过。退路：在
+<code>chrome://flags</code> 里关掉 "Anonymize local IPs exposed by
+WebRTC" 再试。</p>
+</details>
+
+<h2
+id="我的实测数据板上回环和-chrome-的都没测">我的实测数据（板上回环；和
+Chrome 的都没测）</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>m0（没网卡）</td>
+<td>0 个 candidate</td>
+<td>N12 <code>1_实现记录.md</code> 第 9 行</td>
+</tr>
+<tr>
+<td>m1 回环</td>
+<td>connected 13.3 ms；DataChannel 30 个 pong，平均往返 1.01 ms</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>m2 回环</td>
+<td>296 帧 High 1080×1920，解码 0 报错</td>
+<td>同上 第 10 行</td>
+</tr>
+<tr>
+<td>和 Chrome 连通、首帧时间、端到端延迟</td>
+<td><strong>都没测</strong>（板子没网线）</td>
+<td>同上 第 30～41 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/1_实现记录.html">N12
+1_实现记录.md</a> 第 3～27 行</li>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/0_计划.html">N12
+0_计划.md</a> 第 22～38 行（为什么要网线）、第 161 行（mDNS）</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"WebRTC 规定了信令协议"。没有规定。</li>
+<li>顺序说反：先 ICE 找到路，<strong>再在这条路上</strong>做
+DTLS，最后用 DTLS 的密钥做 SRTP。</li>
+<li>说"局域网也必须要 STUN/TURN"。同一局域网里 host candidate
+就够了。</li>
+</ul>
+</body>
+</html>

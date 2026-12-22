@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_计划</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n12_webrtc-计划" id="toc-n12_webrtc-计划">n12_webrtc
+计划</a>
+<ul>
+<li><a href="#1-做什么为什么" id="toc-1-做什么为什么">1.
+做什么、为什么</a></li>
+<li><a href="#2-前置条件和环境" id="toc-2-前置条件和环境">2.
+前置条件和环境</a>
+<ul>
+<li><a href="#21-网络连通结论" id="toc-21-网络连通结论">2.1
+网络连通：结论</a></li>
+<li><a href="#22-其他环境" id="toc-22-其他环境">2.2 其他环境</a></li>
+</ul></li>
+<li><a href="#3-里程碑总表" id="toc-3-里程碑总表">3. 里程碑总表</a></li>
+<li><a href="#4-架构" id="toc-4-架构">4. 架构</a>
+<ul>
+<li><a href="#41-目录第-32-周做完时" id="toc-41-目录第-32-周做完时">4.1
+目录（第 32 周做完时）</a></li>
+<li><a href="#42-线程模型和所有权" id="toc-42-线程模型和所有权">4.2
+线程模型和所有权</a></li>
+</ul></li>
+<li><a href="#5-各里程碑" id="toc-5-各里程碑">5. 各里程碑</a>
+<ul>
+<li><a href="#m0-libdatachannel-交叉编译第-30-周之前claude-做"
+id="toc-m0-libdatachannel-交叉编译第-30-周之前claude-做">M0
+libdatachannel 交叉编译（第 30 周之前，Claude 做）</a></li>
+<li><a href="#m1-信令--连通第-30-周" id="toc-m1-信令--连通第-30-周">M1
+信令 + 连通（第 30 周）</a></li>
+<li><a href="#m2-发视频第-31-周" id="toc-m2-发视频第-31-周">M2
+发视频（第 31 周）</a></li>
+<li><a href="#m3-三种协议同屏测延迟--弱网第-32-周"
+id="toc-m3-三种协议同屏测延迟--弱网第-32-周">M3 三种协议同屏测延迟 +
+弱网（第 32 周）</a></li>
+</ul></li>
+<li><a href="#6-风险和还没验证的推断" id="toc-6-风险和还没验证的推断">6.
+风险和还没验证的推断</a></li>
+<li><a href="#7-依赖前面阶段的接口给后面阶段的接口"
+id="toc-7-依赖前面阶段的接口给后面阶段的接口">7.
+依赖前面阶段的接口、给后面阶段的接口</a></li>
+<li><a href="#8-和周计划readme-不一致的地方"
+id="toc-8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n12_webrtc-计划">n12_webrtc 计划</h1>
+<blockquote>
+<p>2026-11-20 Claude
+起草，<strong>还没和用户确认</strong>。对应周计划：<code>one_year_plan/第30周_N12_M1_WebRTC信令和连通.md</code>、<code>第31周_N12_M2_WebRTC发视频.md</code>、<code>第32周_N12_M3_延迟对比和弱网.md</code>。阶段总纲见
+<code>2_nvr_work/README.md</code> 第 4 节 N12。
+标注约定：<strong>已核对（在哪看到的）</strong> =
+本次起草时亲眼看过；<strong>推断</strong> =
+没核对，开始那一周第一件事去确认。</p>
+</blockquote>
+<h2 id="1-做什么为什么">1. 做什么、为什么</h2>
+<p><strong>一句话</strong>：板子上用 libdatachannel 建一个 WebRTC 端，把
+MPP 编码的 H.264 发给 Mac 上 Chrome
+里的网页；再用同一路画面、同一种测法比较 RTSP（N1）、RTMP（N11）、WebRTC
+的端到端延迟，并在丢包下观察 NACK/PLI。</p>
+<p><strong>为什么做</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对应 JD</th>
+<th>原文要点</th>
+<th>本阶段给出的东西</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J04、J06、J13、J14、J17（WebRTC，5
+份，<code>2_nvr_work/JD分析.md</code> 第 2 节）</td>
+<td>WebRTC、RTP/RTCP、SDP，抖动、丢包、延迟（J17 原文）</td>
+<td>能讲清信令 → offer/answer → ICE → DTLS → SRTP；NACK、PLI
+在丢包时各起什么作用</td>
+</tr>
+<tr>
+<td>README 第 5 节“多种传输协议”</td>
+<td>实现 RTSP、RTMP、WebRTC 三种输出并对比延迟</td>
+<td><strong>传输协议延迟对比报告</strong>（mini IPC 作品的一部分）</td>
+</tr>
+<tr>
+<td>README 第 2 节原则 6</td>
+<td>一深多浅</td>
+<td>RTP 打包 N1 手写过（深）；WebRTC 用
+libdatachannel（浅），重点是“它比 RTSP 多做了什么”</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-前置条件和环境">2. 前置条件和环境</h2>
+<h3 id="21-网络连通结论">2.1 网络连通：结论</h3>
+<p>WebRTC 的媒体默认走 UDP（ICE 连通检查、DTLS 握手、SRTP 都在 UDP
+上），adb 只能转发 TCP（README 第 3
+节“硬件限制”，已核对）。几种办法对比：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>怎么连</th>
+<th>要什么硬件</th>
+<th>能不能做 M3 的延迟和丢包实验</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A 板子网线接家里路由器</strong></td>
+<td>板子和 Mac 在同一个局域网，双方的 host candidate 直接互通，不需要
+STUN/TURN</td>
+<td>一根网线；路由器空一个 LAN 口</td>
+<td>能</td>
+<td><strong>选定</strong></td>
+</tr>
+<tr>
+<td>B 板子网线直连 Mac</td>
+<td>手动配静态 IP（或 macOS“互联网共享”）</td>
+<td>网线；Mac 没有网口时还要一个 USB/雷电转千兆网口</td>
+<td>能</td>
+<td>A 没条件时的备选</td>
+</tr>
+<tr>
+<td>C 只用 USB：ICE-TCP + <code>adb forward</code></td>
+<td>libdatachannel 换 libnice 后端，打开
+ICE-TCP，固定端口；<code>adb forward tcp:P tcp:P</code>；把 offer 里 TCP
+candidate 的地址改成 <code>127.0.0.1</code>，Chrome 作为 TCP
+主动方连过来</td>
+<td>不要新硬件</td>
+<td><strong>不能</strong>：媒体走 TCP，丢包变重传，NACK/PLI
+实验没意义，延迟也不可比</td>
+<td>只当 M1、M2 的应急方案</td>
+</tr>
+<tr>
+<td>D TURN over TCP</td>
+<td>Mac 上跑 coturn，板子经 <code>adb reverse</code> 用 TCP 连
+TURN，TURN 在 Mac 本机用 UDP 转给 Chrome</td>
+<td>不要新硬件</td>
+<td>不能（同 C，还多一跳）</td>
+<td>不用</td>
+</tr>
+<tr>
+<td>E USB 虚拟网卡</td>
+<td>板子 USB 口同时模拟 adb + 网卡</td>
+<td>不要新硬件</td>
+<td>能</td>
+<td>不用：板子的 rkscript 只提供 RNDIS 这一种网卡功能，macOS 没有自带
+RNDIS 驱动</td>
+</tr>
+</tbody>
+</table>
+<p>依据和推断：</p>
+<ul>
+<li>A、B：第 30 周计划已经写明“板子必须用网线接入局域网”，README 第 6
+节网线状态
+☐。板子有没有千兆网口、网口在哪：<strong>推断</strong>有（ATK-DLRK3588
+底板，未核对）。</li>
+<li>C：libdatachannel 的 <code>rtc::Configuration::enableIceTcp</code>
+只在 libnice 后端有效，默认的 libjuice 不支持
+ICE-TCP：<strong>推断</strong>（以选定版本
+<code>include/rtc/configuration.hpp</code> 为准）。sysroot 里有
+<code>libnice.so.10.13.1</code> 和
+<code>libglib-2.0.so.0.7600.1</code>：已核对（<code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot/usr/lib</code>）。Chrome
+能主动连 <code>tcptype passive</code> 的远端 candidate、接受
+<code>127.0.0.1</code> 的远端 candidate：<strong>推断</strong>。</li>
+<li>D：libjuice 的 TURN 只支持 UDP：<strong>推断</strong>。</li>
+<li>E：已核对
+<code>SDK/buildroot/package/rockchip/rkscript/rkscript.mk</code> 第
+25～45 行（网卡相关的只有
+<code>BR2_PACKAGE_RKSCRIPT_USB_RNDIS</code>）；macOS 不带 RNDIS
+驱动：<strong>推断</strong>。</li>
+</ul>
+<p><strong>选 A 以后，控制面仍然走 adb</strong>（遵守根目录
+<code>CLAUDE.md</code>：编译、push、运行、调试、信令都走 USB，不写死板子
+IP）。只有媒体走局域网：ICE 自动收集板子 <code>eth0</code> 的地址写进
+offer，不需要人去填 IP。M3 里 RTSP/RTMP 也要走局域网才公平，这时脚本用
+<code>adb shell ip -4 addr show eth0</code> 在运行时取板子 IP、用
+<code>ipconfig getifaddr en0</code> 取 Mac
+IP，不写死（这一点需要用户同意，见第 8 节）。</p>
+<h3 id="22-其他环境">2.2 其他环境</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>libdatachannel</td>
+<td>交叉编译，装到
+<code>/Users/dev/rk-toolchain/libdatachannel-rk3588</code>，板子上放
+<code>/userdata/libdatachannel/lib</code>，程序 rpath 指过去（照 Day 9
+FFmpeg 6.0 的做法）</td>
+<td>做法参照已核对（<code>1_base_work/day9_mpp_ffplayer/build_ffmpeg6_for_board.sh</code>
+第 1～20 行）；版本选当时最新的稳定 tag：<strong>推断</strong></td>
+</tr>
+<tr>
+<td>libdatachannel 的依赖</td>
+<td>子模块
+libjuice（ICE）、libsrtp（SRTP）、usrsctp（DataChannel）、plog（日志）、nlohmann
+json；TLS 用 sysroot 里的 OpenSSL</td>
+<td>子模块清单：<strong>推断</strong>（<code>git submodule status</code>
+确认）；sysroot OpenSSL 1.1.1l
+已核对（<code>usr/lib/pkgconfig/openssl.pc</code>，<code>libssl.so.1.1</code>）；libdatachannel
+当前版本是否还支持 OpenSSL
+1.1.1：<strong>推断</strong>，不支持时退一个版本或改用
+<code>USE_MBEDTLS</code></td>
+</tr>
+<tr>
+<td>glibc</td>
+<td>板子 glibc 2.37、sysroot 2.38，编完要查 <code>GLIBC_2.38</code>
+符号</td>
+<td>已核对（<code>build_ffmpeg6_for_board.sh</code> 第 25～26、78～83
+行）</td>
+</tr>
+<tr>
+<td>浏览器</td>
+<td>Mac 上 Chrome（<code>chrome://webrtc-internals</code>）、Safari
+备用</td>
+<td>Chrome 已装：已核对（<code>/Applications</code>）</td>
+</tr>
+<tr>
+<td>网页</td>
+<td><code>web/webrtc_viewer.html</code>，Mac 上
+<code>python3 -m http.server 8080</code> 打开（<code>localhost</code>
+是安全上下文）；信令走 <code>adb forward tcp:8000 tcp:8000</code> 的
+WebSocket</td>
+<td>—</td>
+</tr>
+<tr>
+<td>抓包、弱网</td>
+<td>Wireshark 抓 Mac 的 <code>en0</code>；丢包用 Mac 的 Network Link
+Conditioner</td>
+<td>板子内核没开
+netem：<strong>推断</strong>（<code>SDK/kernel/arch/arm64/configs/alientek_rk3588_defconfig</code>
+里 grep 不到 <code>NET_SCH_NETEM</code>，已核对 grep 结果）；Network
+Link Conditioner 要另装“Additional Tools for
+Xcode”：<strong>推断</strong></td>
+</tr>
+<tr>
+<td>N11 的 mediaMTX</td>
+<td>M3 要同时出 RTMP</td>
+<td>N11 计划</td>
+</tr>
+</tbody>
+</table>
+<p><strong>库的分工（C 方案，用户还没确认）</strong>：libdatachannel
+的交叉编译、<code>webrtc/</code> 下的封装由 Claude 写（第 30、31
+周计划）；用户读懂、跑通、测数据；PLI → IDR 这一处和 MPP
+直接相关，建议用户自己敲。</p>
+<h2 id="3-里程碑总表">3. 里程碑总表</h2>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>做什么</th>
+<th>周计划文件</th>
+<th>周子目录（做完时包含）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0（准备）</td>
+<td>交叉编译 libdatachannel，板子上跑通一个最小程序</td>
+<td>第 30 周“开始前要准备好”（Claude 在第 30 周之前做）</td>
+<td>并入第 30 周目录的 <code>tools/</code></td>
+</tr>
+<tr>
+<td>M1</td>
+<td>信令 + 连通：手动复制 SDP，ICE connected、DTLS 握手成功；可选
+WebSocket 信令</td>
+<td><code>第30周_N12_M1_WebRTC信令和连通.md</code></td>
+<td><code>claude_reference/第30周_N12_M1_WebRTC信令和连通/</code>：M0 +
+M1</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>发视频：H.264 交给视频 track，浏览器出画面；PLI → MPP IDR</td>
+<td><code>第31周_N12_M2_WebRTC发视频.md</code></td>
+<td><code>claude_reference/第31周_N12_M2_WebRTC发视频/</code>：M0～M2</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>三种协议同屏测延迟；丢包下看 NACK/PLI；延迟对比报告</td>
+<td><code>第32周_N12_M3_延迟对比和弱网.md</code></td>
+<td><code>claude_reference/第32周_N12_M3_延迟对比和弱网/</code>：M0～M3</td>
+</tr>
+</tbody>
+</table>
+<p>每个周子目录是完整工程快照（下一周 =
+复制上一周再加）。<code>claude_reference/</code> 不提交。</p>
+<h2 id="4-架构">4. 架构</h2>
+<h3 id="41-目录第-32-周做完时">4.1 目录（第 32 周做完时）</h3>
+<pre><code>第32周_N12_M3_延迟对比和弱网/
+├── CMakeLists.txt                     # 链接 MPP、libdatachannel（rpath /userdata/libdatachannel/lib）、FFmpeg 6.0（M3 的 RTMP 用）
+├── run_on_board_with_mac.sh           # 编译 → adb push → adb forward tcp:8000 → 运行；参数 = 里程碑名
+├── tools/
+│   ├── build_libdatachannel_for_board.sh  # M0：在 OrbStack rk-dev 里交叉编译，检查 GLIBC_2.38
+│   ├── push_libdatachannel_to_board.sh    # M0：推 .so 到 /userdata/libdatachannel/lib
+│   ├── latency_timer.html             # ← N11 第 29 周
+│   └── mediamtx_n11.yml               # ← N11 第 29 周
+├── web/
+│   └── webrtc_viewer.html             # 浏览器端：粘贴 offer / 生成 answer；可选 WebSocket 自动交换；&lt;video&gt; 显示
+└── src/
+    ├── main.cpp                       # 分发 m0 / m1 / m2 / m3
+    ├── common/ camera/ encoder/ media/ source/   # ← N11 第 29 周（它们又来自 N1 第 06 周、N6）
+    │                                  #   改两处：MppEncoder 加 requestIdrFrame()；CameraAccessUnitSource 加 requestKeyFrame()
+    ├── rtp/ rtsp/                     # ← N11 第 29 周（N1 的 RTSP 服务端，M3 用）
+    ├── mux/ rtmp/ sink/               # ← N11 第 29 周（M3 出 RTMP 用；mux/annexb_joiner 给 WebRTC 拼帧）
+    ├── pipeline/                      # ← N11 第 29 周：rtsp_server（接收外部 StreamHub）、stream_hub、client_frame_queue、pts_assigner、rtmp_push_worker
+    │   └── webrtc_push_worker.*       # 新（M3）：从 hub 取帧交给 H264TrackSender
+    ├── webrtc/                        # 新
+    │   ├── sdp_text.*                 #   SDP/candidate 和单行 JSON 互转（方便在 adb shell 里复制粘贴）
+    │   ├── stdin_signaling.*          #   M1：打印 offer、从 stdin 读 answer
+    │   ├── websocket_signaling.*      #   M1 可选：用 libdatachannel 自带的 rtc::WebSocketServer
+    │   ├── peer_session.*             #   一个浏览器 = 一个 PeerSession：PeerConnection + 视频 track + 回调
+    │   └── h264_track_sender.*        #   M2：设置打包器链（H.264 打包、SR、NACK 应答、PLI），按帧发送
+    └── app/
+        ├── app_config.h
+        ├── m0_libdatachannel_smoke.*  # M0：建一个 PeerConnection、打印本地 offer，证明库能在板子上跑
+        ├── m1_connect_only.*
+        ├── m2_send_camera.*
+        └── m3_three_protocol_latency.*</code></pre>
+<p>依赖只往下：<code>app → pipeline → webrtc / sink / rtmp / rtsp / rtp / source → mux / media / camera / encoder → common</code>。<code>webrtc/</code>
+只依赖 <code>media/</code>（N1 的
+<code>AccessUnit</code>、<code>ParameterSets</code>）、<code>mux/annexb_joiner</code>
+和 libdatachannel，不依赖 <code>rtsp/</code>、<code>rtmp/</code>。</p>
+<h3 id="42-线程模型和所有权">4.2 线程模型和所有权</h3>
+<ul>
+<li><strong>libdatachannel
+自己有线程</strong>，<code>onLocalDescription</code>、<code>onStateChange</code>、PLI
+回调都在它的线程里调用（<strong>推断</strong>，以文档为准）。所以回调里<strong>不直接调
+MPP</strong>，只改原子变量或入队。</li>
+<li><strong>M1、M2</strong>：单线程循环：<code>CameraAccessUnitSource::readNextAccessUnit</code>
+→ <code>PtsAssigner</code> →
+<code>H264TrackSender::sendAccessUnit</code>（<code>track-&gt;send</code>
+内部只是打包、加密、交给 socket
+缓冲，不阻塞：<strong>推断</strong>）。</li>
+<li><strong>M3</strong>：照 N11 M3，<code>runM3…</code> 持有
+<code>StreamHub</code>；RTSP
+会话、<code>RtmpPushWorker</code>、<code>WebRtcPushWorker</code> 各自
+<code>subscribe()</code>，各有自己的线程和
+<code>ClientFrameQueue</code>。</li>
+<li><strong>PLI → IDR</strong>：编码器在 N1 的
+<code>CameraAccessUnitSource</code> 里面（M3 时在 <code>StreamHub</code>
+的源线程里跑）。PLI 回调（libdatachannel 线程）只调
+<code>CameraAccessUnitSource::requestKeyFrame()</code>，它只做
+<code>isKeyFrameRequested.store(true)</code>；源线程每次
+<code>encode</code> 前检查，为 true 就调
+<code>MppEncoder::requestIdrFrame()</code>（<code>MPP_ENC_SET_IDR_FRAME</code>，已核对
+<code>rk_code/external/mpp/inc/rk_mpi_cmd.h</code> 第 133 行：下一帧编成
+I 帧）。MPP 的 control 和 encode 在同一个线程调，不用考虑并发。M3
+里摄像头源的 <code>unique_ptr</code> 交给 <code>StreamHub</code>
+之前，先留一个裸指针
+<code>CameraAccessUnitSource *cameraSource</code>，hub
+活着它就有效。</li>
+<li><strong>所有权</strong>：<code>runM2…</code> 持有
+<code>std::unique_ptr&lt;CameraAccessUnitSource&gt; sourcePtr</code>、<code>std::unique_ptr&lt;PeerSession&gt; sessionPtr</code>。<code>PeerSession</code>
+持有 libdatachannel 返回的
+<code>std::shared_ptr&lt;rtc::PeerConnection&gt; peerConnectionPtr</code>、<code>std::shared_ptr&lt;rtc::Track&gt; videoTrackPtr</code>（库的
+API 用 <code>shared_ptr</code>；按命名规范同样以 <code>Ptr</code>
+结尾）。回调 lambda 不捕获
+<code>shared_ptr</code>（否则循环引用，永远不释放），捕获
+<code>this</code> 时要保证 <code>PeerSession</code> 析构前先
+<code>peerConnectionPtr-&gt;close()</code> 并把回调清掉。</li>
+<li>一次只服务一个浏览器（第 31
+周计划“本周不学：多个浏览器同时观看”）。</li>
+</ul>
+<h2 id="5-各里程碑">5. 各里程碑</h2>
+<h3 id="m0-libdatachannel-交叉编译第-30-周之前claude-做">M0
+libdatachannel 交叉编译（第 30 周之前，Claude 做）</h3>
+<ul>
+<li>CMake
+选项：<code>-DNO_EXAMPLES=ON -DNO_TESTS=ON -DUSE_NICE=OFF -DUSE_GNUTLS=OFF</code>，<code>-DCMAKE_TOOLCHAIN_FILE</code>
+用 rk-dev 里的工具链；OpenSSL 用 sysroot
+的（选项名<strong>推断</strong>，以 <code>CMakeLists.txt</code>
+为准）。</li>
+<li>验收：<code>adb shell /tmp/CLion/run/n12_webrtc m0</code>
+打印出一段以 <code>v=0</code> 开头、带 <code>a=candidate</code> 的
+offer；<code>objdump -T</code> 查不到 <code>GLIBC_2.38</code>。</li>
+<li>方案 C 的应急准备（只在网线没到位时做）：另编一份
+<code>-DUSE_NICE=ON</code>，验证 <code>enableIceTcp</code> 能用。</li>
+</ul>
+<h3 id="m1-信令--连通第-30-周">M1 信令 + 连通（第 30 周）</h3>
+<p><strong>干了什么</strong>：板子当 offer 方：建 PeerConnection →
+加一个 DataChannel（M1 还没有视频，至少要有一个 m-line
+才能建连：<strong>推断</strong>；也可以直接加 <code>sendonly</code> 视频
+track 不发数据）→ 等 ICE 收集完成 → 把完整 offer 打印成一行
+JSON。用户粘到网页 → 网页
+<code>setRemoteDescription</code>、<code>createAnswer</code>、等收集完成
+→ 显示一行 answer JSON → 粘回板子的 stdin。之后 ICE connected、DTLS
+握手完成。</p>
+<p>不用 trickle
+ICE（收集完再一次性交换），因为手动复制只能交换一次。</p>
+<p><strong>输入</strong>：无媒体。<strong>输出</strong>：板子日志
+<code>PeerConnection state: connected</code>（libdatachannel 的
+<code>rtc::PeerConnection::State::Connected</code> 表示 ICE 和 DTLS
+都完成：<strong>推断</strong>）；<code>chrome://webrtc-internals</code>
+里
+<code>iceConnectionState: connected</code>、<code>dtlsState: connected</code>。</p>
+<p><strong>新增文件</strong>：<code>webrtc/sdp_text.*</code>、<code>webrtc/stdin_signaling.*</code>、<code>webrtc/peer_session.*</code>（只有连接部分）、<code>web/webrtc_viewer.html</code>、<code>app/m1_connect_only.*</code>；可选
+<code>webrtc/websocket_signaling.*</code>。</p>
+<p><strong>关键接口</strong>：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string convertDescriptionToJsonLine<span class="op">(</span><span class="at">const</span> rtc<span class="op">::</span>Description <span class="op">&amp;</span>description<span class="op">);</span> <span class="co">// {&quot;type&quot;:&quot;offer&quot;,&quot;sdp&quot;:&quot;v=0\r\n...&quot;}</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> parseDescriptionFromJsonLine<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>jsonLine<span class="op">,</span> rtc<span class="op">::</span>Description <span class="op">&amp;</span>description<span class="op">);</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> StdinSignaling <span class="op">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> printLocalOffer<span class="op">(</span><span class="at">const</span> rtc<span class="op">::</span>Description <span class="op">&amp;</span>localOffer<span class="op">);</span>       <span class="co">// 打印到 stdout，前后加分隔行</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> readRemoteAnswer<span class="op">(</span>rtc<span class="op">::</span>Description <span class="op">&amp;</span>remoteAnswer<span class="op">);</span>          <span class="co">// 从 stdin 读一行 JSON</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PeerSession <span class="op">{</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> createOffer<span class="op">(</span><span class="at">const</span> rtc<span class="op">::</span>Configuration <span class="op">&amp;</span>requestedConfig<span class="op">);</span>    <span class="co">// 建 PeerConnection、加 track、setLocalDescription，等到收集完成</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    rtc<span class="op">::</span>Description getLocalOffer<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> applyRemoteAnswer<span class="op">(</span><span class="at">const</span> rtc<span class="op">::</span>Description <span class="op">&amp;</span>remoteAnswer<span class="op">);</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> waitUntilConnected<span class="op">(</span><span class="dt">int</span> timeoutMs<span class="op">);</span>                         <span class="co">// true = ICE + DTLS 都完成</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> close<span class="op">();</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> runM1ConnectOnly<span class="op">();</span></span></code></pre></div>
+<p><strong>验收</strong>：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mac 终端 1：网页</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> web <span class="kw">&amp;&amp;</span> <span class="ex">python3</span> <span class="at">-m</span> http.server 8080    <span class="co"># Chrome 打开 http://localhost:8080/webrtc_viewer.html</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Mac 终端 2：板子（交互式，要能往 stdin 粘贴）</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m1</span></code></pre></div>
+<p>期望：板子打印 offer → 粘到网页 → 网页给出 answer → 粘回板子 → 3
+秒内板子打印 <code>connected</code>。offer 里有板子 <code>eth0</code> 的
+host candidate（<code>a=candidate:… typ host</code>，地址是局域网
+IP，不是 <code>127.0.0.1</code>）；Chrome 的 candidate 可能是
+<code>xxxx.local</code>（mDNS 隐藏真实 IP），libjuice
+解析不了也没关系：Chrome 往板子的地址发连通检查，板子据此学到
+peer-reflexive candidate（<strong>推断</strong>；连不上时在 Chrome 的
+<code>chrome://flags</code> 关掉 “Anonymize local IPs exposed by WebRTC”
+再试）。</p>
+<p><strong>学完能回答的问题</strong>：第 30 周计划的 5 题。</p>
+<p><strong>自己敲 vs 复制</strong>：C 方案下全部 Claude 写；用户做 SDP
+逐行注释（第 30 周任务 5）。</p>
+<h3 id="m2-发视频第-31-周">M2 发视频（第 31 周）</h3>
+<p><strong>干了什么</strong>：PeerSession 里加 H.264 视频
+track（<code>sendonly</code>、PT 96、90
+kHz），挂上打包器链；摄像头编码出来的每一帧（Annex-B）交给
+track，libdatachannel 负责切 NAL、FU-A 分片、加 RTP 头、SRTP
+加密。浏览器发 PLI 时让 MPP 下一帧出 IDR。</p>
+<p><strong>输入</strong>：摄像头 1080p30。<strong>输出</strong>：Chrome
+<code>&lt;video&gt;</code> 里的实时画面；webrtc-internals
+的帧率、码率、丢包、<code>pliCount</code>、<code>nackCount</code>。</p>
+<p><strong>新增 / 修改文件</strong>：新增
+<code>webrtc/h264_track_sender.*</code>、<code>app/m2_send_camera.*</code>；修改
+<code>webrtc/peer_session.*</code>（加视频
+track）、<code>encoder/mpp_encoder.*</code>（加
+<code>requestIdrFrame</code>，N6
+已有就不加）、<code>source/camera_access_unit_source.*</code>（加
+<code>requestKeyFrame</code>）。</p>
+<p><strong>关键接口</strong>：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> H264TrackSender <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> attachToTrack<span class="op">(</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span>rtc<span class="op">::</span>Track<span class="op">&gt;</span> requestedTrackPtr<span class="op">,</span> <span class="dt">uint32_t</span> ssrc<span class="op">,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                       <span class="bu">std::</span>function<span class="op">&lt;</span><span class="dt">void</span><span class="op">()&gt;</span> onKeyFrameRequested<span class="op">);</span>  <span class="co">// PLI 到了就调这个回调</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> sendAccessUnit<span class="op">(</span><span class="at">const</span> AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">,</span> <span class="dt">int64_t</span> ptsUs<span class="op">);</span> <span class="co">// appendNalUnitsAsAnnexB 拼成一帧交给 track；RTP 时间戳 = ptsUs × 90 / 1000（90 kHz）</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> MppEncoder<span class="op">::</span>requestIdrFrame<span class="op">();</span>                                 <span class="co">// mpi-&gt;control(ctx, MPP_ENC_SET_IDR_FRAME, nullptr)；只在编码线程调</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> CameraAccessUnitSource<span class="op">::</span>requestKeyFrame<span class="op">();</span>                     <span class="co">// 任何线程都能调：只置原子标志，下一次 readNextAccessUnit 编码前生效</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> runM2SendCamera<span class="op">();</span></span></code></pre></div>
+<p><code>attachToTrack</code> 里要做的（libdatachannel
+类名<strong>推断</strong>，第 31
+周计划也写了“未核对”，以选定版本的头文件和
+<code>examples/streamer</code> 为准）：
+<code>rtc::RtpPacketizationConfig</code>（ssrc、cname、PT 96、时钟
+90000）→ <code>rtc::H264RtpPacketizer</code>（分隔方式选“起始码”，因为
+MPP 输出 Annex-B）→ 链上 <code>rtc::RtcpSrReporter</code>（发
+SR）、<code>rtc::PliHandler</code>（收
+PLI）、<code>rtc::RtcpNackResponder</code>（保留最近的包，收到 NACK
+就重发）→ <code>track-&gt;setMediaHandler(...)</code>。</p>
+<p><strong>SDP 里的 H.264
+参数</strong>：<code>a=rtpmap:96 H264/90000</code>、<code>a=fmtp:96 packetization-mode=1;profile-level-id=…;level-asymmetry-allowed=1</code>。Day
+6 的编码器用的是 High profile（已核对 <code>mpp_encoder.cpp</code> 第 61
+行 <code>h264:profile</code> = 100），所以 <code>profile-level-id</code>
+不能照抄常见示例里的 <code>42e01f</code>（Constrained Baseline
+3.1），而要用 SPS 的第 1～3 字节（profile_idc、约束标志、level_idc）拼成
+6 位十六进制，从 <code>getParameterSets().sps</code> 现算（High、Level
+4.0 时是 <code>640028</code>；MPP 默认 level
+是多少：<strong>推断</strong> 4.0，以实际 SPS 为准）。Chrome 对 High
+的协商结果：<strong>推断</strong>能用；不行就把编码器改成 Constrained
+Baseline（<code>h264:profile</code> = 66，关 CABAC），这正好是第 31
+周任务 5 的实验。</p>
+<p><strong>验收</strong>：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m2   <span class="co"># 同 M1 交换 SDP</span></span></code></pre></div>
+<p>期望：交换完 2 秒内网页出画面；webrtc-internals 里
+<code>framesPerSecond</code> ≈ 30、<code>frameWidth</code> =
+1920；刷新网页重新连接，第一帧画面 ≤ 1 秒出现（不等
+GOP，因为浏览器一开始就发 PLI，板子日志能看到
+<code>PLI → 请求 IDR</code>）。把 <code>onKeyFrameRequested</code>
+注释掉再试一次：首帧要等到下一个自然 IDR（GOP 60 时最多约 2
+秒）——这一组对比用来回答第 31 周第 3 题。Wireshark：<code>en0</code>
+上过滤板子 IP，看到的是 DTLS 和 SRTP（<code>Decode As → RTP</code>
+后能看到 RTP 头：V、PT、seq、timestamp、SSRC 明文，载荷加密），对照 N1
+的 RTP 抓包。</p>
+<p><strong>学完能回答的问题</strong>：第 31 周计划的 4 题。</p>
+<p><strong>自己敲 vs 复制</strong>：Claude 写
+<code>h264_track_sender</code>、<code>peer_session</code>
+的视频部分；<strong>建议用户自己敲</strong> PLI →
+<code>isIdrRequested</code> → <code>requestIdrFrame</code> 这一段（和
+MPP 直接相关，面试会问）。</p>
+<h3 id="m3-三种协议同屏测延迟--弱网第-32-周">M3 三种协议同屏测延迟 +
+弱网（第 32 周）</h3>
+<p><strong>干了什么</strong>：一个进程，摄像头编码一次，<code>StreamHub</code>
+同时分给 RTSP 服务端（N1）、RTMP 推流（N11，推到 Mac 的
+mediaMTX）、WebRTC（M2）。三个播放窗口（ffplay RTSP、ffplay RTMP、Chrome
+WebRTC）和计时器页面排在 Mac 同一屏，一张截图读出三个延迟。然后开丢包看
+NACK/PLI。</p>
+<p><strong>链路</strong>：三种协议<strong>都走局域网</strong>（RTSP：ffplay
+连板子 IP:8554；RTMP：板子推到 Mac
+IP:1935；WebRTC：本来就走局域网）。USB
+版（<code>adb forward</code>/<code>reverse</code>）的数字作为附加一列，不和局域网的混在一起比。</p>
+<p><strong>新增文件</strong>：<code>pipeline/webrtc_push_worker.*</code>、<code>app/m3_three_protocol_latency.*</code>；<code>run_on_board_with_mac.sh</code>
+加运行时取 IP。</p>
+<p><strong>延迟测法</strong>：沿用 N11 M3（计时器页面 + 截图，每种协议 5
+次取平均，单次误差约 ±50 ms，推断）。测量条件写进报告：1080p30、N6
+推荐的码率和 GOP、无 B 帧、ffplay 参数
+<code>-fflags nobuffer -flags low_delay -framedrop</code>、Chrome
+默认（WebRTC 的接收端抖动缓冲由浏览器自己调）。</p>
+<p><strong>期望</strong>（全部<strong>推断</strong>，第 32 周开始前
+Claude 先 probe 一次）：</p>
+<table>
+<thead>
+<tr>
+<th>协议</th>
+<th>预计</th>
+<th>主要差在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WebRTC</td>
+<td>100～250 ms</td>
+<td>UDP、浏览器抖动缓冲很小</td>
+</tr>
+<tr>
+<td>RTSP over TCP（ffplay nobuffer）</td>
+<td>150～350 ms</td>
+<td>直连，没有服务器转发</td>
+</tr>
+<tr>
+<td>RTMP（经 mediaMTX，ffplay nobuffer）</td>
+<td>200～500 ms</td>
+<td>多一次服务器转发</td>
+</tr>
+</tbody>
+</table>
+<p>三者可能只差几十到一两百毫秒。能明显拉开的是<strong>弱网</strong>：</p>
+<p><strong>弱网</strong>：Mac 上 Network Link Conditioner 设下行丢包
+1%、5%（5% 看不出变化就加到 10%，先 probe）。观察：</p>
+<ul>
+<li>WebRTC：<code>nackCount</code>、<code>retransmittedPacketsReceived</code>（推断字段名）上涨，偶尔
+<code>pliCount</code>
++1，画面偶有花屏或短暂卡住后恢复，延迟基本不变。</li>
+<li>RTSP over TCP：丢包被 TCP
+重传掩盖，不花屏，但延迟逐渐累积（每张截图比上一张大），停止丢包后也不一定回落。</li>
+<li>这一组对比就是第 32 周第 2、3 题的答案。</li>
+</ul>
+<p><strong>验收</strong>：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mediamtx</span> tools/mediamtx_n11.yml                            <span class="co"># Mac</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m3              <span class="co"># 板子；打印 板子 IP、三种输出的状态</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-fflags</span> nobuffer <span class="at">-flags</span> low_delay <span class="at">-framedrop</span> <span class="at">-rtsp_transport</span> tcp rtsp://<span class="op">&lt;</span>脚本打印的板子IP<span class="op">&gt;</span>:8554/live</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-fflags</span> nobuffer <span class="at">-flags</span> low_delay <span class="at">-framedrop</span> rtmp://127.0.0.1:1935/live/cam</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Chrome：webrtc_viewer.html 交换 SDP</span></span></code></pre></div>
+<p>产出：<code>n12_webrtc/doc/传输协议延迟对比报告.md</code>（用户写）：三种协议各
+5 次延迟 + 测量条件 + 丢包 0/1/5% 下的观察 + webrtc-internals
+截图；能回答第 32 周 4 题。</p>
+<p><strong>自己敲 vs 复制</strong>：Claude 写
+<code>m3_three_protocol_latency</code> 和脚本；报告用户写。</p>
+<h2 id="6-风险和还没验证的推断">6. 风险和还没验证的推断</h2>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>影响</th>
+<th>怎么确认 / 退路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网线 / 路由器口没准备好</td>
+<td>M1 起全部卡住</td>
+<td><strong>第 29 周就要确认</strong>（见第 8 节）；临时用方案 C 做
+M1、M2，M3 必须等网线</td>
+</tr>
+<tr>
+<td>路由器开了“AP 隔离”，有线和无线之间不通</td>
+<td>Mac（Wi-Fi）连不上板子</td>
+<td>先 <code>ping</code> 板子 IP；不通就让 Mac 也插网线或换方案 B</td>
+</tr>
+<tr>
+<td>libdatachannel 新版本要求 OpenSSL 3</td>
+<td>M0 编不过</td>
+<td>退版本，或 <code>USE_MBEDTLS</code>（sysroot 里有没有
+mbedtls：未核对）</td>
+</tr>
+<tr>
+<td>libdatachannel 的 API 名字和本计划不一致</td>
+<td>代码要改</td>
+<td>以选定 tag 的 <code>include/rtc/*.hpp</code> 和
+<code>examples/streamer</code> 为准，第 30 周前 Claude 对一遍</td>
+</tr>
+<tr>
+<td>Chrome 不接受 High profile 的 <code>profile-level-id</code></td>
+<td>不出画面</td>
+<td>改成 Constrained Baseline 编码（M2 的实验）</td>
+</tr>
+<tr>
+<td>板子 IP 会变（<code>CLAUDE.md</code> 记录过 .196 变 .197）</td>
+<td>M3 的命令要改</td>
+<td>脚本运行时取 IP，不写死；WebRTC 本身不受影响（ICE
+每次重新收集）</td>
+</tr>
+<tr>
+<td>三种协议延迟差距落在误差里</td>
+<td>报告结论模糊</td>
+<td>先 probe；弱网对比保证有明显现象</td>
+</tr>
+<tr>
+<td>Network Link Conditioner 对 Mac 和板子之间的流量不生效</td>
+<td>丢包实验做不了</td>
+<td>先用 <code>ping</code> 看丢包率；不行就在 Chrome 端用
+webrtc-internals 记录自然丢包，或在板子发送端代码里按比例丢 RTP
+包（测试用开关）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-依赖前面阶段的接口给后面阶段的接口">7.
+依赖前面阶段的接口、给后面阶段的接口</h2>
+<p><strong>依赖</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>来自</th>
+<th>假设的接口</th>
+<th>本阶段怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1
+<code>common/video_codec.h</code>、<code>source/access_unit_source.h</code></td>
+<td><code>VideoCodec</code>、<code>ParameterSets</code>、<code>AccessUnit</code>（<code>nalUnits</code>
+不带起始码、<code>isKeyFrame</code>、<code>captureTimeUs</code>）、<code>AccessUnitSource::readNextAccessUnit</code>、<code>CameraAccessUnitSource</code>、<code>FileAccessUnitSource</code>：<strong>已对齐</strong>
+<code>3_one_year_work/0_跨阶段接口.md</code> 第 1、2 节；两个实现的
+<code>open</code> 参数<strong>假设</strong>（同 N11 计划第 7 节）</td>
+<td>WebRTC 的输入；<code>getParameterSets()</code> 的 SPS 第 1～3
+字节决定 SDP 里的 <code>profile-level-id</code></td>
+</tr>
+<tr>
+<td>N1
+<code>pipeline/rtsp_server.h</code>、<code>pipeline/stream_hub.h</code></td>
+<td><code>RtspServer::listenOnPort(uint16_t)</code>、<code>acceptClient()</code>；<code>StreamHub(std::unique_ptr&lt;AccessUnitSource&gt;)</code>、<code>subscribe()</code>、<code>unsubscribe()</code>（按
+N1 计划和 <code>0_跨阶段接口.md</code> 第 2 节，2026-11-20 对齐；N11 M3
+改成 <code>StreamHub</code> 由外面持有，N12 沿用）</td>
+<td>M3 延迟对比时 RTSP 那一路用它；WebRTC 输出也从同一个
+<code>StreamHub</code> <code>subscribe</code></td>
+</tr>
+<tr>
+<td>N6 <code>encoder/mpp_encoder.h</code>（<strong>假设，等 N6
+计划定了再对</strong>）</td>
+<td><code>EncoderConfig</code> 带
+<code>rcMode</code>、<code>bps</code>、<code>gop</code>、<code>profile</code>；推荐直播参数（假设
+CBR 4 Mbps、GOP 60、无 B 帧）；<strong>可能没有</strong>
+<code>requestIdrFrame()</code>，没有就本阶段加</td>
+<td>编码参数、PLI → IDR</td>
+</tr>
+<tr>
+<td>N11</td>
+<td><code>pipeline/pts_assigner.*</code>、<code>mux/annexb_joiner.*</code>、改过的
+<code>pipeline/rtsp_server.*</code>（外部
+<code>StreamHub</code>）、<code>pipeline/rtmp_push_worker.*</code>、<code>FfmpegRtmpPublisher</code>
+或
+<code>RtmpPublisher</code>、<code>tools/latency_timer.html</code>、<code>tools/mediamtx_n11.yml</code>、延迟测法</td>
+<td>M3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>提供给后面</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>给谁</th>
+<th>接口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N7</td>
+<td>局域网环境（板子已接网线）；延迟对比报告的表格格式（N7 加
+HTTP-FLV、HLS 两行）</td>
+</tr>
+<tr>
+<td>N14（手机推流进 NVR）</td>
+<td>无代码依赖；SDP / ICE 的理解</td>
+</tr>
+<tr>
+<td>作品整理</td>
+<td><code>传输协议延迟对比报告.md</code>；mini IPC = N1 + N6 + N11 +
+N12（第 32 周任务 5）</td>
+</tr>
+<tr>
+<td>所有阶段</td>
+<td><code>MppEncoder::requestIdrFrame()</code>（N1 新客户端连上时、N7 新
+HTTP-FLV 客户端连上时都可以用它缩短首屏时间）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</h2>
+<ol type="1">
+<li><strong>阶段顺序</strong>：README 第 3 节“做的顺序”是 N11 →
+N7（可选）→ N12；周计划是 N11（第 28～29 周）→ <strong>N12（第 30～32
+周）→ N7（第 33～34 周）</strong>，第 33 周计划也写了“第 30
+周起板子已经接入局域网”。本计划按周计划：N12 不依赖 N7
+的任何代码。README 第 3 节建议改成和周计划一致（本计划不改
+README）。</li>
+<li><strong>网线要提前到第 29 周确认</strong>：第 30 周计划把“板子能拿到
+IP，Mac 能 ping 通”放在本周开始前；网线、路由器空口要买或要挪的话，第 29
+周就要定，否则第 30 周整周卡住。</li>
+<li><strong>M0 不在周计划里</strong>：libdatachannel 交叉编译在第 30
+周计划里只写了“Claude 在本周之前先编好”。本计划把它列成 M0，产物放进第
+30 周目录的 <code>tools/</code>。</li>
+<li><strong>M3 三种协议都走局域网</strong>：周计划没说 RTSP、RTMP 走 USB
+还是局域网。为了公平，本计划要求都走局域网，这需要在 Mac
+上的播放命令里用板子 IP（运行时取，不写死）。这和
+<code>CLAUDE.md</code>“不要用板子
+IP”的约定有张力（那条约定是针对运行和调试的）——<strong>需要用户同意</strong>。</li>
+<li><strong>弱网工具</strong>：第 32 周计划写“板子上
+<code>tc netem</code>（要内核支持，未核对）”；本次 grep
+<code>alientek_rk3588_defconfig</code> 没有
+<code>NET_SCH_NETEM</code>，推断板子不能用，主选 Mac 的 Network Link
+Conditioner。</li>
+<li><strong>WebSocket 信令的实现</strong>：第 30 周任务 6 说“极简
+WebSocket 信令服务”；本计划用 libdatachannel 自带的
+<code>rtc::WebSocketServer</code>（推断类名）放在板子上，不另起
+Node/Python 服务，经 <code>adb forward tcp:8000</code> 访问。</li>
+</ol>
+</body>
+</html>

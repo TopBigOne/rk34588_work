@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>5_本项目实现了什么功能</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#本项目实现了什么功能"
+id="toc-本项目实现了什么功能">本项目实现了什么功能</a>
+<ul>
+<li><a href="#1-这个基于-rk3588-和-zlmediakit-的项目是干嘛的"
+id="toc-1-这个基于-rk3588-和-zlmediakit-的项目是干嘛的">1. 这个基于
+RK3588 和 ZLMediaKit 的项目是干嘛的？</a></li>
+<li><a href="#2-解决了什么问题" id="toc-2-解决了什么问题">2.
+解决了什么问题？</a>
+<ul>
+<li><a href="#21-画面是侧的" id="toc-21-画面是侧的">2.1
+画面是侧的</a></li>
+<li><a href="#22-只有一路流" id="toc-22-只有一路流">2.2
+只有一路流</a></li>
+<li><a href="#23-一路流要给很多客户端很多协议用"
+id="toc-23-一路流要给很多客户端很多协议用">2.3
+一路流要给很多客户端、很多协议用</a></li>
+<li><a href="#24-顺带解决的工程问题" id="toc-24-顺带解决的工程问题">2.4
+顺带解决的工程问题</a></li>
+</ul></li>
+<li><a href="#3-我该怎么测试" id="toc-3-我该怎么测试">3.
+我该怎么测试？</a>
+<ul>
+<li><a href="#31-准备" id="toc-31-准备">3.1 准备</a></li>
+<li><a href="#32-启动推流" id="toc-32-启动推流">3.2 启动推流</a></li>
+<li><a href="#33-拉流地址怎么得到在-mac--手机上看"
+id="toc-33-拉流地址怎么得到在-mac--手机上看">3.3 拉流地址怎么得到，在
+Mac / 手机上看</a></li>
+<li><a href="#34-检查结果" id="toc-34-检查结果">3.4 检查结果</a></li>
+<li><a href="#35-停止--异常情况" id="toc-35-停止--异常情况">3.5 停止 /
+异常情况</a></li>
+<li><a href="#36-只测编码和旋转不需要服务器"
+id="toc-36-只测编码和旋转不需要服务器">3.6
+只测编码和旋转（不需要服务器）</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="本项目实现了什么功能">本项目实现了什么功能</h1>
+<blockquote>
+<p>2026-12-07 写，测试步骤当天在板子上实测过。</p>
+</blockquote>
+<h2 id="1-这个基于-rk3588-和-zlmediakit-的项目是干嘛的">1. 这个基于
+RK3588 和 ZLMediaKit 的项目是干嘛的？</h2>
+<p><strong>一句话</strong>：把 RK3588
+开发板变成一台“网络摄像机（IPC）”：板子上的摄像头拍到的画面被转正以后，同时编成<strong>一大一小两路</strong>
+H.264 视频，用 RTSP 推给板子上运行的流媒体服务器
+ZLMediaKit。局域网里的电脑、手机、NVR 都能从 ZLMediaKit 拉流观看。</p>
+<pre><code>摄像头 IMX415（/dev/video22，1920×1080 横着的画面）
+   │
+   ├─→ MPP 硬件编码，同时旋转 270° ─→ 主码流 1080×1920，4 Mbps ─┐
+   │                                                              ├─ RTSP 推流（libavformat）─→ ZLMediaKit（板子上）
+   └─→ RGA 硬件缩小到 640×360 ─→ MPP 编码 + 旋转 ─→ 子码流 360×640，512 kbps ─┘          │
+                                                                                          ▼
+                                                    RTSP / RTMP / HTTP-FLV / HLS / WebRTC 给各种客户端看</code></pre>
+<p>两个角色分工：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>是谁</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推流端</td>
+<td><strong>本项目</strong> <code>cam_dual_stream_push</code></td>
+<td>采集 → 旋转 → 缩放 → 编码 → 推 RTSP</td>
+</tr>
+<tr>
+<td>服务器</td>
+<td>ZLMediaKit <code>MediaServer</code>（单独运行，版本见
+<code>3_ZLMediaKit版本.md</code>）</td>
+<td>收流，再按客户端要的协议转发出去</td>
+</tr>
+</tbody>
+</table>
+<p>用到的 RK3588 硬件：</p>
+<table>
+<thead>
+<tr>
+<th>硬件模块</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISP + V4L2</td>
+<td>摄像头采集，画面直接写进 dma-buf</td>
+</tr>
+<tr>
+<td><strong>MPP</strong>（视频编码器 VEPU）</td>
+<td>H.264 编码，编码时<strong>顺带旋转</strong>
+270°（<code>prep:rotation</code>）</td>
+</tr>
+<tr>
+<td><strong>RGA</strong>（2D 加速器）</td>
+<td>把 1920×1080 缩到 640×360，给子码流用</td>
+</tr>
+</tbody>
+</table>
+<p>全程<strong>零拷贝</strong>：摄像头的 dma-buf 直接交给 MPP 和
+RGA，CPU 不搬像素。所以两路 30 fps 编码时，推流程序只占约
+<strong>14%</strong> 的单核 CPU（8 核里的一个核）。</p>
+<p>推流地址（板子上，写在 <code>src/app/app_config.h</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>码流</th>
+<th>地址</th>
+<th>分辨率</th>
+<th>码率</th>
+<th>帧率 / GOP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主码流</td>
+<td><code>rtsp://127.0.0.1:554/live/main</code></td>
+<td>1080×1920（竖屏）</td>
+<td>4 Mbps</td>
+<td>30 fps / 30 帧</td>
+</tr>
+<tr>
+<td>子码流</td>
+<td><code>rtsp://127.0.0.1:554/live/sub</code></td>
+<td>360×640（竖屏）</td>
+<td>512 kbps</td>
+<td>30 fps / 30 帧</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-解决了什么问题">2. 解决了什么问题？</h2>
+<h3 id="21-画面是侧的">2.1 画面是侧的</h3>
+<p>之前用 GStreamer（<code>mpph264enc</code>）推流，画面侧了
+90°：这颗摄像头是竖着装的，而 GStreamer 的 MPP
+插件没有旋转参数。本项目直接调 MPP 的编码器，设置
+<code>prep:rotation = MPP_ENC_ROT_270</code>，让硬件在读帧时就把画面转正。不需要多做一次
+RGA 旋转，也不占 CPU。</p>
+<h3 id="22-只有一路流">2.2 只有一路流</h3>
+<p>真正的 IPC / NVR 都是<strong>双码流</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>主码流（大）</th>
+<th>子码流（小）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用途</td>
+<td>录像、单画面全屏看、做 AI 分析</td>
+<td>NVR 多画面预览（如 16 宫格）、手机远程看、网络差的时候看</td>
+</tr>
+<tr>
+<td>为什么需要</td>
+<td>清晰</td>
+<td>16 路全用主码流的话，解码和带宽都扛不住</td>
+</tr>
+</tbody>
+</table>
+<p>本项目用 RGA
+把画面缩小后再编一路，两路共用同一次采集，时间戳也相同（取 V4L2
+的采集时间换算成 90 kHz），播放端可以对齐。</p>
+<h3 id="23-一路流要给很多客户端很多协议用">2.3
+一路流要给很多客户端、很多协议用</h3>
+<p>推流程序只推一次 RTSP，后面的分发都交给 ZLMediaKit：</p>
+<ul>
+<li>同一路流可以用 RTSP、RTMP、HTTP-FLV、HLS、WebRTC
+等协议拉，客户端不用管推流端是什么。</li>
+<li>多人同时看，推流端的负担不会增加。</li>
+<li>推流程序用的是标准 RTSP（FFmpeg 6 的 libavformat），不链接
+ZLMediaKit。换成 SRS、mediaMTX，只需要改 <code>app_config.h</code>
+里的地址。</li>
+</ul>
+<h3 id="24-顺带解决的工程问题">2.4 顺带解决的工程问题</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用 adb 在后台启动推流，adb 一断开程序就悄悄退出（收到 SIGHUP）</td>
+<td><code>run_on_board_with_mac.sh start</code> 用
+<code>setsid nohup ... &amp; sleep 1</code> 启动</td>
+</tr>
+<tr>
+<td>直接 kill 程序，服务器上会留下半截流</td>
+<td>Ctrl+C / <code>stop</code> 只设一个退出标志，程序发完 RTSP
+TEARDOWN、关编码器、停摄像头后再退出</td>
+</tr>
+<tr>
+<td>ZLMediaKit 中途挂了</td>
+<td>下一帧写入时报
+<code>Broken pipe</code>，程序收尾后退出，不崩溃（不做自动重连）</td>
+</tr>
+<tr>
+<td>在 Mac 上调试板子上的程序</td>
+<td>CLion 远程调试，见 <code>4_CLion远程调试.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-我该怎么测试">3. 我该怎么测试？</h2>
+<p>下面所有命令都在 <strong>Mac</strong> 上的本项目目录里执行，板子通过
+USB 连着（<code>adb devices</code> 能看到）。</p>
+<h3 id="31-准备">3.1 准备</h3>
+<ol type="1">
+<li><p><strong>板子上的 ZLMediaKit 要在运行</strong>：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell pidof MediaServer        <span class="co"># 打印两个 pid 就是在运行</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 没在运行的话启动它（必须用 setsid，否则 adb 断开时会被杀掉）：</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;cd /userdata/zlm &amp;&amp; setsid ./MediaServer -d &lt; /dev/null &gt; /dev/null 2&gt;&amp;1 &amp; sleep 3; pidof MediaServer&#39;</span></span></code></pre></div></li>
+<li><p><strong>摄像头不能被别的程序占着</strong>：之前的 GStreamer
+推流要先停掉。<code>adb shell 'ps | grep gst-launch'</code>
+应该看不到进程。</p></li>
+<li><p><strong>Mac 上要有 ffplay / ffprobe</strong>：已装在
+<code>/usr/local/ffmpeg/4.4/bin/</code>。</p></li>
+</ol>
+<h3 id="32-启动推流">3.2 启动推流</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> start     <span class="co"># 编译、推到板子、后台推流（adb 断开也继续推）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> log       <span class="co"># 看日志</span></span></code></pre></div>
+<p>正常时日志里有这几行，之后每 10 秒打印一行
+<code>已推 N 帧</code>：</p>
+<pre><code>MppEncoder: H.264 1920x1080（rotation 3），profile 100，4000000 bps，30 fps，GOP 30
+RtspPusher: 开始推流 rtsp://127.0.0.1:554/live/main（H.264 1080x1920，time_base 1/90000）
+MppEncoder: H.264 640x360（rotation 3），profile 100，512000 bps，30 fps，GOP 30
+RtspPusher: 开始推流 rtsp://127.0.0.1:554/live/sub（H.264 360x640，time_base 1/90000）
+DualPush: 已推 300 帧：主码流 ... 字节，子码流 ... 字节</code></pre>
+<p>想在前台运行、直接看输出，就用
+<code>./run_on_board_with_mac.sh push</code>，Ctrl+C 结束。</p>
+<h3 id="33-拉流地址怎么得到在-mac--手机上看">3.3 拉流地址怎么得到，在
+Mac / 手机上看</h3>
+<p><strong>拉流地址怎么来的</strong>：推流地址是
+<code>rtsp://127.0.0.1:554/live/main</code>。<code>127.0.0.1</code>
+指的是板子自己，在 Mac 上用不了。拉流时，把 <code>127.0.0.1:554</code>
+换成 Mac 能访问到板子的地址就行，后面的 <code>live/main</code>
+不变。</p>
+<p>ZLM 里一路流的名字是 <code>应用名/流名</code>，本项目推的是
+<code>live/main</code> 和
+<code>live/sub</code>。同一路流可以用不同的协议拉，只是前缀、端口、后缀不一样：</p>
+<table>
+<thead>
+<tr>
+<th>协议</th>
+<th>地址格式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTSP</td>
+<td><code>rtsp://&lt;地址&gt;:554/live/main</code></td>
+<td>延迟低，ffplay / VLC 都支持</td>
+</tr>
+<tr>
+<td>RTMP</td>
+<td><code>rtmp://&lt;地址&gt;:1935/live/main</code></td>
+<td></td>
+</tr>
+<tr>
+<td>HTTP-FLV</td>
+<td><code>http://&lt;地址&gt;:8080/live/main.live.flv</code></td>
+<td>板子的 HTTP 端口是 8080，不是默认的 80（80 被 nginx 占了）</td>
+</tr>
+<tr>
+<td>HLS</td>
+<td><code>http://&lt;地址&gt;:8080/live/main/hls.m3u8</code></td>
+<td>延迟大（几秒），浏览器 / iPhone 原生能播</td>
+</tr>
+</tbody>
+</table>
+<p><code>&lt;地址&gt;</code> 有两种填法：</p>
+<p><strong>方法 A：走 USB，在 Mac 上看（推荐，不用管 IP）</strong></p>
+<p>先用 adb 把板子的端口转到 Mac。USB
+重新插拔后转发会失效，要重新执行：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> forward tcp:8554 tcp:554     <span class="co"># RTSP：Mac 的 8554 → 板子的 554（Mac 上 554 端口要 root 权限，所以换成 8554）</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> forward tcp:8080 tcp:8080    <span class="co"># HTTP：HTTP-FLV、HLS、API 都走这个端口</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> forward <span class="at">--list</span>               <span class="co"># 查看现在有哪些转发</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>码流</th>
+<th>RTSP</th>
+<th>HTTP-FLV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主码流</td>
+<td><code>rtsp://127.0.0.1:8554/live/main</code></td>
+<td><code>http://127.0.0.1:8080/live/main.live.flv</code></td>
+</tr>
+<tr>
+<td>子码流</td>
+<td><code>rtsp://127.0.0.1:8554/live/sub</code></td>
+<td><code>http://127.0.0.1:8080/live/sub.live.flv</code></td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-rtsp_transport</span> tcp rtsp://127.0.0.1:8554/live/main</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-rtsp_transport</span> tcp rtsp://127.0.0.1:8554/live/sub</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> http://127.0.0.1:8080/live/sub.live.flv</span></code></pre></div>
+<p><strong>方法 B：走局域网（手机、其他电脑也能看）</strong></p>
+<p>要和板子连同一个 Wi-Fi。板子的 IP 用下面的命令查（2026-12-07 是
+<code>192.168.1.63</code>，路由器重新分配后可能会变）：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell ip <span class="at">-4</span> addr show wlan0</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>码流</th>
+<th>RTSP</th>
+<th>HTTP-FLV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主码流</td>
+<td><code>rtsp://192.168.1.63:554/live/main</code></td>
+<td><code>http://192.168.1.63:8080/live/main.live.flv</code></td>
+</tr>
+<tr>
+<td>子码流</td>
+<td><code>rtsp://192.168.1.63:554/live/sub</code></td>
+<td><code>http://192.168.1.63:8080/live/sub.live.flv</code></td>
+</tr>
+</tbody>
+</table>
+<p>手机上用 VLC，选“打开网络串流”，填 RTSP 地址。</p>
+<p>2026-12-07 实测：子码流用 RTSP（USB
+和局域网两种方式）、RTMP（局域网）、HTTP-FLV（USB
+和局域网）、HLS（USB）都能拉到，都是 <code>h264,360,640</code>。</p>
+<p><strong>不知道现在有哪些流</strong>：问 ZLM 的
+API。在浏览器里打开下面的地址（走 USB 的话要先转发 8080 端口），返回的
+JSON 里 <code>app</code> + <code>stream</code> 就是流名：</p>
+<pre><code>http://127.0.0.1:8080/index/api/getMediaList?secret=&lt;secret&gt;</code></pre>
+<p>secret
+在板子上看：<code>adb shell "grep '^secret=' /userdata/zlm/config.ini"</code>。</p>
+<h3 id="34-检查结果">3.4 检查结果</h3>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>命令</th>
+<th>期望（2026-12-07 实测结果）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主码流格式</td>
+<td><code>ffprobe -v error -rtsp_transport tcp -select_streams v -show_entries stream=codec_name,width,height,avg_frame_rate -of csv=p=0 rtsp://127.0.0.1:8554/live/main</code></td>
+<td><code>h264,1080,1920,30/1</code></td>
+</tr>
+<tr>
+<td>子码流格式</td>
+<td>同上，<code>live/main</code> 换成 <code>live/sub</code></td>
+<td><code>h264,360,640,30/1</code></td>
+</tr>
+<tr>
+<td>画面方向</td>
+<td>ffplay 看</td>
+<td>画面是<strong>正的</strong>、竖屏（人站着，不是躺着）</td>
+</tr>
+<tr>
+<td>两路同时能看</td>
+<td>开两个 ffplay 分别看 main、sub</td>
+<td>两个窗口都在动，内容一致，只是清晰度不同</td>
+</tr>
+<tr>
+<td>服务器上的流</td>
+<td><code>curl "http://127.0.0.1:8080/index/api/getMediaList?secret=&lt;secret&gt;&amp;schema=rtsp"</code><br>secret
+在板子 <code>/userdata/zlm/config.ini</code> 的
+<code>[api] secret</code></td>
+<td>有 <code>main</code>、<code>sub</code> 两路，H264 1080×1920 /
+360×640，fps 30</td>
+</tr>
+<tr>
+<td>CPU 占用</td>
+<td><code>adb shell top</code></td>
+<td>推流程序约 14% 单核，MediaServer 约 9% 单核（拉流的人多了会涨）</td>
+</tr>
+<tr>
+<td>长时间稳定</td>
+<td>推几分钟后 <code>./run_on_board_with_mac.sh log</code></td>
+<td><code>已推 N 帧</code>一直在涨；没有 <code>pts</code>
+相关的警告</td>
+</tr>
+</tbody>
+</table>
+<p>注意：</p>
+<ul>
+<li><code>getMediaList</code> 和 HTTP-FLV 里会看到一条
+<code>mpeg4-generic</code> / <code>aac</code> 音轨。这是 ZLMediaKit
+自己补的静音音轨（<code>config.ini</code> 里
+<code>[protocol] add_mute_audio=1</code>），不是推流程序推的。本项目只推视频。</li>
+<li><code>ffplay</code> 刚打开时最多会等 1 秒才出画面，要等下一个 IDR
+帧（GOP 30）。</li>
+</ul>
+<h3 id="35-停止--异常情况">3.5 停止 / 异常情况</h3>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>操作</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常停止</td>
+<td><code>./run_on_board_with_mac.sh stop</code></td>
+<td>日志最后是 <code>收到退出信号，共推 N 帧，开始收尾</code> 和两行
+<code>结束推流</code>；程序退出</td>
+</tr>
+<tr>
+<td>停止后服务器上的流</td>
+<td>停止后过 15 秒再查 <code>getMediaList</code></td>
+<td><code>main</code>、<code>sub</code> 都没有了。ZLM
+在推流端断开后会把流保留 15
+秒（<code>continue_push_ms</code>），刚停时还能查到是正常的</td>
+</tr>
+<tr>
+<td>ZLMediaKit 中途挂掉</td>
+<td>推流时 <code>adb shell killall MediaServer</code></td>
+<td>程序报 <code>Broken pipe</code>，收尾后退出，不崩溃。测完记得按 3.1
+重新启动 ZLM</td>
+</tr>
+<tr>
+<td>服务器没启动就推</td>
+<td>ZLM 停着时 <code>./run_on_board_with_mac.sh push</code></td>
+<td>报 <code>Connection refused</code>，退出码 1</td>
+</tr>
+<tr>
+<td>摄像头被占用</td>
+<td>GStreamer 还在推时启动本程序</td>
+<td>打开摄像头失败，退出码 1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="36-只测编码和旋转不需要服务器">3.6
+只测编码和旋转（不需要服务器）</h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> file 90 /userdata/av/main_test.h264   <span class="co"># 编 90 帧主码流写文件，自动拉回 Mac</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> /tmp/cam_dual_stream_push/main_test.h264</span></code></pre></div>
+<p>画面是正的、竖屏
+1080×1920，说明采集、旋转、编码都没问题。推流有问题时，先用这一步排除推流以外的环节。</p>
+</body>
+</html>

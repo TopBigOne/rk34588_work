@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>08_时间戳和时间基</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-08为什么视频时间戳常用-90khz时间基time_base是什么转封装时时间戳怎么处理"
+id="toc-题-08为什么视频时间戳常用-90khz时间基time_base是什么转封装时时间戳怎么处理">题
+08：为什么视频时间戳常用
+90kHz？时间基（time_base）是什么？转封装时时间戳怎么处理？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="题-08为什么视频时间戳常用-90khz时间基time_base是什么转封装时时间戳怎么处理">题
+08：为什么视频时间戳常用
+90kHz？时间基（time_base）是什么？转封装时时间戳怎么处理？</h1>
+<blockquote>
+<p>线：2 封装 ｜ 出自：N3、N5、N9 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<ul>
+<li><p><strong>时间基</strong>：时间戳的<strong>单位</strong>。时间戳本身只是一个整数，乘以时间基才是秒。time_base
+= 1/90000，就是时间戳每加 1 表示 1/90000 秒。</p></li>
+<li><p><strong>为什么是 90kHz</strong>：MPEG 系统层（TS、PS）和 RTP
+的视频都规定用 90kHz。它能被常见帧率整除，每帧的间隔都是整数：</p>
+<ul>
+<li>25 fps：3600</li>
+<li>30 fps：3000</li>
+<li>60 fps：1500</li>
+<li>24 fps：3750</li>
+</ul>
+<p>而且精度够细（约 11 微秒）。（29.97 fps 这种非整数帧率间隔是
+3003，也还是整数。）</p></li>
+</ul>
+<p><strong>转封装时</strong>：不同容器的时间基可能不一样，要<strong>换算</strong>，不能直接照抄数字。FFmpeg
+里用 <code>av_rescale_q(时间戳, 源时间基, 目标时间基)</code>。</p>
+<p>N3 Mac 上核对过：写 MP4 时 <code>avformat_write_header</code>
+之后，输出流的 <code>time_base</code> 仍然是 1/90000。N9 的 PS 里，PTS
+每帧差 3000（30 fps）。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：RTP 时间戳 32 位，90kHz 下多久会绕回？绕回了怎么办？</summary>
+
+<p>2³² ÷ 90000 ≈ 47722 秒，约 <strong>13.3 小时</strong>就绕回 0。NVR 要
+7×24 小时跑，一定会碰到。</p>
+<p>处理方法是<strong>扩展成 64
+位</strong>：记住上一个时间戳，如果新的比旧的小很多（比如小了超过
+2³¹），就认为是绕回了，高位加 1。</p>
+<p>N5 里没有自己做这件事，直接用 libavformat 给的 pts（64 位整数，时间基
+1/90000），存在 <code>EncodedFrame::extendedRtpTimestamp</code>
+里。libavformat 的 RTP
+解复用器内部会处理绕回：这是<strong>推断</strong>，没有连续跑满 13
+小时验证过。24 小时稳定性测试正好能顺便验证。</p>
+<p>另外，RTP 时间戳的<strong>起点是随机的</strong>，不是
+0，所以只能看差值，不能看绝对值。</p>
+</details>
+
+<details>
+<summary>第 2 层：录像文件名里的时间，你是用系统时间还是码流时间？</summary>
+
+<p>用"<strong>锚点 + 码流时间差</strong>"（N3 M2 的设计）：</p>
+<ul>
+<li>第一帧（以及每次断流后的第一帧）取一次系统时间当<strong>锚点</strong>；</li>
+<li>之后每段的开始时间 = 锚点 + (这一段首帧时间戳 − 锚点帧时间戳) /
+90（换算成毫秒）。</li>
+</ul>
+<p>原因：</p>
+<ol type="1">
+<li>读文件测试时比实时快很多（10 分钟的码流 1.8
+秒就录完），直接取系统时间，文件名会撞在同一秒；</li>
+<li>这样文件名和文件里的 PTS 对得上，回放按时间定位更准。</li>
+</ol>
+<p>代价：系统时间被往回调时会有问题（N3 故障注入第 3
+条，<strong>推断</strong>会出现新段比老段早、按时间查重叠，没实测）。</p>
+</details>
+
+<details>
+<summary>第 3 层：时间戳倒退了怎么办？</summary>
+
+<p>先分清楚原因：</p>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有 B 帧，PTS 本来就不单调</td>
+<td>用 DTS 判断，不能把它当异常（编解码线题 02）</td>
+</tr>
+<tr>
+<td>上游重启、断线重连，时间戳从头开始</td>
+<td>打断点 <code>markDiscontinuity</code>，丢到下一个 IDR，开新段</td>
+</tr>
+<tr>
+<td>偶发的小抖动</td>
+<td>N5 的做法：倒退不到 1 秒的帧丢掉，只警告一次</td>
+</tr>
+</tbody>
+</table>
+<p>N3 Mac 单测：时间戳倒退 → 丢 5 帧（到下一个 IDR）→ 开新段，一共 2
+个文件。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MP4 写头后 time_base</td>
+<td>1/90000</td>
+<td>N3 <code>1_实现记录.md</code> 第 10 行（Mac）</td>
+</tr>
+<tr>
+<td>aaa.264 最后时间戳</td>
+<td>5406000（= 1802 × 3000）</td>
+<td>同上 第 8 行</td>
+</tr>
+<tr>
+<td>PS 的 PTS</td>
+<td>每帧差 3000</td>
+<td>N9 <code>1_实现记录.md</code> 第 37 行（Mac）</td>
+</tr>
+<tr>
+<td>倒退处理</td>
+<td>丢 5 帧、开新段</td>
+<td>N3 <code>1_实现记录.md</code> 第 37 行（Mac）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N3_work/n3_recorder/claude_reference/1_实现记录.html">N3
+1_实现记录.md</a> 第 8～10 行、第 37 行、第 41 行、第 94 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/0_计划.html">N5
+0_计划.md</a> 第 140 行附近：<code>extendedRtpTimestamp</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"90kHz
+是采样率"。对视频来说它只是时钟频率，和画面采样无关。（音频的 RTP
+时间戳通常用音频采样率，比如 8000、48000。）</li>
+<li>时间戳直接从一个容器抄到另一个容器，不按时间基换算。</li>
+<li>把 RTP 时间戳当成从 0 开始。</li>
+</ul>
+</body>
+</html>

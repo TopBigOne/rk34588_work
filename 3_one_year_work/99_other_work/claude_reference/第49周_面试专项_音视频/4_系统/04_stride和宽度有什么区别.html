@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>04_stride和宽度有什么区别</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-04stride-和宽度有什么区别为什么你的-h265-1080p-解出来-stride-是-2304"
+id="toc-题-04stride-和宽度有什么区别为什么你的-h265-1080p-解出来-stride-是-2304">题
+04：stride 和宽度有什么区别？为什么你的 H.265 1080p 解出来 stride 是
+2304？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="题-04stride-和宽度有什么区别为什么你的-h265-1080p-解出来-stride-是-2304">题
+04：stride 和宽度有什么区别？为什么你的 H.265 1080p 解出来 stride 是
+2304？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：Day 4（NV12 内存排布）、Day 6 M1/M2 ｜ 难度：★★
+｜ 也可以当"遇到过什么问题"来讲</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<ul>
+<li><strong>宽度</strong>是一行里<strong>有效像素</strong>的个数，比如
+1920。</li>
+<li><strong>stride</strong>（hor_stride）是内存里<strong>一行实际占多少字节</strong>，后面可能补了一些不显示的空位。</li>
+<li>高度方向也一样：ver_stride 是内存里一共几行。</li>
+</ul>
+<p>硬件为了访问效率会做对齐，所以 stride 往往比宽度大。我在 Day 6
+实测：</p>
+<table>
+<thead>
+<tr>
+<th>路</th>
+<th>编码</th>
+<th>宽×高</th>
+<th>stride</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch0</td>
+<td>H.264</td>
+<td>1920×1080</td>
+<td>1920×<strong>1088</strong></td>
+</tr>
+<tr>
+<td>ch3</td>
+<td>H.265</td>
+<td>1920×1080</td>
+<td><strong>2304</strong>×1080</td>
+</tr>
+</tbody>
+</table>
+<p>H.265 的 2304 来自 MPP 的规则：宽先对齐到 256
+的倍数，再取<strong>奇数倍</strong>。1920 先对齐成
+2048（256×8，偶数倍），<code>| 256</code> 变成 2304（256×9）。</p>
+<p>所以后面 RGA 处理每一帧时，<strong>必须用这一帧自己的
+stride</strong>，不能用宽度，也不能假设每路都一样。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：如果 stride 填错了，画面会是什么样？</summary>
+
+<ul>
+<li>把 stride 当成 1920，但实际是 2304：每一行的起点都会往前错 384
+字节，越往下错得越多，画面会<strong>斜着撕开</strong>。</li>
+<li>UV 平面的起点也算错：NV12 的 UV 紧跟在 Y 后面，起点 =
+<code>horStride × verStride</code>。算错的话，<strong>颜色整片错位</strong>，常见的是一片绿或者紫。</li>
+</ul>
+<p>Day 6 M2 抓了第 30、300 张大图，转成 PNG 检查过：ch3
+画面不斜、颜色不错，说明 RGA 用对了 stride。</p>
+</details>
+
+<details>
+<summary>第 2 层：为什么 H.264 是 1088，H.265 是 2304？规则在哪？</summary>
+
+<p>都是读 MPP 源码确认的（RK3588 的解码硬件走 vdpu34x 这一套 HAL）：</p>
+<ul>
+<li><strong>H.264</strong>：高对齐到 16（宏块是 16×16），1080 →
+1088。宽只有大于 1920 或高大于 1088 时，才用"256
+的奇数倍"（<code>hal_h264d_vdpu34x.c</code> 第 1209 行）。</li>
+<li><strong>H.265</strong>：初始化时宽就用
+<code>MPP_ALIGN(宽, 256) | 256</code>（<code>hal_h265d_com.c</code> 第
+88 行，在 <code>hal_h265d_vdpu34x.c</code> 第 102 行设置）；高只对齐到
+8，1080 不变。</li>
+</ul>
+<p>为什么要"奇数倍"：常见的说法是避免每一行的起点总落在 DDR 的同一个
+bank
+上，减少访问冲突。这是<strong>推断</strong>，源码里没有注释说明。</p>
+</details>
+
+<details>
+<summary>第 3 层：拿到解码帧后，要传给只认"紧凑排列"的下游（比如存成 .yuv 文件），怎么办？</summary>
+
+<p>两种做法：</p>
+<ol type="1">
+<li><strong>CPU 逐行拷</strong>：每行只拷前 <code>width</code>
+个字节，跳过后面补的空位。Y 平面拷 <code>height</code> 行，UV 平面拷
+<code>height / 2</code> 行。</li>
+<li><strong>让 RGA 拷</strong>：源用带 stride
+的描述，目标用紧凑的描述（stride = 宽度），RGA 一次就搬好。</li>
+</ol>
+<p>Day 6 写 NV12 文件用的是第 1
+种（<code>n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/sink/nv12_file_writer.cpp</code>
+第 41～57 行：先 <code>mpp_buffer_sync_begin</code>，Y 平面逐行拷、UV
+平面从 <code>horStride × verStride</code> 处开始逐行拷，最后
+<code>sync_end</code>）。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H.265 1080p</td>
+<td>stride 2304×1080，<code>buf_size 4478976</code></td>
+<td>Day 6 <code>m1流程.md</code> 第 172 行</td>
+</tr>
+<tr>
+<td>H.264 1080p</td>
+<td>stride 1920×1088</td>
+<td>Day 6 <code>m1流程.md</code> 第 209 行附近</td>
+</tr>
+<tr>
+<td>H.265 720p</td>
+<td>stride 1280×720（1280 = 256×5，本来就是奇数倍）</td>
+<td>Day 6 <code>m1流程.md</code> 第 214 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../../3_one_year_work/N0_work/n0_nvr_mosaic/doc/m1流程.html">Day
+6 m1流程.md</a> 第 212～217 行</li>
+<li><a
+href="../../../../../3_one_year_work/N0_work/n0_nvr_mosaic/doc/m2流程.html">Day
+6 m2流程.md</a> 第 89、104 行</li>
+<li><a
+href="../../../../../1_base_work/day4_rga/doc/0_base_NV12内存排布.html">Day
+4 NV12 内存排布</a></li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/rga/rga_compositor.cpp">N5
+rga_compositor.cpp</a> 第 29～33 行：<code>wrapbuffer_handle</code>
+最后两个参数就是 horStride、verStride</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"stride 是一行的像素数"。对 NV12 的 Y
+平面，一个像素一个字节，像素数和字节数正好相等；换成 RGB888，一个像素 3
+个字节，就不相等了。说"一行占多少字节"最稳。</li>
+<li>说"stride 都是 16 对齐"。H.265 在 RK3588 上就不是。</li>
+<li>只说宽度方向的 stride，忘了 ver_stride（1088 就是
+ver_stride）。</li>
+</ul>
+</body>
+</html>

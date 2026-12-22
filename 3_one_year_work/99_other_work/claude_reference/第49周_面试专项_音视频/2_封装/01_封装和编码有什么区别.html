@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>01_封装和编码有什么区别</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-01封装和编码有什么区别转封装和转码有什么区别"
+id="toc-题-01封装和编码有什么区别转封装和转码有什么区别">题
+01：封装和编码有什么区别？"转封装"和"转码"有什么区别？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-01封装和编码有什么区别转封装和转码有什么区别">题
+01：封装和编码有什么区别？"转封装"和"转码"有什么区别？</h1>
+<blockquote>
+<p>线：2 封装 ｜ 出自：N3 M1（Mac 实测） ｜ 难度：★ ｜ 基础题，30
+秒说完</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<ul>
+<li><strong>编码</strong>：把画面<strong>压缩</strong>成码流，比如 YUV →
+H.264。决定画质和码率。</li>
+<li><strong>封装</strong>（容器）：把已经编好的码流<strong>装进一个文件格式或传输格式</strong>，加上时间戳、索引、轨道信息，比如
+MP4、TS、FLV、PS。不改变码流本身。</li>
+</ul>
+<p>打个比方：编码是把衣服压缩打包，封装是选哪种箱子来装、箱子上贴什么标签。</p>
+<ul>
+<li><strong>转封装</strong>：只换"箱子"，码流不动。比如 RTSP 收到的
+H.264 直接写成 MP4。<strong>很快，不损失画质，CPU
+几乎不用</strong>。</li>
+<li><strong>转码</strong>：先解码再重新编码，比如 H.265 →
+H.264，或者改分辨率、改码率。<strong>慢，有画质损失</strong>，要用到编解码器。</li>
+</ul>
+<p>NVR 录像用的就是转封装：IPC 送来的 H.264/H.265 不重新编码，直接写成
+MP4。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：转封装有多快？你测过吗？</summary>
+
+<p>N3 M1 在 Mac 上测过：aaa.264 写成 MP4，<strong>1800 帧（60 秒）只用了
+162 ms</strong>。产出 58425434 字节，ffprobe 看是 h264 1920×1080、30
+fps、1800 帧、60.000 秒，首帧是关键帧，<code>ffmpeg -f null</code>
+解一遍 0 报错。</p>
+<p>（板子上<strong>还没跑</strong>；推断也是这个量级，因为只是搬数据、写头。）</p>
+</details>
+
+<details>
+<summary>第 2 层：转封装真的"码流一点不动"吗？</summary>
+
+<p>不完全是。<strong>NAL 的打包方式</strong>可能会变：</p>
+<ul>
+<li>RTSP 收到的、裸 <code>.h264</code> 文件里是
+<strong>Annex-B</strong>（起始码 <code>00 00 00 01</code> 分隔）；</li>
+<li>MP4 里要的是 <strong>AVCC</strong>（每个 NAL 前面是 4
+字节长度），SPS/PPS 放进 <code>avcC</code> box。</li>
+</ul>
+<p>N3 在 Mac 上核对过：MP4 的 <code>mdat</code> 里第一帧开头是
+<code>00 00 00 33</code>（长度），不是起始码，说明 libavformat 的 mp4
+封装器做了这个转换（见题 04）。</p>
+<p>但<strong>压缩后的数据本身</strong>（每个 slice
+的内容）一个字节都没变，所以不损失画质。</p>
+</details>
+
+<details>
+<summary>第 3 层：在你的项目里，哪些地方是转封装，哪些是转码？</summary>
+
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>类型</th>
+<th>项目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTSP → MP4 录像</td>
+<td>转封装</td>
+<td>N3、N5</td>
+</tr>
+<tr>
+<td>H.264 → FLV（HTTP-FLV）、TS（HLS）</td>
+<td>转封装</td>
+<td>N7</td>
+</tr>
+<tr>
+<td>H.264 → PS（GB28181 推流）</td>
+<td>转封装</td>
+<td>N9</td>
+</tr>
+<tr>
+<td>4 路解码 → 拼图 → 重新编码 H.265</td>
+<td>转码</td>
+<td>N0 M3</td>
+</tr>
+<tr>
+<td>回放：MP4 → 解码 → 显示</td>
+<td>只解码</td>
+<td>N4</td>
+</tr>
+</tbody>
+</table>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N3 M1 转封装（Mac）</td>
+<td>1800 帧 162 ms；58425434 字节；60.000 秒</td>
+<td>N3 <code>1_实现记录.md</code> 第 9 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N3_work/n3_recorder/claude_reference/1_实现记录.html">N3
+1_实现记录.md</a> 第 7～11 行</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"MP4 是一种编码格式"。MP4 是容器，里面可以装 H.264、H.265、AAC
+等。</li>
+<li>说"转封装完全不改数据"。NAL 的打包方式（Annex-B /
+AVCC）可能会变。</li>
+</ul>
+</body>
+</html>

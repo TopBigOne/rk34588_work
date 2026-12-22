@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n3-实现记录" id="toc-n3-实现记录">N3 实现记录</a>
+<ul>
+<li><a href="#第-10-周-m1-转封装2026-11-20"
+id="toc-第-10-周-m1-转封装2026-11-20">第 10 周 M1
+转封装（2026-11-20）</a></li>
+<li><a href="#第-11-周-m2-录像分段2026-11-20"
+id="toc-第-11-周-m2-录像分段2026-11-20">第 11 周 M2
+录像分段（2026-11-20）</a></li>
+<li><a href="#第-13-周-m3-录像索引2026-11-20"
+id="toc-第-13-周-m3-录像索引2026-11-20">第 13 周 M3
+录像索引（2026-11-20）</a></li>
+<li><a href="#第-14-周-m4-循环覆盖和断电保护2026-11-20n3-收尾"
+id="toc-第-14-周-m4-循环覆盖和断电保护2026-11-20n3-收尾">第 14 周 M4
+循环覆盖和断电保护（2026-11-20，N3 收尾）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n3-实现记录">N3 实现记录</h1>
+<h2 id="第-10-周-m1-转封装2026-11-20">第 10 周 M1
+转封装（2026-11-20）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac 构建 +
+<code>n3_mac_tests</code> 全部通过；Mac 端到端（<code>aaa.264</code> →
+MP4）通过；<strong>未上板</strong>；RTSP 输入没跑过（SRS 没编译）。</p>
+<p><strong>Mac 实测（2026-11-20，FFmpeg 4.4）</strong></p>
+<ul>
+<li><code>n3_mac_tests</code>：aaa.264 读出 1803 帧、36
+个关键帧、第一帧是关键帧、最后时间戳 5406000；写 90 帧 MP4 读回
+nb_frames=90、时长 3.000 秒、extradata[0]=1（封装器把 Annex-B 转成了
+avcC）。</li>
+<li><code>n3_recorder m1 aaa.264 m1_ch0.mp4</code>：1800 帧，58425434
+字节，用时 162 ms；ffprobe
+<code>h264 1920x1080 avg_frame_rate=30/1 nb_frames=1800 duration=60.000000</code>；第一帧
+key_frame=1；<code>ffmpeg -f null</code> 0 输出；<code>-ss 30</code>
+抽帧 0 报错；顶层 box <code>ftyp free mdat moov</code>。</li>
+<li>写头后 <code>time_base</code> 仍是 1/90000（计划第 5
+节“推断大概率保持不变”，Mac 4.4 上核对了）。</li>
+<li>计划第 5 节“要先确认的事实 1”（Annex-B 转 AVCC 由谁做），Mac 4.4
+上用 <code>tools/mp4_box_walker</code> 核对了：<code>avcC</code> 的
+configurationVersion=1，<code>mdat</code> 第一帧开头是
+<code>00 00 00 33</code>（4 字节长度），不是起始码，说明是 libavformat
+的 mp4 封装器转的。板子 4.4.1 推断一样。mvhd 时长 60.000 秒。</li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>N1、N2 跳过（见计划开头“变更”）：没有 <code>rtsp/</code>；输入是
+<code>source/ffmpeg_frame_source</code>（libavformat，文件或
+<code>rtsp://</code> 同一份代码），返回
+<code>ReceiveResult</code>（沿用接口文档里的枚举名）。</li>
+<li><code>StreamInfo</code> 加了
+<code>width</code>、<code>height</code>（libavformat 直接给出，不用 SPS
+解析器）。</li>
+<li>加了 <code>common/annexb_utils</code>：切
+NAL、判断关键帧（<code>EncodedFrame::isKeyFrame</code> 按 NAL
+类型算，不信 AV_PKT_FLAG_KEY）、从 extradata 挑 VPS/SPS/PPS。</li>
+<li><code>ffmpeg_utils.h</code> 拆成输入 /
+输出两种上下文删除器：输出上下文要用
+<code>avformat_free_context</code>，不能用
+<code>avformat_close_input</code>。</li>
+<li>M1 录满 60 秒就停（RTSP 不会自己结束），所以 aaa.264 的 1803
+帧只写了 1800 帧（第 1800 帧 pts = 60.0 秒）。</li>
+<li>每帧 duration 按和上一帧的间隔填，否则最后一帧时长是 0。</li>
+<li>加了 <code>tools/mp4_box_walker.cpp</code>（计划里第 14
+周快照才有，M1 验收要用，提前放进来）。</li>
+<li><code>start_fake_ipc_on_board.sh</code> 换成
+<code>start_rtsp_source_on_mac.sh</code>（SRS + ffmpeg 推流 +
+<code>adb reverse</code>）。</li>
+</ul>
+<p><strong>待上板</strong></p>
+<ul>
+<li><code>./run_on_board_with_mac.sh m1</code> →
+<code>adb pull /userdata/n3_rec/m1_ch0.mp4</code>，跑计划 M1
+的验收命令；预期和 Mac 一样（1800 帧，60 秒）。</li>
+<li>板子上 <code>/usr/lib</code> 的 libavformat 是不是
+4.4.1、能不能直接跑（计划说板子和 sysroot 都是 4.4.1）。</li>
+<li>RTSP：Mac 上编 SRS（<code>./configure &amp;&amp; make</code>）→
+<code>./objs/srs -c conf/rtsp.conf</code> →
+<code>./start_rtsp_source_on_mac.sh</code> →
+<code>./run_on_board_with_mac.sh m1 rtsp://127.0.0.1:8554/live/ch0</code>。核对：URL
+路径、<code>stimeout</code> 选项在 4.4 能不能用、pts 是不是从 0
+附近单调增长。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/source/ffmpeg_frame_source.h</code>：<code>bool open(const std::string &amp;requestedUrl, int requestedRawStreamFps)</code>、<code>ReceiveResult receiveNextFrame(EncodedFrame &amp;)</code>、<code>const StreamInfo &amp;getStreamInfo() const</code></li>
+<li><code>src/storage/mp4_file_writer.h</code>：<code>VideoTrackParams buildVideoTrackParams(const StreamInfo &amp;, int width, int height)</code>；<code>Mp4FileWriter::open(path, VideoTrackParams, bool shouldFragment)</code>、<code>writeFrame(const EncodedFrame &amp;, int64_t ptsIn90kHz)</code>、<code>close()</code></li>
+</ul>
+<h2 id="第-11-周-m2-录像分段2026-11-20">第 11 周 M2
+录像分段（2026-11-20）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac 构建 +
+<code>n3_mac_tests</code> 全部通过；Mac 端到端（aaa.264 循环 10 遍 → 10
+分钟、每段 60 秒）通过；<strong>未上板</strong>。</p>
+<p><strong>Mac 实测（2026-11-20）</strong></p>
+<ul>
+<li><code>n3_mac_tests</code> 新增：录像路径
+<code>ch2/2027-02-03/14-05-00.mp4</code>、同名加 <code>_1</code>；30 秒
+/ 每段 5 秒 → 6 个文件，每段首帧都是关键帧、时长 5.133～5.567
+秒，帧数合计 = 写入帧数 = 900；时间戳倒退 → 丢 5 帧（到下一个
+IDR）、开新段，共 2 个文件。</li>
+<li><code>n3_recorder m2 aaa.264 &lt;根&gt;</code>：收到 18000
+帧（输入循环 9 次），开头丢 0 帧，写入 18000 帧，10 个文件，用时 1805
+ms。计划的验收命令：每个文件首帧
+key_frame=1；<code>nb_read_frames</code> 加起来 18000；前 9 个文件都是
+60.100 秒（aaa.264 每 60.1 秒循环一次，循环的开头正好是 IDR），最后一个
+59.100 秒（录满 600 秒截止）；10 个文件
+<code>ffmpeg -v error -f null</code> 共 0 行输出。</li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li><strong>段首的墙上时间不是写这一帧时取的系统时间</strong>，而是“锚点
++
+码流时间差”：第一帧（和断流后第一帧）取一次系统时间当锚点，之后段首时间
+= 锚点 + (段首帧时间戳 − 锚点帧时间戳) /
+90。原因：读文件比实时快很多（10 分钟 1.8
+秒录完），直接取系统时间文件名会撞在同一秒；而且这样文件名和 PTS
+对得上，N4 按时间回放更准。RTSP
+实时输入时两种算法结果差不多（推断）。</li>
+<li>同一秒已经有文件时加
+<code>_1</code>、<code>_2</code>（计划没写）。</li>
+<li><code>FfmpegFrameSource</code> 加了
+<code>setShouldLoopRawFile</code>：裸流读完重新打开，时间戳接着涨（代替计划里“N1
+循环发送且 RTP 时间戳接着涨”）。</li>
+<li><code>SegmentRecorder::writeFrame</code> 自己检测时间戳倒退并
+<code>markDiscontinuity()</code>；断流后到下一个 IDR
+之前的帧丢掉，不写进旧段。</li>
+</ul>
+<p><strong>待上板</strong></p>
+<ul>
+<li><code>./run_on_board_with_mac.sh m2</code>（默认录 10 分钟、每段 60
+秒，读文件约几秒跑完）→ <code>adb pull /userdata/n3_rec/ch0 .</code> →
+计划 M2 的验收命令；预期同 Mac。</li>
+<li>板子时间和时区：<code>adb shell date</code> 和 Mac
+对一下；文件名应该是北京时间（脚本先
+<code>. /etc/profile</code>）。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/storage/segment_recorder.h</code>：<code>SegmentRecorderConfig{recordRootPath, channelIndex, segmentDurationSeconds, shouldFragment}</code>；<code>SegmentRecorder::open(config, VideoTrackParams)</code>、<code>writeFrame(const EncodedFrame &amp;)</code>、<code>markDiscontinuity()</code>、<code>updateTrackParams(...)</code>、<code>close()</code>、<code>getClosedSegmentCount()</code></li>
+<li><code>src/storage/record_path_builder.h</code>：<code>std::string buildSegmentFilePath(const std::string &amp;recordRootPath, int channelIndex, int64_t segmentStartTimeMs)</code>、<code>int64_t getWallClockMs()</code></li>
+<li><code>src/source/ffmpeg_frame_source.h</code>：多了
+<code>setShouldLoopRawFile(bool)</code>、<code>getLoopCount()</code></li>
+</ul>
+<h2 id="第-13-周-m3-录像索引2026-11-20">第 13 周 M3
+录像索引（2026-11-20）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告（sysroot 的 sqlite3.pc
+3.39.2）；Mac 构建 + <code>n3_mac_tests</code> 全部通过；Mac
+端到端通过；<strong>未上板</strong>。Mac 构建要
+<code>PKG_CONFIG_PATH=/usr/local/ffmpeg/4.4/lib/pkgconfig:/opt/homebrew/opt/sqlite/lib/pkgconfig</code>。</p>
+<p><strong>Mac 实测（2026-11-20）</strong></p>
+<ul>
+<li><code>n3_mac_tests</code> 新增：插入 / 补结束时间 /
+<code>file_path</code> 重复插入失败 / 补不存在的 id
+失败；查重叠（端点相接不算重叠、<code>end</code> 为 NULL
+当作还在录）；关掉重开数据还在；<code>EXPLAIN QUERY PLAN</code> 是
+<code>SEARCH recordings USING INDEX idx_recordings_channel_start (channel_index=? AND start_time_ms&lt;?)</code>。分段
++ 索引 30 秒 / 5 秒：6 条记录，大小 = 文件大小，相邻两段首尾差在 ±33 ms
+内，索引时长和文件时长差 ≤ 1 ms（整数除法截断）。</li>
+<li><code>n3_recorder m3 aaa.264 &lt;根&gt;</code>：18000 帧、10
+个文件、10 条记录，用时 1923 ms；<code>size_bytes</code> 和
+<code>stat</code> 全部一致；相邻两条 <code>start − 上一条 end</code>
+最大 0 ms；<code>m3query</code> 查第 2 段 30 秒处起 3 分钟 → 正好第 2～5
+段（4 个文件）。</li>
+<li>录到一半 <code>SIGINT</code>：4 条，没有
+NULL，最后一条有结束时间。<code>kill -9</code>：3 条，最后一条
+<code>end_time_ms</code> 是 NULL（留给 M4 修）。</li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li><code>size_bytes</code>
+用关文件后的实际文件大小（<code>std::filesystem::file_size</code>），不是码流字节数，这样和
+<code>ls -l</code> 能直接对。</li>
+<li>先建文件再插记录；插记录失败只打日志、照常录。</li>
+<li>M2、M3 共用
+<code>runSegmentedRecordWithIndex(…, RecordIndex *, tag)</code>，<code>recordIndex</code>
+为 <code>nullptr</code> 就是 M2。</li>
+<li>加了
+<code>RecordIndex::explainOverlappingQueryPlan()</code>，<code>m3query</code>
+开头打印查询计划。</li>
+<li>因为段首墙上时间 = 锚点 + 码流时间（M2
+的改动），读文件时记录里的时间会跑到“未来”（10 分钟的码流 2
+秒录完）。RTSP 实时输入不会这样。</li>
+</ul>
+<p><strong>待上板</strong></p>
+<ul>
+<li>先 <code>adb shell "ls /usr/lib/libsqlite3*"</code>：没有就把
+sysroot 里的 <code>libsqlite3.so*</code> push 到
+<code>/userdata/n3_lib</code>，CMake 加 rpath（计划第 2 节）。</li>
+<li><code>./run_on_board_with_mac.sh m3</code> →
+<code>adb pull /userdata/n3_rec/record_index.db</code> → 计划 M3 的
+<code>sqlite3</code>
+验收；<code>./run_on_board_with_mac.sh m3query 0 &lt;开始毫秒&gt; &lt;结束毫秒&gt;</code>。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/storage/record_index.h</code>：<code>RecordingEntry</code>、<code>kUnfinishedEndTimeMs = -1</code>、<code>RecordIndex::open(path)</code>、<code>insertRecordingStart(channelIndex, startTimeMs, filePath)</code>（返回
+id，-1
+失败）、<code>finishRecording(id, endTimeMs, sizeBytes)</code>、<code>queryOverlapping(channelIndex, rangeStartMs, rangeEndMs)</code>（[开始,
+结束)）、<code>explainOverlappingQueryPlan()</code>；<code>SqliteDatabasePtr</code>、<code>SqliteStatementPtr</code></li>
+<li><code>SegmentRecorder::open(config, trackParams, RecordIndex *requestedRecordIndex = nullptr)</code></li>
+</ul>
+<h2 id="第-14-周-m4-循环覆盖和断电保护2026-11-20n3-收尾">第 14 周 M4
+循环覆盖和断电保护（2026-11-20，N3 收尾）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac 构建 +
+<code>n3_mac_tests</code> 全部通过；Mac 端到端（配额、kill
+-9、启动修复、故障注入 2
+个）通过；<strong>未上板</strong>。<strong>N5、N10
+复制的就是这一份快照。</strong></p>
+<p><strong>Mac 实测（2026-11-20）</strong></p>
+<ul>
+<li><code>n3_mac_tests</code> 新增：配额 2500 字节、5 段各 1000 字节 →
+给下一段腾空间删 4 段、空日期目录也删；剩余空间下限不可能满足 →
+删光就停，不死循环。fMP4 写 150 帧不 close（模拟 kill -9）→ 探测出 4167
+ms；只有头的文件探测 ≤ 0；启动修复：补结束时间 1 条、删“读不出帧”的 1
+条（连文件）、删“文件不在”的 1 条，再跑一次修 0 条。</li>
+<li>配额：<code>m4 aaa.264 &lt;根&gt; 600 60 200 0</code>（不按实时速度）→
+10 个文件、回收删 7 段，最后剩 3 段 174413714 字节（166
+MB）；<code>du -sm</code> 167 MB，索引 <code>sum(size_bytes)</code> 和
+<code>stat</code> 加起来一致；没有 NULL。</li>
+<li>fMP4 结构（<code>mp4_box_walker</code> 顶层）：正常关闭
+<code>ftyp moov (moof mdat)×N mfra</code>；kill -9 后没有
+<code>mfra</code>。</li>
+<li>kill -9（<code>m4 … 600 10 200 1</code>，按实时速度，每段 10 秒）：
+<ul>
+<li>加 <code>AVFMT_FLAG_FLUSH_PACKETS</code> 之前：25
+秒时杀，最后一段应录约 117 帧，只救回 54 帧（上一个片段的尾巴还在 AVIO
+缓冲区里）。</li>
+<li>加了之后：25 秒时杀，应录约 98 帧，救回 60
+帧（只丢内存里还没写出的那个片段，≤ 60 帧，和计划一致）；33
+秒时杀（刚开段），文件只有
+<code>ftyp moov</code>，修复时连文件带记录删掉。</li>
+<li><code>m4repair</code> 后 <code>end_time_ms IS NULL</code> 为
+0。</li>
+</ul></li>
+<li>故障注入（给用户的题，“现象 → 定位 →
+根因”在这里只记现象和根因，用户自己做定位）：
+<ol type="1">
+<li><strong>录像目录被删</strong>（录到第 14 秒
+<code>rm -rf ch0</code>）：程序不报错继续录。正在写的那段写进了已经被删的文件（fd
+还开着，数据写进去了但目录里看不到），关段时 <code>file_size</code>
+失败，索引里 <code>size_bytes = 0</code>；下一段重新建目录照常录。重启后
+<code>m4repair</code> 把 2 条“文件不在”的记录删掉。根因：Linux
+删文件只是删目录项，已打开的 fd
+照样能写；程序没有检查“文件还在不在”。</li>
+<li><strong>数据库文件损坏</strong>（4 KB 随机数据）：启动时
+<code>建表失败：file is not a database</code>，程序退出，一帧都不录。根因：<code>sqlite3_open</code>
+不检查内容，第一次执行 SQL
+才发现。要不要改成“改名备份、重建空库、照常录”是产品决策，没改（推断 N5
+要定）。</li>
+<li><strong>系统时间往回调</strong>（没测：Mac 上改系统时间要
+root）：推断现象是文件名和索引时间不变（段首时间 = 锚点 +
+码流时间，锚点只在第一帧和断流后取），重启程序或断流重连后锚点用新的系统时间，新段时间比老段早，按时间查会重叠、回收按
+<code>start_time_ms</code> 删会先删新段。上板用 <code>date -s</code>
+测。</li>
+<li><strong>磁盘只读</strong>：没测，推断 <code>avio_open</code> 失败 →
+开新段失败 → 程序退出。</li>
+</ol></li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>fMP4 打开 <code>AVFMT_FLAG_FLUSH_PACKETS</code>（见上）。movflags 用
+<code>frag_keyframe+empty_moov+default_base_moof</code>。</li>
+<li><code>RecordIndex</code> 除了计划的 4 个函数，多了
+<code>listAllRecordings()</code>（修“文件不存在”用）。</li>
+<li><code>probeMp4DurationMs</code> 跳过
+<code>AV_PKT_FLAG_CORRUPT</code> 的包（截断的最后一帧）。</li>
+<li>回收：先删文件再删记录（反过来断电会留下没人管的文件）；日期目录删空了也删。下一段大小按上一段估。删的是所有通道里最早的段（N5
+多路时，别的通道正在录的段如果最早，也可能被删到——N5
+要处理，推断应该跳过 <code>end_time_ms IS NULL</code> 的段）。</li>
+<li>启动修复里“读不出帧”的文件直接删（只有头的 fMP4、没有 moov 的普通
+MP4）。</li>
+<li><code>FfmpegFrameSource</code> 加
+<code>setShouldPaceRawFile</code>：裸流按实时速度交帧（<code>m4</code>
+默认开），代替计划里的“N1 实时发送”。</li>
+</ul>
+<p><strong>待上板</strong></p>
+<ul>
+<li><code>./run_on_board_with_mac.sh m4</code>（默认 1 小时、每段 60
+秒、配额 200 MB、实时速度）；每 10 分钟
+<code>adb shell "du -sm /userdata/n3_rec/ch0"</code>，期望始终 ≤
+200。</li>
+<li>录到一半 <code>adb shell "kill -9 \$(pidof n3_recorder)"</code> →
+pull 最后一个文件看帧数和结构 →
+<code>./run_on_board_with_mac.sh m4repair</code> → NULL 为 0。</li>
+<li>板子 <code>/userdata</code> 剩余空间（<code>kM4MinFreeBytes</code>
+先写的 64 MB）；系统时间往回调、磁盘只读两个故障。</li>
+</ul>
+<p><strong>给后面阶段的接口（N5、N10 复制这一份）</strong></p>
+<ul>
+<li><code>src/storage/storage_reclaimer.h</code>：<code>StorageQuota{minFreeBytes, maxTotalRecordingBytes}</code>；<code>StorageReclaimer(RecordIndex &amp;, StorageQuota, std::string recordRootPath)</code>、<code>queryFreeBytes()</code>、<code>reclaimUntilEnough(int64_t upcomingSegmentBytes)</code></li>
+<li><code>src/storage/index_repairer.h</code>：<code>int repairUnfinishedRecordings(RecordIndex &amp;)</code>；<code>src/storage/mp4_probe.h</code>：<code>int64_t probeMp4DurationMs(const std::string &amp;)</code></li>
+<li><code>RecordIndex</code>
+新增：<code>findOldestRecording</code>、<code>deleteRecording</code>、<code>sumRecordingSizeBytes</code>、<code>listUnfinishedRecordings</code>、<code>listAllRecordings</code></li>
+<li><code>SegmentRecorder::open(config, trackParams, RecordIndex * = nullptr, StorageReclaimer * = nullptr)</code></li>
+<li><code>FfmpegFrameSource::setShouldPaceRawFile(bool)</code></li>
+</ul>
+</body>
+</html>

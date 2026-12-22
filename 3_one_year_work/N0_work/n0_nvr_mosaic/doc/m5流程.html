@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>m5流程</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#m5-4-路不同帧率按主时钟对齐拼图"
+id="toc-m5-4-路不同帧率按主时钟对齐拼图">M5 4
+路不同帧率，按主时钟对齐拼图</a>
+<ul>
+<li><a href="#0-学完能回答的问题" id="toc-0-学完能回答的问题">0.
+学完能回答的问题</a></li>
+<li><a href="#1-干了什么" id="toc-1-干了什么">1. 干了什么</a>
+<ul>
+<li><a href="#11-一句话m5-解决4-路步调不一致怎么拼到同一张画面里"
+id="toc-11-一句话m5-解决4-路步调不一致怎么拼到同一张画面里">1.1
+一句话：M5 解决“4 路步调不一致，怎么拼到同一张画面里”</a></li>
+<li><a href="#12-上屏能看到什么" id="toc-12-上屏能看到什么">1.2
+上屏能看到什么</a></li>
+<li><a href="#13-数据流" id="toc-13-数据流">1.3 数据流</a></li>
+<li><a href="#14-时序图" id="toc-14-时序图">1.4 时序图</a></li>
+</ul></li>
+<li><a href="#2-输入" id="toc-2-输入">2. 输入</a>
+<ul>
+<li><a href="#21-make_m5_inputssh给-m5-造测试素材"
+id="toc-21-make_m5_inputssh给-m5-造测试素材">2.1
+<code>make_m5_inputs.sh</code>：给 M5 造测试素材</a></li>
+</ul></li>
+<li><a href="#3-输出" id="toc-3-输出">3. 输出</a></li>
+<li><a href="#4-技术点" id="toc-4-技术点">4. 技术点</a>
+<ul>
+<li><a href="#41-mpp给每一帧打时间戳"
+id="toc-41-mpp给每一帧打时间戳">4.1 MPP：给每一帧打时间戳</a></li>
+<li><a href="#42-linux主时钟-masterclock"
+id="toc-42-linux主时钟-masterclock">4.2 Linux：主时钟
+<code>MasterClock</code></a></li>
+<li><a href="#43-主时钟的起点问题-2" id="toc-43-主时钟的起点问题-2">4.3
+主时钟的起点（问题 2）</a></li>
+<li><a href="#44-队列不阻塞地到点才取-trypopifdue"
+id="toc-44-队列不阻塞地到点才取-trypopifdue">4.4
+队列：不阻塞地“到点才取” <code>tryPopIfDue</code></a></li>
+<li><a href="#45-每一格的规则-composemosaicbyclock问题-13"
+id="toc-45-每一格的规则-composemosaicbyclock问题-13">4.5 每一格的规则
+<code>composeMosaicByClock</code>（问题 1、3）</a></li>
+<li><a href="#46-和普通播放器对照问题-4"
+id="toc-46-和普通播放器对照问题-4">4.6 和普通播放器对照（问题
+4）</a></li>
+<li><a href="#47-自测-m5test" id="toc-47-自测-m5test">4.7 自测
+<code>m5test</code></a></li>
+<li><a href="#48-本篇重点汇总四个问题"
+id="toc-48-本篇重点汇总四个问题">4.8 本篇重点（汇总四个问题）</a></li>
+</ul></li>
+<li><a href="#5-业务场景nvr-多路摄像头帧率不一致"
+id="toc-5-业务场景nvr-多路摄像头帧率不一致">5. 业务场景：NVR
+多路摄像头帧率不一致</a></li>
+<li><a href="#6-怎么运行和验收" id="toc-6-怎么运行和验收">6.
+怎么运行和验收</a>
+<ul>
+<li><a href="#61-运行mac板子用-usb-连好先-adb-devices-确认"
+id="toc-61-运行mac板子用-usb-连好先-adb-devices-确认">6.1
+运行（Mac，板子用 USB 连好，先 <code>adb devices</code> 确认）</a></li>
+<li><a href="#62-验收" id="toc-62-验收">6.2 验收</a></li>
+</ul></li>
+<li><a href="#7-自己要敲的文件" id="toc-7-自己要敲的文件">7.
+自己要敲的文件</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="m5-4-路不同帧率按主时钟对齐拼图">M5 4
+路不同帧率，按主时钟对齐拼图</h1>
+<blockquote>
+<p><strong>n0 说明（2026-11-20）</strong>：代码在
+<code>claude_reference/第02周_N0_M4和M5上板/</code>，<strong>已经交叉编译通过（0
+警告），还没上板</strong>（板子不在身边）。两个输入文件已经在 Mac
+上生成（帧数是实测的），还没
+<code>adb push</code>。文中标“推断”的数字都是按代码算出来的预期，上板后在第
+6 节补日期和实测结果。</p>
+</blockquote>
+<blockquote>
+<p>架构见 <a href="m1流程.html">m1流程.md</a> 第 2 节；拼图见 <a
+href="m2流程.html">m2流程.md</a>；编码见 <a
+href="m3流程.html">m3流程.md</a>；上屏见 <a
+href="m4流程.html">m4流程.md</a>。本篇只讲 M5
+新加的东西：<strong>时间戳、主时钟、按时间取帧</strong>。</p>
+</blockquote>
+<blockquote>
+<p><strong>2026-12-09 上板</strong>：用户手敲的工程（工程根
+<code>src/</code>）<code>m5test</code> 12 条全过，<code>m5</code>
+的数字和第 6.2 节的推算对上了，实测记在第 6.2 节末尾。用户代码里的名字按
+<code>coding_style.md</code>
+改过，和本文引用的参考代码不同：<code>composeAlignedMosaic</code> →
+<code>composeMosaicByClock</code>，<code>app/m5_aligned_mosaic.cpp</code>
+→
+<code>app/m5_mosaic_by_clock.cpp</code>，<code>pipeline/decode_channel.*</code>
+相同。2026-12-09 补注释时又改了几个：<code>tryPopIfDue</code> 的参数
+<code>nowUs</code> →
+<code>clockPositionUs</code>，<code>DecodeStage::readNextFrame</code> →
+<code>decodeNextFrame</code>。第 3
+阶段：<code>AlignedChannelInput</code> →
+<code>TimedChannelInput</code>（字段 <code>framesPerSecond</code> →
+<code>fps</code>），<code>runAlignedMosaicPipeline</code> /
+<code>runM5AlignedMosaic</code> /
+<code>runM5AlignedMosaicOnScreen</code> →
+<code>runMosaicByClockEncodePipeline</code> /
+<code>runM5MosaicByClock</code> /
+<code>runM5MosaicByClockToFifo</code>。</p>
+</blockquote>
+<p>下文代码路径都相对于
+<code>claude_reference/第02周_N0_M4和M5上板/</code>；<code>src/</code>
+下的文件省略 <code>src/</code>。</p>
+<h2 id="0-学完能回答的问题">0. 学完能回答的问题</h2>
+<ol type="1">
+<li>15 fps 那一路为什么每帧要显示两次？60 fps 那一路丢掉的帧去哪了？（第
+02 周问题 5）</li>
+<li>主时钟为什么要等 4 路都拿到第一帧才开始走？</li>
+<li>一路卡住 2 秒、恢复以后，为什么每一拍最多丢 3
+帧，而不是一下子把积压的 60 帧全丢掉？</li>
+<li>M5 的“丢帧”和普通播放器的“丢帧”判断有什么不同？</li>
+</ol>
+<p>答案在第 4 节，第 4.8 节汇总。</p>
+<h2 id="1-干了什么">1. 干了什么</h2>
+<ul>
+<li>M2～M4 的拼图是“每一路各 pop
+一帧就拼一张”，大图的速度跟着最慢的那一路走，<strong>和时间无关</strong>。</li>
+<li>4 路帧率不一样时，这样拼出来就不对了：15 fps 的那一路会被拼成 30
+fps（快了一倍），</li>
+<li>60 fps 的那一路会被拼成 30 fps（慢了一半）。</li>
+</ul>
+<h3 id="11-一句话m5-解决4-路步调不一致怎么拼到同一张画面里">1.1
+一句话：M5 解决“4 路步调不一致，怎么拼到同一张画面里”</h3>
+<p>M5 的 4 路内容其实是<strong>同一段视频</strong>（都来自 aaa.264，约
+60 秒），只是帧率不同、有一路会卡。用 M3 的拼法（每路各取 1
+帧拼一张），会变成这样：</p>
+<table>
+<thead>
+<tr>
+<th>路</th>
+<th>帧率</th>
+<th>帧数</th>
+<th>用 M3 的拼法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch0</td>
+<td>30 fps</td>
+<td>1803</td>
+<td>正常速度，60 秒</td>
+</tr>
+<tr>
+<td>ch1</td>
+<td>15 fps</td>
+<td>902</td>
+<td><strong>2 倍速</strong>，30 秒就播完</td>
+</tr>
+<tr>
+<td>ch2</td>
+<td>60 fps</td>
+<td>3606</td>
+<td><strong>0.5 倍速</strong>，要 120 秒</td>
+</tr>
+<tr>
+<td>ch3</td>
+<td>30 fps，第 10 秒卡 2 秒</td>
+<td>1803</td>
+<td>它一卡，<code>pop</code> 阻塞，<strong>4
+个格子全跟着卡</strong></td>
+</tr>
+</tbody>
+</table>
+<p>结果 4 个格子各播各的：同一时刻 ch1 放到第 20 秒，ch2 才放到第 5
+秒。放在 NVR 上就是事故：4 个摄像头拍的是同一时刻，画面却对不上。</p>
+<p><strong>M5 的做法</strong>（打个比方）：墙上挂一块表（主时钟），每
+1/30
+秒响一次，叫一“拍”。每响一拍，问每一路：“<strong>现在这个时间点，你该显示哪一帧？</strong>”</p>
+<table>
+<thead>
+<tr>
+<th>路</th>
+<th>每一拍发生什么</th>
+<th>2026-12-09 实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch0 30 fps</td>
+<td>每拍正好 1 帧到点，换新帧</td>
+<td>显示 1803，重复 0，丢弃 0</td>
+</tr>
+<tr>
+<td>ch1 15 fps</td>
+<td>两拍才有 1 帧到点，另一拍格子不动</td>
+<td>显示 902，<strong>重复 901</strong>：每帧都显示了两拍</td>
+</tr>
+<tr>
+<td>ch2 60 fps</td>
+<td>每拍有 2 帧到点，只贴新的，旧的扔掉</td>
+<td>显示 1804，<strong>丢弃 1802</strong>：一半的帧被扔了</td>
+</tr>
+<tr>
+<td>ch3 卡 2 秒</td>
+<td>卡住时没帧到点，格子定住（重复）；恢复后积压的帧一下子都到点，只贴最新的、其余扔掉，追上时钟</td>
+<td><strong>重复 55，丢弃
+55</strong>：卡了多少拍没帧可贴，恢复时就扔掉多少帧</td>
+</tr>
+</tbody>
+</table>
+<p>拼了 1804 张大图，用时 60185
+ms：<strong>大图的节奏跟着表走，不再跟着最慢的那一路走</strong>。</p>
+<p>ch3 为什么是 55 而不是 60（2 秒 × 30
+拍）：卡住前队列里还排着几帧（容量
+4），前几拍还有帧可取，真正没帧可贴的是 55
+拍（推断，没有逐拍打印核对过）。</p>
+<h3 id="12-上屏能看到什么">1.2 上屏能看到什么</h3>
+<p>4
+路是同一段视频，所以对不对<strong>一眼就能看出来</strong>（<code>run_m4_on_board_with_mac.sh m5screen</code>；下面是按日志数字推断的现象，<strong>待上屏确认</strong>）：</p>
+<ol type="1">
+<li><strong>4 个格子动作同步</strong>：同一个人、同一个动作，4
+格同时发生。帧率不同只体现在流畅度上：ch1（15 fps）有点一顿一顿，ch2（60
+fps，显示时扔了一半，实际也是 30 张/秒）和 ch0 一样顺。</li>
+<li><strong>大约第 10 秒，ch3 那格定住约 2
+秒，然后一下子跳回</strong>，和另外 3 格重新同步，不会一直落后。</li>
+</ol>
+<p>用 M3 的拼法，第 1 条就不成立：4 格的动作会越差越远。</p>
+<p>M5 改成<strong>按时间</strong>拼：</p>
+<ul>
+<li>每一帧带一个<strong>时间戳</strong>（这一帧应该在第几微秒显示）。</li>
+<li>有一个<strong>主时钟</strong>，每 1/30
+秒“拍”一次，每拍拼一张大图。</li>
+<li>每一拍，每一格只取“时间戳 ≤ 现在”的帧；到点的帧有好几个，
+<ul>
+<li>只贴最新的那个，其余的<strong>丢弃</strong>；一帧都没到点，格子保持上一帧，算<strong>重复</strong>。</li>
+</ul></li>
+</ul>
+<pre><code>解码线程 0：aaa.264            30 fps ─ 打时间戳 → 队列 0 ┐
+解码线程 1：n0_ch1_15fps.h264  15 fps ─ 打时间戳 → 队列 1 ┤   主线程：
+解码线程 2：n0_ch2_60fps.h264  60 fps ─ 打时间戳 → 队列 2 ┤ → ① 第 0 张：每路阻塞取一帧拼（同 M2），然后时钟从 0 开始走
+解码线程 3：aaa.264            30 fps ─ 打时间戳 → 队列 3 ┘   ② 第 k 张：睡到 k × 33333 微秒，每格取到点的最新帧，RGA 贴
+            （第 300 帧前人为停 2 秒）                           ③ 编码、写文件（同 M3）
+                                                             ……4 路都解完 → ④ 排空编码器</code></pre>
+<p><img src="img/m5/m5_clock_timeline.svg"
+alt="M5 时钟刻度和 4 路帧的时间轴" /></p>
+<ul>
+<li>图里每一行是一路，圆点的横坐标是帧的时间戳，
+<ul>
+<li>竖虚线是主时钟的每一拍。</li>
+<li>绿色 = 那一拍贴进格子的帧，</li>
+<li>红色 = 丢弃，</li>
+<li>灰框 = 那一拍重复上一帧。</li>
+<li>ch3 那一行是示意（卡顿缩短成 3 拍）。</li>
+</ul></li>
+</ul>
+<h3 id="13-数据流">1.3 数据流</h3>
+<p><img src="img/arch/n0_m5_dataflow.svg" alt="M5 数据流" /></p>
+<p>左边 4 路帧率不同（30 / 15 / 60 / 30 且中途停 2
+秒），解码线程给每一帧打 pts；中间主线程按主时钟每 1/30
+秒拼一张，每路只贴到点了的最新一帧；右边编码成
+<code>mosaic_m5.h265</code>。</p>
+<h3 id="14-时序图">1.4 时序图</h3>
+<blockquote>
+<p>按现在的 <code>src/</code> 画。每个类管什么见 <a
+href="m1流程.html">m1流程.md</a> 2.8 节。</p>
+</blockquote>
+<p><img src="img/arch/n0_m5_sequence.svg" alt="M5 时序图" /></p>
+<p>图里 7
+列：解码线程、帧队列、拼图段、RGA、主线程、MasterClock、EncodeStage。按
+①～⑤ 看：</p>
+<ul>
+<li><strong>① 打开</strong>：建 4 路时还要设两样：每路的帧率（打 pts
+用）、ch3 的人为停顿；编码器的 fps 用拼图节拍 30。</li>
+<li><strong>② 解码线程</strong>：<code>DecodeStage</code>
+按每路的帧率给帧打 pts（第 N 帧 = N × 1000000 / fps 微秒）；ch3 在第 300
+帧放进队列之前人为停 2 秒。</li>
+<li><strong>主线程</strong>：
+<ul>
+<li>③ 第一张用 <code>composeNextMosaic</code> 阻塞着拼（等 4 路的第 0
+帧都出来），编码，然后
+<code>MasterClock::start()</code>，主时钟从这一刻开始算 0。</li>
+<li>④ 第 k 拍：先 <code>sleepUntilPositionUs(k × 1000000 / 30)</code>
+睡到这一拍，再读一次 <code>getPositionUs()</code> 当作"现在"，交给
+<code>composeMosaicByClock</code>。它对每一路反复
+<code>tryPopIfDue</code>（不等）：队首帧的 pts ≤
+现在才取出来；取到多帧只贴最新的，前面的算<strong>丢弃</strong>；一帧都没到点，格子不动，算<strong>重复</strong>。</li>
+</ul></li>
+<li><strong>⑤ 结束</strong>：所有路都 <code>EndOfStream</code> →
+<code>composeMosaicByClock</code> 返回 <code>AllChannelsEnded</code> →
+<code>drainEncoder</code> → join → 每路打印解出 / 显示 / 重复 /
+丢弃。</li>
+</ul>
+<h2 id="2-输入">2. 输入</h2>
+<p>4 路内容都来自 <code>aaa.264</code>（H.264 1920×1080，30 fps，1803
+帧，约 60 秒），帧率不同（<code>app/app_config.h:67-72</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>格子</th>
+<th>文件</th>
+<th>帧率</th>
+<th>帧数</th>
+<th>怎么来</th>
+<th>要演示的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch0</td>
+<td><code>/userdata/av/aaa.264</code></td>
+<td>30</td>
+<td>1803</td>
+<td>原文件</td>
+<td>和时钟同速：每拍都换新帧</td>
+</tr>
+<tr>
+<td>ch1</td>
+<td><code>/userdata/av/n0_ch1_15fps.h264</code></td>
+<td>15</td>
+<td>902（2026-11-20 Mac 上 ffprobe 实测）</td>
+<td>隔一帧取一帧</td>
+<td>比时钟慢：每帧显示两拍</td>
+</tr>
+<tr>
+<td>ch2</td>
+<td><code>/userdata/av/n0_ch2_60fps.h264</code></td>
+<td>60</td>
+<td>3606（同上实测）</td>
+<td>每帧复制一次</td>
+<td>比时钟快：一半的帧丢弃</td>
+</tr>
+<tr>
+<td>ch3</td>
+<td><code>/userdata/av/aaa.264</code></td>
+<td>30</td>
+<td>1803</td>
+<td>原文件，第 300 帧前停 2000 ms</td>
+<td>一路卡住：先重复，恢复后丢帧追上</td>
+</tr>
+</tbody>
+</table>
+<p>每一路的配置是一个
+<code>AlignedChannelInput</code>（<code>app/app_config.h:54-60</code>）：路径、格式、帧率
+<code>framesPerSecond</code>、在第几帧前停
+<code>stallAtFrameIndex</code>（-1 = 不停）、停多久
+<code>stallDurationMs</code>。拼图节拍
+<code>kM5MosaicFps = 30</code>（:73）。</p>
+<h3 id="21-make_m5_inputssh给-m5-造测试素材">2.1
+<code>make_m5_inputs.sh</code>：给 M5 造测试素材</h3>
+<p><strong>干嘛的</strong>：在 Mac 上用 ffmpeg 从 <code>aaa.264</code>
+转出 ch1（15 fps）、ch2（60 fps）两个文件，再 <code>adb push</code>
+到板子的 <code>/userdata/av/</code>。ch0、ch3 用原文件，ch3 的“卡 2
+秒”是程序里人为加的（<code>setDecodeStall</code>），不靠转码。</p>
+<p><strong>为什么要造</strong>：M5 要验证“4
+路帧率不一样，也能按同一个时钟对齐”，手头没有 15 fps、60 fps
+的摄像头，就用同一段视频造出不同帧率的版本。</p>
+<p><strong>为什么用同一段视频</strong>：4
+格内容一样，对齐得对不对上屏一眼就能看出来——4 格的动作应该同时发生（见
+1.2）。内容不一样的话，就只能靠日志里的数字判断。</p>
+<p><strong>它做了 4 步</strong>（工程根目录
+<code>make_m5_inputs.sh</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>行</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>:19-20</td>
+<td>转出 15 fps 版：只留第 0、2、4…… 帧，时长不变（还是约 60 秒）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>:23-24</td>
+<td>转出 60 fps 版：每帧复制一次，时长不变</td>
+</tr>
+<tr>
+<td>3</td>
+<td>:26-29</td>
+<td><code>ffprobe -count_frames</code> 数两个文件的帧数，应该是 902 和
+3606</td>
+</tr>
+<tr>
+<td>4</td>
+<td>:32-37</td>
+<td>板子在线（<code>adb get-state</code> 成功）就
+push；不在线只生成文件，提示以后再推，不报错退出</td>
+</tr>
+</tbody>
+</table>
+<p><strong>用法</strong>：<code>./make_m5_inputs.sh [aaa.264 的路径]</code>，不写路径默认用
+<code>/Users/dev/Documents/AV/rk_test_data/aaa.264</code>，输出文件放在输入文件的同一个目录。</p>
+<p><strong>什么时候要再跑</strong>：只需要跑一次。换了板子、板子上
+<code>/userdata/av/</code> 被清掉，或者想换一段素材做 M5（同时改
+<code>app_config.h</code> 里的
+<code>kM5ChannelInputs</code>）时再跑。</p>
+<p><strong>2026-12-09 实测</strong>：用时约 50 秒；两个文件 902 帧 /
+30466191 字节、3606 帧 / 30721629 字节；板子上的 md5 和 Mac
+上一致（<code>02bf6cf6…</code>、<code>4fdbbdedf…</code>），也和
+2026-11-20
+转出来的一样——同样的输入、同样的参数，转出来的字节完全相同。跑的时候
+ffmpeg 刷屏的 <code>pts (…) &lt; dts (…)</code>
+警告是正常的，原因见下面“为什么不直接 <code>-vf fps=15</code>”。</p>
+<p><strong>两个转码文件怎么来的</strong>：在 Mac 上用 ffmpeg 转（本机
+ffmpeg 没有 libx264，用 <code>h264_videotoolbox</code> 硬件编码）：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># make_m5_inputs.sh:19-20  15 fps：select 只留偶数帧，setpts 按新的序号重排时间戳</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">-vf</span> <span class="st">&quot;select=&#39;not(mod(n\,2))&#39;,setpts=N/(15*TB)&quot;</span> <span class="at">-vsync</span> passthrough</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># make_m5_inputs.sh:23-24  60 fps：先按 30 fps 重排时间戳，再恒定 60 fps 输出，每帧被复制一次</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">-vf</span> <span class="st">&quot;setpts=N/(30*TB)&quot;</span> <span class="at">-r</span> 60 <span class="at">-vsync</span> cfr</span></code></pre></div>
+<ul>
+<li>为什么不直接 <code>-vf fps=15</code>：
+<ul>
+<li><code>aaa.264</code> 是裸码流，ffmpeg 读出来的时间戳是乱的，</li>
+<li><code>fps</code> 滤镜按乱的时间戳补帧，2026-11-20 实测输出变成几百
+MB（脚本 :7 的注释）。</li>
+<li><code>setpts=N/(帧率*TB)</code> 的意思是“第 N 帧的时间戳 = N / 帧率
+秒”，不管原来的时间戳。</li>
+</ul></li>
+</ul>
+<h2 id="3-输出">3. 输出</h2>
+<table>
+<thead>
+<tr>
+<th>输出</th>
+<th>预期（<strong>推断，待上板</strong>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/userdata/av/mosaic_m5.h265</code>（<code>app/app_config.h:74</code>）</td>
+<td>H.265 裸码流，1920×1080，和 M3
+同样的编码参数（<code>app/m5_aligned_mosaic.cpp:103-113</code>）</td>
+</tr>
+<tr>
+<td>大图张数</td>
+<td>约 1804：第 0 张 + 第 1～1803 拍（最后一帧是 ch2 的第 3605
+帧，时间戳 3605 × 1000000 / 60 = 60083333 微秒，第 1803 拍是 60100000
+微秒）</td>
+</tr>
+<tr>
+<td>用时</td>
+<td>约 60 秒（实时速度）。日志
+<code>拼了 … 张大图，编码 … 帧，用时 … ms（实时速度，预期约 60000 ms）</code>（<code>app/m5_aligned_mosaic.cpp:149-150</code>）</td>
+</tr>
+<tr>
+<td>每一路</td>
+<td><code>ch0 30 fps：解出 1803 帧（错误 0），显示 …，重复 …，丢弃 …</code>（:141-144），预期数字见
+6.2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-技术点">4. 技术点</h2>
+<h3 id="41-mpp给每一帧打时间戳">4.1 MPP：给每一帧打时间戳</h3>
+<p>裸码流里没有可靠的时间戳（M4 的 4.5 讲过），只能按“第几帧 +
+帧率”自己算：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// pipeline/decode_stage.cpp:57-61</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>ptsFrameRate <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第几帧（从 0 开始）× 每帧多少微秒。先乘后除，用 int64_t：3600 × 1000000 超过 int 的范围</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">int64_t</span> ptsUs <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int64_t</span><span class="op">&gt;(</span>decodedFrameCount<span class="op">)</span> <span class="op">*</span> <span class="dv">1000000</span> <span class="op">/</span> ptsFrameRate<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    mpp_frame_set_pts<span class="op">(</span>rawFrame<span class="op">,</span> ptsUs<span class="op">);</span> <span class="co">// 写进帧里，拼图线程用 mpp_frame_get_pts 读</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><strong><code>mpp_frame_set_pts</code> /
+<code>mpp_frame_get_pts</code></strong>：字面意思是写 / 读 MppFrame 里的
+<code>pts</code> 字段（RK_S64，显示时间戳 presentation time stamp）。MPP
+不规定单位，<strong>谁打谁定</strong>，这里定成微秒。作用：时间戳跟着帧走，帧从解码线程经过队列到拼图线程，不用另外再传一个数。</li>
+<li><strong>先乘后除、用 int64_t</strong>：ch2 有 3606 帧，3605 ×
+1000000 ≈ 3.6 × 10⁹，超过 <code>int</code> 的上限（约 2.1 ×
+10⁹）。先除后乘（<code>1000000 / 60 = 16666</code>，余数丢掉）每帧少
+0.67 微秒，帧多了会累积偏差。</li>
+<li><strong>设置入口</strong>：<code>DecodeStage::setPtsFrameRate</code>（<code>pipeline/decode_stage.h:40</code>），由
+<code>DecodeChannel::setPtsFrameRate</code>
+转过来（<code>pipeline/decode_channel.h:39</code>），<code>openAlignedChannels</code>
+在起线程前调用（<code>app/m5_aligned_mosaic.cpp:31</code>）。默认 0 =
+不打，所以 M1～M4 行为不变。</li>
+<li><code>decodedFrameCount</code>
+只数<strong>交出去的正常帧</strong>，错误帧不算（:51-55 先
+<code>continue</code> 了），所以时间戳是连续的。</li>
+<li>转码出来的文件 ffprobe 显示 <code>has_b_frames=2</code>，但 MPP
+输出的帧已经是显示顺序，按输出顺序编号就对（<code>make_m5_inputs.sh:11</code>）。</li>
+</ul>
+<h3 id="42-linux主时钟-masterclock">4.2 Linux：主时钟
+<code>MasterClock</code></h3>
+<p><code>sync/master_clock.h:13</code>，三个函数：</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>代码</th>
+<th>字面意思 → 作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start</code></td>
+<td><code>master_clock.cpp:11-14</code></td>
+<td>记下此刻的单调时钟读数 <code>startMonotonicUs</code> →
+从这一刻起“位置”是 0</td>
+</tr>
+<tr>
+<td><code>getPositionUs</code></td>
+<td>:21-26</td>
+<td><code>现在的单调时钟 - startMonotonicUs</code> →
+从开始到现在过了多少微秒；没 start 时返回 0</td>
+</tr>
+<tr>
+<td><code>sleepUntilPositionUs</code></td>
+<td>:34-45</td>
+<td>循环：算还差多少 <code>remainingUs</code>，≤ 0 就返回，否则
+<code>usleep(remainingUs)</code> → “早了就等”</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>clock_gettime(CLOCK_MONOTONIC, &amp;now)</code></strong>（:55）：</p>
+<ul>
+<li>字面意思：读一个时钟，结果写进
+<code>timespec</code>（<code>tv_sec</code> 秒 + <code>tv_nsec</code>
+纳秒，两个字段合起来才是完整时间，:56 换算成微秒）。</li>
+<li><code>CLOCK_MONOTONIC</code>：单调时钟，开机以来的时间（大致），<strong>只往前走</strong>，有人改系统时间（<code>date -s</code>、NTP
+校时）也不会跳。作用：算“过了多久”必须用它；如果用
+<code>CLOCK_REALTIME</code>（墙上时间），校时往回拨一下，<code>remainingUs</code>
+就会突然变大，拼图停住。</li>
+</ul>
+<ul>
+<li><p><strong>为什么 <code>sleepUntilPositionUs</code>
+是循环</strong>：</p>
+<ul>
+<li><code>usleep</code> 可能被信号提前叫醒，醒来要重新算还差多少（:32
+的注释）。</li>
+<li>另外每次都是“睡到第 k 拍的绝对时间”，不是“睡 33333 微秒”：</li>
+<li>如果某一拍拼图编码用了 20 ms，下一次只睡剩下的 13
+ms，<strong>误差不会一拍拍累积</strong>。</li>
+</ul></li>
+<li><p>M5
+没有音频，主时钟就是系统时间。普通播放器常用音频当主时钟（<code>master_clock.h:10-11</code>
+的注释），</p>
+<ul>
+<li>这一点不在 M5 里展开。</li>
+</ul></li>
+</ul>
+<h3 id="43-主时钟的起点问题-2">4.3 主时钟的起点（问题 2）</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// app/m5_aligned_mosaic.cpp:49-61（省略出错处理）</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>ComposeResult composeResult <span class="op">=</span> composeStage<span class="op">.</span>composeNextMosaic<span class="op">(</span>channelPtrs<span class="op">);</span> <span class="co">// 第 1 步 每路阻塞 pop 一帧</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>encodeStage<span class="op">.</span>encodePicture<span class="op">(</span>composeStage<span class="op">.</span>getMosaicPicture<span class="op">());</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>MasterClock clock<span class="op">;</span>                                                          <span class="co">// 第 2 步 开始计时</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>clock<span class="op">.</span>start<span class="op">();</span></span></code></pre></div>
+<p>第 0 张大图用 M2 的 <code>composeNextMosaic</code>
+拼：它对每一路调用阻塞的 <code>pop</code>，<strong>4
+路都解出第一帧才返回</strong>。拼完、编完，时钟才从 0 开始走。</p>
+<p><strong>为什么不一开始就计时</strong>：4 个 MPP
+解码器初始化、读码流、解出第一帧要花时间（推断几十到几百毫秒），而且 4
+路快慢不一样。如果程序一启动就开始计时：</p>
+<ul>
+<li>第一帧的时间戳是 0，等它解出来时钟已经走到比如 200
+ms，<strong>一开始所有帧都是“晚了”</strong>：ch0
+第一拍就有好几帧到点，丢掉前面几帧；ch2
+丢得更多。统计数字一开始就偏了，和预期对不上。</li>
+<li>解得慢的那一路，开头几拍队列是空的，格子是黑的。</li>
+</ul>
+<p>等 4 路都有第一帧再计时，相当于“把 4 路的第 0 帧对齐到时钟的
+0”，启动的耗时不算进来。第 0 张大图对应时间 0，第 k 张对应
+<code>k × 1000000 / 30</code> 微秒（:65）。</p>
+<h3 id="44-队列不阻塞地到点才取-trypopifdue">4.4
+队列：不阻塞地“到点才取” <code>tryPopIfDue</code></h3>
+<ul>
+<li>M1～M4 的 <code>pop</code> 是阻塞的：没帧就等。
+<ul>
+<li>M5 的拼图线程<strong>不能等</strong>某一路 ——
+一路卡住，其他三路也得照常按时刷新。</li>
+<li>所以 <code>FrameQueue</code> 加了一个不阻塞的版本，阻塞的
+<code>pop</code> 一点不改（<code>pipeline/frame_queue.h:28</code>
+的注释）：</li>
+</ul></li>
+</ul>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// pipeline/frame_queue.cpp:72-88（节选）</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_lock<span class="op">&lt;</span><span class="bu">std::</span>mutex<span class="op">&gt;</span> lock<span class="op">(</span>mutex<span class="op">);</span> <span class="co">// 不 wait，只是为了安全地读写 frames</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>frames<span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> isInputClosed <span class="op">?</span> TryPopResult<span class="op">::</span>EndOfStream <span class="op">:</span> TryPopResult<span class="op">::</span>Empty<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int64_t</span> frontPtsUs <span class="op">=</span> mpp_frame_get_pts<span class="op">(</span>frames<span class="op">.</span>front<span class="op">().</span>get<span class="op">());</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>frontPtsUs <span class="op">&gt;</span> nowUs<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> TryPopResult<span class="op">::</span>NotDue<span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>framePtr <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>frames<span class="op">.</span>front<span class="op">());</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>frames<span class="op">.</span>pop_front<span class="op">();</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>lock<span class="op">.</span>unlock<span class="op">();</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>notFull<span class="op">.</span>notify_one<span class="op">();</span> <span class="co">// 腾出了一个空位，叫醒可能在 push 里等的解码线程</span></span></code></pre></div>
+<p>五种结果（<code>pipeline/frame_queue.h:29-35</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>结果</th>
+<th>字面意思</th>
+<th>拼图线程怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Frame</code></td>
+<td>队首到点了（时间戳 ≤ nowUs），已经取出</td>
+<td>先拿着，接着再取一次，看后面还有没有到点的</td>
+</tr>
+<tr>
+<td><code>NotDue</code></td>
+<td>队首有帧，但还没到点</td>
+<td>不取了，这一拍这一路就到这里</td>
+</tr>
+<tr>
+<td><code>Empty</code></td>
+<td>队列暂时空，解码线程还会再放</td>
+<td>同上（ch3 卡住时就是这种）</td>
+</tr>
+<tr>
+<td><code>EndOfStream</code></td>
+<td>解码线程 <code>closeInput</code> 过，而且队列空了</td>
+<td>这一路结束，格子停在最后一帧</td>
+</tr>
+<tr>
+<td><code>Aborted</code></td>
+<td>有人叫停了</td>
+<td>整个流程退出</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>只看队首</strong>：帧是按时间戳从小到大进队列的，队首没到点，后面的更不会到点（:69
+的注释）。</li>
+<li><strong>取走以后 <code>notify_one</code></strong>：解码线程可能正在
+<code>push</code> 里等空位（队列满），不叫醒它就一直睡着。和
+<code>pop</code> 一样。</li>
+<li>这里用 <code>unique_lock</code> 而不用
+<code>lock_guard</code>，是因为中途要
+<code>lock.unlock()</code>：先解锁再通知，被叫醒的解码线程马上就能拿到锁。</li>
+</ul>
+<h3 id="45-每一格的规则-composemosaicbyclock问题-13">4.5 每一格的规则
+<code>composeMosaicByClock</code>（问题 1、3）</h3>
+<p><code>pipeline/mosaic_compose_stage.cpp:120-175</code>（现在的
+<code>src/</code>，2026-12-09 核对）。每一拍、每一格独立做：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// pipeline/mosaic_compose_stage.cpp:130-150（节选）</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>MppFramePtr latestDueFramePtr<span class="op">;</span> <span class="co">// 这一拍要贴的帧：到点的帧里最新的那一帧</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    MppFramePtr dueFramePtr<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> TryPopResult tryPopResult <span class="op">=</span> channelPtr<span class="op">-&gt;</span>getFrameQueue<span class="op">().</span>tryPopIfDue<span class="op">(</span>clockPositionUs<span class="op">,</span> dueFramePtr<span class="op">);</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>tryPopResult <span class="op">!=</span> TryPopResult<span class="op">::</span>Frame<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span> <span class="co">// NotDue / Empty：后面的帧还没到点，或者还没解出来</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>latestDueFramePtr<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        droppedFrameCount<span class="op">[</span>channelIndex<span class="op">]++;</span> <span class="co">// 被更新的帧顶掉；赋值时旧帧析构，buffer 还给解码器</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    latestDueFramePtr <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>dueFramePtr<span class="op">);</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><p>然后（:152-164）：取到了 → RGA 贴进格子，<strong>显示
++1</strong>；没取到、</p></li>
+<li><p>这一路也没结束 → 格子不动，<strong>重复 +1</strong>。4
+路都结束才返回 <code>AllChannelsEnded</code>（:170-172）。</p></li>
+<li><p><strong>问题 1 的前半：15 fps
+为什么每帧显示两次</strong></p></li>
+<li><p>ch1 的第 i 帧时间戳是 <code>i × 66666</code> 微秒，时钟每 33333
+微秒一拍。第 2i 拍时第 i 帧到点，贴上；第 2i+1 拍时第 i+1 帧（66666
+微秒以后）还没到点，<code>tryPopIfDue</code> 返回
+<code>NotDue</code>，格子保持第 i 帧 →
+重复。所以每帧在屏幕上停两拍。<strong>重复不是
+bug，是“帧率低于输出帧率”的正常表现</strong>：画面就是 15 fps
+的，不能凭空多出画面。</p></li>
+<li><p><strong>问题 1 的后半：60 fps 丢掉的帧去哪了</strong></p>
+<ul>
+<li>ch2 每拍有两帧到点（例如第 1 拍：第 1 帧 16666 微秒、第 2 帧 33333
+微秒）。</li>
+<li>取第 2 帧时 <code>latestDueFramePtr</code> 里已经有第 1 帧，</li>
+<li><code>latestDueFramePtr = std::move(dueFramePtr)</code> 这一句让旧的
+<code>unique_ptr</code> 析构 → 删除器调用 <code>mpp_frame_deinit</code>
+→</li>
+<li>这一帧占的 buffer <strong>回到 ch2
+解码器的内存池</strong>，下次解码接着用。</li>
+<li>也就是说丢掉的帧<strong>解码了，但没有经过
+RGA、没有编码、没有进文件</strong>，</li>
+<li>在内存里待了不到一拍就还回去了。</li>
+<li>解码的工作白做了 —— 真实 NVR 如果预览不需要那么高的帧率，</li>
+<li>会让摄像头直接出低帧率的子码流，或者用解码器的跳帧功能，而不是解出来再丢（推断）。</li>
+</ul></li>
+<li><p><strong>问题 3：卡住恢复后，为什么每拍最多丢 3 帧</strong></p>
+<ul>
+<li>ch3 的解码线程在第 300 帧放进队列之前睡 2
+秒（<code>pipeline/decode_channel.cpp:53-57</code>）。这期间：</li>
+</ul></li>
+</ul>
+<ol type="1">
+<li><strong>卡住时</strong>：队列里提前存着的几帧（最多 4
+帧）按时间戳一一显示完，然后队列空了，<code>tryPopIfDue</code> 返回
+<code>Empty</code> → 每拍重复，格子停住。</li>
+<li><strong>恢复时</strong>：时钟已经走到约 11.8 秒（推断，见下），第
+300 帧（时间戳 10 秒）到第 355 帧左右都已经“到点”。但队列容量只有
+4（<code>kFrameQueueCapacity</code>，<code>app/app_config.h:29</code>），解码线程一次最多塞进
+4 帧，满了就在 <code>push</code> 里等。</li>
+<li>所以每一拍，拼图线程最多取出 4 帧：贴最新的 1 帧，丢 3
+帧。取走之后解码线程接着往队列里塞，下一拍又是最多 4
+帧……每拍能比时钟多追 3 帧，大约 20 拍（不到 1 秒）追平，之后恢复每拍 1
+帧。</li>
+</ol>
+<ul>
+<li><p>所以“积压的帧”不是一下子全丢，而是<strong>分 20
+拍左右、每拍最多丢 3 帧</strong>逐渐追上。</p>
+<ul>
+<li>屏幕上看是 ch3 那格停住约 2 秒，然后快进不到 1
+秒，再恢复正常（推断）。</li>
+<li>如果哪一拍丢的超过 3
+帧，说明取帧那一小段时间里解码线程又塞进了新帧</li>
+<li>（推断很少见：取 4 帧只要几微秒，解一帧 1080p 要几毫秒）。</li>
+</ul></li>
+<li><p><strong>为什么卡顿约 56 拍而不是正好 60 拍（推断）</strong>：</p>
+<ul>
+<li>解码线程比显示超前，队列满着的时候，第 299 帧在第 295
+拍左右才进队列，</li>
+<li>紧接着解出第 300 帧、开始睡。</li>
+<li>也就是从约 9.83 秒睡到约 11.83 秒。第 296～299 帧照常在第 296～299
+拍显示，</li>
+<li>第 300～354 拍左右是重复（约 55 拍）；</li>
+<li>恢复时第 300～355 帧都到点了（约 56 帧），</li>
+<li>追的过程中丢掉约 56 帧。设计里写的“约
+60”是没算队列超前的粗略值，实测在 55～60 之间都说得通。</li>
+</ul></li>
+</ul>
+<h3 id="46-和普通播放器对照问题-4">4.6 和普通播放器对照（问题 4）</h3>
+<ul>
+<li>普通播放器的视频线程一般这样做（示意代码，不是本工程的代码）：</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int64_t</span> earlyUs <span class="op">=</span> ptsUs <span class="op">-</span> clock<span class="op">.</span>getPositionUs<span class="op">();</span> <span class="co">// 正数 = 画面比时钟早，要等</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>earlyUs <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    sleepForUs<span class="op">(</span>earlyUs<span class="op">);</span>                               <span class="co">// 早了：睡到这一帧的时间戳</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int64_t</span> lateUs <span class="op">=</span> clock<span class="op">.</span>getPositionUs<span class="op">()</span> <span class="op">-</span> ptsUs<span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>lateUs <span class="op">&gt;</span> kMaxLateUs<span class="op">)</span> <span class="op">{</span>                              <span class="co">// 晚了超过阈值（例如 100 ms）才丢</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    droppedLateFrameCount<span class="op">++;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>showFrame<span class="op">(</span>frame<span class="op">);</span></span></code></pre></div>
+<p>两边都是“画面追时钟：早了等、晚了丢”，区别在于<strong>谁等、丢的标准是什么</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>普通播放器</th>
+<th>M5 拼图</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>路数</td>
+<td>1 路视频</td>
+<td>4 路，共用一个输出节拍</td>
+</tr>
+<tr>
+<td>谁在等</td>
+<td>视频线程拿着<strong>一帧</strong>，睡到这一帧的时间戳</td>
+<td>拼图线程睡到<strong>下一拍</strong>的时间（<code>sleepUntilPositionUs</code>），不为任何一路的帧等</td>
+</tr>
+<tr>
+<td>什么时候丢</td>
+<td>这一帧比时钟晚了 <strong>超过 100 ms</strong> 才丢；晚 50 ms
+照样显示</td>
+<td>同一拍里<strong>有更新的帧也到点了</strong>就丢旧的，不管晚了多少</td>
+</tr>
+<tr>
+<td>为什么这样定</td>
+<td>单路播放，每帧都显示最流畅；稍微晚一点人看不出来，丢了反而跳</td>
+<td>每拍只能贴一帧，多出来的帧没有地方显示，只能留最新的</td>
+</tr>
+<tr>
+<td>没有新帧时</td>
+<td>屏幕上保留上一帧（界面不刷新）</td>
+<td>格子保持上一帧，记一次“重复”</td>
+</tr>
+</tbody>
+</table>
+<h3 id="47-自测-m5test">4.7 自测 <code>m5test</code></h3>
+<p><code>app/m5_self_test.cpp</code>
+不需要输入文件，先单独检查两个新零件：</p>
+<ul>
+<li><code>checkMasterClock</code>（:52-64）：没 start 时位置是 0；睡 100
+ms 后位置在 [100000, 110000]；<code>sleepUntilPositionUs(200000)</code>
+返回后位置 ≥ 200000。</li>
+<li><code>checkTryPopIfDue</code>（:72-112）：用
+<code>mpp_frame_init</code> + <code>mpp_frame_set_pts</code> 造 3
+个只有时间戳、没有画面的帧（0、33333、66666）。<code>nowUs=0</code>
+取到第 1 帧；再取 <code>NotDue</code>；<code>nowUs=70000</code>
+连取两次都是 <code>Frame</code>，第 3 帧时间戳 66666；再取
+<code>Empty</code>；<code>closeInput</code> 后
+<code>EndOfStream</code>；另一个队列 <code>abort</code> 后
+<code>Aborted</code>。</li>
+</ul>
+<p>全部通过打印 <code>M5 自测全部通过</code>，返回 0。</p>
+<h3 id="48-本篇重点汇总四个问题">4.8 本篇重点（汇总四个问题）</h3>
+<ol type="1">
+<li><strong>15 fps 显示两次、60 fps 丢一半</strong>： 2. 每拍只看“时间戳
+≤ 现在”的帧。15 fps 每隔一拍才有新帧到点，另一拍重复； 3. 60 fps
+每拍有两帧到点，只贴新的，旧的 <code>unique_ptr</code> 析构， 4. buffer
+还给解码器内存池（解了但没用上）。</li>
+<li><strong>时钟起点</strong>： 3. 等 4
+路都解出第一帧再计时，解码器启动的耗时不算“晚”， 4.
+开头不会一上来就丢帧、也不会有黑格子。</li>
+<li><strong>每拍最多丢 3 帧</strong>： 4. 队列容量 4，解码线程一次最多存
+4 帧； 5. 每拍贴 1 丢 3，约 20 拍追平时钟。</li>
+<li><strong>和普通播放器对比</strong>：</li>
+<li>都是早了等、晚了丢。 6. 播放器单路，晚超过阈值（例如 100 ms）才丢；
+7. M5 多路固定节拍，同一拍有更新的帧就丢。</li>
+</ol>
+<h2 id="5-业务场景nvr-多路摄像头帧率不一致">5. 业务场景：NVR
+多路摄像头帧率不一致</h2>
+<ul>
+<li>真实 NVR 接的摄像头五花八门：有的 25 fps、有的 30
+fps、有的夜里自动降到 15 fps，
+<ul>
+<li>网络摄像头还会因为网络抖动卡一下再一股脑来一堆帧。M5 的 4
+路正好对应这几种情况。</li>
+</ul></li>
+<li>多画面预览、合成录像只能有<strong>一个</strong>输出帧率，所以必须有一个主时钟，
+<ul>
+<li>每一路按时间对齐：慢的重复、快的丢弃、卡住的停住再追上。</li>
+<li>如果像 M2～M4
+那样“每路取一帧就拼”，快的那路会被拖慢、慢的那路会被加快，而且一路卡住全体卡住。</li>
+</ul></li>
+<li>网络摄像头的帧本来就带时间戳（RTP 时间戳），不用像 M5
+这样按帧率自己算；
+<ul>
+<li>但要先换算到同一个时间基准，思路一样（推断，N2 做 RTSP
+接收时会碰到）。</li>
+</ul></li>
+</ul>
+<h2 id="6-怎么运行和验收">6. 怎么运行和验收</h2>
+<h3 id="61-运行mac板子用-usb-连好先-adb-devices-确认">6.1
+运行（Mac，板子用 USB 连好，先 <code>adb devices</code> 确认）</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> claude_reference/第02周_N0_M4和M5上板</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 第 1 步 把两个转码文件推到板子（文件已经在 /Users/dev/Documents/AV/rk_test_data/，脚本会重新转一次再 push）</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./make_m5_inputs.sh</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 第 2 步 自测，不需要输入文件</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m5test</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 第 3 步 输出到文件，约 60 秒</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m5</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/av/mosaic_m5.h265 /tmp/mosaic_m5.h265</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 第 4 步 上屏看实时效果（同 M4 的脚本）</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_m4_on_board_with_mac.sh</span> m5screen</span></code></pre></div>
+<h3 id="62-验收">6.2 验收</h3>
+<p><strong>每一路的数字</strong>（按第 4.5
+节推算，允许几帧误差；和推断差超过 5 帧的，要能说出原因）：</p>
+<table>
+<thead>
+<tr>
+<th>格子</th>
+<th>显示</th>
+<th>重复</th>
+<th>丢弃</th>
+<th>推算依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch0 30 fps</td>
+<td>1803</td>
+<td>0</td>
+<td>0</td>
+<td>第 0 张 + 第 1～1802 拍各 1 帧。如果某一拍拼图编码超过 33 ms
+或解码没跟上，会出现“重复 1 + 下一拍丢弃 1”成对出现</td>
+</tr>
+<tr>
+<td>ch1 15 fps</td>
+<td>902</td>
+<td>901</td>
+<td>0</td>
+<td>第 i 帧在第 2i 拍显示，第 1～1802 拍里一半重复</td>
+</tr>
+<tr>
+<td>ch2 60 fps</td>
+<td>1804</td>
+<td>0</td>
+<td>1802</td>
+<td>第 1～1802 拍各丢 1 显示 1；第 1803 拍只剩第 3605 帧</td>
+</tr>
+<tr>
+<td>ch3 30 fps + 停 2 秒</td>
+<td>约 1747（设计粗算 1743）</td>
+<td>约 55（设计粗算 60）</td>
+<td>约 56（设计粗算 60）</td>
+<td>见 4.5 最后一段</td>
+</tr>
+</tbody>
+</table>
+<p><strong>其他检查：</strong></p>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>命令</th>
+<th>预期（<strong>推断，待上板</strong>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自测</td>
+<td><code>run_on_board_with_mac.sh m5test</code></td>
+<td>每条都是 <code>通过：…</code>，最后
+<code>M5 自测全部通过</code></td>
+</tr>
+<tr>
+<td>用时、张数</td>
+<td><code>m5</code> 的日志</td>
+<td>用时约 60100 ms 加启动时间；大图约 1804 张，<code>编码 N 帧</code>
+和张数相同</td>
+</tr>
+<tr>
+<td>ch3 停顿</td>
+<td><code>m5</code> 的日志</td>
+<td>有一行 <code>人为停顿 2000 ms（第 300 帧之前）</code></td>
+</tr>
+<tr>
+<td>文件帧数</td>
+<td><code>ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames /tmp/mosaic_m5.h265</code></td>
+<td>等于日志里的大图张数</td>
+</tr>
+<tr>
+<td>能完整解码</td>
+<td><code>ffmpeg -v error -i /tmp/mosaic_m5.h265 -f null - 2&gt;&amp;1 | wc -l</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>停顿画面</td>
+<td><code>ffmpeg -v error -i /tmp/mosaic_m5.h265 -vf "select=eq(n\,330)" -frames:v 1 /tmp/m5_330.jpg</code>，再抽第
+30 帧对照</td>
+<td>第 330 张（11 秒，ch3 正在卡）ch3 那格停在第 299
+帧（卡住前最后一帧），其他三格在动</td>
+</tr>
+<tr>
+<td>上屏</td>
+<td><code>run_m4_on_board_with_mac.sh m5screen</code>，用户看屏幕</td>
+<td>速度正常，约 60 秒播完；ch3 那格在第 10 秒左右停 2
+秒，然后快进一下追上</td>
+</tr>
+</tbody>
+</table>
+<p>实测记录（上板后补）：</p>
+<pre><code>日期：待补
+m5test：?
+ch0 30 fps：解出 ? 帧（错误 ?），显示 ?，重复 ?，丢弃 ?
+ch1 15 fps：解出 ? 帧（错误 ?），显示 ?，重复 ?，丢弃 ?
+ch2 60 fps：解出 ? 帧（错误 ?），显示 ?，重复 ?，丢弃 ?
+ch3 30 fps：解出 ? 帧（错误 ?），显示 ?，重复 ?，丢弃 ?
+拼了 ? 张大图，编码 ? 帧，用时 ? ms
+ffprobe 帧数：?
+m5screen：屏幕上大约 ? 秒播完</code></pre>
+<p>和推断差得多的数字，原因写在这里，并作为一条候选写进问题案例库。</p>
+<p><strong>2026-12-09
+实测</strong>（用户的工程，<code>./run_on_board_with_mac.sh m5test</code>、<code>./run_on_board_with_mac.sh m5</code>）：</p>
+<pre><code>m5test：12 条全部通过（睡 100 ms 后位置 100452 us；sleepUntilPositionUs(200000) 返回后 200167 us）
+ch0 30 fps：解出 1803 帧（错误 0），显示 1803，重复 0，丢弃 0
+ch1 15 fps：解出 902 帧（错误 0），显示 902，重复 901，丢弃 0
+ch2 60 fps：解出 3606 帧（错误 0），显示 1804，重复 0，丢弃 1802
+ch3 30 fps：解出 1803 帧（错误 0），显示 1748，重复 55，丢弃 55
+拼了 1804 张大图，编码 1804 帧，用时 60185 ms
+输出 30185334 字节（/userdata/av/mosaic_m5.h265）
+ffprobe 帧数：待补
+m5screen：待补（用户看屏幕）</code></pre>
+<p>和推算对照：ch0、ch1、ch2 完全一致；ch3 显示 1748、重复 55、丢弃
+55，在推算（约 1747、约 55、约 56）的误差范围内。每一路都满足“显示 +
+丢弃 = 解出”（ch3：1748 + 55 = 1803）。</p>
+<p><strong>日志里一处容易看糊涂的地方</strong>：拼图过程中打印的
+<code>ch0 解完了（显示 1802、…）</code> 比最后汇总的
+<code>显示 1803</code> 少 1。原因：最后一拍里同时取到了最后一帧和
+EOS，<code>composeMosaicByClock</code> 第 1 步取帧时先打印“解完了”，第 2
+步才把最后一帧贴进去、计数加 1。以最后的汇总为准。</p>
+<h2 id="7-自己要敲的文件">7. 自己要敲的文件</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>要练的点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sync/master_clock.h/.cpp</code></td>
+<td><code>clock_gettime(CLOCK_MONOTONIC)</code>、<code>timespec</code>
+换算微秒；<code>sleepUntilPositionUs</code>
+为什么是循环、为什么睡到绝对时间</td>
+</tr>
+<tr>
+<td><code>pipeline/frame_queue.cpp</code> 的
+<code>tryPopIfDue</code>（:71-89）</td>
+<td>只看队首；<code>mpp_frame_get_pts</code>；五种返回值；取走后
+<code>notify_one</code></td>
+</tr>
+<tr>
+<td><code>pipeline/mosaic_compose_stage.cpp</code> 的
+<code>composeMosaicByClock</code>（:120-175）</td>
+<td>到点的帧全取、只留最新；<code>std::move</code>
+赋值时旧帧析构算丢弃；没取到算重复；全部结束的条件</td>
+</tr>
+</tbody>
+</table>
+<p>照着复制、能读懂即可的：<code>DecodeStage::setPtsFrameRate</code>
+和打时间戳那几行（<code>pipeline/decode_stage.cpp:62-70</code>）、<code>DecodeChannel::setDecodeStall</code>（<code>pipeline/decode_channel.h:52-55</code>、<code>decode_channel.cpp:53-57</code>）、<code>app/m5_mosaic_by_clock.cpp</code>（结构和
+M3 的 <code>runMosaicEncodePipeline</code> 一样，只多了第 1～2
+步的“先阻塞拼一张、再开始计时”）、<code>app/m5_self_test.cpp</code>。</p>
+<p>敲的顺序：先 <code>master_clock</code> 和
+<code>tryPopIfDue</code>，跑 <code>m5test</code> 全部通过；再敲
+<code>composeMosaicByClock</code>，跑 <code>m5</code> 对数字。</p>
+</body>
+</html>

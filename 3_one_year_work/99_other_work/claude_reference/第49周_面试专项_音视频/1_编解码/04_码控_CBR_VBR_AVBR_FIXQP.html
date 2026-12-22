@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>04_码控_CBR_VBR_AVBR_FIXQP</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-04cbrvbravbrfixqp-有什么区别nvr-该用哪个"
+id="toc-题-04cbrvbravbrfixqp-有什么区别nvr-该用哪个">题
+04：CBR、VBR、AVBR、FIXQP 有什么区别？NVR 该用哪个？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-04cbrvbravbrfixqp-有什么区别nvr-该用哪个">题
+04：CBR、VBR、AVBR、FIXQP 有什么区别？NVR 该用哪个？</h1>
+<blockquote>
+<p>线：1 编解码 ｜ 出自：Day 1、N0 M3、N6（<strong>N6
+码控实验还没上板</strong>） ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>按 MPP 开发参考里 <code>rc:mode</code> 的说法（第 612 行）：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>谁说了算</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CBR</strong> 固定码率</td>
+<td>目标码率</td>
+<td>码率很平，适合带宽固定的传输；画面复杂时画质会掉</td>
+</tr>
+<tr>
+<td><strong>VBR</strong> 可变码率</td>
+<td>最大、最小码率</td>
+<td>复杂画面多给码率，简单画面少给</td>
+</tr>
+<tr>
+<td><strong>AVBR</strong> 自适应码率</td>
+<td>静止时最小码率起作用，运动时最大码率起作用</td>
+<td>平均码率接近目标；监控场景大部分时间是静止的，能省很多存储</td>
+</tr>
+<tr>
+<td><strong>FIXQP</strong> 固定 QP</td>
+<td>QP 固定</td>
+<td>码率完全不控，只用来调试和评估</td>
+</tr>
+</tbody>
+</table>
+<p><strong>NVR 录像</strong>：画面大部分时间不动，用 <strong>AVBR 或
+VBR</strong> 更省存储。<strong>实时传输</strong>带宽紧张时用
+<strong>CBR</strong>，码率最稳。</p>
+<p>我在 N0 M3 用的是 CBR：H.265、目标 4 Mbps、30 fps、GOP 60。实测 1803
+帧（60.1 秒）编出 29806407 字节，算下来<strong>约 3.97
+Mbps</strong>，和目标很接近。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：CBR 下 bps_max、bps_min 你是怎么设的？</summary>
+
+<p>N0 <code>mpp_encoder.cpp</code> 第 52～55 行：</p>
+<ul>
+<li><code>bps_target</code> = 目标码率</li>
+<li><code>bps_max</code> = 目标 × 17/16</li>
+<li><code>bps_min</code>：CBR 时是目标 × 15/16，其他模式是目标 / 16</li>
+</ul>
+<p>这套比例和 MPP 自带的 <code>mpi_enc_test</code>
+一样（<code>test/mpi_enc_test.c</code> 第 344～363
+行，已核对）。源码注释写的是 "CBR mode has narrow bound" / "VBR mode has
+wide bound"，意思是：CBR 只允许在目标上下约 6% 浮动；VBR/AVBR
+的下限放到目标的 1/16，静止画面可以压得很省。FIXQP 不设码率。</p>
+</details>
+
+<details>
+<summary>第 2 层：码率限制住了，画质靠什么调？QP 和码率是什么关系？</summary>
+
+<ul>
+<li>码控本质上是<strong>每一帧选一个 QP</strong>。QP
+越大，量化越粗，码率越低，画质越差；QP 越小则相反。</li>
+<li>码控模式决定"怎么选 QP 才能满足码率要求"。</li>
+<li>还可以用 <code>qp_min</code>、<code>qp_max</code>
+给画质设上下限：比如 <code>qp_max</code>
+设低一点，复杂画面码率会超，但不会糊得太厉害。</li>
+</ul>
+<p>见题 05。</p>
+</details>
+
+<details>
+<summary>第 3 层：同样是 4 Mbps，CBR 和 AVBR 在监控画面上差多少？</summary>
+
+<p><strong>还没实测</strong>。这正是 N6
+的码控实验要回答的（同一段片源，CBR / VBR / AVBR / FIXQP
+各编一遍，比较码率曲线、文件大小、PSNR）。N6
+的参考代码写完了，但还没上板（截至 2026-11-30）。</p>
+<p>面试前要是还没跑，就说："我设计了这个实验，脚本写好了，预期 AVBR
+在静止画面能省很多，但数字还没测。"<strong>不要编数字</strong>。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N0 M3 H.265 CBR 4 Mbps</td>
+<td>1803 帧、29806407 字节、约 3.97 Mbps</td>
+<td>项目记忆 <code>project_n0_status.md</code>（2026-11-26 上板）</td>
+</tr>
+<tr>
+<td>编码参数</td>
+<td>CBR、4 Mbps、30 fps、GOP 60</td>
+<td>N0 <code>app/app_config.h</code> 第 43～45 行</td>
+</tr>
+<tr>
+<td>各模式对比</td>
+<td><strong>未实测</strong>（N6 待上板）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>码率算法：29806407 字节 × 8 ÷ (1803 ÷ 30 秒) ≈ 3.97 Mbps。</p>
+<h2 id="依据">依据</h2>
+<ul>
+<li>MPP 开发参考第 612～615
+行（<code>rc:mode</code>、<code>bps_max</code>、<code>bps_min</code>），第
+963、974 行（<code>mpi_enc_test</code> 的 <code>-rc</code> 参数）</li>
+<li>N0
+<code>claude_reference/第01周_N0_M1到M3上板/src/encoder/mpp_encoder.cpp</code>
+第 44～56 行</li>
+<li><a
+href="../../../../N6_work/n6_rate_control/claude_reference/0_计划.html">N6
+0_计划.md</a></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"CBR 每一帧大小都一样"。不是：I 帧还是比 P 帧大很多，CBR
+只保证一段时间内的<strong>平均</strong>码率稳定。</li>
+<li>把 <code>mpi_enc_test</code> 的 <code>-rc</code> 数字记错：0 是
+VBR，1 是 CBR，2 是 FIXQP，3 是 AVBR（MPP 文档第 963 行）。</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>pts时间戳计算</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#给解码帧打时间戳ptsus-怎么算"
+id="toc-给解码帧打时间戳ptsus-怎么算">给解码帧打时间戳：ptsUs 怎么算</a>
+<ul>
+<li><a href="#0-学完能回答的问题" id="toc-0-学完能回答的问题">0.
+学完能回答的问题</a></li>
+<li><a href="#1-代码" id="toc-1-代码">1. 代码</a></li>
+<li><a href="#2-为什么要自己打问题-1" id="toc-2-为什么要自己打问题-1">2.
+为什么要自己打（问题 1）</a></li>
+<li><a href="#3-公式问题-2" id="toc-3-公式问题-2">3. 公式（问题 2）</a>
+<ul>
+<li><a href="#31-代入数字30-fps" id="toc-31-代入数字30-fps">3.1
+代入数字：30 fps</a></li>
+<li><a href="#32-三种帧率走到同一秒" id="toc-32-三种帧率走到同一秒">3.2
+三种帧率走到同一秒</a></li>
+</ul></li>
+<li><a href="#4-两个写法细节" id="toc-4-两个写法细节">4.
+两个写法细节</a>
+<ul>
+<li><a href="#41-先转成-int64_t问题-3"
+id="toc-41-先转成-int64_t问题-3">4.1 先转成 <code>int64_t</code>（问题
+3）</a></li>
+<li><a href="#42-先乘后除问题-4" id="toc-42-先乘后除问题-4">4.2
+先乘后除（问题 4）</a></li>
+</ul></li>
+<li><a href="#5-为什么写在-decodedframecount-之前问题-5"
+id="toc-5-为什么写在-decodedframecount-之前问题-5">5. 为什么写在
+<code>decodedFrameCount++</code> 之前（问题 5）</a></li>
+<li><a href="#6-怎么确认打上了" id="toc-6-怎么确认打上了">6.
+怎么确认打上了</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="给解码帧打时间戳ptsus-怎么算">给解码帧打时间戳：ptsUs
+怎么算</h1>
+<blockquote>
+<p>M5 的知识点。代码在 <code>src/pipeline/decode_stage.cpp</code> 的
+<code>DecodeStage::decodeNextFrame</code>（第 62～70 行；2026-12-09
+补注释时从 readNextFrame 改名），2026-12-09 写入。
+主时钟和每一格的规则见 <a href="m5流程.html">m5流程.md</a> 4.2～4.5
+节；本篇只讲这一行公式。</p>
+</blockquote>
+<h2 id="0-学完能回答的问题">0. 学完能回答的问题</h2>
+<ol type="1">
+<li>为什么要自己给解码帧打时间戳？</li>
+<li><code>ptsUs = 帧序号 × 1000000 ÷ 帧率</code>
+每一部分是什么意思？</li>
+<li>为什么要先转成 <code>int64_t</code>？</li>
+<li>为什么先乘后除，不是先除后乘？</li>
+<li>为什么写在 <code>decodedFrameCount++</code> 之前？</li>
+</ol>
+<h2 id="1-代码">1. 代码</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// src/pipeline/decode_stage.cpp，decodeNextFrame 里，确认这一帧带画面以后</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>mpp_frame_get_buffer<span class="op">(</span>rawFrame<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ptsFrameRate <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>   <span class="co">// M1～M4 不调 setPtsFrameRate，ptsFrameRate 保持 0，不打，行为不变</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">const</span> <span class="dt">int64_t</span> ptsUs <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int64_t</span><span class="op">&gt;(</span>decodedFrameCount<span class="op">)</span> <span class="op">*</span> <span class="dv">1000000</span> <span class="op">/</span> ptsFrameRate<span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        mpp_frame_set_pts<span class="op">(</span>rawFrame<span class="op">,</span> ptsUs<span class="op">);</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    decodedFrameCount<span class="op">++;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    decodedFramePtr <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>takenFramePtr<span class="op">);</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> DecodeFrameResult<span class="op">::</span>Frame<span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>mpp_frame_set_pts</code>：把时间戳写进 MppFrame 的 pts
+字段（类型 <code>RK_S64</code>）。MPP
+不规定单位，由打时间戳的人定，这里用<strong>微秒</strong>。拼图线程在
+<code>FrameQueue::tryPopIfDue</code> 里用 <code>mpp_frame_get_pts</code>
+读出来，和主时钟的位置比。</p>
+<h2 id="2-为什么要自己打问题-1">2. 为什么要自己打（问题 1）</h2>
+<p>M5 的输入是裸码流文件（<code>.h264</code>，Annex B
+格式），里面只有一个接一个的 NAL
+单元，<strong>没有时间戳</strong>。送进解码器的 packet 也没设
+pts，所以解出来的帧 pts 都是 0（推断，没有打印核对过）。</p>
+<p>pts 全是 0 的话，<code>tryPopIfDue</code> 拿 0
+和时钟位置比，每一帧都“已经到点”：每一拍把队列里的帧全取空，只留最后一帧，丢弃数很大，看不出“15
+fps 重复、60 fps 丢帧”。</p>
+<p>mp4、RTSP 这些封装格式每帧本来就带时间戳，不用自己算。</p>
+<h2 id="3-公式问题-2">3. 公式（问题 2）</h2>
+<pre><code>ptsUs = 帧序号 × 1000000 ÷ 帧率</code></pre>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>意思</th>
+<th>单位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>decodedFrameCount</code></td>
+<td>这一帧的序号，从 0 开始</td>
+<td>帧</td>
+</tr>
+<tr>
+<td><code>1000000</code></td>
+<td>1 秒 = 1000000 微秒</td>
+<td>微秒/秒</td>
+</tr>
+<tr>
+<td><code>ptsFrameRate</code></td>
+<td>帧率，每秒几帧</td>
+<td>帧/秒</td>
+</tr>
+<tr>
+<td>结果 <code>ptsUs</code></td>
+<td>这一帧应该在第几微秒显示</td>
+<td>微秒</td>
+</tr>
+</tbody>
+</table>
+<p>单位对得上：帧 × 微秒/秒 ÷ 帧/秒 = 微秒。</p>
+<p><strong>另一种读法</strong>：<code>1000000 ÷ 帧率</code>
+是“每帧占多少微秒”（30 fps 约 33333
+微秒），再乘帧序号，就是“第几帧从第几微秒开始”。</p>
+<h3 id="31-代入数字30-fps">3.1 代入数字：30 fps</h3>
+<table>
+<thead>
+<tr>
+<th>帧序号</th>
+<th>计算</th>
+<th>ptsUs</th>
+<th>约等于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0 × 1000000 ÷ 30</td>
+<td>0</td>
+<td>0 秒</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1 × 1000000 ÷ 30</td>
+<td>33333</td>
+<td>0.033 秒</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2 × 1000000 ÷ 30</td>
+<td>66666</td>
+<td>0.067 秒</td>
+</tr>
+<tr>
+<td>30</td>
+<td>30 × 1000000 ÷ 30</td>
+<td>1000000</td>
+<td>1 秒</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-三种帧率走到同一秒">3.2 三种帧率走到同一秒</h3>
+<table>
+<thead>
+<tr>
+<th>路</th>
+<th>帧率</th>
+<th>第 1 秒时的帧序号</th>
+<th>1 秒里几帧</th>
+<th>主时钟每拍（1/30 秒）到点几帧</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch1</td>
+<td>15 fps</td>
+<td>15</td>
+<td>15</td>
+<td>两拍一帧</td>
+<td>没到点的那拍保持上一帧，计<strong>重复</strong></td>
+</tr>
+<tr>
+<td>ch0</td>
+<td>30 fps</td>
+<td>30</td>
+<td>30</td>
+<td>每拍一帧</td>
+<td>正好，每拍换新帧</td>
+</tr>
+<tr>
+<td>ch2</td>
+<td>60 fps</td>
+<td>60</td>
+<td>60</td>
+<td>每拍两帧</td>
+<td>只贴新的，旧的计<strong>丢弃</strong></td>
+</tr>
+</tbody>
+</table>
+<p>时间戳把三种帧率换算到同一根时间轴（微秒）上，主时钟才能按同一个“现在”去比较
+4 路。</p>
+<h2 id="4-两个写法细节">4. 两个写法细节</h2>
+<h3 id="41-先转成-int64_t问题-3">4.1 先转成 <code>int64_t</code>（问题
+3）</h3>
+<p><code>decodedFrameCount</code> 是 <code>int</code>，上限
+2147483647（约 21 亿）。60 fps 那路有 3606 帧，最后一帧序号 3605：</p>
+<pre><code>3605 × 1000000 = 3605000000（约 36 亿）&gt; 2147483647</code></pre>
+<p>用 <code>int</code> 乘会溢出，变成一个错误的负数。C++
+从左往右算，<code>static_cast&lt;int64_t&gt;(decodedFrameCount)</code>
+先把左边变成 64 位，后面的乘、除都按 64 位算（上限约 9.2 ×
+10¹⁸），不会溢出。</p>
+<h3 id="42-先乘后除问题-4">4.2 先乘后除（问题 4）</h3>
+<p>整数除法直接丢掉小数部分。以 30 fps 的第 1800 帧（正确值 60 秒 =
+60000000 微秒）为例：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>算式</th>
+<th>结果</th>
+<th>误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先除后乘</td>
+<td><code>1000000 ÷ 30 = 33333</code>，再 <code>× 1800</code></td>
+<td>59999400</td>
+<td>少 600 微秒</td>
+</tr>
+<tr>
+<td>先乘后除</td>
+<td><code>1800 × 1000000 = 1800000000</code>，再 <code>÷ 30</code></td>
+<td>60000000</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>先除：<code>1000000 ÷ 30</code> 的 .33 被丢掉，每帧少 0.33
+微秒，帧越多差得越多（1800 帧 × 0.33 ≈ 600）。
+先乘：只在最后除一次，每一帧最多差不到 1
+微秒，<strong>误差不累积</strong>。</p>
+<h2 id="5-为什么写在-decodedframecount-之前问题-5">5. 为什么写在
+<code>decodedFrameCount++</code> 之前（问题 5）</h2>
+<p><code>decodedFrameCount</code>
+的意思是“已经交出去几帧”。<code>++</code>
+之前，它正好等于当前这一帧的序号（从 0 开始）：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>decodedFrameCount</th>
+<th>当前这一帧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交出第 1 帧之前</td>
+<td>0</td>
+<td>序号 0 → pts 0</td>
+</tr>
+<tr>
+<td>交出第 2 帧之前</td>
+<td>1</td>
+<td>序号 1 → pts 33333</td>
+</tr>
+</tbody>
+</table>
+<p>写到 <code>++</code> 之后，第 1 帧的 pts 就成了
+33333，整路晚一帧。</p>
+<h2 id="6-怎么确认打上了">6. 怎么确认打上了</h2>
+<p>跑 <code>m5</code>，看日志里每一路的“显示 / 重复 /
+丢弃”（推断，待上板填实测）：</p>
+<table>
+<thead>
+<tr>
+<th>路</th>
+<th>打上了</th>
+<th>没打上（pts 全 0）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ch0 30 fps</td>
+<td>重复、丢弃都接近 0</td>
+<td>丢弃很大</td>
+</tr>
+<tr>
+<td>ch1 15 fps</td>
+<td>重复 ≈ 显示</td>
+<td>重复接近 0，丢弃很大</td>
+</tr>
+<tr>
+<td>ch2 60 fps</td>
+<td>丢弃 ≈ 显示</td>
+<td>丢弃更大</td>
+</tr>
+</tbody>
+</table>
+<p>实测记录（上板后补）：</p>
+<pre><code>日期：待补
+ch0：显示 ?，重复 ?，丢弃 ?
+ch1：显示 ?，重复 ?，丢弃 ?
+ch2：显示 ?，重复 ?，丢弃 ?
+ch3：显示 ?，重复 ?，丢弃 ?</code></pre>
+</body>
+</html>

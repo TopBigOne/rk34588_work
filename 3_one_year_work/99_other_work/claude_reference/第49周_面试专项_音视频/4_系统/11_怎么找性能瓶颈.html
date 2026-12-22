@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>11_怎么找性能瓶颈</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-11程序-cpu-太高你在板子上是怎么找瓶颈的"
+id="toc-题-11程序-cpu-太高你在板子上是怎么找瓶颈的">题 11：程序 CPU
+太高，你在板子上是怎么找瓶颈的？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-11程序-cpu-太高你在板子上是怎么找瓶颈的">题 11：程序 CPU
+太高，你在板子上是怎么找瓶颈的？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：N5 M3（第 21 周） ｜ 难度：★★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，按"先做什么、再做什么"讲一遍，录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>从粗到细，分四步：</p>
+<ol type="1">
+<li><strong>先定基线</strong>：固定测试条件（4 路 + 预览 +
+检测，-O2），预热 40 秒再测，每个配置测 3
+次取平均。不然改完以后说不清是优化起了作用，还是测量本身有波动。</li>
+<li><strong>看是哪个线程</strong>：给每个线程起名字（<code>pthread_setname_np</code>），用
+<code>top -H</code> 看各线程的 CPU。基线里最高的是 detect 23.1%、qt-main
+22.3%、compose 16.3%。</li>
+<li><strong>看是哪个函数</strong>：<code>perf record</code>
+抓热点。detect 线程约 18% 在 libc 里，调用链指向
+<code>rknn_inputs_set</code> 在 CPU 上拷贝输入。</li>
+<li><strong>再看硬件负载</strong>：RGA 26%、NPU 47%、MPP 解码核每秒
+136.9 次任务。硬件都没顶满，说明瓶颈在 CPU 上的拷贝，不在硬件。</li>
+</ol>
+<p>找到以后改成零拷贝，总 CPU 从 87.6% 降到 72.9%（见题 03）。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：板子上的 perf 不解析符号，你怎么办的？</summary>
+
+<p>板子上的 perf 连我们自己带 <code>-g</code>
+编译的程序都不解析符号（<strong>推断</strong>是 perf 编译时没带
+libelf）。我的办法：</p>
+<ol type="1">
+<li>编一个专门用来分析的版本：<code>-O2 -g -fno-omit-frame-pointer</code>（CMake
+开关 <code>N5_PROFILE</code>）。保留帧指针，调用链才抓得全。</li>
+<li><code>perf script --show-mmap-events</code>：拿到每个 so
+和程序被加载到的基址。</li>
+<li>采样地址减去基址，得到文件里的偏移，在 Mac 上用交叉工具链的
+<code>aarch64-...-addr2line</code> 换算成函数名和行号。</li>
+</ol>
+</details>
+
+<details>
+<summary>第 2 层：为什么要 -O2 测？-O0 不行吗？</summary>
+
+<p>不行。-O0
+下没优化，热点分布和真正发布的版本差很多：本来会被内联掉的小函数都会冒出来，看起来很"热"，其实发布版里根本不存在。</p>
+<p>所以测性能一定用和发布接近的 -O2，再加 <code>-g</code> 和
+<code>-fno-omit-frame-pointer</code>
+保留调试信息和调用链。这两个选项对性能影响很小（<strong>推断</strong>，没单独测过）。</p>
+</details>
+
+<details>
+<summary>第 3 层：在板子上后台跑程序做测量，碰到过什么坑？</summary>
+
+<p>碰到过一个：用 <code>adb shell</code> 在后台启动程序时，要写成</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">setsid</span> nohup ./程序 ... <span class="kw">&amp;</span> <span class="fu">sleep</span> 1</span></code></pre></div>
+<p><strong>最后的 <code>sleep 1</code> 不能省</strong>。不加的话，adb
+shell 退出时，后台进程还没真正起来就被一起收掉了。</p>
+<p>另外，这块板子的 adbd
+<strong>不回传命令的退出码</strong>（<code>adb shell false</code> 也返回
+0），脚本里判断成功与否只能看输出，不能看 <code>$?</code>。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基线总 CPU</td>
+<td>86.6%（单核 = 100%）</td>
+<td>N5 <code>1_实现记录.md</code> 第 58 行</td>
+</tr>
+<tr>
+<td>各线程</td>
+<td>detect 23.1%、qt-main 22.3%、compose 16.3%、mpp_dec_parser
+14.6%</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>硬件负载</td>
+<td>RGA 26%、NPU 47%、MPP 136.9 次/秒</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>热点</td>
+<td>detect：libc 约 18%；compose：内核 <code>rk_iommu_map/zap</code> 约
+11%；qt-main：libQt5Gui 约 20%</td>
+<td>同上 第 59 行</td>
+</tr>
+</tbody>
+</table>
+<p>注意：基线 86.6% 是 M3 开始时测的；后面做零拷贝对比时，拷贝路径又测了
+3 次，平均 87.6%。两个数字都是真的，说的时候分清楚，讲零拷贝的效果统一用
+87.6% → 72.9%。</p>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/1_实现记录.html">N5
+1_实现记录.md</a> 第 50～70 行</li>
+<li>N5 第 21 周
+<code>scripts/measure_on_board.sh</code>、<code>profile_on_board.sh</code></li>
+<li>N5 <code>src/common/thread_name.h</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>一上来就说"用 perf"。先看线程、再看函数，层次要清楚。</li>
+<li>只看 CPU，不看硬件负载。硬件顶满时，再怎么优化 CPU 也没用。</li>
+<li>只测一次就下结论。要说清楚"测了 3 次取平均"。</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>00_手敲流程</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-03-周-n1-m1手敲流程" id="toc-第-03-周-n1-m1手敲流程">第
+03 周 N1 M1：手敲流程</a>
+<ul>
+<li><a href="#哪些手敲哪些复制"
+id="toc-哪些手敲哪些复制">哪些手敲、哪些复制</a></li>
+<li><a href="#第-0-步一次复制完支撑代码约-10-分钟"
+id="toc-第-0-步一次复制完支撑代码约-10-分钟">第 0
+步：一次复制完支撑代码（约 10 分钟）</a></li>
+<li><a href="#第-14-步手敲-srcrtsp" id="toc-第-14-步手敲-srcrtsp">第
+1～4 步：手敲 <code>src/rtsp/</code></a></li>
+<li><a href="#第-5-步复制入口代码上板"
+id="toc-第-5-步复制入口代码上板">第 5 步：复制入口代码，上板</a></li>
+<li><a href="#附原来手敲的-app_configh-里的-bug2026-12-14-发现"
+id="toc-附原来手敲的-app_configh-里的-bug2026-12-14-发现">附：原来手敲的
+<code>app_config.h</code> 里的 bug（2026-12-14 发现）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-03-周-n1-m1手敲流程">第 03 周 N1 M1：手敲流程</h1>
+<blockquote>
+<p>2026-12-14 Claude
+写。参考代码：<code>../claude_reference/第03周_N1_M1_RTSP信令/src/</code>，敲到本工程
+<code>src/</code> 下。</p>
+</blockquote>
+<h2 id="哪些手敲哪些复制">哪些手敲、哪些复制</h2>
+<p>依据 <code>claude_reference/0_计划.md</code> 第 210 行：</p>
+<blockquote>
+<p><strong>用户敲</strong>：<code>rtsp_request.*</code>、<code>rtsp_session.*</code>（状态机）、<code>sdp_builder.*</code>。
+<strong>复制</strong>：<code>rtsp_server.*</code> 的监听/accept、
+<code>socket_utils</code>、<code>base64</code>、<code>file_utils</code>、M1
+用的
+<code>annexb_nal_splitter</code>、<code>parameter_sets</code>、日志、脚本。</p>
+</blockquote>
+<p>手敲的只有 <code>src/rtsp/</code> 下 RTSP
+协议本身的代码，其余都是支撑代码，直接复制。</p>
+<p>顺序按 <code>#include</code>
+的依赖关系排：被依赖的先写，每写完一组都能编译一次，打错字马上能发现。</p>
+<h2 id="第-0-步一次复制完支撑代码约-10-分钟">第 0
+步：一次复制完支撑代码（约 10 分钟）</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common/log.h</code>、<code>common/base64.*</code></td>
+<td>已经和参考代码一样</td>
+</tr>
+<tr>
+<td><code>common/file_utils.*</code></td>
+<td>在“复制”清单里，直接复制，不用敲</td>
+</tr>
+<tr>
+<td><code>common/socket_utils.*</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>app/app_config.h</code></td>
+<td>直接复制（原来手敲的版本有个 bug，见文末）</td>
+</tr>
+<tr>
+<td><code>media/video_codec.h</code>、<code>media/annexb_nal_splitter.*</code>、<code>media/parameter_sets.*</code></td>
+<td>第 04 周会自己重写切 NAL 的代码，M1 先用现成的</td>
+</tr>
+<tr>
+<td><code>pipeline/rtsp_server.*</code></td>
+<td>监听和 accept</td>
+</tr>
+</tbody>
+</table>
+<p>复制完：</p>
+<ol type="1">
+<li>把这些 <code>.cpp</code>、<code>.h</code> 加进
+<code>CMakeLists.txt</code> 的 <code>add_executable</code></li>
+<li><code>main.cpp</code> 先保持 Hello World</li>
+<li>编译一次，确认能通过</li>
+</ol>
+<h2 id="第-14-步手敲-srcrtsp">第 1～4 步：手敲
+<code>src/rtsp/</code></h2>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>文件</th>
+<th>行数</th>
+<th>依赖什么</th>
+<th>学的是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>rtsp_request.h/.cpp</code></td>
+<td>182</td>
+<td>不依赖其他文件</td>
+<td>把请求文本解析出来：方法、URL、CSeq、各个头</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>rtsp_response.h/.cpp</code></td>
+<td>39</td>
+<td>不依赖其他文件</td>
+<td>回复的格式：状态行、CSeq 原样带回去、Content-Length</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>sdp_builder.h/.cpp</code></td>
+<td>56</td>
+<td><code>parameter_sets</code>、<code>base64</code>（第 0
+步已复制）</td>
+<td>SDP 的几行，SPS/PPS 经 base64 编码后写进
+<code>sprop-parameter-sets</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>rtsp_session.h/.cpp</code></td>
+<td>350</td>
+<td>上面 1～3 都要用</td>
+<td>状态机：OPTIONS → DESCRIBE → SETUP → PLAY → TEARDOWN</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>rtsp_response</code> 两个清单里都没写</strong>：只有
+39 行，内容又是 RTSP 回复的格式，建议自己敲</li>
+<li><strong><code>rtsp_session</code> 最长，分两次敲</strong>：先敲
+<code>.h</code>，把成员和状态看清楚；<code>.cpp</code> 按 OPTIONS →
+DESCRIBE → SETUP → PLAY → TEARDOWN 的顺序，一个方法一个方法地敲</li>
+<li>每写完一组，加进 CMakeLists，编译一次</li>
+</ul>
+<h2 id="第-5-步复制入口代码上板">第 5 步：复制入口代码，上板</h2>
+<ol type="1">
+<li>复制 <code>app/m1_signaling_only.*</code> 和
+<code>main.cpp</code>（只负责把前面的模块串起来，没有新知识点），加进
+CMakeLists</li>
+<li>用 <code>run_on_board_with_mac.sh</code> 上板运行</li>
+<li>Mac 上用 ffplay 连上去，看信令是否完整走完：OPTIONS → DESCRIBE →
+SETUP → PLAY → TEARDOWN</li>
+</ol>
+<h2 id="附原来手敲的-app_configh-里的-bug2026-12-14-发现">附：原来手敲的
+<code>app_config.h</code> 里的 bug（2026-12-14 发现）</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">uint8_t</span> kRtspPort <span class="op">=</span> <span class="dv">554</span><span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>uint8_t</code> 最大只能存 255。554 存进去会被截断成 554 − 512
+= 42，程序实际监听的是 42 端口</li>
+<li>计划里端口用的是 <strong>8554</strong>，不是 554：板子自带的 live555
+已经占了 554，M4 还要两个服务同时跑做对照</li>
+<li>参考代码的写法：<code>constexpr uint16_t kRtspPort = 8554;</code></li>
+</ul>
+<p>第 0 步直接复制参考代码里的这个文件，这个问题就没了。</p>
+</body>
+</html>

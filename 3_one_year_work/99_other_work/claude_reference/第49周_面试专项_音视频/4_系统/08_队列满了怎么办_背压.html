@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>08_队列满了怎么办_背压</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-08流水线里下游处理不过来队列满了怎么办你的每个队列是怎么选的"
+id="toc-题-08流水线里下游处理不过来队列满了怎么办你的每个队列是怎么选的">题
+08：流水线里下游处理不过来，队列满了怎么办？你的每个队列是怎么选的？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="题-08流水线里下游处理不过来队列满了怎么办你的每个队列是怎么选的">题
+08：流水线里下游处理不过来，队列满了怎么办？你的每个队列是怎么选的？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：Day 5 M2（双线程流水线）、N10、N5 M1/M2 ｜
+难度：★★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>队列满了只有三种做法：<strong>让上游等（背压）、丢新的、丢旧的</strong>。选哪种，要看两件事：上游能不能等，数据能不能丢。</p>
+<p>我的 NVR 里 4 种队列，各选了一种：</p>
+<table>
+<thead>
+<tr>
+<th>队列</th>
+<th>容量</th>
+<th>满了怎么办</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>录像（每路）</td>
+<td>300 帧（约 10 秒）</td>
+<td>不等；丢到下一个关键帧，标记"有缺口"，打 ERROR</td>
+<td>接收线程不能等（见题 07）；正常不该满，满了就是故障</td>
+</tr>
+<tr>
+<td>解码（每路）</td>
+<td>30 帧</td>
+<td>不等；丢到下一个关键帧</td>
+<td>丢 P 帧会花屏到下一个 IDR，不如整组丢</td>
+</tr>
+<tr>
+<td>预览（每路）</td>
+<td>3 帧</td>
+<td>丢最旧的</td>
+<td>预览只要最新画面；排久了占着 MPP buffer</td>
+</tr>
+<tr>
+<td>检测（第 0 路）</td>
+<td>1 帧</td>
+<td>新的覆盖旧的</td>
+<td>检测比解码慢，排队只会让结果越来越滞后</td>
+</tr>
+</tbody>
+</table>
+<p>Day 5
+转码器是另一种情况：<strong>读文件</strong>，上游可以等，所以用的是真正的背压，队列满了解码线程就停在
+<code>push</code> 里等。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：为什么码流丢帧要"丢到下一个关键帧"，不能只丢一帧？</summary>
+
+<ul>
+<li>P 帧要参考前面的帧才能解。丢掉一个 P
+帧，后面所有参考它的帧都解错，画面<strong>花屏，一直花到下一个
+IDR</strong>。</li>
+<li>所以一旦开始丢，就把后面的帧一起丢，直到遇到下一个关键帧，再从干净的地方开始。</li>
+<li>实现（<code>encoded_frame_queue.cpp</code> 第 21～49 行）：满了就设
+<code>isDroppingUntilKeyFrame = true</code>，之后来的非关键帧都丢；来了关键帧就清掉这个标志，正常放进去，并把这一帧标
+<code>isAfterGap</code>。</li>
+<li>录像那边看到 <code>isAfterGap</code> 就调用
+<code>markDiscontinuity</code>，在录像里留一个明确的"空档"，而不是把两段硬接在一起。</li>
+</ul>
+</details>
+
+<details>
+<summary>第 2 层：解码后的帧为什么不用"丢到关键帧"？</summary>
+
+<p>因为解码后的帧是<strong>一张张完整的图</strong>，互相之间没有参考关系。丢哪一张都不影响别的，所以直接丢最旧的就行。</p>
+<p>只有<strong>解码之前</strong>的码流有参考关系，才需要按 GOP
+整组丢。</p>
+</details>
+
+<details>
+<summary>第 3 层：怎么知道队列有没有满过？容量怎么定？</summary>
+
+<ul>
+<li>每个队列都记了"最多同时排过几帧"（<code>getMaxQueuedFrameCount</code>）和"丢了几帧"（<code>getDroppedFrameCount</code>），每
+10 秒打印一次。</li>
+<li><strong>最多排过的帧数 =
+容量</strong>，说明满过，上游被挡住过或丢过帧。Day 6 M2 实测 4
+个队列都排满过 4 帧（容量 4），说明下游是瓶颈。</li>
+<li>容量的定法：
+<ul>
+<li>录像队列按"能扛住多长时间的磁盘卡顿"算：10 秒 × 30 fps = 300
+帧。</li>
+<li>解码后的队列（预览）受 MPP
+内存池限制：每排着一帧，就占着池子里的一块（一共 24 块），所以容量要比
+24 <strong>小很多</strong>，取 3。</li>
+</ul></li>
+</ul>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N5 板上 4 分钟</td>
+<td>录像队列、解码队列都 0 丢帧</td>
+<td>N5 <code>1_实现记录.md</code> 第 46 行</td>
+</tr>
+<tr>
+<td>Day 6 M2</td>
+<td>每路队列都排满过 4 帧</td>
+<td>项目记忆 <code>project_day6_status.md</code></td>
+</tr>
+<tr>
+<td>队列容量配置</td>
+<td>record 300 / decode 30 / preview 3</td>
+<td>N5 <code>configs/nvr.conf</code> 第 14、19、20 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/0_计划.html">N5
+0_计划.md</a> 第 131～138 行：队列表</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/pipeline/encoded_frame_queue.h">N5
+encoded_frame_queue.h</a>、<code>encoded_frame_queue.cpp</code> 第
+21～49 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/pipeline/frame_queue.h">N5
+frame_queue.h</a> 第 41～50 行：<code>push</code>（背压）和
+<code>pushDroppingOldest</code></li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/pipeline/latest_slot.h">N5
+latest_slot.h</a></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>只会说"加大队列"。加大只是推迟问题，下游一直慢，多大的队列都会满，还会让延迟越来越大。</li>
+<li>说"背压就是丢帧"。背压是<strong>让上游等</strong>，丢帧是另一种做法。</li>
+<li>实时流也用阻塞背压：上游是网络，等不了，最后会把对端拖垮（见题 07 第
+2 层）。</li>
+</ul>
+</body>
+</html>

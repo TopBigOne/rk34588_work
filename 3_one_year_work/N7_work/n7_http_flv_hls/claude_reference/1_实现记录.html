@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n7-实现记录" id="toc-n7-实现记录">N7 实现记录</a>
+<ul>
+<li><a href="#第-33-周-m1-flv-文件--m2-http-flv2026-11-29"
+id="toc-第-33-周-m1-flv-文件--m2-http-flv2026-11-29">第 33 周 M1 FLV
+文件 + M2 HTTP-FLV（2026-11-29）</a></li>
+<li><a href="#第-34-周-m3-hls--m4-android2026-11-29"
+id="toc-第-34-周-m3-hls--m4-android2026-11-29">第 34 周 M3 HLS + M4
+Android（2026-11-29）</a></li>
+<li><a href="#和计划不一样的地方"
+id="toc-和计划不一样的地方">和计划不一样的地方</a></li>
+<li><a href="#给后面阶段的接口"
+id="toc-给后面阶段的接口">给后面阶段的接口</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n7-实现记录">N7 实现记录</h1>
+<h2 id="第-33-周-m1-flv-文件--m2-http-flv2026-11-29">第 33 周 M1 FLV
+文件 + M2 HTTP-FLV（2026-11-29）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac 单元测试 29
+条通过；<code>test_on_mac.sh</code> 全部通过；<strong>M1、M2
+已上板（curl 验证）</strong>，浏览器播放还没看。</p>
+<p><strong>上板实测（2026-11-29）</strong></p>
+<ul>
+<li>M1：<code>/userdata/av/n7_m1.flv</code> 300 帧，ffprobe
+<code>h264,1920,1080,300</code>，解码无报错；和 Mac 上生成的文件 md5
+一样。</li>
+<li>M2：3 个 curl 同时拉 6 秒，每个 171
+帧，<code>Transfer-Encoding: chunked</code>，开头
+<code>46 4c 56 01 01 00 00 00 09</code>，解码无报错；客户端断开后服务照常跑，队列丢帧
+0。</li>
+<li>CPU（top，单核 = 100%）：0 个客户端 0.0%，3 个客户端 3.7%。</li>
+</ul>
+<h2 id="第-34-周-m3-hls--m4-android2026-11-29">第 34 周 M3 HLS + M4
+Android（2026-11-29）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac 单元测试 10258
+条通过（大部分是逐个 TS 包检查）；<code>test_on_mac.sh</code>
+全部通过；Android 工程 <code>assembleDebug</code>
+编译通过。<strong>M3、M4 待上板</strong>（板子已断开）。</p>
+<p><strong>Mac 实测（2026-11-29）</strong></p>
+<ul>
+<li>2 秒分片：m3u8 每 2 秒 MEDIA-SEQUENCE +1，5 个分片都是
+<code>EXTINF:2.000</code>；单个分片 993204 字节（188 的倍数），ffprobe
+<code>h264,1920,1080,60</code>，duration
+1.999989，第一帧是关键帧，单独解码无报错；<code>ffmpeg -i http://…/live.m3u8</code>
+拉 4 秒无报错；目录里最多 7 个分片（旧分片会删）。</li>
+<li>1 秒 / 6 秒分片：EXTINF 分别是 1.000 / 6.000，TARGETDURATION 1 /
+6。</li>
+<li>退出时最后一个没切完的分片也会写进列表（例如 0.033
+秒），属于预期行为。</li>
+</ul>
+<p><strong>待上板 / 待人看</strong></p>
+<ul>
+<li><code>./run_on_board_with_mac.sh m3</code>，Chrome 打开
+<code>http://localhost:8080/hls_player.html</code>（hls.js）、Safari
+打开同一页（原生），看画面和延迟；分片 1000 / 2000 / 6000
+各测一次。</li>
+<li><code>flv_player.html</code>（mpegts.js）的画面和延迟。</li>
+<li>网页延迟的算法没有实测验证过（推断）：FLV 每个关键帧前插一个自定义
+script tag <code>onBoardClock {boardTimeMs, streamTimeMs}</code>；HLS
+每个分片前写 <code>#EXT-X-PROGRAM-DATE-TIME</code>；网页先用
+<code>/api/time</code>
+算出浏览器和板子的时钟差。结果不包括摄像头和编码那几十毫秒。</li>
+<li>Android：手机装 APK，播 HLS 和
+HTTP-FLV。<code>currentLiveOffset</code> 只有 HLS 有值。</li>
+</ul>
+<h2 id="和计划不一样的地方">和计划不一样的地方</h2>
+<ul>
+<li><strong>码流来源只有文件</strong>：N11、N12
+没有代码，摄像头也拆了，所以
+<code>source/</code>、<code>pipeline/</code>、<code>mux/</code>、<code>net/</code>
+都在本阶段新写，整个程序不依赖 MPP，Mac 上也能完整编译、运行。没有
+<code>camera/</code>、<code>encoder/</code>，也没有
+<code>requestIdrFrame</code>。</li>
+<li><strong>GOP 30
+的测试码流</strong>：<code>prepare_test_stream_on_board.sh</code>
+用板子自带的 ffmpeg（libx264）把 aaa.264 转成
+<code>/userdata/av/n7_gop30_1080p.h264</code>（1803 帧、61 个 IDR、无 B
+帧）。Mac 的 FFmpeg 4.4 只有 VideoToolbox：<code>-bf 0</code>
+不起作用，baseline 直接报错。</li>
+<li>没有 <code>AccessUnitFanout</code>：M3 在采集回调里依次调用
+<code>hub.publish</code> 和
+<code>segmenter.writeAccessUnit</code>。</li>
+<li><code>HttpFlvHub</code> 的构造函数接收队列容量（sink 层不 include
+app 配置）。加了
+<code>app/live_source_loop.*</code>、<code>app/http_routes.*</code>，给
+M2、M3 共用。</li>
+<li>延迟计时器
+<code>tools/latency_timer.html</code>（N11）不存在，改成上面"板子时钟映射"的办法，因为没有摄像头，没法拍屏幕上的时钟。</li>
+<li>网页用 mpegts.js 1.7.3（flv.js 的后继），以及 hls.js 1.5.20，都从
+jsDelivr 加载，版本写死。</li>
+<li>Android 用 SurfaceView，不用 media3-ui；版本跟本机 Gradle
+缓存一致：AGP 9.1.1、Gradle 9.3.1、media3 1.7.1、compileSdk 36。没有
+gradlew 脚本，用 Android Studio 打开。</li>
+</ul>
+<h2 id="给后面阶段的接口">给后面阶段的接口</h2>
+<ul>
+<li><code>mux/crc32_mpeg2.h</code>：<code>uint32_t computeCrc32Mpeg2(const uint8_t *data, size_t sizeBytes);</code>（N9
+的 PS/PSM 可以复用）</li>
+<li><code>mux/ts_muxer.h</code>：<code>TsMuxer(const ParameterSets &amp;)</code>；<code>writePatAndPmt(std::vector&lt;uint8_t&gt; &amp;)</code>；<code>writeVideoAccessUnit(const AccessUnit &amp;, int64_t pts90kHz, bool shouldWritePcr, std::vector&lt;uint8_t&gt; &amp;)</code></li>
+<li><code>net/http_server.h</code>：<code>HttpServer::addRoute / start / stop</code>、<code>makeStaticFileHandler</code>、<code>sendHttpResponseHeader / sendHttpChunk / sendHttpFile</code>（N5
+加网页预览可以直接用）</li>
+<li><code>sink/hls_segmenter.h</code>：<code>open(dir, parameterSets, targetDurationMs, windowSegmentCount)</code>、<code>writeAccessUnit(const TimedAccessUnit &amp;)</code>、<code>close()</code></li>
+</ul>
+</body>
+</html>

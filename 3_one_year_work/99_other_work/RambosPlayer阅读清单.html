@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>RambosPlayer阅读清单</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#rambosplayer-阅读清单"
+id="toc-rambosplayer-阅读清单">RambosPlayer 阅读清单</a>
+<ul>
+<li><a href="#0-先说清楚为什么只挑着读"
+id="toc-0-先说清楚为什么只挑着读">0. 先说清楚：为什么只挑着读</a></li>
+<li><a href="#1-一览" id="toc-1-一览">1. 一览</a></li>
+<li><a href="#2-逐项" id="toc-2-逐项">2. 逐项</a>
+<ul>
+<li><a href="#第-1-项aac-编码fifo-凑-1024-样本第-04-周本周"
+id="toc-第-1-项aac-编码fifo-凑-1024-样本第-04-周本周">第 1 项：AAC
+编码，FIFO 凑 1024 样本（第 04 周，本周）</a></li>
+<li><a href="#第-2-项音画同步以及没有音频时钟时怎么办第-05-周"
+id="toc-第-2-项音画同步以及没有音频时钟时怎么办第-05-周">第 2
+项：音画同步，以及没有音频时钟时怎么办（第 05 周）</a></li>
+<li><a href="#第-3-项拉流低延迟和断线重连第-09222932-周"
+id="toc-第-3-项拉流低延迟和断线重连第-09222932-周">第 3
+项：拉流低延迟和断线重连（第 09、22、29、32 周）</a></li>
+<li><a href="#第-4-项一路源分发多客户端第-0633-周"
+id="toc-第-4-项一路源分发多客户端第-0633-周">第 4
+项：一路源分发多客户端（第 06、33 周）</a></li>
+<li><a href="#第-5-项seek哨兵传播--pts-重映射第-3940-周以及第-11-周"
+id="toc-第-5-项seek哨兵传播--pts-重映射第-3940-周以及第-11-周">第 5
+项：seek，哨兵传播 + PTS 重映射（第 39～40 周，以及第 11 周）</a></li>
+<li><a href="#第-6-项docsbugfix-logmd-的写法并行线随时"
+id="toc-第-6-项docsbugfix-logmd-的写法并行线随时">第 6
+项：<code>docs/BUGFIX-LOG.md</code> 的写法（并行线，随时）</a></li>
+</ul></li>
+<li><a href="#3-进度" id="toc-3-进度">3. 进度</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="rambosplayer-阅读清单">RambosPlayer 阅读清单</h1>
+<blockquote>
+<p><strong>整理日期</strong>：2026-12-14
+<strong>读的是什么</strong>：<code>/Users/dev/Documents/AV/W_3/RambosPlayer</code>，一个
+Qt + FFmpeg 的桌面播放器加推流工具（Windows 为主，也能交叉编译到
+RK3588）。作者 rambos，2026-04 到 2026-07 开发。
+<strong>行号基于</strong>：RambosPlayer 提交
+<code>78377fb</code>。代码以后改了，行号可能对不上，按函数名搜。
+<strong>放在哪条线</strong>：并行线
+E（原理和工具），不占主线时间，不单独开阶段。每项约 2～3 小时。</p>
+</blockquote>
+<hr />
+<h2 id="0-先说清楚为什么只挑着读">0. 先说清楚：为什么只挑着读</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>不当主线</strong></td>
+<td>它没有 MPP、RGA、V4L2、RKNN，封装和协议都交给 libavformat。JD
+里高频的 RTSP（9 份）、GB28181/ONVIF（6 份）它没有；它最强的 HTTP-FLV 在
+JD 里是 0 份</td>
+</tr>
+<tr>
+<td><strong>值得挑着读</strong></td>
+<td>它踩过、修过、记录过一批真实问题（<code>docs/BUGFIX-LOG.md</code> 有
+51 条），其中好几条正好是你接下来几周要碰的：AAC
+凑帧、音画同步、拉流延迟、断线重连、多客户端、seek</td>
+</tr>
+<tr>
+<td><strong>不抄代码</strong></td>
+<td>84 个提交里有 57 个带 Claude 署名，命名风格和
+<code>coding_style.md</code> 不一样（私有成员带
+<code>_</code>、<code>n</code>、<code>q</code>、<code>enc</code>
+这类缩写）。<strong>只学思路和排查过程，代码按自己的规范写</strong></td>
+</tr>
+<tr>
+<td><strong>不写进简历</strong></td>
+<td>你的作品是 mini NVR 和 mini
+IPC。这里学到的东西要先在自己板子上验证，变成自己的实测数字，才能拿去面试讲</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不用读的部分</strong>：<code>mainwindow.*</code>、<code>timeline.*</code>、各种
+<code>*panel.*</code>（Qt
+界面）；<code>browseclipper</code>、<code>segmentclipper</code>、<code>mergeworker</code>、<code>concat*</code>（剪辑、合并）；<code>audiomix*</code>（混音）；<code>hwaccel.*</code>（D3D11VA，Windows
+专用）。</p>
+<hr />
+<h2 id="1-一览">1. 一览</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>读什么</th>
+<th>配合哪一周</th>
+<th>读完能回答什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>AAC 编码：FIFO 凑 1024 样本，seek 时重建编码器</td>
+<td><strong>第 04 周</strong>（本周）NA M3 AAC</td>
+<td>AAC 为什么必须凑满 1024 样本？seek 后为什么不能只
+<code>flush</code>？</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>音画同步：视频追音频；没有音频时用挂钟做节拍</td>
+<td>第 05 周 NA M5 音频 PTS 和时钟漂移</td>
+<td>纯视频流没有音频时钟怎么办？PTS 时间基和实际帧率差 1% 会怎样？</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>拉流低延迟和断线重连</td>
+<td>第 09 周 N2 M4 断线重连；第 22 周 N5 M4 24 小时；第 29 周 N11、第 32
+周 N12 延迟对比</td>
+<td>6 秒延迟由哪几项组成？<code>max_analyze_duration=0</code>
+是什么意思？</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>一路源分发多客户端：晚加入、慢客户端</td>
+<td>第 06 周 N1 M4 多客户端；第 33 周 N7 HTTP-FLV</td>
+<td>晚加入的客户端从哪里开始发？慢客户端怎么处理？</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>seek：哨兵传播 + PTS 重映射</td>
+<td>第 39～40 周 N4 回放；第 11 周 N3 录像分段</td>
+<td>seek 后下游各线程怎么知道"要重新开始了"？输出 PTS
+怎么保持连续？</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><code>docs/BUGFIX-LOG.md</code> 的写法</td>
+<td>并行线"问题案例库"；第 23 周作品整理；第 49 周面试题库</td>
+<td>一条问题记录要写哪几项才能拿去面试讲？</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-逐项">2. 逐项</h2>
+<h3 id="第-1-项aac-编码fifo-凑-1024-样本第-04-周本周">第 1 项：AAC
+编码，FIFO 凑 1024 样本（第 04 周，本周）</h3>
+<p><strong>为什么读</strong>：第 04 周 NA M3 的任务就是"FFmpeg aac
+编码、凑 1024
+样本"。这里有一份完整可运行的写法，还多了一个你计划里没有的坑：seek
+后编码器内部缓存怎么清。</p>
+<p><strong>读哪里</strong>（<code>src/audioencodethread.cpp</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>行号</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>43</td>
+<td><code>AV_CODEC_FLAG_GLOBAL_HEADER</code>：把
+AudioSpecificConfig（ASC）放进 <code>extradata</code>，FLV、MP4
+封装要用。和你手写 ADTS、ASC 换算对照着看</td>
+</tr>
+<tr>
+<td>158 附近</td>
+<td><code>SwrContext</code>
+等第一帧到了才初始化，因为输入格式要看到第一帧才知道</td>
+</tr>
+<tr>
+<td>165</td>
+<td>算重采样后能输出多少样本：<code>swr_get_delay</code> +
+本帧样本数，按采样率换算后向上取整</td>
+</tr>
+<tr>
+<td>181</td>
+<td>重采样后的样本先写进 <code>av_audio_fifo</code></td>
+</tr>
+<tr>
+<td>185～195</td>
+<td>FIFO 里够 <code>frame_size</code>（AAC 是
+1024）才取一帧送编码器；PTS
+用"累计样本数"（<code>nextPts_ += frame_size</code>），时间基是
+<code>1/采样率</code></td>
+</tr>
+<tr>
+<td>119～134</td>
+<td>收到 seek 哨兵（<code>nullptr</code>）：清空
+FIFO，<strong>重建编码器</strong>（<code>reopenCodec()</code>，64
+行），再把哨兵往下游传</td>
+</tr>
+</tbody>
+</table>
+<p><strong>读之前先想</strong>：</p>
+<ol type="1">
+<li>麦克风一次给你 160 个样本（G.711 常见的 20 ms），AAC 一次要 1024
+个，怎么办？</li>
+<li>音频 PTS 用"样本数"还是"毫秒"？时间基是多少？</li>
+</ol>
+<p><strong>读完在板子上验证</strong>：</p>
+<ul>
+<li>你自己的 NA M3 代码里也用 FIFO 凑 1024 个样本。打印每次送进编码器的
+<code>nb_samples</code> 和 PTS，确认 PTS 每次加 1024。</li>
+<li>作者说 FFmpeg 自带的 AAC 编码器内部有约 2048 个样本的
+lookahead，<code>avcodec_flush_buffers</code>
+清不掉（<code>docs/BUGFIX-LOG.md</code>
+#031）。<strong>这是作者的说法，未实测。</strong> 可以自己测：编码 N
+帧后不送 EOF 就调用 <code>flush</code>，看还会不会吐出旧包；再看
+<code>codecCtx-&gt;initial_padding</code> 的值。</li>
+</ul>
+<p><strong>写进问题案例库</strong>：如果实测确认了，记一条"AAC 编码器
+flush 后仍输出旧包"。</p>
+<hr />
+<h3 id="第-2-项音画同步以及没有音频时钟时怎么办第-05-周">第 2
+项：音画同步，以及没有音频时钟时怎么办（第 05 周）</h3>
+<p><strong>为什么读</strong>：第 05 周 NA M5 讲"音频 PTS
+和时钟漂移"。Day 8、Day 9 的 MppPlayer
+你已经会"视频追音频"了，这里补两个你还没碰到的场景：<strong>没有音频轨</strong>，以及<strong>时钟漂移累积</strong>。</p>
+<p><strong>读哪里</strong>（<code>src/videorenderer.cpp</code>，<code>onTimer()</code>
+从 134 行开始）：</p>
+<table>
+<thead>
+<tr>
+<th>行号</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>156～157</td>
+<td><code>diff = 视频 PTS - 音频时钟</code>；没有音频时
+<code>audioClock = -1</code>，<code>diff</code> 恒为 0</td>
+</tr>
+<tr>
+<td>163～172</td>
+<td>视频落后音频超过 400 ms：丢帧</td>
+</tr>
+<tr>
+<td>174～181</td>
+<td>视频超前超过 5 秒：丢帧（向后 seek 后残留的旧帧）</td>
+</tr>
+<tr>
+<td>183～202</td>
+<td>视频超前：先暂存，等下次定时器再检查</td>
+</tr>
+<tr>
+<td>204～215</td>
+<td><strong>没有音频时钟时用挂钟做节拍</strong>：<code>expectedMs = (pts - 上一帧 pts) × 1000</code>，和挂钟走过的时间比</td>
+</tr>
+<tr>
+<td>275～279</td>
+<td>每渲染一帧就把锚点更新到这一帧（"短程锚点"）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>配合读</strong>：<code>docs/BUGFIX-LOG.md</code>
+#045（没有节拍时 1.7 fps）、#047（全局锚点导致漂移）。</p>
+<p><strong>读之前先想</strong>：</p>
+<ol type="1">
+<li>你的 MppPlayer 遇到一个没有音频的 RTSP 流会怎样？</li>
+<li>编码器实际 14.6 fps，PTS 却按 15 fps
+打，用"第一帧作锚点"算等待时间，30 秒后差多少？（答案在 #047：约 300
+ms）</li>
+</ol>
+<p><strong>读完在板子上验证</strong>：用 FFmpeg
+生成一个只有视频、没有音频的文件（<code>-an</code>）给你的播放器播，看帧率对不对。</p>
+<hr />
+<h3 id="第-3-项拉流低延迟和断线重连第-09222932-周">第 3
+项：拉流低延迟和断线重连（第 09、22、29、32 周）</h3>
+<p><strong>为什么读</strong>：这是整个项目最有价值的部分，排查方法可以直接复用：给每一步加计时，把延迟拆成几项，逐项消掉。</p>
+<p><strong>先读文档</strong>：<code>RambosPlayer/docs/low-latency-tuning-review.md</code>
+第二节（#045～#051 已经整理好）。</p>
+<p><strong>再读代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>文件:行号</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/demuxthread.cpp</code> 20～32</td>
+<td>不同协议的打开参数：RTSP 用 TCP 加 5 秒连接超时；RTMP 用
+<code>rtmp_buffer=0</code>（让服务端不预缓冲）和
+<code>fflags=nobuffer</code></td>
+</tr>
+<tr>
+<td><code>src/demuxthread.cpp</code> 53～101</td>
+<td><code>probeOpen()</code>：给 <code>avformat_open_input</code> 和
+<code>avformat_find_stream_info</code> 分别计时；81～92 行是
+<code>max_analyze_duration</code> 的注释和最终取值（1 秒 +
+<code>probesize</code> 32 KB）</td>
+</tr>
+<tr>
+<td><code>src/demuxthread.cpp</code> 494 起</td>
+<td><code>reconnect()</code>：重连时用同样的参数（不然重连后延迟又回去了）</td>
+</tr>
+<tr>
+<td><code>src/videorenderer.cpp</code> 33～66</td>
+<td>看门狗线程：检测 GUI 线程的定时器是不是停了</td>
+</tr>
+<tr>
+<td><code>src/videorenderer.cpp</code> 217～246</td>
+<td>落后超过 1
+秒（<code>kCatchUpBehindSec</code>）就清空本地队列；落后超过 5
+秒（<code>kForceReconnectBehindSec</code>）就发信号请求重连</td>
+</tr>
+<tr>
+<td><code>src/videorenderer.cpp</code> 253～272</td>
+<td>长期漂移检测：每 10
+秒（<code>kDriftCheckWindowSec</code>）重新校准一个基准，抓"每帧差一点点但一直在累积"的漂移（BUGFIX-LOG
+里没写，代码里有）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>读之前先想</strong>：</p>
+<ol type="1">
+<li>从 SRS 拉 RTMP，延迟有哪些来源？先自己列，再对照 #046。</li>
+<li>播放端停止读取以后，数据堆在哪里？（本地队列、TCP
+接收缓冲、服务端发送队列）</li>
+</ol>
+<p><strong>读完在板子上验证</strong>（N2、N5、N11、N12 做的时候）：</p>
+<ul>
+<li>给你自己的 <code>avformat_find_stream_info</code> 加计时，分别试
+<code>max_analyze_duration</code> 不设、设 0、设
+<code>AV_TIME_BASE</code>，记下三个耗时。<strong>这条一定要自己测</strong>，作者就是因为没单独计时，被这个参数坑了两轮（#046、#051）。</li>
+<li>第 22 周 N5 M4 的"随机重启 IPC"测试，重连耗时也要单独计时。</li>
+<li>第 29、32 周写延迟对比报告时，按 #046
+的方式把延迟拆成几项列表。</li>
+</ul>
+<p><strong>注意</strong>：它的"落后 1 秒就丢帧、5 秒就重连"是针对一路
+GOP=8、15 fps 的流调出来的经验值。你的流参数不同，阈值要按 GOP
+时长重新定。</p>
+<hr />
+<h3 id="第-4-项一路源分发多客户端第-0633-周">第 4
+项：一路源分发多客户端（第 06、33 周）</h3>
+<p><strong>为什么读</strong>：你 N1 M4 的 StreamHub
+是"一路源分发多客户端，ClientFrameQueue
+满了就丢到下一个关键帧"。RambosPlayer 在 HTTP
+服务端做的是同一件事，踩过的坑可以对照。</p>
+<p><strong>读哪里</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>文件:行号</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/httpflvserver.cpp</code> 610 起</td>
+<td><code>buildCodecConfigHeader()</code>：只含编码配置（SPS/PPS、ASC）的头，不带任何帧</td>
+</tr>
+<tr>
+<td><code>src/httpflvserver.cpp</code> 258 起</td>
+<td><code>startStreaming()</code>：晚加入的客户端先收到"配置头 +
+最近一个 GOP"，直接从最新关键帧开始播</td>
+</tr>
+<tr>
+<td><code>src/mpegtsserver.cpp</code> 19、136～160</td>
+<td>慢客户端：写缓冲（<code>bytesToWrite()</code>）超过 1 MB
+就断开，不让它拖累别人</td>
+</tr>
+<tr>
+<td><code>src/mpegtsserver.cpp</code> 275～300、328 起</td>
+<td>关键帧还没到时先把客户端挂起（<code>pendingClients_</code>），连
+HTTP 响应头都不发，等关键帧到了再统一发（#032）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>配合读</strong>：BUGFIX-LOG #023（晚加入白屏 6
+秒）、#026（启动顺序导致漏掉第一个关键帧）、#033（按 IP 去重，NAT
+下两台设备互踢）。</p>
+<p><strong>读之前先想</strong>：</p>
+<ol type="1">
+<li>客户端在一个 GOP 中间连进来，你先发什么？</li>
+<li>两台手机连同一个 WiFi，服务端看到的 IP 一样吗？</li>
+</ol>
+<p><strong>对照你的 N1 M4</strong>：你的 RTSP 服务端每次给 IDR 前带
+SPS/PPS，和它的"配置头 + 最近
+GOP"思路是否一样？慢客户端你是丢帧，它是断开，两种做法各适合什么场景？</p>
+<hr />
+<h3 id="第-5-项seek哨兵传播--pts-重映射第-3940-周以及第-11-周">第 5
+项：seek，哨兵传播 + PTS 重映射（第 39～40 周，以及第 11 周）</h3>
+<p><strong>为什么读</strong>：N4 回放要做"拖动、跨文件连续播放"；N3
+录像分段每个文件 PTS
+怎么起步也是同一类问题：输出的时间戳要连续，源的时间戳却跳了。</p>
+<p><strong>读哪里</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>文件:行号</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/demuxthread.cpp</code> 239 起，271、275</td>
+<td><code>handleSeek()</code>：seek 后往每个下游队列推一个
+<code>nullptr</code>，当作"重新开始"的信号</td>
+</tr>
+<tr>
+<td><code>src/streamdecoder.cpp</code> 53～59、93～103</td>
+<td>最小输出 PTS
+门槛：目标点前的包照常送进解码器（参考帧要完整），解出来的帧丢掉，不往下游送</td>
+</tr>
+<tr>
+<td><code>src/mpegtsserver.cpp</code> 369、384～390</td>
+<td>视频 PTS 重映射：收到哨兵后清空基点；下一包的 DTS 作为新基点；输出
+<code>pts = pts - 基点 + 累计值</code></td>
+</tr>
+<tr>
+<td><code>src/mpegtsserver.cpp</code> 446～459</td>
+<td>音频同样处理</td>
+</tr>
+</tbody>
+</table>
+<p><strong>配合读</strong>：<code>RambosPlayer/CLAUDE.md</code> 的"推流
+Seek 规则"一节；BUGFIX-LOG #022（音频和视频的基点差 0.5 秒）、#029（seek
+后先推旧画面）。</p>
+<p><strong>读之前先想</strong>：seek 到 60
+秒，<code>av_seek_frame(BACKWARD)</code> 落到 59.5
+秒的关键帧，音频从哪里开始？两路基点不一样会怎样？（答案在 #022）</p>
+<hr />
+<h3 id="第-6-项docsbugfix-logmd-的写法并行线随时">第 6
+项：<code>docs/BUGFIX-LOG.md</code> 的写法（并行线，随时）</h3>
+<p><strong>为什么读</strong>：总纲第 4 节要你建
+<code>问题案例库.md</code>。它这 51
+条格式统一：日期、现象、根因、修复、涉及文件，个别条目还有"效果"和"教训"。</p>
+<p><strong>挑这几条看写法</strong>：</p>
+<ul>
+<li>#046：把延迟拆成几项，每项给出数字</li>
+<li>#050：用三次测试的数字推翻自己的优化</li>
+<li>#051：带"教训"一项，写清这个坑为什么藏了两轮</li>
+</ul>
+<p><strong>你的案例库可以多加一项"依据"</strong>（源码行号、文档章节、板子实测），这是总纲里本来就要求的，它没有。</p>
+<hr />
+<h2 id="3-进度">3. 进度</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th style="text-align: center;">读完</th>
+<th style="text-align: center;">板子上验证完</th>
+<th style="text-align: center;">写进问题案例库</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td></td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td></td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td></td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">⬜</td>
+<td></td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">⬜</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

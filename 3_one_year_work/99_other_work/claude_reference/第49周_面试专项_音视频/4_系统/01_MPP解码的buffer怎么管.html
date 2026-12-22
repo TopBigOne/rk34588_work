@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>01_MPP解码的buffer怎么管</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-01mpp-解码出来的帧放在哪块内存里这些内存是谁申请谁释放的"
+id="toc-题-01mpp-解码出来的帧放在哪块内存里这些内存是谁申请谁释放的">题
+01：MPP 解码出来的帧放在哪块内存里？这些内存是谁申请、谁释放的？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-01mpp-解码出来的帧放在哪块内存里这些内存是谁申请谁释放的">题
+01：MPP 解码出来的帧放在哪块内存里？这些内存是谁申请、谁释放的？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：Day 2、Day 6、N5 ｜ 难度：★★</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先在这里写，或者用"语音备忘录"录 1～2 分钟）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>解码出来的帧放在一个
+<strong>MppBufferGroup</strong>（内存池）里。我用的是 MPP
+文档里的"半内部分配模式"，流程是：</p>
+<ol type="1">
+<li>解码器解出第一帧之前，先上报一次 <strong>info
+change</strong>，告诉我宽、高、stride
+和每帧要多大（<code>buf_size</code>）。</li>
+<li>我按 <code>buf_size</code> 建一个内存池，用
+<code>mpp_buffer_group_limit_config</code> 限制它最多 24 块，再用
+<code>MPP_DEC_SET_EXT_BUF_GROUP</code> 交给解码器。</li>
+<li>最后发
+<code>MPP_DEC_SET_INFO_CHANGE_READY</code>，解码器开始往池子里的块写帧。</li>
+</ol>
+<p>我取到一帧后，这一帧占着池子里的一块。用完调用
+<code>mpp_frame_deinit</code>，这块就回到池子。我把它包成
+<code>unique_ptr</code>
+加删除器（<code>MppFramePtr</code>），作用域一结束就自动归还。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：为什么要限制成 24 块？不限制会怎样？</summary>
+
+<ul>
+<li>限制是为了<strong>控制内存</strong>：1080p 的 H.265 一帧约 4.3
+MB（实测 <code>buf_size 4478976</code>），4 路每路 24
+块，<strong>上限</strong>是 400 MB
+左右，必须心里有数。（池子是用到时才一块块申请，不是一开始就占满：<strong>推断</strong>，没实测。另外这些是
+DRM 内存，不一定算进进程的 RSS 里，所以 N5 实测 RSS 约 190 MB
+不矛盾：也是<strong>推断</strong>。）</li>
+<li>限制还会带来<strong>背压</strong>：池子用完了，解码器拿不到空块，就停下来等。下游用得慢，上游自然变慢，内存不会无限涨。</li>
+<li>代价是：<strong>下游如果一直攥着帧不还，解码器就会饿死</strong>（见题
+09）。所以每个队列的容量都要比 24 小很多，比如 N5 的预览队列只有 3
+帧。</li>
+</ul>
+</details>
+
+<details>
+<summary>第 2 层：三种分配模式有什么区别？你为什么选半内部？</summary>
+
+<p>MPP 开发参考第 3.3
+节（<code>Rockchip_Developer_Guide_MPP_CN.md</code> 第 460、482、498
+行）列了三种：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>谁申请</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>纯内部</td>
+<td>解码器自己申请</td>
+<td>最省事；但内存不受用户控制，解码器销毁时帧还没还就可能泄漏或崩溃；零拷贝显示难</td>
+</tr>
+<tr>
+<td>半内部</td>
+<td>用户建 group 交给解码器，块由 group 申请</td>
+<td><code>mpi_dec_test</code> 默认用这种；能用 <code>limit_config</code>
+限量</td>
+</tr>
+<tr>
+<td>纯外部</td>
+<td>用户自己申请好每块（比如显示系统的 buffer），导入 group</td>
+<td>能直接和显示、Android gralloc 共用内存</td>
+</tr>
+</tbody>
+</table>
+<p>选半内部，是因为能限量、能拿到 dma-buf fd 给 RGA 和 NPU
+用，而且不用自己管每一块。</p>
+</details>
+
+<details>
+<summary>第 3 层：码流中途分辨率变了怎么办？</summary>
+
+<p>解码器会<strong>再报一次 info change</strong>。我的处理（N5
+<code>mpp_decoder.cpp</code> 第 103～113 行）：</p>
+<ol type="1">
+<li>已经有池子，就先
+<code>mpp_buffer_group_clear</code>，清掉按旧尺寸申请的块。</li>
+<li>按新的 <code>buf_size</code> 重新 <code>limit_config</code>。</li>
+<li>再 <code>SET_EXT_BUF_GROUP</code> 和
+<code>INFO_CHANGE_READY</code>。</li>
+</ol>
+<p>要注意：clear
+之前，下游还攥着的旧帧要先还回来。这一点我没有专门实测过（<strong>推断</strong>），面试时要说清楚。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H.265 1080p 的 info change</td>
+<td>stride 2304×1080，<code>buf_size 4478976</code></td>
+<td>Day 6 <code>m1流程.md</code> 第 172 行</td>
+</tr>
+<tr>
+<td>每路内存池上限</td>
+<td>24 块（<code>kFrameBufferCount</code>）</td>
+<td>N5 <code>src/decoder/mpp_decoder.h</code> 第 92 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li>MPP 开发参考 3.3
+节：<code>rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md</code>
+第 460～500 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/decoder/mpp_decoder.cpp">N5
+mpp_decoder.cpp</a> 第 95～114 行</li>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/第21周_N5_M3_性能分析/src/common/mpp_utils.h">N5
+mpp_utils.h</a> 第 60～70 行：<code>MppFrameDeleter</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说成"解码器每帧 malloc
+一块"。错：是从池子里拿，用完还回池子，不是每帧申请、释放。</li>
+<li>忘了说 info
+change。面试官很爱问"第一帧之前解码器给你的是什么"。</li>
+<li>把"半内部"说成"外部"：group 是你建的，但块是 group
+里申请的，不是你一块一块导入的。</li>
+</ul>
+</body>
+</html>

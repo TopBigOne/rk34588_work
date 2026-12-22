@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>m3流程</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#m3-大图编码成-h265-文件"
+id="toc-m3-大图编码成-h265-文件">M3 大图编码成 H.265 文件</a>
+<ul>
+<li><a href="#0-学完能回答的问题" id="toc-0-学完能回答的问题">0.
+学完能回答的问题</a></li>
+<li><a href="#1-干了什么" id="toc-1-干了什么">1. 干了什么</a>
+<ul>
+<li><a href="#m3-数据流" id="toc-m3-数据流">M3 数据流</a></li>
+<li><a href="#m3-时序图" id="toc-m3-时序图">M3 时序图</a></li>
+</ul></li>
+<li><a href="#2-输入" id="toc-2-输入">2. 输入</a></li>
+<li><a href="#3-输出" id="toc-3-输出">3. 输出</a></li>
+<li><a href="#4-技术点" id="toc-4-技术点">4. 技术点</a>
+<ul>
+<li><a href="#41-mpp创建编码器读出默认配置再改"
+id="toc-41-mpp创建编码器读出默认配置再改">4.1
+MPP：创建编码器、读出默认配置再改</a></li>
+<li><a href="#42-mppprep--输入画面的样子问题-2"
+id="toc-42-mppprep--输入画面的样子问题-2">4.2 MPP：prep ——
+输入画面的样子（问题 2）</a></li>
+<li><a href="#43-mpprc--码率控制" id="toc-43-mpprc--码率控制">4.3
+MPP：rc —— 码率控制</a></li>
+<li><a href="#44-mppcodec-和码流头" id="toc-44-mppcodec-和码流头">4.4
+MPP：codec 和码流头</a></li>
+<li><a href="#45-mpp送帧取包问题-3" id="toc-45-mpp送帧取包问题-3">4.5
+MPP：送帧取包（问题 3）</a></li>
+<li><a href="#46-mppeos-排空问题-1" id="toc-46-mppeos-排空问题-1">4.6
+MPP：EOS 排空（问题 1）</a></li>
+<li><a href="#47-mpp销毁顺序" id="toc-47-mpp销毁顺序">4.7
+MPP：销毁顺序</a></li>
+<li><a href="#48-rga" id="toc-48-rga">4.8 RGA</a></li>
+<li><a href="#49-linux写文件" id="toc-49-linux写文件">4.9
+Linux：写文件</a></li>
+<li><a href="#410-本篇重点汇总三个问题"
+id="toc-410-本篇重点汇总三个问题">4.10 本篇重点（汇总三个问题）</a></li>
+</ul></li>
+<li><a href="#5-业务场景nvr-多画面合成转推--录像"
+id="toc-5-业务场景nvr-多画面合成转推--录像">5. 业务场景：NVR
+多画面合成转推 / 录像</a></li>
+<li><a href="#6-怎么运行和验收" id="toc-6-怎么运行和验收">6.
+怎么运行和验收</a>
+<ul>
+<li><a href="#61-运行mac板子用-usb-连好先-adb-devices-确认"
+id="toc-61-运行mac板子用-usb-连好先-adb-devices-确认">6.1
+运行（Mac，板子用 USB 连好，先 <code>adb devices</code> 确认）</a></li>
+<li><a href="#62-验收" id="toc-62-验收">6.2 验收</a></li>
+</ul></li>
+<li><a href="#7-自己要敲的文件" id="toc-7-自己要敲的文件">7.
+自己要敲的文件</a>
+<ul>
+<li><a href="#71-encodermpp_encodercpp"
+id="toc-71-encodermpp_encodercpp">7.1
+<code>encoder/mpp_encoder.cpp</code></a></li>
+<li><a href="#72-appm3_encode_mosaiccpp"
+id="toc-72-appm3_encode_mosaiccpp">7.2
+<code>app/m3_encode_mosaic.cpp</code></a></li>
+</ul></li>
+<li><a href="#8-查看运行界面" id="toc-8-查看运行界面">8 查看运行界面</a>
+<ul>
+<li><a href="#81-用-adb-把-h265-文件拉回-mac"
+id="toc-81-用-adb-把-h265-文件拉回-mac">8.1 用 adb 把 H.265 文件拉回
+Mac</a></li>
+<li><a href="#82-用-ffplay-播放-h265-文件"
+id="toc-82-用-ffplay-播放-h265-文件">8.2 用 ffplay 播放 H.265
+文件</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="m3-大图编码成-h265-文件">M3 大图编码成 H.265 文件</h1>
+<blockquote>
+<p><strong>n0 说明（2026-11-20）</strong>：代码在
+<code>claude_reference/第01周_N0_M1到M3上板/</code>，<strong>已经交叉编译通过，还没上板</strong>（板子不在身边）。文中标“待上板实测”的数字都是预期值，上板后在这里补日期和实测结果。</p>
+</blockquote>
+<blockquote>
+<p>架构（分层、目录、对象归谁）见 <a href="m1流程.html">m1流程.md</a> 第
+2 节；4 路解码、RGA 拼图见 <a href="m2流程.html">m2流程.md</a>。本篇只讲
+M3 新加的<strong>编码段</strong>。</p>
+</blockquote>
+<p>下文代码路径都相对于
+<code>claude_reference/第01周_N0_M1到M3上板/src/</code>。</p>
+<h2 id="0-学完能回答的问题">0. 学完能回答的问题</h2>
+<ol type="1">
+<li>编码器最后为什么要排空（drain）？不排空会少什么？</li>
+<li>编码器的 stride 为什么要从大图上取（1920×1088），不自己按 1920×1080
+算？</li>
+<li>大图只有一块 buffer，为什么能“拼一张、编一张”而不冲突？</li>
+</ol>
+<p>答案在第 4 节对应的条目里，第 4.5 节再汇总一遍。</p>
+<h2 id="1-干了什么">1. 干了什么</h2>
+<p>先看总览：3 个角色（4 个解码线程、拼图、编码）、2
+个中间物（帧队列、大图 buffer），主线程循环的 3 个出口，整条流水线的 7
+步。</p>
+<p><img src="img/m3/m3_overview.svg" alt="M3 总览" /></p>
+<ul>
+<li>M2 拼出来的 1920×1080 大图不再抽两张存 YUV，而是<strong>每一张都送进
+MPP 编码器</strong>，编成 H.265 码流，</li>
+<li>写进
+<code>/userdata/av/mosaic.h265</code>。所有通道都解完后，给编码器送一个
+EOS（结束标志），</li>
+<li>把编码器里剩下的包都取出来，再关文件。</li>
+</ul>
+<pre><code>解码线程 0：aaa.264         → 解码 → 队列 0 ┐
+解码线程 1：out_720p.h265   → 解码 → 队列 1 ┤   主线程（循环）：
+解码线程 2：main_1080p.h264 → 解码 → 队列 2 ┤ → ① RGA 拼一张大图（M2）
+解码线程 3：out.h265        → 解码 → 队列 3 ┘   ② 大图送 MPP 编码器，取回一个包
+                                                ③ 包写进 mosaic.h265
+                                                ……所有通道都解完
+                                              → ④ 送 EOS，排空编码器</code></pre>
+<p>主线程的循环在 <code>app/m3_encode_mosaic.cpp:25</code>
+起，只有三种走向：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// app/m3_encode_mosaic.cpp:27-28</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>composeResult <span class="op">==</span> ComposeResult<span class="op">::</span>AllChannelsEnded<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> encodeStage<span class="op">.</span>drainEncoder<span class="op">();</span> <span class="co">// 所有通道都解完了：EOS 传到编码器</span></span></code></pre></div>
+<p>拼出一张 → <code>encodePicture</code>（:34）；所有通道都结束 →
+<code>drainEncoder</code>（:28）；出错 →
+<code>abortAllChannels</code>（:31、:35）叫停解码线程。</p>
+<h3 id="m3-数据流">M3 数据流</h3>
+<p><img src="img/arch/n0_m3_dataflow.svg" alt="M3 数据流" /></p>
+<p>左边 4 路，每路一个解码线程，解出的帧 <code>push</code> 进自己最多排
+4 帧的队列；中间主线程每拼一张大图，马上交给右边的编码器编成 H.265，写进
+<code>mosaic.h265</code>。</p>
+<h3 id="m3-时序图">M3 时序图</h3>
+<blockquote>
+<p>按现在的 <code>src/</code> 画；每个类管什么见 <a
+href="m1流程.html">m1流程.md</a> 2.8 节。</p>
+</blockquote>
+<p><img src="img/arch/n0_m3_sequence.svg" alt="M3 时序图" /></p>
+<p>图里 8
+列从左到右：解码线程、帧队列、主线程、拼图段、RGA、EncodeStage、MppEncoder、StreamFileWriter。按
+①～④ 四段看：</p>
+<ul>
+<li><strong>① 打开</strong>：<code>EncodeStage::open</code>
+先打开输出文件，再让 <code>MppEncoder</code>
+创建编码器，然后马上取码流头（<code>MPP_ENC_GET_HDR_SYNC</code>），写在文件最前面。编码器的
+stride 直接用大图的（1920×1088），不然编码器会按错误的排布读大图。</li>
+<li><strong>② 解码线程</strong>：4 个线程各自循环「取帧 → 没有就读 64 KB
+→ 送包」，取到一帧就 <code>push</code> 进自己的队列；队列满 4
+帧就睡着等主线程取走。</li>
+<li><strong>③ 每圈</strong>：<code>composeNextMosaic</code> 拼好一张 →
+<code>encodePicture</code> → <code>MppEncoder::encode</code> 里
+<code>encode_put_frame</code>（阻塞到硬件读完大图）、<code>encode_get_packet</code>（阻塞到这一帧编完）→
+码流写进文件。大图 buffer 只有一块，<code>encodePicture</code>
+返回以后，下一圈的 RGA 才能往里贴。</li>
+<li><strong>④ 结束</strong>：4
+路都结束以后不能直接退出，编码器里可能还有没吐出来的码流。<code>drainEncoder</code>
+送"只带 EOS 标志的空帧"，直到拿到带 EOS 标志的包（最多 30 次）。</li>
+</ul>
+<h2 id="2-输入">2. 输入</h2>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 路码流</td>
+<td>和 M2 相同，见 <code>app/app_config.h:21-26</code>（ch0、ch1 各 1803
+帧，ch2、ch3 各 60 帧）</td>
+</tr>
+<tr>
+<td>拼好的大图</td>
+<td><code>composeStage.getMosaicPicture()</code>，一块 NV12 的
+MppBuffer，宽高 1920×1080，stride 1920×1088</td>
+</tr>
+<tr>
+<td>编码参数</td>
+<td><code>app/app_config.h:42-45</code>：输出路径、4 Mbps、30 fps、GOP
+60；编码格式 H.265、CBR 写在
+<code>app/m3_encode_mosaic.cpp:69-70</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-输出">3. 输出</h2>
+<table>
+<thead>
+<tr>
+<th>输出</th>
+<th>预期（<strong>待上板实测</strong>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/userdata/av/mosaic.h265</code></td>
+<td>裸 H.265 码流（Annex B，没有 mp4 封装）；开头是 VPS+SPS+PPS
+码流头</td>
+</tr>
+<tr>
+<td>帧数</td>
+<td>1803 帧（等于拼出的大图张数，ch0、ch1 最长 1803 帧）</td>
+</tr>
+<tr>
+<td>文件大小</td>
+<td>推断约 30 MB：4 Mbps × (1803 / 30 fps ≈ 60.1 s) ÷ 8 ≈ 30 MB；CBR
+会在目标值上下浮动</td>
+</tr>
+<tr>
+<td>日志</td>
+<td><code>拼了 N 张大图，编码 N 帧，用时 … ms，… fps</code>、<code>输出 … 字节</code>（<code>app/m3_encode_mosaic.cpp:99-101</code>）；<code>码流头 … 字节</code>（<code>pipeline/encode_stage.cpp:30</code>）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-技术点">4. 技术点</h2>
+<h3 id="41-mpp创建编码器读出默认配置再改">4.1
+MPP：创建编码器、读出默认配置再改</h3>
+<p><code>MppEncoder::init</code>（<code>encoder/mpp_encoder.cpp:18</code>）分
+6 步：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>代码</th>
+<th>字面意思 → 作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建</td>
+<td><code>mpp_create(&amp;encoderCtx, &amp;encoderApi)</code>（:26）</td>
+<td>创建一个 MPP 实例，同时拿到函数表
+<code>MppApi</code>（<code>encode_put_frame</code>、<code>encode_get_packet</code>、<code>control</code>
+都在里面）→ 后面所有操作都通过这对 ctx + api</td>
+</tr>
+<tr>
+<td>输出阻塞</td>
+<td><code>MPP_SET_OUTPUT_TIMEOUT</code> 设成
+<code>MPP_POLL_BLOCK</code>（:27-28）</td>
+<td>取输出时的等待方式：一直等 → <code>encode_get_packet</code>
+会等到这一帧编完才返回。注释说要在 <code>mpp_init</code> 之前设</td>
+</tr>
+<tr>
+<td>初始化成编码器</td>
+<td><code>mpp_init(encoderCtx, MPP_CTX_ENC, config.codingType)</code>（:31）</td>
+<td>把实例定成“编码”类型、编码格式（这里
+<code>MPP_VIDEO_CodingHEVC</code> = H.265）</td>
+</tr>
+<tr>
+<td>读默认配置</td>
+<td><code>mpp_enc_cfg_init</code> +
+<code>MPP_ENC_GET_CFG</code>（:32-33）</td>
+<td>分配一份配置对象，再从编码器读出当前（默认）配置 →
+只改我们关心的项，其余保持默认</td>
+</tr>
+<tr>
+<td>写回配置</td>
+<td><code>MPP_ENC_SET_CFG</code>（:67）</td>
+<td>把改好的配置交给编码器，前面的 <code>mpp_enc_cfg_set_s32</code>
+到这里才生效</td>
+</tr>
+</tbody>
+</table>
+<p>每一项参数用 <code>SET_CFG_S32(key, value)</code> 设置，它就是
+<code>mpp_enc_cfg_set_s32</code>
+加上失败检查（<code>encoder/mpp_encoder.cpp:9</code>）。key
+分三组：<code>prep:*</code>、<code>rc:*</code>、<code>codec:*</code>（<code>h264:*</code>）。</p>
+<h3 id="42-mppprep--输入画面的样子问题-2">4.2 MPP：prep ——
+输入画面的样子（问题 2）</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// encoder/mpp_encoder.cpp:40-42</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>SET_CFG_S32<span class="op">(</span><span class="st">&quot;prep:hor_stride&quot;</span><span class="op">,</span> horStride<span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>SET_CFG_S32<span class="op">(</span><span class="st">&quot;prep:ver_stride&quot;</span><span class="op">,</span> verStride<span class="op">);</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>SET_CFG_S32<span class="op">(</span><span class="st">&quot;prep:format&quot;</span><span class="op">,</span> MPP_FMT_YUV420SP<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><code>prep:width / height</code>（:38-39）：画面的<strong>有效</strong>宽高，1920×1080。</li>
+<li><code>prep:hor_stride</code>：字面意思是输入 buffer
+<strong>一行占多少字节</strong>；<code>prep:ver_stride</code>：<strong>Y
+平面占多少行</strong>（<code>encoder/mpp_encoder.h:11-12</code>）。编码器靠这两个数在
+buffer 里找到每一行、找到 UV 平面从哪开始（UV 起点 = hor_stride ×
+ver_stride）。</li>
+<li><code>prep:format = MPP_FMT_YUV420SP</code>：就是 NV12（Y 平面后面跟
+UV 交错平面）。</li>
+</ul>
+<ul>
+<li><strong>为什么 stride 要从大图上取</strong>：
+<ul>
+<li>大图 buffer 是拼图段按 1920×1088 分配、排布的（高度 1080 对齐到 16
+是 1088，</li>
+<li>见 <code>app/m3_encode_mosaic.cpp:62</code> 的注释）。如果编码器以为
+ver_stride 是 1080，</li>
+<li>它会在第 1920×1080 字节处找 UV，而实际的 UV 在 1920×1088 处 ——
+推断结果是色度错位、画面底部或颜色发花。</li>
+<li>所以 <code>app/m3_encode_mosaic.cpp:65-68</code> 直接把大图的
+<code>width / height / horStride / verStride</code> 抄给
+<code>EncoderConfig</code>，不自己算。</li>
+<li><code>init</code> 里也有兜底：config 里 stride 填 0 时才用
+<code>ALIGN(width, 16)</code>、<code>ALIGN(height, 16)</code>
+算（<code>encoder/mpp_encoder.cpp:36-37</code>）。</li>
+<li>本例 1080 对齐后正好也是 1088，</li>
+<li>但<strong>以 buffer
+的实际排布为准</strong>才是原则：以后输入换成别的来源（比如别的对齐方式），自己算就会错。</li>
+</ul></li>
+</ul>
+<h3 id="43-mpprc--码率控制">4.3 MPP：rc —— 码率控制</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// encoder/mpp_encoder.cpp:52-56</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int</span> bpsMin <span class="op">=</span> config<span class="op">.</span>rcMode <span class="op">==</span> MPP_ENC_RC_MODE_CBR <span class="op">?</span> config<span class="op">.</span>bps <span class="op">*</span> <span class="dv">15</span> <span class="op">/</span> <span class="dv">16</span> <span class="op">:</span> config<span class="op">.</span>bps <span class="op">/</span> <span class="dv">16</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>SET_CFG_S32<span class="op">(</span><span class="st">&quot;rc:bps_target&quot;</span><span class="op">,</span> config<span class="op">.</span>bps<span class="op">);</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>SET_CFG_S32<span class="op">(</span><span class="st">&quot;rc:bps_max&quot;</span><span class="op">,</span> config<span class="op">.</span>bps <span class="op">*</span> <span class="dv">17</span> <span class="op">/</span> <span class="dv">16</span><span class="op">);</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>字面意思</th>
+<th>这里的值和作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rc:mode</code></td>
+<td>码率控制模式</td>
+<td><code>MPP_ENC_RC_MODE_CBR</code>（<code>app/m3_encode_mosaic.cpp:70</code>）=
+固定码率：每秒输出的比特数尽量贴着目标值，画面复杂时降画质保码率。适合录像、转推这种要预估带宽和磁盘的场景</td>
+</tr>
+<tr>
+<td><code>rc:bps_target</code></td>
+<td>目标码率，单位 bit/s</td>
+<td><code>kMosaicBps</code> = 4 000
+000（<code>app/app_config.h:43</code>）</td>
+</tr>
+<tr>
+<td><code>rc:bps_max / bps_min</code></td>
+<td>码率允许浮动的上下限</td>
+<td>CBR 下是目标的 17/16 和 15/16，即 ±6.25%（:52-55）；VBR 时下限放宽到
+1/16</td>
+</tr>
+<tr>
+<td><code>rc:fps_in_* / fps_out_*</code></td>
+<td>输入、输出帧率，用分子/分母表示；<code>flex = 0</code>
+表示固定帧率</td>
+<td>都是
+30/1（:46-51）。码率控制靠帧率把“每秒多少比特”换算成“每帧多少比特”</td>
+</tr>
+<tr>
+<td><code>rc:gop</code></td>
+<td>每隔多少帧一个 I 帧</td>
+<td>60（<code>app/app_config.h:45</code>），30 fps 下 2 秒一个 I
+帧。播放器拖动、中途接入都只能从 I 帧开始解</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-mppcodec-和码流头">4.4 MPP：codec 和码流头</h3>
+<ul>
+<li><code>codec:type</code>（<code>encoder/mpp_encoder.cpp:59</code>）：编码格式，和
+<code>mpp_init</code> 时一致。
+<ul>
+<li><code>h264:profile / cabac_*</code> 只在 H.264
+时设置（:60-64）；H.265 的 profile、level 用默认值。</li>
+</ul></li>
+<li><strong>HEADER_MODE_EACH_IDR</strong>（:68-69）：</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>MppEncHeaderMode headerMode <span class="op">=</span> MPP_ENC_HEADER_MODE_EACH_IDR<span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>MPP_CHECK<span class="op">(</span>encoderApi<span class="op">-&gt;</span>control<span class="op">(</span>encoderCtx<span class="op">,</span> MPP_ENC_SET_HEADER_MODE<span class="op">,</span> <span class="op">&amp;</span>headerMode<span class="op">),</span> <span class="kw">false</span><span class="op">);</span></span></code></pre></div>
+<ul>
+<li>字面意思：
+<ul>
+<li>码流头（VPS/SPS/PPS）的输出方式 = 每个 IDR 帧（I
+帧）前面都带一份。</li>
+<li>作用：播放器从中间任何一个 I
+帧开始看都能解，转推直播、截取片段都需要。</li>
+<li>默认模式是只在开头给一次（推断，依据是这里特意改了它）。</li>
+</ul></li>
+</ul>
+<ul>
+<li><strong>取码流头
+<code>getHeader</code></strong>（<code>encoder/mpp_encoder.cpp:79-89</code>）：</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// encoder/mpp_encoder.cpp:82, 85</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>MPP_CHECK<span class="op">(</span>mpp_packet_init<span class="op">(&amp;</span>rawPacket<span class="op">,</span> headerBuffer<span class="op">.</span>data<span class="op">(),</span> headerBuffer<span class="op">.</span>size<span class="op">()),</span> <span class="kw">false</span><span class="op">);</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>MPP_CHECK<span class="op">(</span>encoderApi<span class="op">-&gt;</span>control<span class="op">(</span>encoderCtx<span class="op">,</span> MPP_ENC_GET_HDR_SYNC<span class="op">,</span> packetPtr<span class="op">.</span>get<span class="op">()),</span> <span class="kw">false</span><span class="op">);</span></span></code></pre></div>
+<p><code>MPP_ENC_GET_HDR_SYNC</code>
+的字面意思是“同步取码流头”：我们准备一块 64 KB 内存（:80），用
+<code>mpp_packet_init</code> 包成 MppPacket
+交给它，它把头写进来；<code>mpp_packet_set_length(…, 0)</code>（:84）先把有效长度清零，让
+MPP 从头写。取出来的头 H.264 是 SPS+PPS，H.265 是
+VPS+SPS+PPS（<code>encoder/mpp_encoder.h:53</code>）。
+<code>EncodeStage::open</code>
+把它写在文件最前面（<code>pipeline/encode_stage.cpp:26-31</code>）。头文件注释说：取了就必须写，MPP
+认为头已经交给我们了，第一个 I
+帧前面不会再带（<code>encoder/mpp_encoder.h:56</code>）。</p>
+<h3 id="45-mpp送帧取包问题-3">4.5 MPP：送帧取包（问题 3）</h3>
+<p><code>MppEncoder::encode</code>（<code>encoder/mpp_encoder.cpp:99</code>）是<strong>同步的一送一取</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>代码</th>
+<th>字面意思 → 作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>包成 MppFrame</td>
+<td><code>mpp_frame_init</code> +
+<code>mpp_frame_set_width/height/hor_stride/ver_stride/fmt</code>（:106-112）</td>
+<td>MppFrame 是一个“画面描述”：只记 buffer
+和宽高、stride、格式，<strong>不复制像素</strong></td>
+</tr>
+<tr>
+<td>挂 buffer</td>
+<td><code>mpp_frame_set_buffer(framePtr.get(), isInputEos ? nullptr : frameBuffer)</code>（:114）</td>
+<td>把大图的 MppBuffer（dma-buf）挂上去，编码硬件直接读这块内存</td>
+</tr>
+<tr>
+<td>送帧</td>
+<td><code>encode_put_frame</code>（:117）</td>
+<td>把帧交给编码器；送完 MppFrame 就可以释放（:118
+<code>framePtr.reset()</code>），注释说编码器内部对 buffer 加了引用</td>
+</tr>
+<tr>
+<td>取包</td>
+<td><code>encode_get_packet</code>（:122）</td>
+<td>取一个编好的包。因为 4.1 设了
+<code>MPP_POLL_BLOCK</code>，这里会等到这一帧编完</td>
+</tr>
+<tr>
+<td>读 I 帧标志</td>
+<td><code>mpp_packet_get_meta</code> +
+<code>mpp_meta_get_s32(…, KEY_OUTPUT_INTRA, …)</code>（:134-135）</td>
+<td>包的附加信息里 <code>KEY_OUTPUT_INTRA</code> 非 0 = 这是 I 帧</td>
+</tr>
+<tr>
+<td>复制数据</td>
+<td><code>mpp_packet_get_pos</code> +
+<code>mpp_packet_get_length</code>（:130、:138-139）</td>
+<td>包数据的起点和长度，复制进 <code>std::vector</code>；函数返回时
+<code>packetPtr</code> 析构，包还给编码器（:141）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>大图只有一块 buffer，为什么不冲突？</strong>：
+<ul>
+<li><code>encode</code> 返回时，<code>encode_get_packet</code>
+已经拿到了这一帧的包，说明编码硬件<strong>已经读完</strong>这块
+buffer（<code>encoder/mpp_encoder.h:66</code> 的
+<code>@note</code>）。</li>
+<li>主线程是单线程顺序执行“拼 → 编 → 拼 →
+编”（<code>app/m3_encode_mosaic.cpp:21</code> 的
+<code>@note</code>），</li>
+<li>下一张大图一定是在上一张编完之后才往同一块 buffer
+上拼，所以不会出现“编码器还在读、RGA 已经在写”的情况。</li>
+<li>代价是拼图和编码不能并行。要并行就得给大图准备 2 块以上 buffer
+轮流用（推断，本里程碑不做）。</li>
+</ul></li>
+</ul>
+<h3 id="46-mppeos-排空问题-1">4.6 MPP：EOS 排空（问题 1）</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// pipeline/encode_stage.cpp:57-58, 64</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> tryIndex <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> tryIndex <span class="op">&lt;</span> kDrainTryCount<span class="op">;</span> <span class="op">++</span>tryIndex<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>encoder<span class="op">.</span>encode<span class="op">(</span><span class="kw">nullptr</span><span class="op">,</span> encodedPacket<span class="op">,</span> <span class="kw">true</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>encodedPacket<span class="op">.</span>isEos<span class="op">)</span> <span class="op">{</span></span></code></pre></div>
+<ul>
+<li><strong>字面意思</strong>：EOS = End Of Stream，流结束。
+<ul>
+<li>送一个<strong>不带画面</strong>的帧（buffer 为
+nullptr，<code>encoder/mpp_encoder.cpp:114</code>），只打上
+<code>mpp_frame_set_eos(…, 1)</code>（:113）；然后一直取包，直到取到
+<code>mpp_packet_get_eos</code> 为真的包（:127）。最多试
+<code>kDrainTryCount</code> = 30
+次（<code>pipeline/encode_stage.h:54</code>），试满了只打警告（<code>pipeline/encode_stage.cpp:68</code>）。</li>
+</ul></li>
+<li><strong>作用</strong>：告诉编码器“后面没有帧了”，让它把内部压着的包全部吐出来写进文件，然后才能安全销毁。</li>
+<li><strong>不排空会少什么</strong>：
+<ul>
+<li>一般情况下，编码器内部可能压着已经送进去、还没输出的帧（例如开了 B
+帧要重排、或者硬件流水线里还有帧），</li>
+<li>不排空直接 <code>mpp_destroy</code>，这些帧就丢了，文件末尾少几帧。
+本代码是同步一送一取，每次 <code>encode</code>
+都等到这一帧的包出来，也没有配置 B
+帧，<strong>推断</strong>实际可能一帧也不少，排空时只拿到一个空的 EOS
+包。但是排空是编码器的标准收尾流程，写上它，以后改成异步、开 B
+帧也不会丢帧。少不少，上板后对比 ffprobe 帧数和日志里的“编码 N
+帧”确认（待上板实测）。</li>
+</ul></li>
+<li>空包怎么处理：
+<ul>
+<li><code>encode</code> 取不到包或包长度为 0 时 <code>data</code>
+为空（<code>encoder/mpp_encoder.cpp:123-125、131</code>），</li>
+<li><code>writeBytes</code> 遇到空数据直接返回
+true（<code>sink/stream_file_writer.cpp:32-34</code>）。</li>
+</ul></li>
+</ul>
+<h3 id="47-mpp销毁顺序">4.7 MPP：销毁顺序</h3>
+<p><code>~MppEncoder</code>（<code>encoder/mpp_encoder.cpp:149-156</code>）先
+<code>mpp_enc_cfg_deinit</code> 释放配置，再 <code>mpp_destroy</code>
+销毁实例，和 <code>init</code> 的创建顺序反过来。</p>
+<h3 id="48-rga">4.8 RGA</h3>
+<p>M3 没有新的 RGA 知识点，拼图沿用 M2（见 <a
+href="m2流程.html">m2流程.md</a> 4.1）。和 M3 相关的只有一点：RGA
+写的和编码器读的是<strong>同一块 dma-buf</strong>（大图的
+<code>mppBuf</code>，<code>pipeline/encode_stage.cpp:41</code>），中间没有
+CPU 拷贝。</p>
+<h3 id="49-linux写文件">4.9 Linux：写文件</h3>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>字面意思 → 作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fopen(filePath, "wb")</code>（<code>sink/stream_file_writer.cpp:17</code>）</td>
+<td>只写、二进制打开；文件存在就清空 → 每次运行都重新生成
+mosaic.h265，跑两次才能比 md5</td>
+</tr>
+<tr>
+<td><code>fwrite(data.data(), 1, data.size(), filePtr.get())</code>（:35）</td>
+<td>返回实际写入的<strong>元素个数</strong>；元素大小写的
+1，所以就是字节数。比要写的少就是出错（比如磁盘满），<code>strerror(errno)</code>
+打印原因（:36）</td>
+</tr>
+<tr>
+<td><code>filePtr</code></td>
+<td><code>FilePtr</code>（<code>unique_ptr</code> + <code>fclose</code>
+删除器），对象析构时自动关文件，缓冲区里的数据也在 fclose
+时写进磁盘</td>
+</tr>
+</tbody>
+</table>
+<p>写入顺序：码流头（<code>encode_stage.cpp:31</code>）→
+每帧的包（:44）→ 排空时的包（:61）。H.265 裸流就是这些 NAL
+单元首尾相接，不需要额外封装。</p>
+<h3 id="410-本篇重点汇总三个问题">4.10 本篇重点（汇总三个问题）</h3>
+<ol type="1">
+<li><strong>排空</strong>：送“空帧 + EOS”，取到带 EOS
+标志的包为止，让编码器把内部剩的包都吐出来；不排空可能丢掉文件末尾的几帧。本代码同步一送一取，推断不会丢，但这是标准收尾。</li>
+<li><strong>stride 从大图取</strong>：编码器按 hor_stride × ver_stride
+找 UV 平面，必须和 buffer
+实际排布（1920×1088）一致，否则推断会色度错位。</li>
+<li><strong>一块 buffer 不冲突</strong>：同步编码，<code>encode</code>
+返回时硬件已读完；主线程顺序执行拼 →
+编，下一张一定在上一张编完后才拼。</li>
+</ol>
+<h2 id="5-业务场景nvr-多画面合成转推--录像">5. 业务场景：NVR
+多画面合成转推 / 录像</h2>
+<p>NVR（网络录像机）常见需求：4
+个摄像头的画面拼成一个“四分屏”，<strong>只编一路码流</strong>。先分清它和主录像的关系：</p>
+<ul>
+<li><strong>主录像是分路存的</strong>：每路摄像头送来的原始码流直接封装成一个文件，不重新编码（几乎不占编解码器）、画质无损（每路保留
+1080p），可以单独回看、导出某一路。出了事要看车牌、人脸，用的是这份。四分屏合成<strong>不能代替</strong>它。</li>
+<li><strong>四分屏合成是给人看、往外传的</strong>，是在分路录像之外额外编的一路。代价是每格只剩
+960×540，还多了一次有损编码。</li>
+</ul>
+<p>合成这一路用在哪：</p>
+<ul>
+<li><strong>合成转推</strong>（最常见）：把四分屏推到 RTSP / RTMP
+服务器给手机或监控中心看。
+<ul>
+<li>4 路各 4 Mbps 一共 16 Mbps，手机网络扛不住，也同时解不了 4 路
+1080p；</li>
+<li>合成后只占一路 4 Mbps 的带宽、客户端只解一路。这时
+<code>HEADER_MODE_EACH_IDR</code> 和 2 秒一个 I
+帧就很重要：观众随时接入，最多等 2 秒就能拿到“码流头 + I
+帧”开始解。</li>
+</ul></li>
+<li><strong>合成录像</strong>（额外录的一份）：
+<ul>
+<li>审讯室、庭审这类场景要求“一个文件看全部画面”，每格时间天然对齐，交给别人用任何播放器都能看，</li>
+<li>不用 4 个文件对着时间同步播；导出证据给别人看也是同样的道理。</li>
+<li>CBR 让每小时的磁盘占用可预估（4 Mbps ≈ 1.8 GB/小时，推断按 4e6 ×
+3600 ÷ 8 算）。</li>
+</ul></li>
+<li><strong>电视墙 / 单屏输出</strong>：一个显示口只接一路画面（M4
+就是这个场景）。</li>
+</ul>
+<p>本里程碑的输出是文件；把 <code>StreamFileWriter</code> 换成推流的
+sink，编码段（<code>EncodeStage</code>）不用改 ——
+<code>encode_stage.h:11</code> 的 <code>@note</code>
+说它不管画面从哪来，也不管码流写到哪是下一步的事。</p>
+<h2 id="6-怎么运行和验收">6. 怎么运行和验收</h2>
+<h3 id="61-运行mac板子用-usb-连好先-adb-devices-确认">6.1
+运行（Mac，板子用 USB 连好，先 <code>adb devices</code> 确认）</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> claude_reference/第01周_N0_M1到M3上板 <span class="kw">&amp;&amp;</span> <span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m3</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/av/mosaic.h265 /tmp/mosaic.h265</span></code></pre></div>
+<h3 id="62-验收">6.2 验收</h3>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>命令</th>
+<th>预期（<strong>待上板实测</strong>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日志</td>
+<td>运行输出</td>
+<td><code>拼了 1803 张大图，编码 1803 帧</code>；没有“送了 30 次 EOS
+还没拿到 EOS 包”的警告</td>
+</tr>
+<tr>
+<td>格式、尺寸</td>
+<td><code>ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height /tmp/mosaic.h265</code></td>
+<td><code>hevc</code>、<code>1920</code>、<code>1080</code>（不是
+1088：SPS 里带了裁剪信息，推断）</td>
+</tr>
+<tr>
+<td>帧数</td>
+<td><code>ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames /tmp/mosaic.h265</code></td>
+<td><code>1803</code>，和日志里的“编码 N 帧”一致</td>
+</tr>
+<tr>
+<td>能完整解码</td>
+<td><code>ffmpeg -v error -i /tmp/mosaic.h265 -f null - 2&gt;&amp;1 | wc -l</code></td>
+<td><code>0</code>（没有任何报错行）</td>
+</tr>
+<tr>
+<td>结果稳定</td>
+<td>跑两次，每次 <code>md5 /tmp/mosaic.h265</code></td>
+<td>推断两次一致：输入相同、编码参数相同、单线程顺序拼编。若不一致，先查是不是拼图时各路取帧的节奏不同</td>
+</tr>
+<tr>
+<td>画面</td>
+<td><code>ffplay /tmp/mosaic.h265</code></td>
+<td>四格画面颜色正常、底部无绿边或花屏；ch2、ch3 播完 60
+帧后格子的样子与 M2 第 300 张一致</td>
+</tr>
+</tbody>
+</table>
+<p>实测数字（2026-12-08 上板，用的是 <code>n0_nvr_mosaic/</code>
+里用户自己写的代码）：</p>
+<pre><code>日期：2026-12-08
+拼了 1803 张大图，编码 1803 帧，用时 15728 ms，114.6 fps（第 2 次 15793 ms，114.2 fps）
+输出 29806407 字节；码流头 83 字节；没有&quot;送了 30 次 EOS 还没拿到 EOS 包&quot;的警告
+ffprobe：hevc 1920x1080（coded 也是 1080，SPS 裁剪生效），nb_read_frames = 1803
+ffmpeg 完整解码：0 行报错
+md5 第 1 次：884ce0a8b38532be4c2c8d22ff04d6a3    第 2 次：884ce0a8b38532be4c2c8d22ff04d6a3
+画面：第 30 帧四格都在动；第 300 帧上面两格（ch0、ch1）在动，下面两格（ch2、ch3）停在最后一帧；颜色正常，底部无绿边
+码率核对：29806407 字节 × 8 ÷ (1803 帧 ÷ 30 fps) ≈ 3.97 Mbps，和 CBR 目标 4 Mbps 吻合</code></pre>
+<h2 id="7-自己要敲的文件">7. 自己要敲的文件</h2>
+<h3 id="71-encodermpp_encodercpp">7.1
+<code>encoder/mpp_encoder.cpp</code></h3>
+<p>按 <code>init → getHeader → encode → 析构</code> 的顺序敲，每个 API
+敲完能说出它的字面意思：</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>要练的 API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init</code></td>
+<td><code>mpp_create</code>、<code>control(MPP_SET_OUTPUT_TIMEOUT)</code>、<code>mpp_init(MPP_CTX_ENC)</code>、<code>mpp_enc_cfg_init</code>、<code>control(MPP_ENC_GET_CFG)</code>、<code>mpp_enc_cfg_set_s32</code>（prep
+/ rc / codec 各
+key）、<code>control(MPP_ENC_SET_CFG)</code>、<code>control(MPP_ENC_SET_HEADER_MODE)</code></td>
+</tr>
+<tr>
+<td><code>getHeader</code></td>
+<td><code>mpp_packet_init</code>（用自己的内存）、<code>mpp_packet_set_length</code>、<code>control(MPP_ENC_GET_HDR_SYNC)</code>、<code>mpp_packet_get_pos</code>、<code>mpp_packet_get_length</code></td>
+</tr>
+<tr>
+<td><code>encode</code></td>
+<td><code>mpp_frame_init</code>、<code>mpp_frame_set_width/height/hor_stride/ver_stride/fmt</code>、<code>mpp_frame_set_eos</code>、<code>mpp_frame_set_buffer</code>、<code>encode_put_frame</code>、<code>encode_get_packet</code>、<code>mpp_packet_get_eos</code>、<code>mpp_packet_has_meta</code>、<code>mpp_packet_get_meta</code>、<code>mpp_meta_get_s32(KEY_OUTPUT_INTRA)</code></td>
+</tr>
+<tr>
+<td><code>~MppEncoder</code></td>
+<td><code>mpp_enc_cfg_deinit</code>、<code>mpp_destroy</code></td>
+</tr>
+</tbody>
+</table>
+<p>自测：故意把 <code>prep:ver_stride</code> 改成 1080
+跑一次，看画面会怎样（推断会色度错位），再改回来。</p>
+<h3 id="72-appm3_encode_mosaiccpp">7.2
+<code>app/m3_encode_mosaic.cpp</code></h3>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>要练的点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runComposeEncodeLoop</code></td>
+<td>三种走向：拼出一张 →
+<code>encodePicture</code>；<code>AllChannelsEnded</code> →
+<code>drainEncoder</code>；出错 → <code>abortAllChannels</code></td>
+</tr>
+<tr>
+<td><code>runMosaicEncodePipeline</code> 第 3 步</td>
+<td>从 <code>getMosaicPicture()</code> 抄 width / height / horStride /
+verStride 给 <code>EncoderConfig</code>；设
+<code>MPP_VIDEO_CodingHEVC</code>、<code>MPP_ENC_RC_MODE_CBR</code>、bps
+/ fps / gop</td>
+</tr>
+<tr>
+<td>第 4～6 步</td>
+<td>每路一个 <code>std::thread</code> 跑
+<code>runDecodeLoop</code>，主线程跑拼编循环，最后 <code>join</code>
+全部线程（不 join 就析构 <code>std::thread</code> 会直接
+<code>terminate</code>）</td>
+</tr>
+</tbody>
+</table>
+<p><code>pipeline/encode_stage.cpp</code> 很短（open 写头、encodePicture
+写包、drainEncoder 排空），可以对照着看，不要求敲。</p>
+<h2 id="8-查看运行界面">8 查看运行界面</h2>
+<p>M3 在板子上把大图编码成
+<code>/userdata/av/mosaic.h265</code>。下面两步：先把它拉回 Mac 的
+<code>temp/</code>，再用 ffplay 播放。</p>
+<h3 id="81-用-adb-把-h265-文件拉回-mac">8.1 用 adb 把 H.265 文件拉回
+Mac</h3>
+<p>保存在
+<code>/Users/dev/Documents/AV/rk_work/3_one_year_work/N0_work/n0_nvr_mosaic/temp</code>（<code>temp/</code>
+已经写进 <code>.gitignore</code>，不会被提交）</p>
+<pre class="shell"><code># 先进到工程根目录，下面的 temp/ 都是相对这个目录的（Mac 上的 temp 文件夹，不是板子上的）
+cd /Users/dev/Documents/AV/rk_work/3_one_year_work/N0_work/n0_nvr_mosaic
+rm -f temp/mosaic.h265               # 删掉上次拉回来的旧文件；不存在也不报错（-f）。只删这一个文件，不动 temp/ 目录
+adb pull /userdata/av/mosaic.h265 temp/   # adb pull &lt;板子上的路径&gt; &lt;Mac 上的目录&gt;：通过 USB 把板子上的文件拷到 Mac
+ls -l temp/mosaic.h265               # 2026-12-08 实测 29806407 字节（4 Mbps × 60 秒 ÷ 8 ≈ 30 MB）</code></pre>
+<h3 id="82-用-ffplay-播放-h265-文件">8.2 用 ffplay 播放 H.265 文件</h3>
+<pre class="shell"><code># temp/mosaic.h265 是 H.265 裸码流（只有 VPS/SPS/PPS + 一帧帧的 NAL，没有 MP4 那样的封装）。
+# ffplay 按扩展名和码流内容自动认出是 hevc；宽高从 SPS 里读，帧率从 SPS 的 VUI 里读
+# （2026-12-08 用 ffprobe 核对过：r_frame_rate = 30/1，所以不用手动加 -framerate 30）
+# -autoexit：播完自动关窗口；播放中按 q 或 Esc 退出，按空格暂停
+ffplay -autoexit temp/mosaic.h265</code></pre>
+<p>预期：1920×1080 的窗口，2×2 四格画面，一共 60 秒（1803 帧 ÷ 30
+fps）。开头 2 秒四格都在动；之后下面两格（ch2、ch3 只有 60
+帧）停在最后一帧，上面两格一直播到结束。颜色正常，底部没有绿边。</p>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n10-实现记录" id="toc-n10-实现记录">N10 实现记录</a>
+<ul>
+<li><a href="#第-15-周-m0-rknn-环境2026-11-20"
+id="toc-第-15-周-m0-rknn-环境2026-11-20">第 15 周 M0 RKNN
+环境（2026-11-20）</a></li>
+<li><a href="#第-16-周-m1-检测接入流水线2026-11-20"
+id="toc-第-16-周-m1-检测接入流水线2026-11-20">第 16 周 M1
+检测接入流水线（2026-11-20）</a></li>
+<li><a href="#第-17-周-m2-画框和事件录像2026-11-20"
+id="toc-第-17-周-m2-画框和事件录像2026-11-20">第 17 周 M2
+画框和事件录像（2026-11-20）</a></li>
+<li><a href="#第-18-周-m3-yolov8-和-npu-多核2026-11-20"
+id="toc-第-18-周-m3-yolov8-和-npu-多核2026-11-20">第 18 周 M3 YOLOv8 和
+NPU 多核（2026-11-20）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n10-实现记录">N10 实现记录</h1>
+<h2 id="第-15-周-m0-rknn-环境2026-11-20">第 15 周 M0 RKNN
+环境（2026-11-20）</h2>
+<p><strong>状态</strong>：交叉编译 0
+警告（<code>-Wall -Wextra -Wshadow</code>，clean 重编）；程序依赖
+<code>librknnrt.so</code>，RPATH
+<code>/userdata/mpp_build/lib:/userdata/n10/lib</code>。<strong>未上板</strong>（<code>adb devices</code>
+只有一台三星手机 SM-A5460，没有
+RK3588）；<strong>转换脚本没跑</strong>（会在 rk-dev 里装几 GB 的 Python
+依赖，等用户决定）。M0 全部依赖 NPU，没有能在 Mac 上跑的部分。</p>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>后处理先用 SDK demo 的 <code>postprocess.cc</code> 原样复制到
+<code>src/third_party/rknn_yolov5_demo/</code>，只改两处：<code>detect_result_t</code>
+加 <code>class_id</code>；标签路径改成
+<code>/userdata/n10/model/coco_80_labels_list.txt</code>。M1
+换成自己写的 <code>npu/yolov5_post_process</code> +
+<code>npu/nms</code>，并拿它对照结果。</li>
+<li>letterbox M0 用 CPU 双线性（<code>app/m0_detect_image.cpp</code>
+里的静态函数，和 demo 的 cv::resize + copyMakeBorder 同一算法），M1 换
+RGA。注意 SDK 的 <code>bus.jpg</code> 本身就是 640×640，letterbox
+在这张图上什么也不做；想看补边生效要换一张非正方形的图。</li>
+<li>图片解码用 <code>stb_image.h</code>（复制进
+<code>src/third_party/stb/</code>），不链 OpenCV。</li>
+<li><code>rknn_api.h</code> 在 sysroot 的 <code>usr/include/rknn/</code>
+下，代码写 <code>&lt;rknn/rknn_api.h&gt;</code>。</li>
+<li>模型和测试图<strong>不进仓库</strong>（计划第 3 节说放周目录
+<code>model/</code>）：<code>run_on_board_with_mac.sh</code> 直接从 SDK
+demo 的 <code>model/</code> push 到板子
+<code>/userdata/n10/model/</code>（板子上已有就跳过）；自己转的模型输出到
+<code>/Users/dev/Documents/AV/rk_test_data/n10_models/</code>。</li>
+<li>多了
+<code>check_rknn_env_on_board.sh</code>：只读查驱动版本、<code>librknnrt.so</code>
+版本、NPU 负载。</li>
+<li>板子上没有 <code>librknnrt.so</code>
+时：<code>PUSH_SDK_RKNNRT=1 ./run_on_board_with_mac.sh</code> 把 SDK
+那份 push 到 <code>/userdata/n10/lib</code>（RPATH 优先）。</li>
+</ul>
+<p><strong>待验证</strong></p>
+<ul>
+<li>rk-dev（Rosetta
+x86_64）：<code>orb -m rk-dev bash "$(pwd)/tools/convert/convert_yolov5.sh"</code>
+→ 生成 <code>yolov5s_relu_rk3588.rknn</code>，仿真结果和
+<code>result_truth.jpg</code> 对得上。脚本里两处推断：OrbStack 把 Mac 的
+<code>/Users</code> 挂进 rk-dev 同路径；<code>test.py</code> 最后存
+<code>result.jpg</code>。</li>
+<li>待上板：<code>./check_rknn_env_on_board.sh</code>，预期驱动
+0.9.6、runtime 2.0.0b0。</li>
+<li>待上板：<code>BUILD_DIR=build ./run_on_board_with_mac.sh m0</code>，预期打印
+person 若干 + bus 1，以及推理耗时、runtime/驱动版本。</li>
+<li>待上板：<code>CONVERTED_MODEL=/Users/dev/Documents/AV/rk_test_data/n10_models/yolov5s_relu_rk3588.rknn BUILD_DIR=build ./run_on_board_with_mac.sh m0 /userdata/n10/model/yolov5s_relu_rk3588.rknn</code>，和自带模型比框数、坐标。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/common/detection_types.h</code>：<code>DetectionBox</code>、<code>DetectedObject</code>、<code>DetectionTiming</code>、<code>DetectionResult</code>、<code>DetectionCallback</code>、<code>kPersonClassIndex</code>（和计划第
+7.2 节一致）。</li>
+<li><code>src/npu/rknn_model.h</code>：<code>bool load(const char *)</code>、<code>bool runWithRgbInput(const uint8_t *, size_t)</code>、<code>void releaseOutputs()</code>、<code>const int8_t *getOutputData(int) const</code>、<code>TensorQuantInfo getOutputQuantInfo(int) const</code>、<code>getInputWidth/Height/ChannelCount()</code>、<code>getOutputCount()</code>、<code>getRuntimeVersion()</code>、<code>getDriverVersion()</code>、<code>printTensorAttrs()</code>。<code>duplicateFrom</code>、<code>setCoreMask</code>
+留到 M3。</li>
+</ul>
+<h2 id="第-16-周-m1-检测接入流水线2026-11-20">第 16 周 M1
+检测接入流水线（2026-11-20）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告（clean 重编；新增链接
+<code>rockchip_mpp</code>、<code>rga</code>）；Mac 单测
+<code>n10_mac_tests</code> 33
+项全过；<strong>未上板</strong>（板子还没接，<code>adb devices</code>
+仍只有三星手机）。</p>
+<p><strong>Mac 实测（2026-11-20）</strong></p>
+<ul>
+<li>letterbox：1920×1080 → 640×640 得 scale 1/3、缩放后 640×360、上补边
+140；拉伸 scaleY = 640/1080；810×1080 竖图左补边 80。模型坐标 →
+原图坐标换算、超出灰边的部分夹到 [0, 1079]。</li>
+<li>CPU letterbox：4×2 → 4×4，上下各 1 行 114，中间原样。</li>
+<li>NMS：同类 IoU 0.82
+的删掉，不同类别完全重合的两个都留，结果按分数降序。</li>
+<li>造的 int8 输出（zp = -128，scale = 1/255）和 demo
+<code>post_process</code> 对比：只有 person 时自己 3 个、demo 3
+个，全部配上，最大误差 2 像素（误差来自 demo 在模型坐标里先取整再除以
+scale）。</li>
+<li><strong>demo 的 NMS 会跨类别抑制</strong>：相邻格子一个 person、一个
+bicycle（IoU 约 0.66），自己的留 2 个，demo 只留 1 个。读
+<code>postprocess.cc</code> 的 <code>nms()</code>：类别判断写的是
+<code>classIds[i]</code>（排序后的位置），应该是
+<code>classIds[n]</code> / <code>classIds[m]</code>（原始下标）。所以
+bus.jpg 上如果有不同类别的框重叠，m1cmp 会报“不一致”，属于预期。</li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>后处理中间结果用 <code>npu/candidate_object.h</code> 的
+<code>CandidateObject</code>（模型坐标、float），不用计划写的
+<code>std::vector&lt;DetectedObject&gt;</code>：全程
+float，最后一步才换算成原图整数坐标。</li>
+<li><code>LetterboxInfo</code> 是
+<code>scaleX</code>、<code>scaleY</code>、<code>resizedWidth/Height</code>、<code>padLeftPixels</code>、<code>padTopPixels</code>（计划只有一个
+<code>scale</code>，拉伸模式需要两个）。</li>
+<li>后处理拆成不依赖 RKNN 的
+<code>decodeYolov5OutputTensors(const std::vector&lt;Yolov5OutputTensor&gt; &amp;, ...)</code>，再加一个总入口
+<code>runYolov5PostProcess</code>（解码 → NMS → 换算），这样 Mac
+能测；计划里的
+<code>decodeYolov5Outputs(const RknnModel &amp;, ...)</code> 换成
+<code>ObjectDetector::buildYolov5OutputTensors(model, tensors)</code> +
+它。</li>
+<li><code>TensorQuantInfo</code> 挪到
+<code>npu/tensor_quant_info.h</code>（Mac 上没有
+<code>rknn_api.h</code>）。<code>RknnModel</code> 加了
+<code>getOutputDims</code>，检测器用它确认输出是 [1, 255, H, W] 且
+stride 按 8 / 16 / 32 排，不对就报错，不猜。</li>
+<li><code>ObjectDetectorConfig</code>：<code>yoloVersion</code>、<code>isLetterboxEnabled</code>、两个阈值、<code>letterboxPadValue</code>；<code>init(path, config)</code>。</li>
+<li><code>DetectStage::start(FrameQueue &amp;, ObjectDetector &amp;, DetectionCallback)</code>（M1
+用阻塞队列；M2 换 <code>LatestFrameSlot</code>）。M1
+里主线程直接当解码线程，没有单独的解码线程对象。</li>
+<li>pts：用 N0 <code>DecodeStage::setPtsFrameRate(30)</code>
+按帧号打（计划风险 7 绕过去了，没验证解码器会不会自己带 pts）。</li>
+<li>多了 <code>m1cmp</code>：同一张图、同一次推理输出，自己的后处理和
+demo 的各跑一遍并配对比较（计划 M1 验收第 2 条）。<code>m0</code> 改成走
+<code>app/image_input</code> +
+<code>runDemoPostProcess</code>，行为不变。</li>
+<li><code>postprocess.cc</code> 第 3 处改动：标签路径加
+<code>#ifndef</code>，Mac 单测用 <code>-D</code> 换成
+<code>src/tests/coco_80_labels_list.txt</code>（从 SDK 复制）。</li>
+<li>RGA 前处理后 CPU 读 RGB：<code>mpp_buffer_sync_begin</code> +
+<code>sync_end</code> 一对（推断这样对只读足够，上板看 .rgb
+确认）。</li>
+</ul>
+<p><strong>待上板</strong></p>
+<ul>
+<li>测试视频：计划的 <code>/userdata/n10/people_1080p.h264</code>
+还没有。准备好后
+<code>STREAM_FILE=&lt;Mac 上的路径&gt; BUILD_DIR=build ./run_on_board_with_mac.sh m1</code>。没有人的视频也能先跑通流程：<code>./run_on_board_with_mac.sh m1 /userdata/av/aaa.264</code>（路径以板子上实际为准）。</li>
+<li>预期：每帧一行（帧号、pts、person 个数、三段
+us），最后耗时表和“最长的一段”；<code>adb pull /userdata/n10/m1_frame30_640x640.rgb</code>，Mac
+上
+<code>ffmpeg -f rawvideo -pix_fmt rgb24 -s 640x640 -i m1_frame30_640x640.rgb m1_frame30.png</code>
+看颜色、上下灰边各 140 行、没有斜纹（计划风险 5）。</li>
+<li><code>./run_on_board_with_mac.sh m1 &lt;码流&gt; &lt;模型&gt; stretch</code>：对比拉伸和
+letterbox 的检出。</li>
+<li><code>./run_on_board_with_mac.sh m1cmp</code>：预期“一致”；不一致先看是不是不同类别的框重叠（上面
+demo NMS 的问题）。</li>
+<li>正常退出：没有 RGA、MPP buffer、rknn 的报错。</li>
+<li>手机和板子同时插着时要加
+<code>ADB_SERIAL=&lt;板子序列号&gt;</code>。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/npu/object_detector.h</code>：<code>ObjectDetectorConfig</code>；<code>bool init(const char *, const ObjectDetectorConfig &amp;)</code>；<code>bool detect(MppFrame, DetectionResult &amp;)</code>；<code>bool saveLastModelInput(const char *) const</code>；<code>static bool buildYolov5OutputTensors(const RknnModel &amp;, std::vector&lt;Yolov5OutputTensor&gt; &amp;)</code>。</li>
+<li><code>src/npu/yolov5_post_process.h</code>：<code>runYolov5PostProcess(tensors, letterboxInfo, sourceWidth, sourceHeight, boxThreshold, nmsThreshold, detectedObjects)</code>。</li>
+<li><code>src/npu/letterbox.h</code>、<code>src/npu/nms.h</code>、<code>src/rga/rga_preprocessor.h</code>、<code>src/pipeline/detect_stage.h</code>。</li>
+</ul>
+<h2 id="第-17-周-m2-画框和事件录像2026-11-20">第 17 周 M2
+画框和事件录像（2026-11-20）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告（新增链接
+libavformat/libavcodec/libavutil、libsqlite3，都在 sysroot）；Mac 单测
+84 项全过（含 M0/M1 的 33 项）；<strong>未上板</strong>。</p>
+<p><strong>Mac 实测（2026-11-20，FFmpeg 4.4）</strong></p>
+<ul>
+<li>预录缓冲：30 秒假数据（30 fps、GOP 60），留 10 秒 → 缓冲在 [10, 12)
+秒，第一帧是 IDR；<code>takeAll</code> 后下一个关键帧之前的帧不收。</li>
+<li>状态机：有人 / 没人 / 有人不触发；连续 3
+次触发，开始时间取这一串的第一次；PostRoll 期间又有人回到
+Recording；最后见到人 10 秒后才关；人一直在时到最长时长强制关。</li>
+<li>只留最新一帧的槽：连放 3 个丢 2 个，取到的是最后一个；关了以后 take
+返回 false。</li>
+<li>NV12 画框（64×32，stride 80）：奇数坐标对齐到偶数、线宽 2、UV
+写对位置、框外和 stride 多出的字节不动、超出画面的框被裁掉。</li>
+<li>events 表：插入 3 条，按通道、开始时间查出 2 条。</li>
+<li>端到端（<code>aaa.264</code> + 每 3 帧给一次假检测结果）：
+<ul>
+<li>20～25 秒有人 → 1 个事件，预录 321 帧（10.7 秒），文件 763 帧、25.4
+秒（≈ 9.5 → 35 秒）；<code>ffmpeg -v error -f null</code> 0 行，第一帧
+key_frame=1；记录时长和文件时长差 33 ms。</li>
+<li>20～25、30～32、50～52 秒有人 → 2 个事件：第 1 个 32.4 秒（中间间隔
+5 秒没切开），第 2 个 20.3 秒（录到文件结束，<code>closeOpenEvent</code>
+收尾），同一秒开的文件名加了 <code>_1</code>。</li>
+</ul></li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>输入不用 N2 的 <code>RtspClient</code>（N2 跳过），用 N3 的
+<code>FfmpegFrameSource</code>（文件或 <code>rtsp://</code>
+同一份代码；裸流文件按 30 fps 实时放，可以循环放几遍）。码流类型是
+<code>EncodedFrame</code> /
+<code>StreamInfo</code>（<code>0_跨阶段接口.md</code>），不是计划里的
+<code>AccessUnit</code> / <code>VideoStreamInfo</code>。从 N3 复制了
+<code>common/encoded_frame.h</code>、<code>video_codec.h</code>、<code>annexb_utils</code>、<code>ffmpeg_utils.h</code>、<code>source/ffmpeg_frame_source</code>、<code>storage/mp4_file_writer</code>、<code>storage/mp4_probe</code>。</li>
+<li>事件文件用 N3 的 <code>Mp4FileWriter</code>，默认
+fMP4（断电时已写的片段也能播）。</li>
+<li>预录缓冲按 90 kHz
+时间戳算（码流自带的单位）；状态机、检测结果用微秒（<code>ptsUs = 90 kHz × 100 / 9</code>）。</li>
+<li><code>MppDecoder::feed</code> 加了 <code>ptsUs</code>
+参数（<code>mpp_packet_set_pts</code>），推断解码器会把它带到输出帧上（split_parse
+开着），<strong>上板确认</strong>：日志里状态变化的 pts
+应该和码流时间对得上；对不上时状态机会一直不关事件。</li>
+<li><code>EventStateConfig</code> 多了
+<code>maxEventDurationUs</code>（10
+分钟强制切开）。事件确认后迟迟打不开文件、又到了关闭时间，就直接作废，不让状态卡住。</li>
+<li>事件记录的结束时间 = 开始 +
+文件时长（不取关文件时的墙钟），文件输入快放时也对得上。</li>
+<li><code>drawNv12Rectangle</code> 拆成不依赖 MPP 的
+<code>Nv12PlaneView</code> 版（Mac 能测）+
+<code>overlay/nv12_frame_overlay</code> 的
+<code>drawDetectionBoxesOnFrame(MppFrame, ...)</code>（前后 cache
+同步）。绿色、红色的 YUV 值按 BT.601
+有限范围公式算的，颜色对不对上板看截图。</li>
+<li><code>LatestFrameSlot</code> 是模板 <code>LatestSlot&lt;T&gt;</code>
+的别名（Mac 测试用 <code>unique_ptr&lt;int&gt;</code>）。</li>
+<li><code>DetectStage</code> 两个 <code>start</code>（FrameQueue /
+LatestFrameSlot），回调改成
+<code>DetectedFrameCallback(MppFrame, const DetectionResult &amp;)</code>，可以直接在帧上画框；M1
+的回调跟着改了签名。</li>
+<li>计划的板上自测 <code>m2test</code> 没做成单独命令，预录缓冲等都在
+Mac 单测里测了。</li>
+<li>Ctrl+C（SIGINT / SIGTERM）：停接收 → 关槽 → 等检测线程 →
+正在录的事件收尾写记录。</li>
+</ul>
+<p><strong>待上板</strong></p>
+<ul>
+<li>用有人的文件：<code>STREAM_FILE=&lt;Mac 路径&gt; BUILD_DIR=build ./run_on_board_with_mac.sh m2</code>；放
+3
+遍：<code>BUILD_DIR=build ./run_on_board_with_mac.sh m2 /userdata/n10/people_1080p.h264 /userdata/n10/model/yolov5s-640-640.rknn 3</code>。</li>
+<li>预期日志：每秒一行（收到帧数、检测帧/秒、槽里丢掉的帧、状态、已完成事件、<code>onEncodedFrame</code>
+最长 us），状态变化 Idle → Recording → PostRoll → 事件结束；最后列出
+events 表。</li>
+<li>拉回来看：<code>adb pull /userdata/n10/events ./m2_events</code>、<code>adb pull /userdata/n10/record_index.db</code>（Mac
+上
+<code>sqlite3 record_index.db "select * from events"</code>）、<code>adb pull /userdata/n10/m2_boxed_0_1920x1080.nv12</code>
+→
+<code>ffmpeg -f rawvideo -pix_fmt nv12 -s 1920x1080 -i m2_boxed_0_1920x1080.nv12 boxed0.png</code>，看框贴不贴人、颜色是不是绿的。</li>
+<li>H.265 输入（stride 2304 那种）画框：找一段 H.265 文件跑
+<code>m2</code>，看截图。</li>
+<li>实时：板子摄像头 → SRS（N3 的
+<code>start_rtsp_source_on_mac.sh</code> 那套）→
+<code>m2 rtsp://127.0.0.1:8554/live/ch0</code>；人走过 3 次、间隔 1 分钟
+→ 3 个文件。</li>
+<li>计划风险 6：<code>onEncodedFrame</code> 最长耗时超过 33 ms 就记进 N5
+待办（单开写盘线程）。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/event/event_recorder.h</code>：<code>EventRecorderConfig</code>；<code>init(config, const StreamInfo &amp;, EventIndex *)</code>、<code>onEncodedFrame(const EncodedFrame &amp;)</code>（接收线程）、<code>onDetectionResult(const DetectionResult &amp;)</code>（检测线程）、<code>closeOpenEvent()</code>。</li>
+<li><code>src/event/event_index.h</code>：<code>open(dbPath)</code>、<code>insertEvent(const EventRecord &amp;)</code>、<code>listEvents(channelIndex)</code>；表
+<code>events(id, channel_index, start_time_ms, end_time_ms, max_person_count, file_path)</code>。</li>
+<li><code>src/overlay/nv12_box_drawer.h</code>：<code>drawNv12Rectangle(const Nv12PlaneView &amp;, const DetectionBox &amp;, const Nv12Color &amp;, int lineWidthPixels)</code>；<code>src/overlay/nv12_frame_overlay.h</code>：<code>drawDetectionBoxesOnFrame(MppFrame, objects, onlyClassIndex, color, lineWidth)</code>。</li>
+<li><code>src/pipeline/latest_slot.h</code>：<code>LatestSlot&lt;T&gt;</code>；<code>src/pipeline/detect_stage.h</code>：<code>LatestFrameSlot</code>、<code>DetectedFrameCallback</code>。</li>
+</ul>
+<h2 id="第-18-周-m3-yolov8-和-npu-多核2026-11-20">第 18 周 M3 YOLOv8 和
+NPU 多核（2026-11-20）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告（clean 重编）；Mac 单测 106
+项全过（含 M0～M2 的 84
+项）；<strong>未上板</strong>；<code>convert_yolov8.sh</code> 没跑。</p>
+<p><strong>Mac 实测（2026-11-20）</strong></p>
+<ul>
+<li>DFL：16 个 bin 全相等 → 7.5；单峰在 bin 3 → 3.0；bin 2、4 各一半 →
+3.0；一个 bin 是 1000 也不溢出（先减最大值再 exp）。</li>
+<li>造的 int8 输出（3 个尺度，格子 8/4/2，stride 8/16/32）：自己的解码和
+model_zoo <code>process_i8</code>（原样复制）结果一致：2 个对 2
+个，全部配上，误差 &lt; 0.01
+像素；分数和低于阈值的格子两边都跳过；去掉分数和（6
+输出的模型）两边都变成 3 个。框坐标和手算对得上（bin 不是严格
+one-hot，stride 32 时偏约 0.15 像素）。</li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>YOLOv8 参考代码：rknn_model_zoo 没有下载，用正点原子网盘
+<code>01、AI例程/01、linux6.1AI例程/01、源码/10_yolov8/yolov8.zip</code>
+的 <code>cpp/postprocess.cc</code>（就是 model_zoo
+的那份）。<code>process_i8</code> 等复制到
+<code>src/third_party/rknn_model_zoo_yolov8/</code>，只用来对比。</li>
+<li>那个 zip 里自带 <code>model/yolov8.rknn</code>，<code>strings</code>
+看是 <strong>toolkit 2.3.2</strong> 转的（2025-04-07）；zip 里还有
+<code>librknnrt.so</code> <strong>2.3.2</strong>。板子 runtime 是
+2.0.0b0，推断加载会失败——正好是第 18 周问题 3 的素材。三条路：① 跑
+<code>convert_yolov8.sh</code>（model_zoo v2.0.0 + toolkit 2.0.0b0）；②
+<code>V8_MODEL=&lt;zip 里的 yolov8.rknn&gt; PUSH_SDK_RKNNRT=1 RKNNRT_FILE=&lt;zip 里的 aarch64/librknnrt.so&gt;</code>
+换成 2.3.2 的 runtime（驱动 0.9.6 能不能配 2.3.2
+runtime：推断，没核对）；③ 只用 v5 先把多核表做了。</li>
+<li>计划的 <code>decodeYolov8Outputs(const RknnModel &amp;, ...)</code>
+换成 <code>ObjectDetector::buildYolov8OutputBranches</code> +
+<code>decodeYolov8OutputBranches</code> /
+<code>runYolov8PostProcess</code>（和 v5 同样拆法，Mac 能测）。6
+输出（没有分数和）和 9 输出都支持。</li>
+<li><code>DetectWorkerPool::init(path, config, std::vector&lt;rknn_core_mask&gt;)</code>：一个元素一个
+worker，不用计划的 <code>requestedWorkerCount</code>。回调是
+<code>DetectionCallback</code>（只有结果、不带帧：帧检测完立刻还给解码器，不因为等排序多占
+buffer）。结果按取帧顺序排好再回调，打印“排序最多压了几个”。</li>
+<li><code>ObjectDetector::initSharingModel(source)</code>（<code>rknn_dup_context</code>）+
+<code>setNpuCoreMask</code>。pool 析构时先销毁复制出来的
+context、源最后（推断有必要）。</li>
+<li>多个检测线程同时调 RGA（每个 detector 一个目标 buffer）：推断 librga
+的 im2d 可以多线程用，上板看有没有报错。</li>
+<li>多了“只解码不检测”的吞吐作为基准：检测吞吐接近它时，瓶颈在解码，不能算到
+NPU 头上。</li>
+<li>故障注入做成 <code>m3fault</code>（v5 模型 +
+bus.jpg）：<code>swap</code> 绕过 stride 检查、像 demo 那样按下标认
+stride；<code>zp</code> 把 zeroPoint 当 0；<code>norelease</code> 连跑
+300 次不 release，每 50 次打印 VmRSS。真把输出顺序弄反时
+<code>buildYolov5OutputTensors</code> 会直接报 stride 不对。</li>
+<li>m1、m2 还是只用
+YOLOv5（<code>ObjectDetectorConfig.yoloVersion</code> 默认 V5）；N5 要用
+v8 时设 <code>yoloVersion = YoloVersion::V8</code>。</li>
+<li>模拟面试、问题案例库、README 第 8
+节标完成：都是文档，按约定不写。</li>
+</ul>
+<p><strong>待上板</strong></p>
+<ul>
+<li><code>./run_on_board_with_mac.sh m3bench</code>（v5）→ 表 2：4
+行（只解码 / 绑核 0 / 三核合用 / 3 个 context），每行帧/秒、单帧 ms、各
+worker 帧数。预期（推断）：三核合用比绑核 0
+的单帧推理快一点、吞吐差不多；3 个 context
+吞吐最高，单帧推理可能比单核略慢。每种跑法 300 帧，从文件头解。</li>
+<li>有 v8
+模型后：<code>V8_MODEL=&lt;路径&gt; ./run_on_board_with_mac.sh m3cmp</code>
+先看 9 个输出的形状（会打印），预期“一致”；再
+<code>m3bench &lt;码流&gt; /userdata/n10/model/yolov8n.rknn v8</code>、<code>m3models</code>
+→ 表 1。</li>
+<li><code>./run_on_board_with_mac.sh m3fault none|swap|zp|norelease</code>，记现象。</li>
+<li>板子上 <code>cat /sys/kernel/debug/rknpu/load</code>（另开一个 adb
+shell）看 3 个核的占用，和 m3bench 的配置对得上。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/npu/yolov8_post_process.h</code>：<code>Yolov8OutputBranch</code>；<code>decodeYolov8OutputBranches</code>、<code>runYolov8PostProcess</code>（和
+v5 同签名风格）。</li>
+<li><code>src/npu/object_detector.h</code>：<code>YoloVersion { V5, V8 }</code>；<code>initSharingModel(ObjectDetector &amp;)</code>；<code>setNpuCoreMask(rknn_core_mask)</code>；<code>buildYolov8OutputBranches</code>。</li>
+<li><code>src/npu/rknn_model.h</code>：<code>duplicateFrom(RknnModel &amp;)</code>、<code>setCoreMask(rknn_core_mask)</code>。</li>
+<li><code>src/pipeline/detect_worker_pool.h</code>：<code>init(path, config, coreMasks)</code>、<code>start(FrameQueue &amp;, DetectionCallback)</code>、<code>join()</code>、<code>getProcessedFramesPerSecond()</code>。</li>
+</ul>
+</body>
+</html>

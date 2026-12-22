@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>12_24小时稳定性要盯什么</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#题-12nvr-要-724-小时运行你怎么证明它稳定长时间运行要盯哪些东西"
+id="toc-题-12nvr-要-724-小时运行你怎么证明它稳定长时间运行要盯哪些东西">题
+12：NVR 要 7×24 小时运行，你怎么证明它稳定？长时间运行要盯哪些东西？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="题-12nvr-要-724-小时运行你怎么证明它稳定长时间运行要盯哪些东西">题
+12：NVR 要 7×24
+小时运行，你怎么证明它稳定？长时间运行要盯哪些东西？</h1>
+<blockquote>
+<p>线：4 系统 ｜ 出自：N5 M4（第 22 周） ｜ 难度：★★★</p>
+<p>⚠️ <strong>N5 M4 的 24 小时测试还没在板子上跑</strong>（截至
+2026-11-30）。下面凡是"实测"都只是 Mac
+上用造的数据验证过分析脚本。跑完以后要回来把真实数字补上，<strong>面试前没跑完，就不要说"我跑过
+24 小时"</strong>。</p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<p>用<strong>数据</strong>证明，不是"跑了一天没崩"就算稳定。我的做法：</p>
+<ol type="1">
+<li><strong>一边跑，一边每隔 N 秒记一行
+CSV</strong>：内存（VmRSS）、线程数、fd 数、录像盘剩余空间、CPU。</li>
+<li><strong>同时制造故障</strong>：Mac
+上的脚本随机断开某一路推流，并按板子的时间记下每次断线。</li>
+<li><strong>跑完画曲线、做对照</strong>：
+<ul>
+<li>RSS 预热以后应该是平的；算增长百分比，持续上涨就怀疑泄漏。</li>
+<li>线程数、fd 数应该保持不变；只涨不降说明重连时没清理干净。</li>
+<li>录像里的每个空档，都要能对上一次断线；对不上的空档就是 bug。</li>
+</ul></li>
+</ol>
+<p>要盯的资源：<strong>内存、fd、线程数、磁盘空间、MPP
+buffer</strong>。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：RSS 涨了一点，就一定是泄漏吗？</summary>
+
+<p>不一定。</p>
+<ul>
+<li>刚启动时会涨：内存池、缓存、队列都在慢慢填满。所以要<strong>先预热</strong>，再从预热之后算。</li>
+<li>malloc 不一定马上把内存还给系统，RSS 会出现"台阶"然后变平。</li>
+<li>真正的泄漏是<strong>一直线性往上涨</strong>，而且和运行时间（或者断线次数）成正比。</li>
+</ul>
+<p>我的分析脚本在 Mac 上用造的数据验证过：3 小时、预热后 RSS 从 190.0 MB
+涨到 193.8 MB，算出
++2.00%。这是<strong>造的数据</strong>，用来检查脚本算得对不对，不是板上的实测。</p>
+</details>
+
+<details>
+<summary>第 2 层：怀疑有泄漏，怎么定位到具体的代码行？</summary>
+
+<p>用 <strong>ASan</strong>（AddressSanitizer）：</p>
+<ul>
+<li>编译加
+<code>-fsanitize=address -fno-omit-frame-pointer</code>（CMake 开关
+<code>N5_ASAN</code>）。</li>
+<li>板子上没有 libasan，要把工具链里的 <code>libasan.so.6</code>
+推上去（放在 <code>/userdata/n5/asan</code>）。</li>
+<li>程序正常退出时，ASan 会打印每处没释放的内存是在哪一行申请的。</li>
+</ul>
+<p>valgrind 也能查，但它让程序慢几十倍，4 路实时流根本跑不动。ASan
+大概慢 2
+倍，还能跑实时（这是常见说法，<strong>没在板子上测过</strong>）。</p>
+<p>N5 M4 留了一个故障开关
+<code>N5_FAULT_LEAK_BYTES</code>，故意埋了一个慢泄漏，让我自己用 RSS
+曲线和 ASan 找出来。<strong>还没做</strong>。</p>
+</details>
+
+<details>
+<summary>第 3 层：如果 24 小时后才崩一次，怎么定位？</summary>
+
+<ol type="1">
+<li><strong>打开 core
+dump</strong>：<code>ulimit -c unlimited</code>，崩溃时留下 core
+文件，拉回 Mac 用 gdb 加符号看崩在哪。</li>
+<li><strong>日志带时间戳和线程名</strong>：崩之前每路最后在干什么。</li>
+<li><strong>监控
+CSV</strong>：崩溃前几分钟，内存、fd、线程有没有异常。</li>
+<li>能复现的话，<code>gdbserver</code> 挂上去等它崩（我们调试本来就走
+adb forward + gdbserver）。</li>
+</ol>
+<p>关键是<strong>事先把这些都准备好</strong>，而不是崩了以后再想办法。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板上 24 小时</td>
+<td><strong>还没跑</strong></td>
+<td>项目记忆 <code>project_n5_status.md</code></td>
+</tr>
+<tr>
+<td>分析脚本验证（造的数据）</td>
+<td>RSS +2.00%；2 次断线的空档都对上；另造的 ch3 8
+秒空档报"对不上任何断线"</td>
+<td>N5 <code>1_实现记录.md</code> 第 79 行</td>
+</tr>
+<tr>
+<td>板上 4 分钟短跑</td>
+<td>ch2 断 20 秒 → 正好一个空档，约 1.2 秒恢复</td>
+<td>同上 第 47 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N5_work/n5_mini_nvr/claude_reference/1_实现记录.html">N5
+1_实现记录.md</a> 第 72～82 行</li>
+<li>N5 第 22 周
+<code>scripts/</code>：<code>monitor_on_board.sh</code>、<code>chaos.sh</code>、<code>run_long_test.sh</code>、<code>plot_monitor_csv.py</code></li>
+<li>第 22
+周计划：<code>one_year_plan/第22周_N5_M4_24小时稳定性.md</code></li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>只说"跑了 24
+小时没崩"。要说<strong>看了哪些指标、曲线是什么样</strong>。</li>
+<li>只盯内存。fd 泄漏（重连时没关 socket）在 NVR
+里非常常见，最后的表现是"打不开文件"或者"连不上"。</li>
+<li>把造的数据当实测讲。</li>
+</ul>
+</body>
+</html>

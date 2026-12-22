@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_计划</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n5_mini_nvr-计划4-路-nvr-整合--性能和稳定性"
+id="toc-n5_mini_nvr-计划4-路-nvr-整合--性能和稳定性">n5_mini_nvr 计划：4
+路 NVR 整合 + 性能和稳定性</a>
+<ul>
+<li><a href="#1-做什么为什么" id="toc-1-做什么为什么">1.
+做什么、为什么</a></li>
+<li><a href="#2-前置条件和环境" id="toc-2-前置条件和环境">2.
+前置条件和环境</a></li>
+<li><a href="#3-里程碑总表" id="toc-3-里程碑总表">3. 里程碑总表</a></li>
+<li><a href="#4-架构" id="toc-4-架构">4. 架构</a>
+<ul>
+<li><a href="#41-目录第-22-周快照的样子"
+id="toc-41-目录第-22-周快照的样子">4.1 目录（第 22
+周快照的样子）</a></li>
+<li><a href="#42-数据流和线程claude-草案第-19-周由用户定稿"
+id="toc-42-数据流和线程claude-草案第-19-周由用户定稿">4.2
+数据流和线程（Claude 草案，第 19 周由用户定稿）</a></li>
+</ul></li>
+<li><a href="#5-各里程碑" id="toc-5-各里程碑">5. 各里程碑</a>
+<ul>
+<li><a href="#m1-整合架构第-19-周只设计"
+id="toc-m1-整合架构第-19-周只设计">M1 整合架构（第 19
+周，只设计）</a></li>
+<li><a href="#m2-四路整合第-20-周" id="toc-m2-四路整合第-20-周">M2
+四路整合（第 20 周）</a></li>
+<li><a href="#m3-性能分析第-21-周" id="toc-m3-性能分析第-21-周">M3
+性能分析（第 21 周）</a></li>
+<li><a href="#m4-24-小时稳定性第-22-周n5-收尾"
+id="toc-m4-24-小时稳定性第-22-周n5-收尾">M4 24 小时稳定性（第 22 周，N5
+收尾）</a></li>
+</ul></li>
+<li><a href="#6-风险和还没验证的推断" id="toc-6-风险和还没验证的推断">6.
+风险和还没验证的推断</a></li>
+<li><a href="#7-接口" id="toc-7-接口">7. 接口</a>
+<ul>
+<li><a href="#71-依赖前面阶段的接口" id="toc-71-依赖前面阶段的接口">7.1
+依赖前面阶段的接口</a></li>
+<li><a href="#72-给后面阶段提供的接口"
+id="toc-72-给后面阶段提供的接口">7.2 给后面阶段提供的接口</a></li>
+</ul></li>
+<li><a href="#8-和周计划readme-不一致的地方"
+id="toc-8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</a></li>
+<li><a href="#9-2026-11-29-修订汇总" id="toc-9-2026-11-29-修订汇总">9.
+2026-11-29 修订汇总</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n5_mini_nvr-计划4-路-nvr-整合--性能和稳定性">n5_mini_nvr 计划：4
+路 NVR 整合 + 性能和稳定性</h1>
+<blockquote>
+<p>2026-11-20 Claude
+起草，<strong>待用户认可</strong>。所属阶段：N5（<code>2_nvr_work/README.md</code>
+第 4 节 N5）。 <strong>2026-11-29 按开工决定修订</strong>：输入改成 Mac
+上的 SRS 出 4 路 RTSP、板子用 N3 的 <code>FfmpegFrameSource</code>
+拉（N1、N2 已跳过）；预览定为 Qt；录像写 U 盘。接口按 N3 第 14 周、N10
+第 18 周、N4 第 40 周、N0 第 02
+周快照的头文件<strong>重新核对过</strong>（第 7 节）。改动汇总见第 9
+节。
+周计划：<code>one_year_plan/第19周_N5_M1_整合架构.md</code>、<code>第20周_N5_M2_四路整合.md</code>、<code>第21周_N5_M3_性能分析.md</code>、<code>第22周_N5_M4_24小时稳定性.md</code>。
+标注：<strong>已核对（在哪看到的）</strong> =
+本次起草时亲眼看过；<strong>推断</strong> =
+没核对过，开工时先验证；<strong>假设</strong> = 依赖还没定的东西（11-29
+修订后，N2 相关的假设都已删掉）。</p>
+</blockquote>
+<hr />
+<h2 id="1-做什么为什么">1. 做什么、为什么</h2>
+<p><strong>一句话</strong>：把 N3（RTSP 拉流
+<code>FfmpegFrameSource</code> + 录像 + 索引 + 循环覆盖）、N10（YOLO
+检测 + 事件录像）、N0 的 4 路拼图和 N4 的 Qt 显示整合成一台 4 路 mini
+NVR：4 路同时接入、同时录像、2×2 预览、第 0 路检测人并生成事件录像；用
+perf 找一个热点并优化；连续跑 24 小时证明稳定。<strong>做完 = mini NVR
+v1</strong>（第 22 周标题，已核对），第 23 周整理作品、第 24
+周开始投简历。</p>
+<p><strong>为什么做</strong></p>
+<table>
+<thead>
+<tr>
+<th>对应 JD</th>
+<th>说明（<code>2_nvr_work/JD分析.md</code> 第 2 节，已核对）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>性能、内存泄漏、稳定性（5 份：J01 J02 J04 J06 J17）</td>
+<td>M3 性能报告、M4 稳定性报告</td>
+</tr>
+<tr>
+<td>多线程/多进程/socket（8 份）</td>
+<td>M1 线程模型、M2 4 路并发</td>
+</tr>
+<tr>
+<td>JD 1“性能、稳定性及资源占用优化”、“GDB、perf”</td>
+<td>README 第 5 节：简历写“用 perf 定位热点并优化，4 路 24
+小时稳定运行”</td>
+</tr>
+<tr>
+<td>AI 部署（8 份）、J02“多路采集与存储架构”</td>
+<td>检测接进 4 路系统、录像和事件录像共用一套存储</td>
+</tr>
+</tbody>
+</table>
+<p><strong>给后面谁用</strong>：作品整理 v1（第 23 周）用 M3、M4
+的报告和演示；N6 码控（第 25 周起）用 M4
+的“每路每天占多少硬盘”实测做对照；N4 回放（第 39 周）用 M4 跑出来的 24
+小时录像当测试数据。</p>
+<hr />
+<h2 id="2-前置条件和环境">2. 前置条件和环境</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前面的产出</td>
+<td>N3 第 14
+周快照（<code>source/ffmpeg_frame_source</code>、<code>storage/</code>）、N10
+第 18
+周快照（<code>npu/</code>、<code>event/</code>、<code>overlay/</code>、<code>pipeline/detect_stage</code>、<code>latest_slot</code>）、N4
+第 40
+周快照（<code>ui/video_widget</code>、<code>video/rga_color_converter</code>）、N0
+第 02
+周快照（<code>sync/master_clock</code>、<code>composeAlignedMosaic</code>、<code>rga_compositor</code>）。<strong>N1、N2
+已跳过</strong>（<code>memory/feedback_rtsp_use_only.md</code>）</td>
+<td>2026-11-29 列过各快照的头文件，已核对。<strong>N3、N10
+都还没上过板</strong>（N3 <code>1_实现记录.md</code> 第 81
+行“未上板”，已核对），N5 是它们第一次上板，开工第 A 步先单独确认</td>
+</tr>
+<tr>
+<td>4 路输入</td>
+<td><strong>Mac 上的 SRS
+7</strong>（<code>/Users/dev/Documents/AV/srs/trunk</code>，<code>conf/rtsp.conf</code>：RTMP
+1935 推进去、RTSP 8554
+拉出来，<code>rtmp_to_rtsp on</code>，已核对）。Mac 上 ffmpeg 循环推 4
+路到 <code>live/ch0</code>～<code>live/ch3</code>；板子
+<code>adb reverse tcp:8554 tcp:8554</code> 后拉
+<code>rtsp://127.0.0.1:8554/live/chN</code>（4 路共用一个端口，只要一条
+reverse）。思路照 N3 的 <code>start_rtsp_source_on_mac.sh</code></td>
+<td>SRS 2026-11-29 只跑过 <code>configure</code>，<code>objs/srs</code>
+还没编出来（已核对）。推流用的 ffmpeg：H.264 用系统的
+4.4（<code>/usr/local/ffmpeg/4.4</code>）或 6.0 都行；<strong>H.265
+必须用
+<code>/Users/dev/Documents/AV/third_lib/FFmpeg-6.0/ffmpeg</code></strong>，见第
+6 节风险 10</td>
+</tr>
+<tr>
+<td>存储</td>
+<td><strong>录像写 U 盘</strong>（用户 2026-11-29 定），eMMC
+不写录像；N3 循环覆盖照开。4 路都按 <code>aaa.264</code> 码率（约 7.8
+Mbit/s，N3 计划第 2 节）算：写盘约 3.9 MB/s，<strong>每小时约 14 GB，24
+小时约 336 GB</strong>（计算），U 盘装不下就靠循环覆盖。U 盘 2026-11-29
+还没插（板子上没有 <code>/dev/sd*</code>，已核对），<strong>M2
+之前插上</strong>，再用 <code>mount</code>、<code>df -h</code>
+看挂载点和文件系统</td>
+<td>板子 <code>/userdata</code> 剩 96 GB、内存 16 GB、无
+swap（2026-11-29 <code>df -h</code>、<code>free -m</code>，已核对）</td>
+</tr>
+<tr>
+<td>库</td>
+<td>MPP（<code>/userdata/mpp_build/lib</code>）、librga、FFmpeg
+4.4.1、SQLite 3.39.2、rknn 运行库（N10 第 15 周确认）；Qt
+5.15.8（预览）</td>
+<td><code>CLAUDE.md</code>；N3 计划第 2
+节；<code>memory/project_day7_qt_env.md</code>，已核对</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>perf：<code>SDK/buildroot/configs/rockchip/debug.config</code> 第 12
+行 <code>BR2_PACKAGE_LINUX_TOOLS_PERF=y</code>；strace：同文件第 6
+行；valgrind：<code>alientek_rk3588_defconfig</code> 第 125
+行、<code>rockchip/alientek.config</code> 第 126 行；默认配置第 19 行
+<code>#include "debug.config"</code>（2026-11-20
+grep，已核对）。<strong>板子上能不能直接用都未实测</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>调试节点</td>
+<td>RGA
+负载：<code>rk_code/external/linux-rga/docs/Rockchip_FAQ_RGA_CN.md</code>
+第 607 行；NPU 负载：推断 <code>/sys/kernel/debug/rknpu/load</code> 或
+<code>/proc/rknpu/load</code>；MPP：<code>/proc/mpp_service</code></td>
+<td>第 21 周“资料”表（周计划已核对过行号，本次没有重新打开）</td>
+</tr>
+<tr>
+<td>ASan</td>
+<td>工具链
+<code>.../aarch64-buildroot-linux-gnu/lib64/libasan.so.6</code>；板子要不要另推未实测</td>
+<td>第 22 周“资料”，引用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一深多浅</strong>（README 原则 6 没给 N5
+单列，这里按同样思路）：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>深</th>
+<th>浅</th>
+<th>对比什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>性能分析</td>
+<td>perf 采样（<code>record -g</code> / <code>report</code>）</td>
+<td><code>top -H</code>、<code>/proc/&lt;pid&gt;/status</code>、strace
+<code>-c</code></td>
+<td>每个工具能回答什么问题</td>
+</tr>
+<tr>
+<td>内存问题</td>
+<td>RSS 曲线 + 二分缩小范围</td>
+<td>valgrind（只跑 1 路，推断太慢）、ASan</td>
+<td>开销、能不能在 4 路下跑</td>
+</tr>
+<tr>
+<td>预览显示</td>
+<td><strong>已定 Qt</strong>（用户 2026-11-29）：拼好的 NV12 大图 → RGA
+转 RGBX → <code>QImage</code> → N4 的 <code>VideoWidget</code>（N4 第 40
+周、Day 8 的写法）</td>
+<td>N0 M4 的 gst <code>waylandsink</code> 只在架构文档里一句话对比</td>
+<td>选定理由写进架构文档</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-里程碑总表">3. 里程碑总表</h2>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>一句话</th>
+<th>周计划文件</th>
+<th>周子目录（做完时包含）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 A 步 环境（开工前）</td>
+<td>Mac 编 SRS、推 4 路；板子用 <code>FfmpegFrameSource</code> 同时拉 4
+路，只打印每路帧数、关键帧数、宽高（N3 代码第一次上板）</td>
+<td>—</td>
+<td>放进第 19 周目录：<code>start_rtsp_sources_on_mac.sh</code> +
+<code>app/probe_rtsp_channels</code>（<code>main.cpp</code> 的一个子命令
+<code>probe</code>）</td>
+</tr>
+<tr>
+<td>M1 架构</td>
+<td>只设计：数据流、<code>NvrChannel</code>、线程表、队列表、配置文件、资源账、退出顺序</td>
+<td><code>第19周_N5_M1_整合架构.md</code></td>
+<td><code>第19周_N5_M1_整合架构/</code>：M1 = 架构草案 +
+<strong>能编译的骨架</strong>（所有组件复制进来编得过；<code>check-config</code>
+能读配置、打印 4 路计划）+
+<code>start_rtsp_sources_on_mac.sh</code></td>
+</tr>
+<tr>
+<td>M2 四路整合</td>
+<td>4 路接入 + 录像 + 2×2 预览 + 第 0 路检测和事件录像；断线恢复；Ctrl+C
+正常退出</td>
+<td><code>第20周_N5_M2_四路整合.md</code></td>
+<td><code>第20周_N5_M2_四路整合/</code>：M1～M2</td>
+</tr>
+<tr>
+<td>M3 性能分析</td>
+<td>基线 → perf 热点 → 优化一处 → 前后对比，写性能报告</td>
+<td><code>第21周_N5_M3_性能分析.md</code></td>
+<td><code>第21周_N5_M3_性能分析/</code>：M1～M3（含 profile
+编译选项、<code>profile_on_board.sh</code>、优化后的代码）</td>
+</tr>
+<tr>
+<td>M4 24 小时稳定性</td>
+<td>监控 + 随机断线脚本跑 24 小时；故障注入（慢泄漏）；稳定性报告</td>
+<td><code>第22周_N5_M4_24小时稳定性.md</code></td>
+<td><code>第22周_N5_M4_24小时稳定性/</code>：M1～M4（含
+<code>monitor.sh</code>、<code>chaos.sh</code>、<code>plot_monitor_csv.py</code>、ASan
+编译选项）。<strong>故障注入的泄漏补丁不放进快照</strong>（用户要在不看
+diff 的情况下找）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-架构">4. 架构</h2>
+<h3 id="41-目录第-22-周快照的样子">4.1 目录（第 22 周快照的样子）</h3>
+<pre><code>第22周_N5_M4_24小时稳定性/
+├── CMakeLists.txt            # MPP、RGA、FFmpeg、sqlite3、rknn、Qt5；选项 N5_PROFILE（-O2 -g -fno-omit-frame-pointer）、N5_ASAN
+├── nvr.conf                  # 4 路地址、录像目录（U 盘挂载点下）、配额、检测开关（key=value）
+├── run_on_board_with_mac.sh  # 编译 → push 程序和 nvr.conf → 运行；参数 probe / check-config / run
+├── start_rtsp_sources_on_mac.sh # start：adb reverse 8554 + 后台起 SRS + 4 个 ffmpeg 循环推 live/ch0～ch3；stop：全停；stop-one N：停一路（断线测试、chaos.sh 用）
+├── profile_on_board.sh       # M3：perf record -g -p &lt;pid&gt; -- sleep 30，拉回 perf.data / 报告
+├── monitor.sh, chaos.sh      # M4：每分钟记 CSV；随机 10～60 分钟停一路推流 30 秒（stop-one）
+├── plot_monitor_csv.py       # M4：Mac 上把 CSV 画成 RSS / 线程数 / fd 数三条曲线（SVG）
+└── src/
+    ├── main.cpp                       # probe &lt;url...&gt; / check-config &lt;conf&gt; / run &lt;conf&gt;
+    ├── common/                        # log.h、time_utils.h、mpp_utils.h、nv12_picture.*、detection_types.h ← N10 第 18 周快照
+    │                                  #（N10 已经把 N0、N3 的 common 合在一起）；encoded_frame.h、video_codec.h、
+    │                                  # ffmpeg_utils.h、annexb_utils.h ← N3 第 14 周快照（和 N10 的同名文件先 diff，不同就以 N3 为准）
+    ├── config/nvr_config.h/.cpp       # 【手写】读 key=value，校验，报错带行号和字段名
+    ├── source/ffmpeg_frame_source.*   # ← N3 第 14 周快照，不改（rtsp:// 和文件同一份代码；没有重连，重连在 NvrChannel 里做）
+    ├── decoder/mpp_decoder.*          # ← N10 第 18 周快照（feed 带 ptsUs）
+    ├── rga/rga_compositor.*           # ← N0 第 02 周快照；rga_preprocessor.* ← N10（检测前处理）
+    ├── video/rga_color_converter.*、rgbx_picture.* # ← N4 第 40 周快照（拼图大图 NV12 → RGBX 给 Qt）
+    ├── storage/                       # ← N3 第 14 周快照 src/storage/ 整个目录
+    ├── npu/ overlay/                  # ← N10 第 18 周快照（ObjectDetector、RknnModel、YOLO 后处理；NV12 画框）
+    ├── event/                         # ← N10 第 18 周快照（PreRecordBuffer、EventStateMachine、EventRecorder、EventIndex）
+    ├── sync/master_clock.*            # ← N0 第 02 周快照
+    ├── pipeline/
+    │   ├── encoded_frame_queue.*      # 【手写】码流队列，满了的策略：丢到下一个 IDR（解码）/ 报警并丢到下一个 IDR（录像）
+    │   ├── frame_queue.*              # ← N10 第 18 周快照（和 N0 的同一份），加“满了丢最旧”策略
+    │   ├── stream_decode_stage.*      # 【新写】码流队列 → MppDecoder → 预览队列（+ 第 0 路的 LatestFrameSlot）。N10 的 DecodeStage 是读文件的，不能直接用
+    │   ├── latest_slot.h、detect_stage.* # ← N10 第 18 周快照：只留最新一帧的槽 + 检测线程（ObjectDetector → 回调）
+    │   ├── nvr_channel.*              # 【手写】一路：接收（含重连）、录像、解码 3 个线程
+    │   └── mosaic_compose_stage.*     # ← N0 第 02 周快照，入参从 DecodeChannel 改成 4 个预览队列；拼完在第 0 格画框
+    ├── ui/video_widget.*、nvr_window.* # ← N4 第 40 周快照的 VideoWidget；NvrWindow 新写（只放一个 VideoWidget + 统计文字）
+    └── app/nvr_app.*                  # 【手写】按配置建对象、启动顺序、退出顺序、每 10 秒打印统计</code></pre>
+<p>依赖只往下：<code>app / ui → pipeline → (source / decoder / rga / video / storage / npu / event / sync) → common</code>；部件之间互不
+include（<code>feedback_architecture_first.md</code>，已核对）。<code>storage/</code>
+只认
+<code>common/encoded_frame.h</code>、<code>common/video_codec.h</code>，所以
+N3 的目录整个搬过来不用改。</p>
+<h3 id="42-数据流和线程claude-草案第-19-周由用户定稿">4.2
+数据流和线程（Claude 草案，第 19 周由用户定稿）</h3>
+<pre><code>Mac：ffmpeg ×4 ─RTMP─► SRS ─RTSP 8554─(adb reverse)─► 板子 127.0.0.1:8554
+                                   ▼
+                     [接收线程 ×4] FfmpegFrameSource.receiveNextFrame（出错 / 超时 → close、等 2 秒、重新 open）
+                                   │ std::shared_ptr&lt;const EncodedFrame&gt;（一份数据，两个消费者共享，不拷贝）
+                     ┌─────────────┴─────────────┐
+               录像队列（大）                 解码队列（小）
+                     ▼                           ▼
+           [录像线程 ×4] SegmentRecorder   [解码线程 ×4] StreamDecodeStage → 预览队列（3 帧，满了丢最旧）
+           第 0 路还喂 EventRecorder                  │ 第 0 路另外 → LatestFrameSlot（只留最新）
+                                                     ▼                         ▼
+                                     [拼图线程] MasterClock 30 fps         [检测线程] ObjectDetector
+                                     composeAlignedMosaic + 第 0 格画框  ◄── 最新检测结果（加锁）
+                                                     ▼                         └──► EventRecorder 有人/没人
+                                     RGA 转 RGBX → QImage → 投递到 Qt 主线程 → VideoWidget</code></pre>
+<table>
+<thead>
+<tr>
+<th>线程</th>
+<th>个数</th>
+<th>在哪里等</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接收</td>
+<td>4</td>
+<td><code>av_read_frame</code> 里的 socket 读；断线时在 NvrChannel
+的重连循环里等（N3 设了 <code>stimeout</code> = 5
+秒，<code>ffmpeg_frame_source.cpp</code> 第 15、34 行，已核对；第 A
+步实测断线后多久返回 <code>Timeout</code>）</td>
+</tr>
+<tr>
+<td>录像</td>
+<td>4</td>
+<td>录像队列空</td>
+</tr>
+<tr>
+<td>解码</td>
+<td>4</td>
+<td>解码队列空 / MPP 内存池用完（每路最多 24 块，<code>n0</code> 沿用
+Day 6 <code>mpp_decoder.h</code> 第 91 行
+<code>kFrameBufferCount = 24</code>，已核对）</td>
+</tr>
+<tr>
+<td>检测</td>
+<td>1</td>
+<td>LatestFrameSlot 空</td>
+</tr>
+<tr>
+<td>拼图</td>
+<td>1</td>
+<td>睡到下一拍（<code>MasterClock::sleepUntilPositionUs</code>）</td>
+</tr>
+<tr>
+<td>主线程</td>
+<td>1</td>
+<td>Qt 事件循环（统计用 <code>QTimer</code> 每 10 秒打印）</td>
+</tr>
+</tbody>
+</table>
+<p>合计约 15 个自己建的线程，再加 MPP、Qt、rknn 库内部的线程（推断，第
+20 周用 <code>top -H</code> 实测回答）。</p>
+<p><strong>队列表（草案）</strong></p>
+<table>
+<thead>
+<tr>
+<th>队列</th>
+<th>容量</th>
+<th>满了怎么办</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>录像（每路）</td>
+<td>约 10 秒的帧（300）</td>
+<td>不阻塞接收线程；打 ERROR、计数，丢到下一个 IDR 并
+<code>markDiscontinuity()</code></td>
+<td>阻塞接收会让 TCP
+窗口收满、拖住对端；正常运行时不该满，满了就是故障，要在稳定性报告里看到</td>
+</tr>
+<tr>
+<td>解码（每路）</td>
+<td>30 帧</td>
+<td>丢到下一个 IDR</td>
+<td>丢 P 帧会花屏到下一个 IDR，不如整组丢</td>
+</tr>
+<tr>
+<td>预览（每路）</td>
+<td>3 帧</td>
+<td>丢最旧</td>
+<td>预览只要最新；占着 MPP buffer 太多会让解码器饿死</td>
+</tr>
+<tr>
+<td>检测（第 0 路，N10 的 <code>LatestFrameSlot</code>）</td>
+<td>1 帧</td>
+<td>丢最旧</td>
+<td>检测比 30 fps 慢时只处理最新帧（第 17 周问题 5）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>直播预览的时间戳</strong>：N0 M5 是文件，pts
+按帧号算；这里是直播，各路 RTP
+起点不同（<code>EncodedFrame::extendedRtpTimestamp</code> 是 libavformat
+给的 pts，时基 1/90000）。草案：每帧 pts =
+到达时的单调时钟，拼图时钟比它晚一个固定延迟（例如 100
+ms）去取“该显示的帧”。这是 M1 要定的点之一（推断可行，M2 实测）。</p>
+<p><strong>所有权和退出顺序</strong>：<code>NvrApp</code> 拥有
+<code>RecordIndex</code>（4 路共用，方式见第 7
+节）、<code>StorageReclaimer</code>、4 个
+<code>std::unique_ptr&lt;NvrChannel&gt;</code>、<code>DetectStage</code>、<code>MosaicComposeStage</code>、<code>MasterClock</code>；成员声明顺序
+= 依赖顺序，析构反过来。退出：①
+所有接收线程设停止标志（<code>FfmpegFrameSource</code> 没有
+<code>requestStop</code>，阻塞在 <code>av_read_frame</code> 里时最多等
+<code>stimeout</code> 5 秒才回来；要更快就加
+<code>AVIOInterruptCB</code>，M1 定）→ ② 关录像 / 解码队列的输入 → ③
+录像线程写完、<code>close()</code>（写 trailer、补索引）→ ④ 解码器送
+EOS、排空 → ⑤ 检测、拼图停 → ⑥ join 全部 → ⑦ 析构。</p>
+<hr />
+<h2 id="5-各里程碑">5. 各里程碑</h2>
+<h3 id="m1-整合架构第-19-周只设计">M1 整合架构（第 19 周，只设计）</h3>
+<ul>
+<li><strong>干了什么</strong>：写
+<code>n5_mini_nvr/doc/0_架构设计.md</code>（用户定稿）：数据流图（SVG，headless
+Chrome 渲染检查）、<code>NvrChannel</code>
+类图和所有权、线程表、队列表、<code>nvr.conf</code>
+格式、资源账、退出顺序；写清为什么预览用 Qt（已定）。</li>
+<li><strong>输入</strong>：第 A 步的实测结果；N0、N3、N4、N10
+的最后一周快照；本节 4.2 的草案（放在周目录
+<code>架构草案.md</code>，给用户挑毛病）。</li>
+<li><strong>输出</strong>：架构文档；周目录里能编译的骨架。</li>
+<li><strong>文件</strong>：骨架里复制所有组件；新建
+<code>config/nvr_config.*</code>（实现）、<code>pipeline/nvr_channel.h</code>（只有声明）、<code>app/nvr_app.h</code>（只有声明）、<code>main.cpp</code>（<code>probe</code>、<code>check-config</code>）、<code>nvr.conf</code>、<code>start_rtsp_sources_on_mac.sh</code>。</li>
+<li><strong>关键接口</strong></li>
+</ul>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> ChannelConfig <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> channelIndex<span class="op">;</span>            <span class="co">// 0～3</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string rtspUrl<span class="op">;</span>         <span class="co">// rtsp://127.0.0.1:8554/live/ch0</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> shouldDetect<span class="op">;</span>           <span class="co">// 只有一路为 true</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> NvrConfig <span class="op">{</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>ChannelConfig<span class="op">&gt;</span> channels<span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string recordRootPath<span class="op">;</span>  <span class="co">// U 盘挂载点下，例 /media/usb0/nvr_rec（挂载点 M2 前实测）</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> segmentDurationSeconds<span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    StorageQuota storageQuota<span class="op">;</span>   <span class="co">// N3 的结构</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mosaicFps<span class="op">;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string detectModelPath<span class="op">;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> detectScoreThreshold<span class="op">;</span>  <span class="co">// 0～1</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> loadNvrConfig<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>configFilePath<span class="op">,</span> NvrConfig <span class="op">&amp;</span>outputConfig<span class="op">);</span> <span class="co">// 失败时已打印“第几行、哪个字段、为什么”</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> NvrChannel <span class="op">{</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    NvrChannel<span class="op">(</span><span class="at">const</span> ChannelConfig <span class="op">&amp;</span>requestedChannelConfig<span class="op">,</span> <span class="at">const</span> NvrConfig <span class="op">&amp;</span>requestedNvrConfig<span class="op">,</span> RecordIndex <span class="op">&amp;</span>recordIndex<span class="op">);</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> start<span class="op">();</span>                          <span class="co">// 连接 + 起接收、录像、解码 3 个线程</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> requestStop<span class="op">();</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> join<span class="op">();</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    FrameQueue <span class="op">&amp;</span>getPreviewQueue<span class="op">();</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    LatestFrameSlot <span class="op">*</span>getDetectSlot<span class="op">();</span>      <span class="co">// shouldDetect 为 false 时返回 nullptr（N10 的 LatestSlot&lt;MppFramePtr&gt;）</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    EventRecorder <span class="op">*</span>getEventRecorder<span class="op">();</span>     <span class="co">// 同上</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    ChannelStats getStats<span class="op">()</span> <span class="at">const</span><span class="op">;</span>         <span class="co">// 收到帧数、录像段数、解码帧数、各队列丢弃数、重连次数</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<ul>
+<li><strong>资源账</strong>（用户自己算，参考草案只给算式）：解码 buffer
+= 4 路 × 24 块 × 每块字节数（H.264 1080p 按 1920×1088×1.5 估）；写盘带宽
+= Σ 各路码率；NPU = 单帧推理耗时（N10 M1 实测）× 30 fps 是否 &lt; 1
+秒。</li>
+<li><strong>开工前的第 A 步</strong>（M1
+之前单独做，做完停下来报告）：Mac 编
+SRS（<code>./configure &amp;&amp; make</code>）→
+<code>start_rtsp_sources_on_mac.sh start</code> → 板子
+<code>probe</code> 子命令同时开 4 个 <code>FfmpegFrameSource</code>，跑
+60
+秒，每路打印帧数、关键帧数、宽高、编码格式、平均帧率；再停一路，记下多久返回
+<code>Timeout</code>、恢复后重新 open 要多久。这一步回答：N3
+的拉流代码在板子上能不能跑、4 路同时拉 CPU 多少、断线多久能发现。</li>
+<li><strong>验收</strong>：第 19 周“验收”4
+条；另加：<code>./run_on_board_with_mac.sh check-config</code>
+对正确配置打印 4 路计划，对 3
+种错误配置（地址为空、两路都开检测、录像目录不存在）各给出清楚的报错；骨架编译
+0 警告。</li>
+<li><strong>学完能回答</strong>：第 19 周 1～5 题。</li>
+<li><strong>用户自己做</strong>：架构文档定稿、<code>nvr_config.cpp</code>。<strong>直接复制</strong>：所有组件、<code>start_rtsp_sources_on_mac.sh</code>、CMake。</li>
+</ul>
+<h3 id="m2-四路整合第-20-周">M2 四路整合（第 20 周）</h3>
+<ul>
+<li><strong>干了什么</strong>：按架构写
+<code>NvrChannel</code>（含重连）、<code>EncodedFrameQueue</code>、<code>StreamDecodeStage</code>、<code>NvrApp</code>、<code>NvrWindow</code>；改
+<code>MosaicComposeStage</code> 的入参；接上 N10 的
+<code>DetectStage</code>、<code>EventRecorder</code>；4 路跑起来。</li>
+<li><strong>开始前</strong>：插 U
+盘，<code>adb shell mount</code>、<code>df -h</code>
+记挂载点和文件系统，写进 <code>nvr.conf</code>。</li>
+<li><strong>输入</strong>：<code>start_rtsp_sources_on_mac.sh start</code>
+推的 4 路（编码格式按风险 10 的结论；第 0
+路用有人走动的片子给检测）。</li>
+<li><strong>输出</strong>：屏幕 2×2；U 盘
+<code>&lt;挂载点&gt;/nvr_rec/ch0～ch3/...</code>
+录像；<code>record_index.db</code> 的 <code>recordings</code> 和 N10 的
+<code>events</code> 表。</li>
+<li><strong>文件</strong>：实现
+<code>pipeline/nvr_channel.cpp</code>、<code>pipeline/encoded_frame_queue.*</code>、<code>pipeline/stream_decode_stage.*</code>、<code>app/nvr_app.cpp</code>、<code>ui/nvr_window.*</code>；修改
+<code>pipeline/mosaic_compose_stage.*</code>、<code>pipeline/frame_queue.*</code>。</li>
+<li><strong>关键接口</strong></li>
+</ul>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> QueueFullPolicy <span class="op">{</span> DropUntilNextKeyFrame<span class="op">,</span> DropUntilNextKeyFrameAndAlarm <span class="op">};</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> EncodedFrameQueue <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    EncodedFrameQueue<span class="op">(</span><span class="dt">size_t</span> requestedCapacityFrameCount<span class="op">,</span> QueueFullPolicy requestedFullPolicy<span class="op">);</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> push<span class="op">(</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="at">const</span> EncodedFrame<span class="op">&gt;</span> framePtr<span class="op">);</span>       <span class="co">// 不阻塞</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    PopResult pop<span class="op">(</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="at">const</span> EncodedFrame<span class="op">&gt;</span> <span class="op">&amp;</span>framePtr<span class="op">);</span>  <span class="co">// 阻塞</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> closeInput<span class="op">();</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> getDroppedFrameCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>ComposeResult MosaicComposeStage<span class="op">::</span>composeAlignedMosaic<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span>FrameQueue <span class="op">*&gt;</span> <span class="op">&amp;</span>previewQueues<span class="op">,</span> <span class="dt">int64_t</span> nowUs<span class="op">);</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> MosaicComposeStage<span class="op">::</span>setLatestDetections<span class="op">(</span><span class="dt">int</span> cellIndex<span class="op">,</span> <span class="at">const</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">);</span> <span class="co">// 检测回调里调用，内部加锁</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">// N10 的 DetectStage 回调是 DetectedFrameCallback(MppFrame decodedFrame, const DetectionResult &amp;)（已核对），</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co">// N5 在回调里：① mosaic.setLatestDetections(0, result) ② eventRecorder.onDetectionResult(result)</span></span></code></pre></div>
+<ul>
+<li><strong>验收</strong>（第 20 周“验收”，已核对）</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./start_rtsp_sources_on_mac.sh</span> start <span class="kw">&amp;&amp;</span> <span class="ex">./run_on_board_with_mac.sh</span> run   <span class="co"># 跑 30 分钟</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&quot;top -H -b -n 1 -p </span><span class="dt">\$</span><span class="st">(pidof n5_mini_nvr)&quot;</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-40</span>   <span class="co"># 记线程数和各线程名</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull <span class="op">&lt;</span>U 盘挂载点<span class="op">&gt;</span>/nvr_rec/record_index.db .</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> record_index.db <span class="st">&quot;SELECT channel_index, count(*), min(start_time_ms), max(end_time_ms) FROM recordings GROUP BY channel_index;&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">#   期望：4 路都有；每路相邻两段 end ≈ 下一段 start（差 &lt; 1 帧）；条数 = 该路目录下的文件数</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> record_index.db <span class="st">&quot;SELECT * FROM events;&quot;</span>                   <span class="co"># 期望：有人经过几次就几条</span></span></code></pre></div>
+<ul>
+<li><code>start_rtsp_sources_on_mac.sh stop-one 2</code>
+停一路推流：其他 3 路帧数照涨；恢复后这一路 10
+秒内重新出画面、开新段（索引里出现一个空档）。</li>
+<li>Ctrl+C：无崩溃，4
+路最后一段都能播（<code>ffmpeg -v error -i &lt;文件&gt; -f null -</code>
+无输出）。</li>
+<li>如果风险 10 解决了、有 H.265 路：录像用 <code>ffprobe</code> 看
+<code>codec_name=hevc</code> 能播（N3 只验收过 H.264，见 N3 计划第 8
+节）。</li>
+<li>编译 0 警告。</li>
+<li><strong>学完能回答</strong>：第 20 周 1～5 题。</li>
+<li><strong>用户手敲</strong>：<code>nvr_channel.cpp</code>、<code>encoded_frame_queue.cpp</code>、<code>nvr_app.cpp</code>
+的启动 /
+退出顺序。<strong>直接复制</strong>：显示部分、<code>detect_stage.*</code>（N10
+已手写过核心）、统计打印。</li>
+</ul>
+<h3 id="m3-性能分析第-21-周">M3 性能分析（第 21 周）</h3>
+<ul>
+<li><strong>干了什么</strong>：同一测试条件下测基线 →
+<code>perf record -g</code> 找前 10 个热点 → 选一处优化 → 再测 → 写
+<code>doc/性能报告.md</code>。</li>
+<li><strong>输入</strong>：M2 的程序，<code>N5_PROFILE=ON</code>
+编译（<code>-O2 -g -fno-omit-frame-pointer</code>，第 21
+周“开始前要准备好”，已核对）。</li>
+<li><strong>输出</strong>：基线表（总 CPU、各线程
+CPU、<code>VmRSS</code>、<code>Threads</code>、fd
+数）、硬件负载表（RGA、NPU、MPP）、热点表、优化前后对比表（每个数 3
+次取平均）。</li>
+<li><strong>文件</strong>：<code>CMakeLists.txt</code> 加
+<code>N5_PROFILE</code>；<code>profile_on_board.sh</code>；优化改动的那个文件。</li>
+<li><strong>候选热点</strong>（<strong>推断</strong>，以 perf 为准）：Qt
+路线下 RGBX → <code>QImage</code> → <code>paintEvent</code> 的 CPU
+拷贝；<code>fillNv12PictureBlack</code> 的 memset；CPU
+画框；码流在队列间的拷贝（草案里已经用 <code>shared_ptr</code>
+避免）；检测前处理 <code>rknn_inputs_set</code> 的拷贝（可换
+<code>rknn_create_mem_from_fd</code> 零拷贝，第 21 周“资料”给了
+<code>rknn_api.h</code> 行号）。</li>
+<li><strong>验收</strong>：第 21 周“验收”3 条：至少一处优化有 3
+次测量的量化提升；第一件事
+<code>adb shell perf --version</code>，不能用就退回 <code>top -H</code>
++ 代码里打点（周计划已写）。</li>
+<li><strong>学完能回答</strong>：第 21 周 1～5 题。</li>
+<li><strong>用户手敲</strong>：优化的那一处；性能报告。<strong>直接复制</strong>：<code>profile_on_board.sh</code>、测量脚本。</li>
+</ul>
+<h3 id="m4-24-小时稳定性第-22-周n5-收尾">M4 24 小时稳定性（第 22 周，N5
+收尾）</h3>
+<ul>
+<li><strong>干了什么</strong>：<code>nohup</code>/<code>setsid</code>
+让程序脱离 adb；<code>monitor.sh</code> 每分钟记
+<code>时间, VmRSS, Threads, fd 数, 磁盘剩余</code>；<code>chaos.sh</code>
+随机断线并记时间；跑 24
+小时；用索引算每路空档并和断线记录对照；故障注入（Claude
+埋慢泄漏，用户用 RSS 曲线 + valgrind / ASan 找）；写
+<code>doc/稳定性报告.md</code>。</li>
+<li><strong>输入</strong>：M3
+优化后的程序；<code>ulimit -c unlimited</code>；循环覆盖打开。</li>
+<li><strong>输出</strong>：3
+条曲线（SVG）、录像连续性表（每路几段、几个空档、空档原因）、稳定性报告、mini
+NVR v1 功能清单。</li>
+<li><strong>文件</strong>：<code>monitor.sh</code>、<code>chaos.sh</code>、<code>plot_monitor_csv.py</code>、<code>CMakeLists.txt</code>
+加 <code>N5_ASAN</code>。</li>
+<li><strong>验收</strong>（第 22 周“验收”，已核对）：
+<ul>
+<li>24 小时无崩溃（或崩溃已定位、修复、重跑通过）。</li>
+<li>RSS：前 1 小时之后，后 23 小时增长 &lt;
+5%（周计划写“判断标准先定为”，跑完修正）；线程数、fd 数不增长。</li>
+<li>空档只出现在 <code>chaos.sh</code> 记录的断线时间附近：
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> record_index.db <span class="st">&quot;SELECT a.channel_index, a.end_time_ms, b.start_time_ms, b.start_time_ms-a.end_time_ms AS gap_ms</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="st">  FROM recordings a JOIN recordings b ON a.channel_index=b.channel_index</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="st">  AND b.start_time_ms=(SELECT min(start_time_ms) FROM recordings WHERE channel_index=a.channel_index AND start_time_ms&gt;a.start_time_ms)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="st">  WHERE gap_ms &gt; 100;&quot;</span>     <span class="co"># 每一行都能和 chaos.log 里的一次断线对上</span></span></code></pre></div>
+注意：循环覆盖会删掉最早的段，空档统计只看还留着的部分。</li>
+<li>泄漏定位到具体行；模拟面试 5 题；问题案例库新增 ≥ 2 条；README 第 8
+节 N5 改 ✅。</li>
+</ul></li>
+<li><strong>学完能回答</strong>：第 22 周 1～5 题。</li>
+<li><strong>用户手敲</strong>：找泄漏的过程、稳定性报告。<strong>直接复制</strong>：三个脚本。</li>
+</ul>
+<hr />
+<h2 id="6-风险和还没验证的推断">6. 风险和还没验证的推断</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>风险 / 推断</th>
+<th>怎么处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>写入量</strong>：按 <code>aaa.264</code> 码率 4 路 24 小时约
+336 GB（计算）</td>
+<td><strong>已定：写 U 盘</strong>（2026-11-29）。U 盘的坑（推断，M2
+前实测）：① vfat 单文件 ≤ 4 GB（1 分钟一段约 58 MB，不受影响）；② U
+盘写入速度、<code>fsync</code> 耗时比 eMMC 慢，4 路 3.9 MB/s 要实测；③
+拔掉 / 掉线时 <code>writeFrame</code> 失败的处理</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>时间戳 13.3 小时回绕</strong>（2³² / 90000 秒，计算）：24
+小时内每路至少回绕一次</td>
+<td>现在时间戳来自 libavformat 的 pts（64 位）；推断 libavformat 的 RTP
+解包已经把 32 位 RTP 时间戳展开了，但 SRS 转发时会不会自己重置没核对。M4
+验收专门看回绕时刻前后的录像</td>
+</tr>
+<tr>
+<td>3</td>
+<td>预览“到达时间 + 固定延迟”的取帧方式没验证过（推断）</td>
+<td>M2 先 1 路试；不行退回“每格只显示最新帧”</td>
+</tr>
+<tr>
+<td>4</td>
+<td>一个解码帧同时给拼图和检测：<code>MppFrame</code> 不能被两个
+<code>unique_ptr</code> 拥有</td>
+<td>M1 选：检测拿 <code>mpp_buffer_inc_ref</code> 加引用的副本，或 RGA
+先缩成小图再给检测（N10 本来就要缩到 640×640）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4 个录像线程写同一个 SQLite 文件，默认回滚日志模式下会有
+<code>SQLITE_BUSY</code></td>
+<td>每路一个连接 + <code>sqlite3_busy_timeout</code>，或共用一个
+<code>RecordIndex</code> 加互斥锁；M1 定。WAL 只在出问题时再看（第 13
+周“本周不学”）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4 路解码 buffer + rknn + Qt
+的总内存，板子内存够不够（板子内存大小本次没核对）</td>
+<td>M1 资源账；M2 用 <code>VmRSS</code> 实测</td>
+</tr>
+<tr>
+<td>7</td>
+<td>perf / strace / valgrind 板子上能不能用（未实测）</td>
+<td>第 21、22 周第一步检查；周计划已给退路</td>
+</tr>
+<tr>
+<td>8</td>
+<td>N3、N10 的代码都还没上过板（N10 第 18
+周快照有没有上板这次没核对）</td>
+<td>第 A 步先上板拉流；M2 前单独跑一次 N10
+的检测（<code>check_rknn_env_on_board.sh</code>）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>时区：<code>adb shell</code> 起的程序不一定有
+<code>TZ=CST-8</code>，文件名会变成 UTC</td>
+<td><code>run_on_board_with_mac.sh</code> 和 M4 的 <code>nohup</code>
+启动前都先 <code>. /etc/profile</code>（Day 7
+的做法，<code>memory/project_day7_qt_env.md</code>，已核对）</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>H.265 推进 SRS</strong>：系统里的 ffmpeg 4.4 的 FLV/RTMP
+不支持 HEVC（推断）</td>
+<td><strong>改用用户的 FFmpeg
+6.0</strong>：<code>/Users/dev/Documents/AV/third_lib/FFmpeg-6.0/ffmpeg</code>（已编好，arm64，共享库、debug
+版，<code>-version</code> 能跑，2026-11-29 已核对）。它的
+<code>flvenc.c</code> 第 50 行把 HEVC 映射成 FLV codec id
+12（<code>flv.h</code> 第 114 行）；SRS 也认 id
+12（<code>srs_kernel_codec.hpp</code> 第 63 行），RTSP 输出会生成
+<code>H265</code> 的 SDP（<code>srs_app_rtsp_source.cpp</code> 第
+657～660 行），都已核对。<strong>整条链路没实测过</strong>，第 A 步 4
+路里放 2 路 H.265 验证；不通再退回“转成 H.264”</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>循环覆盖可能删到别的通道正在录的段</strong>：N3 的
+<code>findOldestRecording</code> 找的是所有通道里最早的段（N3
+<code>1_实现记录.md</code> 第 101 行，已核对）</td>
+<td>M2 改成跳过 <code>end_time_ms IS NULL</code> 的段（N3
+记录里的推断）；4 路共用一个 <code>StorageReclaimer</code>，谁调用由 M1
+定</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>数据库文件损坏时程序直接退出</strong>（N3
+<code>1_实现记录.md</code> 第 93 行，已核对；N3 留给 N5 定）</td>
+<td>M1 定：“改名备份、重建空库、照常录”还是退出；24
+小时运行倾向前者（推断）</td>
+</tr>
+<tr>
+<td>13</td>
+<td>SRS 转 RTSP 的延迟、4 路同时拉时 SRS 在 Mac 上的 CPU（未实测）</td>
+<td>第 A 步顺手记一下；只要能稳定出流就行，不研究
+SRS（<code>memory/feedback_rtsp_use_only.md</code>）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-接口">7. 接口</h2>
+<h3 id="71-依赖前面阶段的接口">7.1 依赖前面阶段的接口</h3>
+<blockquote>
+<p>2026-11-29 改：N2 已跳过，原来按 N2 假设的
+<code>ReconnectingReceiver</code>、<code>StreamDecodeStage</code>
+都不用了。下面是从各快照头文件里<strong>亲眼看到的</strong>接口（只列 N5
+要调的）。</p>
+</blockquote>
+<p><strong>拉流（N3 第 14 周
+<code>source/ffmpeg_frame_source.h</code>、<code>common/encoded_frame.h</code>，已核对）</strong></p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> ReceiveResult <span class="op">{</span> FrameReady<span class="op">,</span> StreamEnded<span class="op">,</span> Timeout<span class="op">,</span> Error <span class="op">};</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> FfmpegFrameSource <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>requestedUrl<span class="op">,</span> <span class="dt">int</span> requestedRawStreamFps<span class="op">);</span> <span class="co">// rtsp:// 走 TCP、stimeout 5 秒</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    ReceiveResult receiveNextFrame<span class="op">(</span>EncodedFrame <span class="op">&amp;</span>outputFrame<span class="op">);</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> close<span class="op">();</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// getStreamInfo() 之类的取法以头文件为准（第 A 步写 probe 时确认）</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> StreamInfo   <span class="op">{</span> VideoCodec codec<span class="op">;</span> <span class="dt">int</span> clockRateHz<span class="op">;</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> vps<span class="op">,</span> sps<span class="op">,</span> pps<span class="op">;</span> <span class="dt">int</span> width<span class="op">,</span> height<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EncodedFrame <span class="op">{</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> annexBData<span class="op">;</span> <span class="dt">uint32_t</span> rtpTimestamp<span class="op">;</span> <span class="dt">int64_t</span> extendedRtpTimestamp<span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">bool</span> isKeyFrame<span class="op">;</span> <span class="dt">int64_t</span> frameIndex<span class="op">;</span> <span class="op">};</span></span></code></pre></div>
+<ul>
+<li><strong>没有重连</strong>：N5
+的接收线程自己做。<code>Timeout / Error / StreamEnded</code> →
+<code>close()</code> → 等 2 秒 → <code>open()</code>，成功后：录像
+<code>markDiscontinuity()</code> +
+<code>updateTrackParams()</code>；解码器重建（编码格式或宽高变了必须重建，不变也重建，简单）。重连次数进
+<code>ChannelStats</code>。</li>
+<li><strong>解码</strong>：N10 第 18 周的
+<code>MppDecoder</code>（<code>init(codingType, logName)</code>、<code>feed(data, sizeBytes, isEos, ptsUs)</code>、<code>getFrame(MppFramePtr &amp;)</code>，已核对）。N10
+的 <code>DecodeStage</code> 里装的是
+<code>StreamFileReader</code>（读文件），N5 不用它，新写
+<code>StreamDecodeStage</code>：从解码队列取 <code>EncodedFrame</code> →
+<code>feed</code> → <code>getFrame</code> → 推预览队列，第 0 路再放进
+<code>LatestFrameSlot</code>（风险 4：同一帧给两处，M1 定办法）。</li>
+</ul>
+<p><strong>检测和事件录像（N10 第 18 周快照，已核对）</strong></p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ObjectDetector <span class="op">{</span> <span class="dt">bool</span> init<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>requestedModelPath<span class="op">,</span> <span class="at">const</span> ObjectDetectorConfig <span class="op">&amp;</span>requestedConfig<span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>                       <span class="dt">bool</span> detect<span class="op">(</span>MppFrame decodedFrame<span class="op">,</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">);</span> <span class="op">};</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> LatestFrameSlot       <span class="op">=</span> LatestSlot<span class="op">&lt;</span>MppFramePtr<span class="op">&gt;;</span>                       <span class="co">// pipeline/detect_stage.h</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> DetectedFrameCallback <span class="op">=</span> <span class="bu">std::</span>function<span class="op">&lt;</span><span class="dt">void</span><span class="op">(</span>MppFrame decodedFrame<span class="op">,</span> <span class="at">const</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">)&gt;;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> DetectStage   <span class="op">{</span> <span class="dt">bool</span> start<span class="op">(</span>LatestFrameSlot <span class="op">&amp;</span>inputSlot<span class="op">,</span> ObjectDetector <span class="op">&amp;</span>detector<span class="op">,</span> DetectedFrameCallback callback<span class="op">);</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">void</span> join<span class="op">();</span> <span class="dt">bool</span> hasFailed<span class="op">()</span> <span class="at">const</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> EventRecorder <span class="op">{</span> <span class="dt">bool</span> init<span class="op">(</span><span class="at">const</span> EventRecorderConfig <span class="op">&amp;</span>requestedConfig<span class="op">,</span> <span class="at">const</span> StreamInfo <span class="op">&amp;</span>streamInfo<span class="op">,</span> EventIndex <span class="op">*</span>requestedIndex<span class="op">);</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">void</span> onEncodedFrame<span class="op">(</span><span class="at">const</span> EncodedFrame <span class="op">&amp;</span>frame<span class="op">);</span>                 <span class="co">// N5：录像线程调用</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">void</span> onDetectionResult<span class="op">(</span><span class="at">const</span> DetectionResult <span class="op">&amp;</span>detectionResult<span class="op">);</span> <span class="co">// 检测线程调用</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">void</span> closeOpenEvent<span class="op">();</span> <span class="op">};</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> EventIndex    <span class="op">{</span> <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>requestedDatabasePath<span class="op">);</span> <span class="op">};</span>       <span class="co">// 自己开一个 SQLite 连接</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> drawDetectionBoxesOnFrame<span class="op">(</span>MppFrame decodedFrame<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>DetectedObject<span class="op">&gt;</span> <span class="op">&amp;</span>objects<span class="op">,</span> <span class="dt">int</span> onlyClassIndex<span class="op">,</span> <span class="op">...);</span></span></code></pre></div>
+<ul>
+<li>N10 已经改用
+<code>EncodedFrame</code>、<code>StreamInfo</code>（<code>EventRecorder::init</code>、<code>onEncodedFrame</code>
+的参数，已核对），不用再改名。</li>
+<li><strong>和 N10 的两处不同（M1 定）</strong>：① 谁调
+<code>onEncodedFrame</code>：N5 草案放在录像线程（不拖住接收）；②
+画框：N10 的 <code>drawDetectionBoxesOnFrame</code> 画在解码帧上，N5
+草案改成拼完后在第 0
+格上画（缩放后的坐标），因为解码帧可能同时被检测线程读着。</li>
+<li><code>EventIndex</code> 和 <code>RecordIndex</code> 是两个 SQLite
+连接，放不放同一个 <code>.db</code> 文件 M1 定（风险 5）。</li>
+</ul>
+<p><strong>录像（N3 第 14 周
+<code>storage/</code>，已核对）</strong>：<code>SegmentRecorder::writeFrame / markDiscontinuity / updateTrackParams / close</code>（构造
+/ <code>open</code> 的参数是
+<code>SegmentRecorderConfig</code>，以头文件为准）、<code>RecordIndex::open / finishRecording / findOldestRecording / deleteRecording / listUnfinishedRecordings</code>、<code>StorageReclaimer(RecordIndex &amp;, StorageQuota, recordRootPath)::reclaimUntilEnough</code>、<code>repairUnfinishedRecordings(RecordIndex &amp;)</code>。N3
+是单线程用的，4 路共享时的加锁 M1 定（风险 5、11）。</p>
+<p><strong>拼图、主时钟（N0 第 02
+周快照，已核对）</strong>：<code>MasterClock::start / sleepUntilPositionUs</code>、<code>FrameQueue::tryPopIfDue</code>、<code>MosaicComposeStage::open / composeAlignedMosaic / getCellRect</code>（入参现在是
+<code>std::vector&lt;std::unique_ptr&lt;DecodeChannel&gt;&gt; &amp;</code>，N5
+改成预览队列）、<code>RgaCompositor</code>。</p>
+<p><strong>显示（N4 第 40
+周快照，已核对）</strong>：<code>VideoWidget::showPicture(const QImage &amp;)</code>；<code>convertNv12FrameToRgbxByRga(MppFrame, outputWidth, outputHeight, RgbxPicture &amp;)</code>。拼图出来的是
+MPP buffer 里的 NV12 大图，要么包成 <code>MppFrame</code>
+再调它，要么照它写一个吃 fd 的版本（M1 定）。</p>
+<h3 id="72-给后面阶段提供的接口">7.2 给后面阶段提供的接口</h3>
+<table>
+<thead>
+<tr>
+<th>给谁</th>
+<th>提供什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>作品整理 v1（第 23 周）</td>
+<td>架构图、性能报告、稳定性报告、演示录屏、功能清单</td>
+</tr>
+<tr>
+<td>N6 码控（第 25 周起）</td>
+<td>实测“每路每天录像占多少硬盘”，和 N6 推荐参数对照</td>
+</tr>
+<tr>
+<td>N4 回放（第 39 周）</td>
+<td>24 小时 4 路录像 + 索引（带真实空档），当测试数据</td>
+</tr>
+<tr>
+<td>N11 / N12 / N14（以后）</td>
+<td><code>NvrChannel</code> 的“接收 →
+一份码流多个消费者”结构（输入现在是
+<code>FfmpegFrameSource</code>）：以后加 RTMP / WebRTC 输出、手机当第 5
+路，都是在这里多挂一个消费者或一个通道</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</h2>
+<ol type="1">
+<li><strong>工程目录、分支</strong>：第 20 周任务 1 写“建
+<code>2_nvr_work/n5_mini_nvr/</code> 工程”，实际目录是
+<code>3_one_year_work/N5_work/n5_mini_nvr/</code>；<strong>用户
+2026-11-29 定：留在当前 <code>n0_nvr_mosaic</code> 分支上做，提交前缀
+<code>[oy_n5_mini_nvr]</code></strong>。</li>
+<li><strong>复用来源</strong>：第 19、20 周写的是复用 Day 6 的
+<code>DecodeChannel</code>、<code>MosaicComposeStage</code>、<code>FrameQueue</code>（<code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/...</code>）。N0
+已经把 Day 6 重写并加了 M5（主时钟对齐），本计划改为从 <strong>N0 第 02
+周快照</strong>复制；而且 <code>DecodeChannel</code> 是读文件的，N5
+不用它，换成 <code>NvrChannel</code>。</li>
+<li><strong><code>loadNvrConfig</code> 签名</strong>：第 20 周任务 2 写
+<code>NvrConfig loadNvrConfig(path)</code>，这个签名表达不了失败；本计划改成
+<code>bool loadNvrConfig(const std::string &amp;configFilePath, NvrConfig &amp;outputConfig)</code>。</li>
+<li><strong>第 19 周子目录的内容</strong>：周计划说第 19
+周“只设计，不急着写代码”；按 claude_reference
+的约定每个周目录要能编译运行，所以第 19 周目录放的是架构草案 +
+骨架（组件复制进来能编、<code>check-config</code> 能跑），不含
+<code>NvrChannel</code> 的实现。</li>
+<li><strong>H.265 录像</strong>：N3 周计划只验收 H.264，N5 第 20 周有 2
+路 H.265，本计划把 H.265 录像的验收放在 M2（N3 计划第 8 节同样写了）；但
+H.265 能不能推进 SRS 还没定（风险 10）。</li>
+<li><strong>24 小时的存储量</strong>：第 22 周只写“空间够 24
+小时，或者确认循环覆盖已经打开”，没算写入量；本计划算出约 336 GB（风险
+1），用户 2026-11-29 定写 U 盘。</li>
+<li><strong>输入</strong>：周计划写的是 N1 的 4 个实例（端口
+8554～8557）、2 路 H.265、一路摄像头。实际改成 SRS 一个端口 4
+个路径；H.265 看风险 10；摄像头不接（第 0
+路用有人走动的片子测检测）。</li>
+</ol>
+<hr />
+<h2 id="9-2026-11-29-修订汇总">9. 2026-11-29 修订汇总</h2>
+<table>
+<thead>
+<tr>
+<th>改了什么</th>
+<th>原来</th>
+<th>现在</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>N1 的 4 个实例 + N2 的 <code>ReconnectingReceiver</code></td>
+<td>Mac 上 SRS 出 4 路 RTSP + N3 的
+<code>FfmpegFrameSource</code>；重连在 <code>NvrChannel</code>
+里自己做</td>
+<td>N1、N2 跳过（<code>memory/feedback_rtsp_use_only.md</code>）</td>
+</tr>
+<tr>
+<td>解码</td>
+<td>N2 的 <code>StreamDecodeStage</code></td>
+<td>N10 的 <code>MppDecoder</code> + N5 新写的
+<code>StreamDecodeStage</code></td>
+<td>N2 跳过；N10 的 <code>DecodeStage</code> 是读文件的</td>
+</tr>
+<tr>
+<td>预览</td>
+<td>Qt 或 gst 二选一</td>
+<td>Qt（N4 的 <code>VideoWidget</code>）</td>
+<td>用户定</td>
+</tr>
+<tr>
+<td>录像位置</td>
+<td><code>/userdata</code>，eMMC 磨损待定</td>
+<td>U 盘</td>
+<td>用户定</td>
+</tr>
+<tr>
+<td>新增开工第 A 步</td>
+<td>—</td>
+<td>SRS + 4 路拉流 probe，先确认 N3 代码能上板</td>
+<td>N3、N10 都没上过板</td>
+</tr>
+<tr>
+<td>新增风险</td>
+<td>—</td>
+<td>10 H.265 推不进 SRS、11 循环覆盖删到别的通道、12
+数据库损坏就退出、13 SRS 本身</td>
+<td>本次核对发现</td>
+</tr>
+<tr>
+<td>分支、前缀</td>
+<td>待定</td>
+<td>留在 <code>n0_nvr_mosaic</code>，前缀
+<code>[oy_n5_mini_nvr]</code></td>
+<td>用户定</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

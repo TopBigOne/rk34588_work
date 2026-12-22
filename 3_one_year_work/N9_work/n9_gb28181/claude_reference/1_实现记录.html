@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n9-实现记录" id="toc-n9-实现记录">N9 实现记录</a>
+<ul>
+<li><a href="#第-36-周-m1-国标平台--m2-注册和心跳2026-11-29"
+id="toc-第-36-周-m1-国标平台--m2-注册和心跳2026-11-29">第 36 周 M1
+国标平台 + M2 注册和心跳（2026-11-29）</a></li>
+<li><a href="#第-37-周-m3-目录查询--invite--ps-封装--rtp-推流2026-11-29"
+id="toc-第-37-周-m3-目录查询--invite--ps-封装--rtp-推流2026-11-29">第 37
+周 M3 目录查询 + INVITE + PS 封装 + RTP 推流（2026-11-29）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n9-实现记录">N9 实现记录</h1>
+<h2 id="第-36-周-m1-国标平台--m2-注册和心跳2026-11-29">第 36 周 M1
+国标平台 + M2 注册和心跳（2026-11-29）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告，没有 <code>__isoc23_*</code>
+/ <code>GLIBC_2.35+</code> 符号；Mac 构建 + <code>n9_mac_tests</code>
+全部通过（66 条）；<strong>未上板</strong>。</p>
+<p><strong>Mac 实测（假平台 <code>tests/fake_gb_platform.h</code>，本机
+UDP）</strong></p>
+<ul>
+<li>RFC 2617 3.5 的例子算出
+<code>6629fae49393a05397450978507c4ef1</code>，和 RFC 一致；不带 qop
+的结果和 python hashlib 一致。</li>
+<li>REGISTER → 401 → 带 Digest 的 REGISTER → 200 →
+立刻发第一条心跳；qop=auth 和不带 qop 两种 401 都通过。</li>
+<li>心跳 1 秒一次时，平台不回心跳后 4.0 秒重新注册上（连续 3
+次没回）；注销发 <code>Expires: 0</code>，同样走 401 → 200。</li>
+<li>密码错：一共只发 2 个 REGISTER，打印"鉴权失败"后不再重试。</li>
+<li>平台不回：超时 1 秒 + 重试间隔 1 秒，4.5 秒内 3 个
+REGISTER，不刷屏。</li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>M1（docker 起 WVP +
+ZLM）是手工步骤，没写代码；<code>platform/</code> 目录没建，等 M1
+做完再记参数。</li>
+<li><code>computeDigestResponse</code>、<code>buildAuthorizationHeader</code>
+多两个参数 <code>clientNonce</code>、<code>nonceCount</code>：WVP 的 401
+可能带 qop=auth（推断），带 qop 时公式要用。另加了
+<code>parseDigestParameters</code>、<code>isQopAuthOffered</code>。</li>
+<li><code>GbDeviceConfig</code> 多了
+<code>transactionTimeoutMs</code>、<code>registerRetryIntervalSeconds</code>、<code>shouldLogSipText</code>；主循环轮询
+200 ms。</li>
+<li>心跳"没回"的判定：到下一次该发心跳时上一条还没回，算 1 次。</li>
+</ul>
+<p><strong>没验证的（推断）</strong></p>
+<ul>
+<li><code>app_config.h</code> 里平台 ID
+<code>34020000002000000001</code>、域 <code>3402000000</code>、密码
+<code>12345678</code> 是 WVP 常见默认值，M1 在网页"国标设置"里核对；SIP
+端口 8116 来自 WVP docker README。</li>
+<li>板子上的 <code>libcrypto.so.1.1</code> 有没有：sysroot
+里有，板子上没查过。</li>
+</ul>
+<p><strong>待上板</strong>（需要网线；板子和 Mac 能互相 ping 通）</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m2 <span class="op">&lt;</span>Mac IP<span class="op">&gt;</span>          <span class="co"># 期望：REGISTER → 401 → REGISTER → 200，之后每 60 秒&quot;心跳 200&quot;；网页设备在线</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m2 <span class="op">&lt;</span>Mac IP<span class="op">&gt;</span> 8116 错的  <span class="co"># 期望：鉴权失败，程序退出</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># docker compose restart 平台：期望 3 分钟内重新在线（3 次心跳没回 → 重注册）</span></span></code></pre></div>
+<h2 id="第-37-周-m3-目录查询--invite--ps-封装--rtp-推流2026-11-29">第 37
+周 M3 目录查询 + INVITE + PS 封装 + RTP 推流（2026-11-29）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告，没有 <code>__isoc23_*</code>
+/ <code>GLIBC_2.35+</code> 符号；Mac 构建 +
+<code>n9_mac_tests aaa.264 &lt;输出目录&gt;</code> 全部通过（127
+条）；<strong>未上板</strong>。</p>
+<p><strong>Mac 实测</strong></p>
+<ul>
+<li><code>m3file</code>：aaa.264 1803 帧（36 个 IDR）→ PS 58502558
+字节，1939 个 PES（大 I
+帧拆成多个）。ffprobe：<code>format_name=mpeg</code>、h264
+1920×1080、<code>nb_read_frames=1803</code>，和源文件一样；<code>ffmpeg -f null</code>
+解码无错误；从 PS 里抽回的 H.264 和原文件 md5 一致。</li>
+<li>PS 结构自检：从头走到尾长度全对得上；pack header 1803 个、system
+header 和 PSM 各 36 个（每个 IDR 前一份）、PSM 的 CRC 全对；PES
+负载拼起来和输入的 Annex-B 逐字节相同；PTS 每帧差 3000。</li>
+<li>和 ffmpeg 对照：<code>ffmpeg -f mpeg</code> 写的是
+<strong>MPEG-1</strong> 的 pack header（第 5 字节
+<code>0x21</code>），也没有 PSM；我们写的是 MPEG-2（<code>0x44</code>）+
+PSM，是 GB28181 要的格式。要逐字节比，用 <code>-f vob</code> 或
+<code>-f dvd</code>（没试）。</li>
+<li>假平台跑整套点播：Catalog 查询 → 200 + Catalog 响应（SN
+原样、SumNum=1、通道 ID、Status=ON）；INVITE → 100 → 200（SDP 带
+<code>y=</code> 和 <code>a=sendonly</code>）；同一个 INVITE 再发一次 →
+同一份 200，不另起推流；ACK 前不推；ACK 后推 3 秒：收到 1928 个 RTP
+包、74 帧，PT 96、SSRC = y= 的十进制、seq 连续、换帧前一个包 M=1；包里的
+PS 拼起来结构正确，ES 和源文件前 74 帧逐字节相同，ffprobe
+能解；推流中再来一个 INVITE → 486；BYE → 200，之后 0.7 秒内没有新包；要
+TCP 的 INVITE → 488；不回 ACK → 3 秒内收到 3 次 200（0.5、1.5
+秒重发），2 秒后放弃，没推流，之后的新 INVITE 能正常回 200。</li>
+<li>ffplay / ffmpeg 4.4 不能直接收 RTP/PS：用
+<code>a=rtpmap:96 MP2P/90000</code> 的 SDP 收，流显示
+<code>Video: none</code>（MP2T 有对应的解复用，MP2P 没有）。所以
+<code>m3rtp</code> 的流要到 ZLM 上看或者抓包看。</li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li><strong>码流源用 N7 的 <code>FileAccessUnitSource</code>（按 30 fps
+节流、循环），M3c 也是文件源</strong>：摄像头已经拆下来，N1、N13
+的摄像头编码源也没写。所以不链 rockchip_mpp，整个程序在 Mac
+上也能编、能跑。以后接摄像头，只要给
+<code>GbDeviceSession::setSourceFactory</code> 换一个返回
+<code>CameraAccessUnitSource</code> 的工厂。</li>
+<li>源的接口按 <code>0_跨阶段接口.md</code> 用 <code>AccessUnit</code> /
+<code>AccessUnitSource</code>（计划里写的 <code>EncodedFrame</code> /
+<code>EncodedFrameSource</code> 是旧名字）。加了
+<code>source/annexb_frame_builder.*</code>：AccessUnit →
+Annex-B，关键帧缺 SPS/PPS 时补上。</li>
+<li><code>MediaPushSession</code> 的构造参数是
+<code>MediaPushTarget</code>（IP、端口、SSRC、本地端口、fps、丢包），不是
+<code>SdpOffer</code>：这样 <code>pipeline</code> 不依赖
+<code>gb28181</code>。</li>
+<li><code>RtpPsSender::open</code> 的第三个参数叫
+<code>requestedSsrc</code>（避免和成员同名，<code>-Wshadow</code>）；加了
+<code>setDropEveryNthPacket</code>（故障注入 ①，命令行
+<code>--drop N</code>）。</li>
+<li>加了 <code>m3rtp</code> 子命令：不走 SIP，直接推
+RTP/PS，单独查网口用。</li>
+<li>收到 INVITE 时 200 没收到 ACK 会按 0.5、1、2、4 秒重发
+200；<code>ackTimeoutMs</code> 默认 32 秒（RFC 3261 Timer H）。</li>
+<li>推流中再来一个别的 Call-ID 的 INVITE 回 486（计划没写）。</li>
+<li><code>convertUsTo90kHz</code> 四舍五入：截断的话 30 fps 时帧间隔在
+2999 / 3000 之间跳（Mac 测试抓到的）。</li>
+<li>程序退出时只停推流、注销，不主动给平台发 BYE。</li>
+</ul>
+<p><strong>没验证的（推断）</strong></p>
+<ul>
+<li>WVP 发的 INVITE / SDP 的确切样子（测试里的 offer 是按 GB28181
+附录的常见写法拼的），以抓包为准。</li>
+<li>WVP 是否先查 Catalog 才让点播、会不会查 DeviceInfo（DeviceInfo
+也回了）。</li>
+<li><code>y=</code> 第 1 位 0 = 实时、1 = 历史；<code>f=</code>
+留空的含义；<code>CivilCode</code> 取域的前 6
+位：都要对照标准附录。</li>
+<li>ZLM 对我们的 PS（每帧一个 pack、只在 IDR 前带 system header +
+PSM、PES 最多 65000 字节）能不能解：Mac 上 ffmpeg 能解，ZLM 没试。</li>
+</ul>
+<p><strong>待上板</strong>（需要网线）</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m3file <span class="kw">&amp;&amp;</span> <span class="ex">adb</span> pull /userdata/av/n9_out.ps .</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-v</span> error <span class="at">-count_frames</span> <span class="at">-show_entries</span> format=format_name:stream=codec_name,width,height,nb_read_frames n9_out.ps</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 期望：mpeg、h264、1920×1080、1803（和 Mac 上一样，58502558 字节）</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m3 <span class="op">&lt;</span>Mac IP<span class="op">&gt;</span>             <span class="co"># 网页点播出画面；连续 10 分钟不花屏；停止后 Wireshark 里没有 RTP</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m3 <span class="op">&lt;</span>Mac IP<span class="op">&gt;</span> 8116 12345678 <span class="at">--drop</span> 50   <span class="co"># 故障注入 ①：看花屏多久恢复（到下一个 IDR，aaa.264 约 1.7 秒一个）</span></span></code></pre></div>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/sip/sip_digest_auth.h</code>：<code>parseDigestChallenge</code>、<code>computeDigestResponse(challenge, method, uri, user, password, clientNonce, nonceCount)</code>、<code>buildAuthorizationHeader(...)</code>（N8
+给 RTSP 加 Digest 时复用）</li>
+<li><code>src/common/md5_hex.h</code>：<code>computeMd5Hex(text)</code></li>
+<li><code>src/ps/ps_muxer.h</code>：<code>PsMuxer::muxVideoFrame(annexB, size, ptsUs, isKeyFrame, psBytes)</code>、<code>computeMpegCrc32</code>、<code>convertUsTo90kHz</code></li>
+<li><code>src/sip/sip_message.h</code> +
+<code>sip_udp_transport.h</code>：<code>SipMessage</code>、<code>parseSipMessage</code>、<code>serializeSipMessage</code>、<code>buildSipResponse</code>、<code>SipUdpTransport</code></li>
+<li><code>src/pipeline/media_push_session.h</code>：<code>MediaPushSession(sourcePtr, MediaPushTarget)</code>、<code>start</code>
+/ <code>stop</code></li>
+</ul>
+</body>
+</html>

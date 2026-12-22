@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>06_难题_NACK补回来了解码反而报错</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-06难题丢的包都用-nack-补回来了解码反而报错为什么"
+id="toc-题-06难题丢的包都用-nack-补回来了解码反而报错为什么">题
+06：难题：丢的包都用 NACK 补回来了，解码反而报错，为什么？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案按现象--定位--根因--修复--验证讲"
+id="toc-30-秒版答案按现象--定位--根因--修复--验证讲">30
+秒版答案（按"现象 → 定位 → 根因 → 修复 → 验证"讲）</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-06难题丢的包都用-nack-补回来了解码反而报错为什么">题
+06：难题：丢的包都用 NACK 补回来了，解码反而报错，为什么？</h1>
+<blockquote>
+<p>线：3 传输（难题） ｜ 出自：N12 M3（Mac 实测） ｜ 难度：★★★ ｜
+考的是<strong>定位思路</strong></p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案按现象--定位--根因--修复--验证讲">30
+秒版答案（按"现象 → 定位 → 根因 → 修复 → 验证"讲）</h2>
+<details>
+<summary>答完再展开</summary>
+
+<ul>
+<li><strong>现象</strong>：发送端人为丢 5%，接收端发
+NACK，统计显示丢的包<strong>都补回来了</strong>，但 ffmpeg 解码报了
+<strong>294 行</strong>错误。</li>
+<li><strong>定位</strong>：补回来了还错，说明问题不在"有没有"，而在"<strong>什么时候到、按什么顺序交出去</strong>"。重传的包要多走一个来回，一定比它后面的包晚到。</li>
+<li><strong>根因</strong>：libdatachannel
+的拆包器（depacketizer）是<strong>来一个包处理一个</strong>：缺了一片时，它把前半帧先当成一帧交出去，重传的包晚到后又拼出一个"后半帧"。一帧被拆成两段送给解码器，自然解不了。</li>
+<li><strong>修复</strong>：在拆包器前面加一个<strong>最小的重排缓冲</strong>（jitter
+buffer 里"排序"那一半）：缺包时把后面的包先压住，等重传补上，或者等 300
+ms 放弃，再<strong>按 seq 顺序</strong>交给拆包器。</li>
+<li><strong>验证</strong>：同样丢 5%，解码报错 294 行 → <strong>0
+行</strong>。板上回环：缺 220 个包全补回，0 报错。</li>
+</ul>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：重排缓冲具体怎么写？</summary>
+
+<p><code>NackRequester</code>（<code>n12_test_receiver.cpp</code> 第
+45～108 行）：</p>
+<ol type="1">
+<li>每个 RTP 包的 seq 扩展成 64 位（本线题 02），放进
+<code>std::map&lt;int64_t, 包&gt;</code>（按 seq 自动排序）；</li>
+<li>新 seq 比之前最大的还大，中间缺的都记进
+<code>missingSinceUs</code>（记下缺包时刻），并发一个 NACK；</li>
+<li>从 <code>nextReleaseSequence</code> 开始往外放：
+<ul>
+<li>有这个包 → 放行，序号加 1；</li>
+<li>没有，但已经等了超过 300 ms → 放弃它，序号加 1；</li>
+<li>没有，也没超时 → 停下，等下一批包。</li>
+</ul></li>
+<li>比 <code>nextReleaseSequence</code>
+还旧的包（已经放弃了），或者重复的包，直接扔掉。</li>
+</ol>
+<p>RTCP 包（第 2 字节 192～223）不进缓冲，直接放行。</p>
+</details>
+
+<details>
+<summary>第 2 层：为什么一开始没想到要加缓冲？</summary>
+
+<p>因为 NACK
+的统计看起来"全对"，很容易以为传输层没问题，转头去查解码器。</p>
+<p>这道题的教训：<strong>"数据到齐了"和"数据按正确的顺序、正确的时机交出去了"是两回事</strong>。重传天生会造成乱序，有重传就一定要有重排。真浏览器里，WebRTC
+的 jitter buffer 把这两件事一起做了；我们的测试接收端用的是
+libdatachannel 的简单拆包器，它不管排序，所以要自己补。</p>
+</details>
+
+<details>
+<summary>第 3 层：重排缓冲会带来什么副作用？</summary>
+
+<p><strong>延迟</strong>：缺一个包时，它后面的包都被压住。最坏要等 300
+ms 才放弃，这段时间画面停住。</p>
+<p>所以等多久是一个权衡：</p>
+<ul>
+<li>等得短：延迟小，但重传还没到就放弃了，等于白发 NACK；</li>
+<li>等得长：补得全，但画面会卡。</li>
+</ul>
+<p>浏览器的 jitter buffer 会按测到的 RTT、抖动动态调整。我的 300 ms
+是固定值，只适合局域网测试（<strong>推断</strong>：公网要按 RTT
+调）。</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>没有重排时（Mac，丢 5%）</td>
+<td>解码报错 294 行</td>
+<td>N12 <code>1_实现记录.md</code> 第 24 行</td>
+</tr>
+<tr>
+<td>加上重排后（Mac）</td>
+<td>0 行；缺 354 个包全补回</td>
+<td>同上 第 15 行、第 24 行</td>
+</tr>
+<tr>
+<td>加上重排后（板上回环）</td>
+<td>296 帧，缺 220 个包全补回，0 报错</td>
+<td>同上 第 11 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/第32周_N12_M3_延迟对比和弱网/test_receiver/n12_test_receiver.cpp">N12
+n12_test_receiver.cpp</a> 第 40～110 行</li>
+<li><a
+href="../../../../N12_work/n12_webrtc/claude_reference/1_实现记录.html">N12
+1_实现记录.md</a> 第 24 行</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>只说结论"加了个缓冲"，不讲是<strong>怎么想到的</strong>（"补回来了还错
+→ 问题在顺序和时机"）。</li>
+<li>说"真浏览器也有这个问题"。浏览器自带 jitter
+buffer，这是<strong>测试接收端</strong>的问题；要讲清这个前提。</li>
+<li>数字说混：294 行是 Mac 的，板上看的是 220 个包、0 报错。</li>
+</ul>
+</body>
+</html>

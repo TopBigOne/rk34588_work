@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_计划</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n11_rtmp_push-计划"
+id="toc-n11_rtmp_push-计划">n11_rtmp_push 计划</a>
+<ul>
+<li><a href="#1-做什么为什么" id="toc-1-做什么为什么">1.
+做什么、为什么</a></li>
+<li><a href="#2-前置条件和环境" id="toc-2-前置条件和环境">2.
+前置条件和环境</a></li>
+<li><a href="#3-里程碑总表" id="toc-3-里程碑总表">3. 里程碑总表</a></li>
+<li><a href="#4-架构" id="toc-4-架构">4. 架构</a>
+<ul>
+<li><a href="#41-目录第-29-周做完时的样子"
+id="toc-41-目录第-29-周做完时的样子">4.1 目录（第 29
+周做完时的样子）</a></li>
+<li><a href="#42-线程模型和所有权" id="toc-42-线程模型和所有权">4.2
+线程模型和所有权</a></li>
+</ul></li>
+<li><a href="#5-各里程碑" id="toc-5-各里程碑">5. 各里程碑</a>
+<ul>
+<li><a href="#m1-先用-ffmpeg-推通第-28-周"
+id="toc-m1-先用-ffmpeg-推通第-28-周">M1 先用 FFmpeg 推通（第 28
+周）</a></li>
+<li><a href="#m2-手写最小推流端第-29-周可选"
+id="toc-m2-手写最小推流端第-29-周可选">M2 手写最小推流端（第 29
+周，可选）</a></li>
+<li><a href="#m3-同一路画面同时出-rtsp-和-rtmp比延迟和断线恢复第-29-周"
+id="toc-m3-同一路画面同时出-rtsp-和-rtmp比延迟和断线恢复第-29-周">M3
+同一路画面同时出 RTSP 和 RTMP，比延迟和断线恢复（第 29 周）</a></li>
+</ul></li>
+<li><a href="#6-风险和还没验证的推断" id="toc-6-风险和还没验证的推断">6.
+风险和还没验证的推断</a></li>
+<li><a href="#7-依赖前面阶段的接口给后面阶段的接口"
+id="toc-7-依赖前面阶段的接口给后面阶段的接口">7.
+依赖前面阶段的接口、给后面阶段的接口</a></li>
+<li><a href="#8-和周计划readme-不一致的地方"
+id="toc-8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n11_rtmp_push-计划">n11_rtmp_push 计划</h1>
+<blockquote>
+<p>2026-11-20 Claude
+起草，<strong>还没和用户确认</strong>。对应周计划：<code>one_year_plan/第28周_N11_M1_FFmpeg推RTMP.md</code>、<code>第29周_N11_M2M3_手写RTMP和延迟对比.md</code>。阶段总纲见
+<code>2_nvr_work/README.md</code> 第 4 节 N11。
+标注约定：<strong>已核对（在哪看到的）</strong> =
+本次起草时亲眼看过；<strong>推断</strong> =
+没核对，开始那一周第一件事去确认。</p>
+</blockquote>
+<h2 id="1-做什么为什么">1. 做什么、为什么</h2>
+<p><strong>一句话</strong>：板子把 MPP 编码好的 H.264 用 RTMP 推到 Mac
+上的 mediaMTX，Mac 上 ffplay/VLC 从 mediaMTX 拉流能看；先用 FFmpeg
+推通（M1），可选再手写最小推流端（M2），最后和 N1 的 RTSP
+用同一路画面比延迟和断线恢复（M3）。</p>
+<p><strong>为什么做</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对应 JD</th>
+<th>原文要点</th>
+<th>本阶段给出的东西</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J04、J07、J10、J13（RTMP，4 份，见 <code>2_nvr_work/JD分析.md</code>
+第 2 节）</td>
+<td>RTSP/RTMP、推流</td>
+<td>能讲清 RTMP 握手、chunk、AMF0 命令、FLV tag；有一份 RTSP vs RTMP
+延迟表</td>
+</tr>
+<tr>
+<td>JD 1“延迟、卡顿”</td>
+<td>延迟分析</td>
+<td>端到端延迟的测法和误差分析，N12 沿用</td>
+</tr>
+<tr>
+<td>README 第 2 节原则 6</td>
+<td>传输“一深多浅”</td>
+<td>RTSP/RTP 是“深”（N1 手写），RTMP 是“浅”（M1 用库），M2 可选加深</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-前置条件和环境">2. 前置条件和环境</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子</td>
+<td>ATK-DLRK3588 + IMX415，摄像头节点
+<code>/dev/video22</code>，1920×1080</td>
+<td>已核对（<code>1_base_work/day4_rga/src/app/app_config.h</code> 第
+8～9、24 行）</td>
+</tr>
+<tr>
+<td>连接</td>
+<td>USB OTG（TypeC0），全程 adb；RTMP 是 TCP，走
+<code>adb reverse tcp:1935 tcp:1935</code>：板子连自己的
+<code>127.0.0.1:1935</code>，adb 转到 Mac 的 1935</td>
+<td>adb 只转发 TCP：已核对（README 第 3 节“硬件限制”）；板子的 adbd
+支不支持 <code>reverse</code>：<strong>推断</strong>支持，第 28 周任务 2
+验证</td>
+</tr>
+<tr>
+<td>网线</td>
+<td>本阶段<strong>不需要</strong>（<code>adb reverse</code>
+能用的前提下）；<code>adb reverse</code>
+不行时才要网线把板子接进局域网</td>
+<td>README 第 6 节写“N7、N11、N12 起”要网线，本计划把 N11
+改成“备用”，见第 8 节</td>
+</tr>
+<tr>
+<td>RTMP 服务器</td>
+<td><strong>mediaMTX 跑在 Mac 上</strong>（理由见下）</td>
+<td>和第 28 周计划一致</td>
+</tr>
+<tr>
+<td>板子上的 FFmpeg</td>
+<td>用 Day 9 编的 FFmpeg 6.0（<code>/userdata/ffmpeg6/lib</code>，rpath
+指过去）。它带 rtmp 协议、flv 封装</td>
+<td>已核对（<code>/Users/dev/rk-toolchain/ffmpeg6-src/build-aarch64/config_components.h</code>：<code>CONFIG_RTMP_PROTOCOL 1</code>、<code>CONFIG_FLV_MUXER 1</code>、<code>CONFIG_TCP_PROTOCOL 1</code>；<code>config.h</code>：<code>CONFIG_NETWORK 1</code>）</td>
+</tr>
+<tr>
+<td>备选 FFmpeg</td>
+<td>板子 <code>/usr/lib</code> 自带 4.4.1（sysroot 里
+<code>libavformat</code> 58.76.100），带不带 rtmp
+协议<strong>推断</strong>带（buildroot <code>ffmpeg.mk</code> 第 31 行
+<code>--enable-network</code>，原生 rtmp 协议不依赖外部库）</td>
+<td>版本已核对（sysroot
+<code>libavformat.pc</code>、<code>buildroot/package/ffmpeg/ffmpeg.mk</code>
+第 7 行）</td>
+</tr>
+<tr>
+<td>Mac 工具</td>
+<td>ffmpeg/ffplay
+4.4（<code>/usr/local/ffmpeg/4.4/bin</code>）、VLC、Wireshark、Chrome
+都已装</td>
+<td>已核对（<code>which</code>、<code>/Applications</code>）</td>
+</tr>
+<tr>
+<td>mediaMTX</td>
+<td>Mac 上还没装；<code>brew install mediamtx</code> 或 GitHub release
+的 darwin arm64 包</td>
+<td><strong>推断</strong>（brew 包名、默认端口 RTMP 1935 / RTSP 8554 /
+HLS 8888 / WebRTC 8889 都以安装后的 <code>mediamtx.yml</code>
+为准）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RTMP 服务器为什么放 Mac、不放板子</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>优点</th>
+<th>缺点</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A Mac 上 mediaMTX，板子 <code>adb reverse</code>
+推过来</strong></td>
+<td>推流这一段经过 USB，Mac 上 Wireshark 抓 <code>lo0</code> 的 1935
+端口就能看到完整的 RTMP（明文）</td>
+<td>要验证 <code>adb reverse</code></td>
+<td><strong>选定</strong></td>
+</tr>
+<tr>
+<td>B 板子上跑 mediaMTX 1.7.0（SDK 默认配置启用了），板子推
+<code>127.0.0.1</code>，Mac <code>adb forward</code> 拉</td>
+<td>不用 <code>adb reverse</code></td>
+<td>推流在板子内部回环，板子上没有 tcpdump（README
+9.2），抓不到推流那一段</td>
+<td>A 不通时的备选</td>
+</tr>
+<tr>
+<td>C 板子上 nginx-rtmp（SDK 默认配置启用了）</td>
+<td>同 B</td>
+<td>同 B，配置更麻烦</td>
+<td>不用</td>
+</tr>
+<tr>
+<td>SRS / ZLMediaKit</td>
+<td>功能多</td>
+<td>Mac 上要 docker，多一层</td>
+<td>不用</td>
+</tr>
+</tbody>
+</table>
+<p>B、C 的依据：已核对
+<code>SDK/buildroot/configs/alientek_rk3588_defconfig</code> 第 71 行
+<code>BR2_PACKAGE_MEDIAMTX=y</code>、第 76～77 行
+<code>BR2_PACKAGE_NGINX=y</code>、<code>BR2_PACKAGE_NGINX_RTMP=y</code>，<code>buildroot/package/mediamtx/mediamtx.mk</code>
+版本 1.7.0。板子上实际有没有 <code>mediamtx</code>
+可执行文件：<strong>推断</strong>有，要
+<code>adb shell which mediamtx</code> 确认。</p>
+<p><strong>库的分工（一深多浅）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>怎么做</th>
+<th>谁写（C 方案，<strong>用户还没确认</strong>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采集 + 编码 + NAL 切分</td>
+<td>复用 Day 4、N1（手写过）</td>
+<td>复制</td>
+</tr>
+<tr>
+<td>M1 推流</td>
+<td>FFmpeg libavformat（flv 封装 + <code>rtmp://</code>）</td>
+<td>Claude 写，用户读懂、加注释</td>
+</tr>
+<tr>
+<td>M2 握手、chunk、AMF0、FLV tag</td>
+<td>手写（可选）</td>
+<td>用户写（第 29 周计划任务 1～3）</td>
+</tr>
+<tr>
+<td>M3 延迟对比、重连</td>
+<td>测量工具 Claude 写；重连逻辑在推流端</td>
+<td>Claude 写工具，用户测数据</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-里程碑总表">3. 里程碑总表</h2>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>做什么</th>
+<th>周计划文件</th>
+<th>周子目录（做完时包含）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>FFmpeg 推通：摄像头 → MPP → libavformat flv/rtmp → Mac mediaMTX →
+ffplay</td>
+<td><code>第28周_N11_M1_FFmpeg推RTMP.md</code></td>
+<td><code>claude_reference/第28周_N11_M1_FFmpeg推RTMP/</code>：M1</td>
+</tr>
+<tr>
+<td>M2（可选）</td>
+<td>手写最小推流端：握手 → connect → createStream → publish → 发 FLV
+video tag</td>
+<td><code>第29周_N11_M2M3_手写RTMP和延迟对比.md</code></td>
+<td><code>claude_reference/第29周_N11_M2M3_手写RTMP和延迟对比/</code>：M1
++ M2 + M3</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>同一路画面同时出 RTSP（N1）和 RTMP，测端到端延迟；断线重连</td>
+<td>同上</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<p>每个周子目录是一份能单独编译、运行的完整工程（第 29 周 = 复制第 28
+周，再加 M2、M3）。<code>claude_reference/</code> 不提交（根目录
+<code>.gitignore</code>）。用户自己的工程在 <code>n11_rtmp_push/</code>
+根目录（<code>CMakeLists.txt</code>、<code>src/</code>），Claude
+不动。</p>
+<h2 id="4-架构">4. 架构</h2>
+<h3 id="41-目录第-29-周做完时的样子">4.1 目录（第 29
+周做完时的样子）</h3>
+<pre><code>第29周_N11_M2M3_手写RTMP和延迟对比/
+├── CMakeLists.txt                  # -Wall -Wextra -Wshadow；链接 MPP、FFmpeg 6.0（rpath /userdata/ffmpeg6/lib）
+├── run_on_board_with_mac.sh        # 编译 → adb push 到 /tmp/CLion/run → adb reverse/forward → adb shell 运行；参数 = 里程碑名
+├── tools/
+│   ├── mediamtx_n11.yml            # Mac 上 mediaMTX 的配置：只开 RTMP 1935，关掉 RTSP（避免和 N1 的 8554 冲突，见 M3）
+│   └── latency_timer.html          # Mac 上全屏显示毫秒计时器（M3 测延迟用；N12、N7 复用）
+└── src/
+    ├── main.cpp                    # 按参数分发 m1 / m2 / m3
+    ├── common/                     # ← N1 第 06 周快照：log.h、time_utils.h、mpp_utils.h、socket_utils.*（sendAll、忽略 SIGPIPE）、frame_pacer.* 等
+    │                               #   本阶段在 socket_utils 里加 connectToServer()（M2）
+    ├── camera/camera_capture.*     # ← N1 第 06 周快照（源头是 Day 4）
+    ├── encoder/mpp_encoder.*       # ← N6 最后一周的版本（假设，见第 7 节）；N6 没改时就是 N1 快照里的 Day 6 版本
+    ├── media/                      # ← N1：video_codec.h、nal_unit、annexb_nal_splitter、access_unit、parameter_sets
+    ├── source/                     # ← N1：AccessUnitSource 接口 + 文件源 / 摄像头源（3_one_year_work/0_跨阶段接口.md 第 2 节）
+    ├── rtp/ rtsp/                  # ← N1 第 06 周快照，原样复制（M3 同时出 RTSP 用）
+    ├── pipeline/
+    │   ├── rtsp_server.* stream_sender.* stream_hub.* client_frame_queue.*  # ← N1 第 06 周（M3）；rtsp_server 改一处：StreamHub 由外面传进来
+    │   └── pts_assigner.*          # 新（M1）：给每帧算从 0 开始的 PTS（N1 的 AccessUnit 只有 captureTimeUs）
+    ├── mux/                        # 新。N12、N7 直接复制
+    │   ├── annexb_joiner.*         #   （M1）nalUnits → 加起始码拼成一段 Annex-B
+    │   ├── avc_decoder_config.*    #   （M2）SPS/PPS → AVCDecoderConfigurationRecord；AccessUnit → AVCC（4 字节长度前缀）
+    │   └── flv_tag_builder.*       #   （M2）FLV 文件头、video tag body、整条 tag
+    ├── sink/
+    │   └── ffmpeg_rtmp_publisher.* # M1：libavformat 推 RTMP
+    ├── rtmp/                       # 新（M2，可选）
+    │   ├── amf0_writer.*           #   AMF0 编码：number、string、object、null
+    │   ├── rtmp_handshake.*        #   C0/C1/C2 ↔ S0/S1/S2（简单握手）
+    │   ├── rtmp_chunk_writer.*     #   把一条消息切成 chunk 发出去
+    │   ├── rtmp_message_reader.*   #   读服务器回的 chunk，拼成消息（只认 _result、onStatus、Set Chunk Size 等）
+    │   └── rtmp_publisher.*        #   推流状态机：connect → createStream → publish → 发视频
+    └── app/
+        ├── app_config.h            # 常量：推流地址、摄像头节点、码率、端口
+        ├── m1_push_with_ffmpeg.*   # M1 入口
+        ├── m2_push_handwritten.*   # M2 入口
+        └── m3_rtsp_rtmp_latency.*  # M3 入口</code></pre>
+<p>依赖只往下：<code>app → pipeline → sink / rtmp / rtsp / rtp / source → mux / media / camera / encoder → common</code>（N1
+的分层上加了
+<code>sink</code>、<code>rtmp</code>、<code>mux</code>）。<code>rtmp/</code>
+和 <code>sink/</code> 互不 include；<code>mux/</code> 不知道 RTMP
+的存在（N7 的 HTTP-FLV 复用它）。</p>
+<h3 id="42-线程模型和所有权">4.2 线程模型和所有权</h3>
+<ul>
+<li><strong>时间戳</strong>：N1 的 <code>AccessUnit</code> 只有
+<code>captureTimeUs</code>（摄像头源）、文件源为
+0（<code>0_跨阶段接口.md</code> 第 2 节），推流要的是从 0 开始的
+PTS。所以每个输出各自持有一个 <code>PtsAssigner</code>：直播源用
+<code>captureTimeUs − 本输出收到的第一帧的 captureTimeUs</code>；文件源用
+<code>本输出收到的第几帧 × 1000000 / 30</code>。每个输出从自己的第一帧归零，所以中途重连、中途加入都不用特殊处理。</li>
+<li><strong>M1、M2</strong>：单线程。<code>CameraAccessUnitSource::readNextAccessUnit</code>
+阻塞拿一帧 → <code>PtsAssigner</code> → 推流对象发出去。对象都由
+<code>runM1…</code> / <code>runM2…</code>
+栈上持有，函数返回时析构（先关推流、再关编码器、再关摄像头）。</li>
+<li><strong>M3</strong>：
+<ul>
+<li>直接用 N1 M4 的分发机制，不另写：<code>StreamHub</code>
+的源线程读摄像头 → 每帧做成
+<code>std::shared_ptr&lt;const AccessUnit&gt;</code> → 推进每个订阅者的
+<code>ClientFrameQueue</code>（满了丢到下一个关键帧，不阻塞源线程）。</li>
+<li>RTSP：N1 的 <code>RtspServer</code>（主线程
+accept；每个客户端一个会话线程 + 一个发送线程），客户端 PLAY 时向 hub
+<code>subscribe()</code>。</li>
+<li>RTMP 发送线程：启动时向同一个 hub <code>subscribe()</code> →
+<code>popWait</code> → <code>PtsAssigner</code> →
+<code>RtmpPublisher::sendAccessUnit</code>；发送失败 → 关连接 → 每 1
+秒重连一次 → 重连成功后先发 AVC sequence
+header，再丢帧直到下一个关键帧。</li>
+<li>所有权：N1 里 <code>StreamHub</code> 归 <code>RtspServer</code>
+所有；M3 要两个输出共用一路摄像头，所以改成 <code>runM3…</code> 持有
+<code>std::unique_ptr&lt;StreamHub&gt; streamHubPtr</code>，<code>RtspServer</code>
+只拿引用（对 N1 代码唯一的改动）。<code>runM3…</code> 还持有
+<code>RtmpPublisher</code>、RTMP 发送线程。退出顺序：RTMP 线程
+<code>queue-&gt;abort()</code> + join → <code>unsubscribe</code> → 停
+<code>RtspServer</code> → 析构 hub（停源线程、关摄像头）。</li>
+</ul></li>
+<li>进程开头 <code>signal(SIGPIPE, SIG_IGN)</code>（或 <code>send</code>
+带 <code>MSG_NOSIGNAL</code>）：mediaMTX 被关掉时，往断开的 socket
+写数据，内核默认发 SIGPIPE 直接杀掉进程。</li>
+</ul>
+<h2 id="5-各里程碑">5. 各里程碑</h2>
+<h3 id="m1-先用-ffmpeg-推通第-28-周">M1 先用 FFmpeg 推通（第 28
+周）</h3>
+<p><strong>干了什么</strong>：摄像头画面 → MPP 编成 H.264 → libavformat
+的 flv 封装 + <code>rtmp://127.0.0.1:1935/live/cam</code> → 经
+<code>adb reverse</code> 到 Mac 的 mediaMTX → Mac 上 ffplay 拉流。</p>
+<p><strong>输入</strong>：<code>/dev/video22</code> 的
+NV12（1920×1080，30 fps）；没有摄像头时用
+<code>/userdata/av/main_1080p.h264</code>（<code>FileAccessUnitSource</code>，按
+30 fps 节流）。 <strong>输出</strong>：mediaMTX 上的流
+<code>live/cam</code>；Mac 上 ffplay 出画面；Wireshark 抓包截图。</p>
+<p><strong>新增文件</strong>：<code>pipeline/pts_assigner.h/.cpp</code>、<code>mux/annexb_joiner.h/.cpp</code>、<code>sink/ffmpeg_rtmp_publisher.h/.cpp</code>、<code>app/m1_push_with_ffmpeg.h/.cpp</code>、<code>app/app_config.h</code>、<code>main.cpp</code>、<code>CMakeLists.txt</code>、<code>run_on_board_with_mac.sh</code>、<code>tools/mediamtx_n11.yml</code>；其余从
+Day 4/6、N1、N6 复制。</p>
+<p><strong>关键接口</strong>：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// pipeline/pts_assigner.h</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PtsAssigner <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    PtsAssigner<span class="op">(</span><span class="dt">bool</span> requestedIsLiveSource<span class="op">,</span> <span class="dt">int</span> requestedFps<span class="op">);</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> assignPtsUs<span class="op">(</span><span class="at">const</span> AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">);</span> <span class="co">// 返回微秒、第一帧 = 0。直播源：captureTimeUs − 第一帧；文件源：第几帧 × 1000000 / fps</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">// mux/annexb_joiner.h</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> appendNalUnitsAsAnnexB<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;&gt;</span> <span class="op">&amp;</span>nalUnits<span class="op">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>                            <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>annexBBytes<span class="op">);</span>       <span class="co">// 每个 NAL 前加 00 00 00 01，追加到 annexBBytes 末尾</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">// sink/ffmpeg_rtmp_publisher.h</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> FfmpegRtmpPublisher <span class="op">{</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>rtmpUrl<span class="op">,</span> <span class="dt">int</span> width<span class="op">,</span> <span class="dt">int</span> height<span class="op">,</span> <span class="dt">int</span> fps<span class="op">,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>              <span class="at">const</span> ParameterSets <span class="op">&amp;</span>parameterSets<span class="op">);</span>                   <span class="co">// SPS、PPS 来自 AccessUnitSource::getParameterSets()</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> writeAccessUnit<span class="op">(</span><span class="at">const</span> AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">,</span> <span class="dt">int64_t</span> ptsUs<span class="op">);</span> <span class="co">// pts = dts = ptsUs / 1000（time_base 1/1000，没有 B 帧）</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> close<span class="op">();</span>                                                    <span class="co">// av_write_trailer + avio_closep</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    AVFormatContext <span class="op">*</span>outputContext <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    AVStream <span class="op">*</span>videoStream <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> runM1PushWithFfmpeg<span class="op">();</span></span></code></pre></div>
+<p>伪代码：<code>avformat_network_init</code> →
+<code>avformat_alloc_output_context2(&amp;ctx, nullptr, "flv", url)</code>
+→ <code>avformat_new_stream</code> → 填
+<code>codecpar</code>（<code>AVMEDIA_TYPE_VIDEO</code>、<code>AV_CODEC_ID_H264</code>、宽高、<code>extradata</code>
+= 加了起始码的 SPS+PPS，用 <code>av_mallocz</code> 分配并多留
+<code>AV_INPUT_BUFFER_PADDING_SIZE</code>）→
+<code>avio_open2(&amp;ctx-&gt;pb, url, AVIO_FLAG_WRITE, …)</code> →
+<code>avformat_write_header</code> →
+循环：<code>appendNalUnitsAsAnnexB</code> 拼成一个 <code>AVPacket</code>
+→ <code>av_interleaved_write_frame</code>。</p>
+<ul>
+<li>extradata 和每帧都给 Annex-B 就行：flv 封装发现 extradata
+第一个字节不是 1，会自己转成 avcC、把每帧转成 4 字节长度前缀（已核对
+<code>FFmpeg-6.0/libavformat/flvenc.c</code> 第 550 行
+<code>ff_isom_write_avcc</code>、第 917～918 行
+<code>ff_avc_parse_nal_units_buf</code>）。M2
+手写时这一步要自己做，这正是 M2 要学的。</li>
+<li>SPS/PPS 直接用 <code>getParameterSets()</code>（N1
+的源已经切好、不带起始码）；Day 6 的编码器每个 IDR 前也带
+SPS/PPS（<code>MPP_ENC_HEADER_MODE_EACH_IDR</code>，已核对
+<code>n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/encoder/mpp_encoder.cpp</code>
+第 68 行），所以中途连上的播放器也能解。</li>
+</ul>
+<p><strong>验收</strong>：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mac 终端 1</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mediamtx</span> tools/mediamtx_n11.yml          <span class="co"># 日志里看到 [RTMP] listener opened on :1935</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Mac 终端 2</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m1   <span class="co"># 脚本里做 adb reverse tcp:1935 tcp:1935</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Mac 终端 3</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-v</span> error <span class="at">-show_entries</span> stream=codec_name,profile,width,height rtmp://127.0.0.1:1935/live/cam</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-fflags</span> nobuffer <span class="at">-flags</span> low_delay rtmp://127.0.0.1:1935/live/cam</span></code></pre></div>
+<p>期望：mediaMTX 日志出现“is publishing to path
+'live/cam'”一类的行（<strong>推断</strong>，原文以实际日志为准）；ffprobe
+输出
+<code>codec_name=h264</code>、<code>profile=High</code>、<code>width=1920</code>、<code>height=1080</code>；ffplay
+出摄像头画面，连续 5 分钟不断。Wireshark 抓 <code>lo0</code>、过滤
+<code>tcp.port == 1935</code>，解码为 RTMP
+后能找到：握手、<code>connect</code>、<code>_result</code>、<code>releaseStream</code>/<code>FCPublish</code>/<code>createStream</code>、<code>publish</code>、<code>onStatus</code>、第一个
+Video Data（AVC sequence header）。</p>
+<p><strong>学完能回答的问题</strong>：第 28 周计划的 4
+题（推和拉的区别、C0/C1/C2、为什么第一个 tag 是 AVC sequence
+header、为什么是 AVCC 不是 Annex-B）。</p>
+<p><strong>自己敲 vs 复制</strong>：C 方案下
+<code>ffmpeg_rtmp_publisher.cpp</code> 由 Claude
+写，用户逐行读并补注释；用户自己做 AVC sequence header 的字节注释表（第
+28 周任务 6）。其余复制。</p>
+<h3 id="m2-手写最小推流端第-29-周可选">M2 手写最小推流端（第 29
+周，可选）</h3>
+<p><strong>干了什么</strong>：不用 libavformat，自己完成：TCP 连接 →
+握手 → <code>connect</code> →
+<code>releaseStream</code>/<code>FCPublish</code>/<code>createStream</code>
+→ <code>publish</code> → 先发 AVC sequence header，再按帧发 video
+消息。</p>
+<p><strong>输入</strong>：同 M1。<strong>输出</strong>：mediaMTX
+上的同一个流；Wireshark 抓包能和 M1 的逐步对照。</p>
+<p><strong>协议要点</strong>（写代码前对照规范核对一遍）：</p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>要点</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>握手</td>
+<td>C0 = 1 字节版本号 3；C1 = 1536 字节（4 字节时间、4 字节 0、1528
+字节随机数）；客户端发 C0+C1，收 S0+S1+S2，回 C2（= S1 原样）</td>
+<td>1536 已核对（<code>FFmpeg-6.0/libavformat/rtmp.h</code> 第 30 行
+<code>RTMP_HANDSHAKE_PACKET_SIZE</code>）；其余按 Adobe RTMP
+规范，<strong>推断</strong>（未打开原文）。FFmpeg 用的是带 HMAC
+的“复杂握手”，mediaMTX 接受简单握手：<strong>推断</strong></td>
+</tr>
+<tr>
+<td>chunk 头</td>
+<td>basic header（fmt 2 位 + csid）+ message header：fmt 0 = 11 字节、1
+= 7、2 = 3、3 = 0；算上 1 字节 basic header 就是 12/8/4/1</td>
+<td>已核对（<code>rtmppkt.h</code> 第 68～71 行
+<code>RTMP_PS_TWELVEBYTES</code> …
+<code>RTMP_PS_ONEBYTE</code>）。message stream id
+是<strong>小端</strong>：<strong>推断</strong>（规范原文）</td>
+</tr>
+<tr>
+<td>chunk 大小</td>
+<td>默认 128 字节；先发 Set Chunk Size（消息类型 1）改成 4096</td>
+<td>类型号已核对（<code>rtmppkt.h</code> 第 48 行）；128
+是规范默认值，<strong>推断</strong></td>
+</tr>
+<tr>
+<td>消息类型</td>
+<td>1 Set Chunk Size、5 Window Ack Size、6 Set Peer BW、9 视频、18
+数据（<code>@setDataFrame</code>）、20 AMF0 命令</td>
+<td>已核对（<code>rtmppkt.h</code> 第 48～61 行）</td>
+</tr>
+<tr>
+<td>chunk stream id</td>
+<td>FFmpeg 用 2 = 协议控制、3 = 命令、6 = 视频、8 = publish
+等流命令</td>
+<td>已核对（<code>rtmppkt.h</code> 第 37～41 行）</td>
+</tr>
+<tr>
+<td>命令顺序</td>
+<td><code>connect</code> → <code>releaseStream</code> →
+<code>FCPublish</code> → <code>createStream</code> →
+<code>publish</code></td>
+<td>已核对（<code>rtmpproto.c</code> 第 333、612、636、685、859
+行）</td>
+</tr>
+<tr>
+<td>video 消息体</td>
+<td><strong>就是 FLV 的 VideoTagBody</strong>，不带 FLV 的 11 字节 tag
+头和 PreviousTagSize：1 字节（帧类型 &lt;&lt; 4 | 编码 id 7）+
+AVCPacketType（0 = sequence header，1 = NALU）+ 3 字节 composition time
++ 数据</td>
+<td>帧类型、编码 id 已核对（<code>flv.h</code> 第 111、118～119
+行）；0/1 和 CTS 已核对（<code>flvenc.c</code> 第 545、997～998
+行）</td>
+</tr>
+<tr>
+<td>AVCDecoderConfigurationRecord</td>
+<td>version 1、profile、compatibility、level（= SPS 第 1～3
+字节）、<code>0xFF</code>（长度字段 4 字节）、<code>0xE1</code>（1 个
+SPS）、SPS 长度 + SPS、1 个 PPS、PPS 长度 + PPS</td>
+<td>FFmpeg 实现在 <code>libavformat/avc.c</code> 第 142 行
+<code>ff_isom_write_avcc</code>（位置已核对，字段<strong>推断</strong>，写代码时对照这个函数）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>新增文件</strong>：<code>rtmp/*</code>、<code>mux/avc_decoder_config.*</code>、<code>mux/flv_tag_builder.*</code>、<code>app/m2_push_handwritten.*</code>；修改
+<code>common/socket_utils.*</code>（加
+<code>connectToServer</code>）。</p>
+<p><strong>关键接口</strong>：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// mux/avc_decoder_config.h</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> buildAvcDecoderConfigRecord<span class="op">(</span><span class="at">const</span> ParameterSets <span class="op">&amp;</span>parameterSets<span class="op">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                                 <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>decoderConfigRecord<span class="op">);</span> <span class="co">// 用 sps、pps（不带起始码）</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> convertAccessUnitToAvcc<span class="op">(</span><span class="at">const</span> AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>                             <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>avccBytes<span class="op">);</span>              <span class="co">// 跳过 SPS/PPS/AUD，其余 NAL 前加 4 字节大端长度</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">// mux/flv_tag_builder.h</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> buildAvcSequenceHeaderBody<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>decoderConfigRecord<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>videoTagBody<span class="op">);</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> buildAvcNaluBody<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>avccBytes<span class="op">,</span> <span class="dt">bool</span> isKeyFrame<span class="op">,</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">int32_t</span> compositionTimeMs<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>videoTagBody<span class="op">);</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> buildFlvFileHeader<span class="op">(</span><span class="dt">bool</span> hasVideo<span class="op">,</span> <span class="dt">bool</span> hasAudio<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>headerBytes<span class="op">);</span> <span class="co">// 9 字节头 + PreviousTagSize0（N7 用）</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> wrapFlvTag<span class="op">(</span><span class="dt">uint8_t</span> tagType<span class="op">,</span> <span class="dt">uint32_t</span> timestampMs<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>tagBody<span class="op">,</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>                <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>flvTagBytes<span class="op">);</span>                                       <span class="co">// 11 字节头 + body + PreviousTagSize（N7 用）</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co">// rtmp/</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Amf0Writer <span class="op">{</span> <span class="kw">public</span><span class="op">:</span> <span class="dt">void</span> writeNumber<span class="op">(</span><span class="dt">double</span> value<span class="op">);</span> <span class="dt">void</span> writeString<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>text<span class="op">);</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>                   <span class="dt">void</span> writeNull<span class="op">();</span> <span class="dt">void</span> beginObject<span class="op">();</span> <span class="dt">void</span> writeObjectKey<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>key<span class="op">);</span> <span class="dt">void</span> endObject<span class="op">();</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>                   <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>getBytes<span class="op">()</span> <span class="at">const</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> connectToServer<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>host<span class="op">,</span> <span class="dt">uint16_t</span> port<span class="op">);</span>           <span class="co">// common/socket_utils.h；返回 socket fd，-1 = 失败</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> performClientHandshake<span class="op">(</span><span class="dt">int</span> socketFd<span class="op">);</span>                      <span class="co">// 返回 true = 握手完成（用 N1 的 sendAll 和带超时的 recv）</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtmpChunkWriter <span class="op">{</span> <span class="kw">public</span><span class="op">:</span> <span class="kw">explicit</span> RtmpChunkWriter<span class="op">(</span><span class="dt">int</span> requestedSocketFd<span class="op">);</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>                        <span class="dt">bool</span> sendMessage<span class="op">(</span><span class="dt">int</span> chunkStreamId<span class="op">,</span> <span class="dt">uint8_t</span> messageTypeId<span class="op">,</span> <span class="dt">uint32_t</span> timestampMs<span class="op">,</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>                                                 <span class="dt">uint32_t</span> messageStreamId<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>payload<span class="op">);</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>                        <span class="dt">bool</span> setChunkSize<span class="op">(</span><span class="dt">uint32_t</span> requestedChunkSizeBytes<span class="op">);</span> <span class="op">};</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtmpMessageReader <span class="op">{</span> <span class="kw">public</span><span class="op">:</span> <span class="kw">explicit</span> RtmpMessageReader<span class="op">(</span><span class="dt">int</span> requestedSocketFd<span class="op">);</span> <span class="dt">bool</span> readMessage<span class="op">(</span>RtmpMessage <span class="op">&amp;</span>receivedMessage<span class="op">);</span> <span class="op">};</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtmpPublisher <span class="op">{</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> connectAndPublish<span class="op">(</span><span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>host<span class="op">,</span> <span class="dt">int</span> port<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>appName<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>streamName<span class="op">);</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> sendSequenceHeader<span class="op">(</span><span class="at">const</span> ParameterSets <span class="op">&amp;</span>parameterSets<span class="op">);</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> sendAccessUnit<span class="op">(</span><span class="at">const</span> AccessUnit <span class="op">&amp;</span>accessUnit<span class="op">,</span> <span class="dt">int64_t</span> ptsUs<span class="op">);</span> <span class="co">// RTMP 时间戳 = ptsUs / 1000（毫秒）</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> close<span class="op">();</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> runM2PushHandwritten<span class="op">();</span></span></code></pre></div>
+<p><strong>验收</strong>：命令同 M1（参数换成
+<code>m2</code>）。期望：ffprobe 同样是
+<code>h264 High 1920x1080</code>；Wireshark 里 M2 每一步都能和 M1
+的抓包对上（握手长度 1+1536、1536；<code>connect</code> 的
+<code>tcUrl</code>、<code>app</code>；<code>createStream</code> 的
+<code>_result</code> 里返回的 stream id；<code>onStatus</code> 的
+<code>NetStream.Publish.Start</code>）。</p>
+<p><strong>学完能回答的问题</strong>：第 29 周计划第 1 题（chunk
+为什么分块、chunk stream id 和 message stream id 的区别），加：RTMP 的
+video 消息和 FLV 文件里的 video tag 差几个字节？</p>
+<p><strong>自己敲 vs 复制</strong>：用户敲 <code>rtmp/</code>
+全部、<code>mux/avc_decoder_config.cpp</code>、<code>mux/flv_tag_builder.cpp</code>；Claude
+写
+<code>app/m2_push_handwritten.cpp</code>、<code>connectToServer</code>、脚本。<strong>M2
+跳过时</strong>，<code>mux/</code> 两个文件留到 N7 M1
+再写（同样的接口），见第 7 节。</p>
+<h3 id="m3-同一路画面同时出-rtsp-和-rtmp比延迟和断线恢复第-29-周">M3
+同一路画面同时出 RTSP 和 RTMP，比延迟和断线恢复（第 29 周）</h3>
+<p><strong>干了什么</strong>：一个进程里，摄像头编码一次，N1 的
+<code>StreamHub</code> 同时分给 N1 的 <code>RtspServer</code> 和 RTMP
+推流（M2 做了就用手写的，否则用 M1 的）。Mac 上同时开两个
+ffplay，加上计时器页面，<strong>一张截图同时读出两种协议的延迟</strong>。</p>
+<p><strong>输入</strong>：摄像头。<strong>输出</strong>：延迟表（5
+次）、断线恢复记录。</p>
+<p><strong>新增文件</strong>：<code>pipeline/rtmp_push_worker.*</code>、<code>app/m3_rtsp_rtmp_latency.*</code>、<code>tools/latency_timer.html</code>；复制
+N1 的
+<code>rtp/</code>、<code>rtsp/</code>、<code>pipeline/</code>（<code>rtsp_server</code>
+改成接收外部的 <code>StreamHub&amp;</code>）。</p>
+<p><strong>关键接口</strong>：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 用到的 N1 接口（N1 计划第 5 节 M4）：StreamHub::subscribe() / unsubscribe()、ClientFrameQueue::popWait() / abort()</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RtmpPushWorker <span class="op">{</span>                          <span class="co">// 新：一个线程，从 hub 取帧推 RTMP，断了自己重连</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> start<span class="op">(</span>StreamHub <span class="op">&amp;</span>streamHub<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>rtmpUrl<span class="op">);</span>   <span class="co">// subscribe + 起线程</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> stop<span class="op">();</span>                                              <span class="co">// abort 队列 + join + unsubscribe</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>getStateName<span class="op">()</span> <span class="at">const</span><span class="op">;</span>                         <span class="co">// &quot;publishing&quot; / &quot;reconnecting&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> getReconnectCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> runM3RtspRtmpLatency<span class="op">();</span></span></code></pre></div>
+<p><strong>端口安排</strong>：N1 的 RTSP 在板子 8554，照 N1 的脚本
+<code>adb forward tcp:8554 tcp:8554</code>；mediaMTX 默认也监听
+8554（<strong>推断</strong>），所以 <code>mediamtx_n11.yml</code> 里把
+mediaMTX 的 RTSP 关掉（不关的话 Mac 侧改用 8556；8555 N1 已经给 live555
+用了）；RTMP 仍是
+<code>adb reverse tcp:1935 tcp:1935</code>。两种协议都走同一根
+USB，条件一致。</p>
+<p><strong>延迟测法</strong>（第 29
+周计划写好的方法，本计划补细节）：</p>
+<ol type="1">
+<li>Mac 上浏览器全屏开
+<code>tools/latency_timer.html</code>（显示毫秒，<code>requestAnimationFrame</code>
+刷新），摄像头对着屏幕拍。</li>
+<li>两个播放窗口和计时器排在同一屏：<code>ffplay -fflags nobuffer -flags low_delay -framedrop -rtsp_transport tcp rtsp://127.0.0.1:8554/camera</code>
+和
+<code>ffplay -fflags nobuffer -flags low_delay -framedrop rtmp://127.0.0.1:1935/live/cam</code>。</li>
+<li><code>Cmd+Shift+3</code> 截图；延迟 = 计时器当前值 −
+窗口里拍到的计时器值。每种协议 5
+张截图取平均，记下分辨率、码率、GOP、播放器参数。</li>
+<li>误差：摄像头一帧 33 ms + 屏幕刷新 16.7 ms +
+计时器数字本身的刷新，<strong>单次误差约 ±50
+ms</strong>（推断），所以只比较平均值，差距小于 50 ms
+的算“测不出差别”。</li>
+</ol>
+<p><strong>期望</strong>（全部是<strong>推断</strong>，第 29 周开始前
+Claude 先上板 probe 一次，确认差距看得出来再交给用户测）：</p>
+<ul>
+<li>RTSP（直连板子）约 150～350 ms；RTMP（多经过 mediaMTX 转发一次）约
+200～500
+ms。<strong>两者可能只差几十毫秒，落在误差里</strong>。这本身是结论：协议差别不大，延迟主要来自编码、播放器缓冲。</li>
+<li>看得出明显差别的对照：同一个 RTMP 流，VLC 默认参数（网络缓存默认约
+1000 ms，<strong>推断</strong>）和 ffplay <code>nobuffer</code> 能差约 1
+秒。这一组放进表格，说明“播放器缓冲”这一环。</li>
+<li>断线恢复：推流中途 <code>Ctrl+C</code> 关掉 mediaMTX，5
+秒后再启动。推流端日志应显示：发送失败 → 每秒重连 → 重连成功 → 发
+sequence header → 等到下一个关键帧才发数据。记两个时间：服务器启动到
+<code>publish</code> 成功（期望 ≤ 1～2 秒），到 ffplay
+重新打开后出画面（期望 ≤ 1 个 GOP，GOP 60 时 ≤ 2 秒）。RTSP 这边：关掉
+ffplay 再打开，记出画面用时（同样受 GOP 限制）。</li>
+</ul>
+<p><strong>验收</strong>：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_on_board_with_mac.sh</span> m3</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 程序每 5 秒打印一行：已编码帧数、RTSP 客户端数、RTMP 状态（publishing / reconnecting）、RTMP 队列丢帧数</span></span></code></pre></div>
+<p>延迟表（RTSP、RTMP、RTMP+VLC 默认缓存，各 5 次）+ 断线恢复记录写进
+<code>n11_rtmp_push/doc/</code>；能回答第 29 周计划第 2～4 题。</p>
+<p><strong>自己敲 vs 复制</strong>：Claude 写
+<code>rtmp_push_worker</code>、<code>m3_rtsp_rtmp_latency</code>、计时器页面、<code>rtsp_server</code>
+那一处改动；重连逻辑在 <code>RtmpPublisher</code>（M2
+做了就由用户加，否则 Claude 加在 <code>FfmpegRtmpPublisher</code>
+外面）。</p>
+<h2 id="6-风险和还没验证的推断">6. 风险和还没验证的推断</h2>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>影响</th>
+<th>怎么确认 / 退路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子 adbd 不支持 <code>adb reverse</code></td>
+<td>M1 推不到 Mac</td>
+<td>第 28 周任务 2 先试；不行就用方案 B（板子上的 mediaMTX +
+<code>adb forward</code>），或者接网线</td>
+</tr>
+<tr>
+<td>mediaMTX 不接受简单握手</td>
+<td>M2 握手失败</td>
+<td>抓包看服务器有没有回 S0/S1/S2；不行就照 FFmpeg
+<code>rtmpproto.c</code> 的 <code>rtmp_handshake</code> 补 HMAC
+部分，或者换 nginx-rtmp 试</td>
+</tr>
+<tr>
+<td>RTSP 和 RTMP 延迟差距落在误差里</td>
+<td>用户觉得“没测出东西”（见项目记忆 feedback_experiment_design）</td>
+<td>先 probe；表格里加“播放器缓冲”那一组，保证有一个明显的对比</td>
+</tr>
+<tr>
+<td>一个进程同时跑 RTSP 服务端和 RTMP 推流，RTMP 卡住拖慢 RTSP</td>
+<td>延迟数据不准</td>
+<td>N1 的 <code>ClientFrameQueue</code>
+满了丢到关键帧、不阻塞源线程，RTMP 在自己的线程发</td>
+</tr>
+<tr>
+<td>N6 的实际接口和第 7 节假设不同；N1 计划之后再改</td>
+<td>复制过来要改</td>
+<td>N6 计划定了、N1 计划有变动时，Claude 先对一遍第 7 节</td>
+</tr>
+<tr>
+<td>FFmpeg 6.0 的 libavformat 在 <code>avio_open2</code>
+里阻塞很久（服务器没开时）</td>
+<td>重连时卡住</td>
+<td>设置 <code>rw_timeout</code> 选项（<strong>推断</strong>选项名，以
+FFmpeg 6.0 文档为准）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-依赖前面阶段的接口给后面阶段的接口">7.
+依赖前面阶段的接口、给后面阶段的接口</h2>
+<p><strong>依赖</strong>：</p>
+<p>N1
+的计划（<code>3_one_year_work/N1_work/n1_rtsp_server/claude_reference/0_计划.md</code>）和
+<code>3_one_year_work/0_跨阶段接口.md</code>
+在本计划起草的同一天写好了，下表“已对齐”的按它们核对过；N6
+的部分仍是假设。</p>
+<table>
+<thead>
+<tr>
+<th>来自</th>
+<th>接口</th>
+<th>状态</th>
+<th>本阶段怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1
+<code>media/video_codec.h</code>、<code>media/parameter_sets.h</code></td>
+<td><code>enum class VideoCodec { H264, H265 };</code>、<code>struct ParameterSets { std::vector&lt;uint8_t&gt; vps, sps, pps; };</code>（不带起始码）</td>
+<td><strong>已对齐</strong>（<code>0_跨阶段接口.md</code> 第 1 节；N1
+计划第 4.1 节放在 <code>media/</code>，跨阶段文件写的是
+<code>common/</code>，以 N1 的目录为准）</td>
+<td>建 extradata / AVC sequence header</td>
+</tr>
+<tr>
+<td>N1
+<code>media/access_unit.h</code>、<code>source/access_unit_source.h</code></td>
+<td><code>struct AccessUnit { std::vector&lt;std::vector&lt;uint8_t&gt;&gt; nalUnits; bool isKeyFrame; int64_t captureTimeUs; };</code>；<code>AccessUnitSource { getCodec(); getParameterSets(); isLiveSource(); readNextAccessUnit(AccessUnit &amp;outputUnit); }</code>；<code>FileAccessUnitSource::open(const char *filePath, VideoCodec requestedCodec, bool requestedShouldLoop)</code>、<code>CameraAccessUnitSource::open(const char *devicePath, const EncoderConfig &amp;requestedConfig)</code></td>
+<td><strong>已对齐</strong>（<code>0_跨阶段接口.md</code> 第 2 节；N1
+计划 M3 一节）</td>
+<td>推流的输入；N11 只推 <code>VideoCodec::H264</code>（H.265 进 FLV
+不是标准做法）</td>
+</tr>
+<tr>
+<td>N1 <code>common/socket_utils.h</code></td>
+<td><code>bool sendAll(int socketFd, const uint8_t *data, size_t sizeBytes);</code>、带超时的
+recv、忽略 SIGPIPE</td>
+<td><strong>已对齐</strong>（N1 计划 M1 一节、第 4.1 节）；带超时 recv
+的函数名 N1 没写，<strong>假设</strong></td>
+<td>M2 加
+<code>int connectToServer(const char *host, uint16_t port);</code></td>
+</tr>
+<tr>
+<td>N1
+<code>pipeline/stream_hub.h</code>、<code>client_frame_queue.h</code></td>
+<td><code>StreamHub(std::unique_ptr&lt;AccessUnitSource&gt;)</code>、<code>subscribe()</code>、<code>unsubscribe()</code>；<code>ClientFrameQueue::popWait(std::shared_ptr&lt;const AccessUnit&gt;&amp;)</code>、<code>abort()</code>、<code>getDroppedFrameCount()</code></td>
+<td><strong>已对齐</strong>（N1 计划 M4 一节）</td>
+<td>M3 两个输出共用一路源</td>
+</tr>
+<tr>
+<td>N1 <code>pipeline/rtsp_server.h</code></td>
+<td><code>listenOnPort(uint16_t)</code>、<code>acceptClient()</code>；M4
+里 <code>StreamHub</code> 归 <code>RtspServer</code> 所有</td>
+<td><strong>已对齐</strong>；<strong>N11
+要改一处</strong>：<code>RtspServer</code> 改成接收外部的
+<code>StreamHub&amp;</code></td>
+<td>M3 同时出 RTSP</td>
+</tr>
+<tr>
+<td>N6 <code>encoder/mpp_encoder.h</code></td>
+<td><code>EncoderConfig</code> 里有
+<code>rcMode</code>、<code>bps</code>、<code>fps</code>、<code>gop</code>；N6
+推荐的直播参数（假设 1080p30、CBR 4 Mbps、GOP 60、不开 B 帧）</td>
+<td><strong>假设，等 N6 计划定了再对</strong></td>
+<td>推流用 N6 推荐参数，延迟报告里写明</td>
+</tr>
+</tbody>
+</table>
+<p>注意名字冲突：N2 的
+<code>EncodedFrame</code>（<code>0_跨阶段接口.md</code> 第 3
+节）是<strong>接收端</strong>的一帧（Annex-B + RTP
+时间戳），推流端不用它，直接用 N1 的 <code>AccessUnit</code> +
+各输出自己算的 <code>ptsUs</code>。</p>
+<p><strong>提供给后面</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>给谁</th>
+<th>接口</th>
+<th>第一次写在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N12、N7</td>
+<td><code>pipeline/pts_assigner.*</code>、<code>mux/annexb_joiner.*</code>（M1）；“<code>StreamHub</code>
+由外面持有、多种输出各自 <code>subscribe</code>”的用法和改过的
+<code>rtsp_server</code>（M3）；<code>tools/latency_timer.html</code>、M3
+的测法和延迟表</td>
+<td>N11 M1 / M3（第 28、29 周）</td>
+</tr>
+<tr>
+<td>N7</td>
+<td><code>mux/avc_decoder_config.*</code>、<code>mux/flv_tag_builder.*</code>（<code>wrapFlvTag</code>、<code>buildFlvFileHeader</code>
+就是给 N7 准备的）</td>
+<td>N11 M2；<strong>M2 跳过时由 N7 M1 写，接口不变</strong></td>
+</tr>
+<tr>
+<td>N14（手机推 RTMP）</td>
+<td>mediaMTX 配置、拉流验证命令</td>
+<td>N11 M1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-和周计划readme-不一致的地方">8. 和周计划、README
+不一致的地方</h2>
+<ol type="1">
+<li><strong>网线</strong>：README 第 6 节写网线“N7、N11、N12
+起”需要；本计划和第 28 周计划一样，N11 先走
+<code>adb reverse</code>，网线只是退路。真正必须接网线的是 N12。</li>
+<li><strong>代码谁写</strong>：README 第 2 节原则 1
+说“协议状态机……由你手写”，README N11 M2 写“自己写 RTMP 握手……FLV tag
+自己封装”；第 28、29 周计划写的是 C 方案（<strong>待确认</strong>）：M1
+由 Claude 写，M2 可选、做的话用户写。本计划按周计划写，C
+方案确认前不定。</li>
+<li><strong>FLV 封装由谁先写</strong>：README N11 M2 说“FLV tag
+自己封装（以后 N7 直接复用）”，但第 33 周计划写“读 Claude 写的 FLV
+封装”。如果 M2 做了，N7 直接复用用户写的版本，第 33 周任务 1 要改成“复用
+N11 的 <code>mux/</code>”；如果 M2 跳过，按第 33 周计划由 Claude
+写。</li>
+<li><strong>M3 的端口</strong>：周计划没提 mediaMTX 默认 RTSP 端口和 N1
+的 8554 撞车，本计划关掉 mediaMTX 的 RTSP（推断它默认占 8554，第 29
+周确认）。</li>
+<li><strong>对 N1 代码的改动</strong>：N1 计划里 <code>StreamHub</code>
+归 <code>RtspServer</code> 所有；N11 M3
+要两种输出共用一路摄像头，改成外部持有。只改 N11
+快照里复制过来的那份，不改 N1。</li>
+<li><strong>延迟对比多一组“播放器缓冲”</strong>：第 29 周计划只比 RTSP
+和 RTMP；本计划加一组 VLC
+默认缓存，保证有明显对比。属于补充，不改周计划的验收。</li>
+</ol>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_实现记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#n4-实现记录" id="toc-n4-实现记录">N4 实现记录</a>
+<ul>
+<li><a href="#第-39-周-m1-按时间定位--m2-跨文件连续播放2026-11-29"
+id="toc-第-39-周-m1-按时间定位--m2-跨文件连续播放2026-11-29">第 39 周 M1
+按时间定位 + M2 跨文件连续播放（2026-11-29）</a></li>
+<li><a href="#第-40-周-m3-倍速--m4-qt-界面2026-11-29n4-收尾"
+id="toc-第-40-周-m3-倍速--m4-qt-界面2026-11-29n4-收尾">第 40 周 M3 倍速
++ M4 Qt 界面（2026-11-29，N4 收尾）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="n4-实现记录">N4 实现记录</h1>
+<h2 id="第-39-周-m1-按时间定位--m2-跨文件连续播放2026-11-29">第 39 周 M1
+按时间定位 + M2 跨文件连续播放（2026-11-29）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac 构建 +
+<code>n4_mac_tests</code> 全部通过（76
+条）；<strong>已上板</strong>（M1、M2 都跑通）。</p>
+<p><strong>测试录像</strong>：<code>prepare_test_recordings.sh</code>（板子）/
+<code>prepare_test_recordings_on_mac.sh</code>（Mac）用 N3 第 14 周的
+<code>n3_recorder m4 aaa.264 &lt;根&gt; 240 60 2000 0</code> 录 4 段
+fMP4，再删掉第 3 段（文件 + 记录）→ 段 0、段 1 连续，段 1 和段 2 之间空
+60.1 秒。板子上放在 <code>/userdata/n4_test_rec</code>（不和 N3 自己的
+<code>/userdata/n3_rec</code> 混）。</p>
+<p><strong>Mac 实测（2026-11-29，FFmpeg 4.4）</strong></p>
+<ul>
+<li>时间轴自测（假数据）：等于段开头 / 等于段结尾（左闭右开）/ 空档 /
+第一段之前 / 最后一段之后 / 首尾差 20 ms 不算空档 / 没收尾的段 /
+重叠的段，全部通过。</li>
+<li>跨段读包：读出 5397 包 = 3 个文件包数之和；段内最大帧间隔 33.3
+ms；切段 0→1 间隔 33.3 ms，切段 1→2 间隔 60133.3 ms（= 空档 60100 + 1
+帧）；每段第一个包都是 IDR。</li>
+<li>按时间打开段 1 的 0 / 1 / 30500 / 59000 ms：第一个包都是 IDR，离目标
+0 / 1 / 1434 / 1267 ms。</li>
+<li><strong>有没有 mfra，seek
+一样快</strong>：同一个文件，正常关闭的（末尾有
+<code>mfra</code>）和截掉 <code>mfra</code> 的副本（模拟 kill -9）各打开
++ seek 3 次，都是 50～54 ms，其中 <code>av_seek_frame</code> 只占
+0.07～0.35 ms，时间几乎全花在打开文件上。计划第 6 节风险 1 推断“没有
+mfra 会很慢”，在 Mac 4.4 上不成立。推断原因：打开时 libavformat
+已经把所有 <code>moof</code> 扫了一遍（<code>frag_keyframe</code> 每个
+GOP 一个片段，60 秒约 36 个）。</li>
+</ul>
+<p><strong>上板实测（2026-11-29）</strong></p>
+<ul>
+<li><code>m1 selftest</code>：全部通过。</li>
+<li><code>m1 0 random</code>（10 个点）：差值 3～31 ms，最大 31 ms（&lt;
+33）；IDR 离目标最大 1945 ms（≤ 2000）；打开 + seek 98～115
+ms；从请求到目标帧 126～192 ms；错误帧 0。</li>
+<li>画面核对：两帧（段 0 的 8.033 秒、段 2 的 0.633
+秒）<code>adb pull</code> 回来，和 Mac 上
+<code>ffmpeg -ss &lt;偏移&gt; -i &lt;文件&gt; -frames:v 1 -pix_fmt nv12</code>
+的结果 <strong>md5 完全一致</strong>（计划第 6 节风险 4，确认了）。</li>
+<li><code>m2 0 1795937553868</code>（段 0 第 50 秒起）：用时 130.2
+秒，送显 3897 帧 = 303 + 1803 + 1791（段 0 少的正好是前 50 秒的 1500
+帧）；连续切段间隔 34 ms；空档跳过 60.1 秒，和索引一致；seek 到第一帧
+227 ms；错误帧 0。</li>
+<li><strong>切段时卡一下</strong>：送显节拍误差平均 0.58 ms，但最大
+171.91 ms。第二次只跑切段那 10 秒：最大 175.71 ms，出在段 0
+的倒数第二帧。推断原因：读到段尾时同步打开下一个文件（板子上 110～140
+ms），这段时间不给 MPP 送包，解码器里压着的帧出不来。每 60 秒卡一次，约
+170
+ms。改法（没做，等用户定）：快到段尾时在另一个线程里提前打开下一段。</li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>加了 <code>playback/decoded_frame_source.*</code>（读包 + MPP 解码 +
+按时间 seek），M1 和 <code>PlaybackEngine</code> 共用；计划里这部分写在
+<code>playback_engine</code> 里。</li>
+<li><code>PlaybackEngine</code> 的回调交出
+<code>MppFrame</code>（只在回调期间有效），不交
+<code>RgbxPicture</code>：命令行的 M1、M2、M3 不需要 RGA；M4
+在回调里自己用 RGA 转。</li>
+<li><code>SegmentReader</code> 构造时拿 <code>RecordingTimeline</code>
+的引用，<code>openAt(targetTimeMs)</code> 返回
+<code>LocateResult</code>（计划是
+<code>bool openAt(timeline, target)</code>）。读包结果是
+<code>VideoPacket</code>（Annex-B 包 + 墙上时间 + 是否关键帧 +
+是否段首包）。</li>
+<li>空档的判断：engine 在“相邻两帧的时间差 &gt; 500
+ms（<code>kGapToleranceMs</code>）”时跳时钟，不依赖 reader 告诉它。</li>
+<li><code>LocateResult::Kind</code> 没有单独的“第一段之前”，算
+<code>InGap</code>（<code>segmentIndex</code> = 后面那一段）。</li>
+<li>加了 <code>list</code>
+子命令（列出段和空档，挑时间用）、<code>common/time_text.h</code>（本地时间文字
+↔︎ Unix 毫秒）。</li>
+<li>索引里有、文件打不开或读到一半出错的段：跳过，接着读下一段（第 40
+周故障注入 1、2 要用到）。</li>
+<li><code>AV_PKT_FLAG_CORRUPT</code> 的包跳过（N3 第 14 周
+<code>probeMp4DurationMs</code> 的做法）。</li>
+</ul>
+<p><strong>踩到的坑（后面阶段也要注意）</strong></p>
+<ul>
+<li><strong><code>GLIBC_2.38 not found</code></strong>：工具链的 glibc
+头文件是 2.38，C++20 下 <code>strtoll</code>、<code>sscanf</code> 会变成
+<code>__isoc23_strtoll</code>、<code>__isoc23_sscanf</code>，板子的
+glibc 没有这两个符号，程序一启动就报错。改用
+<code>std::from_chars</code>。N3 用的是 <code>atoi</code> /
+<code>atoll</code>，没踩到。检查办法：<code>strings build/&lt;程序&gt; | grep -E "isoc23|GLIBC_2\.3[5-9]"</code>
+应该没有输出。</li>
+</ul>
+<p><strong>待上板</strong></p>
+<ul>
+<li>kill -9 留下的 fMP4（没有 <code>mfra</code>）在板子上的 seek
+耗时：Mac
+上和正常文件一样，板子推断也一样。做法：<code>n3_recorder m4 … 1</code>
+录到一半
+<code>kill -9</code>，不修索引，<code>n4_playback m1 0 &lt;那一段里的时间&gt;</code>
+看“打开+seek ms”。</li>
+</ul>
+<p><strong>给后面阶段的接口</strong></p>
+<ul>
+<li><code>src/timeline/recording_timeline.h</code>：<code>RecordingSegment</code>、<code>LocateResult{kind, segmentIndex, offsetInFileUs}</code>、<code>RecordingTimeline::load(recordIndex, channelIndex, rangeStartMs, rangeEndMs)</code>、<code>loadFromEntries(entries, unfinishedEndTimeMs)</code>、<code>locate(targetTimeMs)</code>、<code>getSegments()</code>、<code>listGaps()</code>；<code>kGapToleranceMs = 500</code></li>
+<li><code>src/playback/playback_clock.h</code>：<code>start(ms)</code>、<code>getPositionUs/Ms()</code>、<code>setRate(rate)</code>、<code>setPaused(bool)</code>、<code>jumpTo(ms)</code>
+/ <code>jumpToUs(us)</code>、<code>computeWaitUs(targetUs)</code></li>
+<li><code>src/playback/segment_reader.h</code>：<code>SegmentReader(const RecordingTimeline &amp;)</code>、<code>LocateResult openAt(ms)</code>、<code>SegmentReadResult readVideoPacket(VideoPacket &amp;)</code></li>
+<li><code>src/playback/decoded_frame_source.h</code>：<code>LocateResult seekTo(ms)</code>、<code>DecodeResult decodeNextFrame(MppFramePtr &amp;, int64_t &amp;frameTimeUs)</code></li>
+<li><code>src/playback/playback_engine.h</code>：<code>open(recordIndex, channelIndex, FrameCallback)</code>、<code>requestSeek / requestRate / requestPause / stop</code>（任何线程）、<code>runPlaybackLoop()</code>（回放线程）、<code>setGapCallback</code>、<code>setEndCallback</code></li>
+</ul>
+<h2 id="第-40-周-m3-倍速--m4-qt-界面2026-11-29n4-收尾">第 40 周 M3 倍速
++ M4 Qt 界面（2026-11-29，N4 收尾）</h2>
+<p><strong>状态</strong>：交叉编译 0 警告；Mac 构建 +
+<code>n4_mac_tests</code> 全部通过（81 条）；<strong>已上板</strong>（M3
+六组倍速、界面演示、故障注入都跑过）。录屏（第 40 周任务
+5）<strong>没做</strong>，要用户在板子屏幕前录。</p>
+<p><strong>M3 上板实测（2026-11-29，段 0 开头起 60 秒录像，回调里用 RGA
+转 1072×604 RGBX，送显上限 30 fps）</strong></p>
+<table>
+<thead>
+<tr>
+<th>倍速</th>
+<th>实际用时</th>
+<th>解码帧（fps）</th>
+<th>送显帧（fps）</th>
+<th>超上限丢弃</th>
+<th>没送解码器的包</th>
+<th>读盘</th>
+<th>取帧耗时 平均 / 最大</th>
+<th>RGA 平均 / 最大</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1×</td>
+<td>60.01 秒</td>
+<td>1797（29.9）</td>
+<td>1797（29.9）</td>
+<td>0</td>
+<td>0</td>
+<td>1.0 MB/s</td>
+<td>0.87 / 7.94 ms</td>
+<td>6.89 / 11.48 ms</td>
+</tr>
+<tr>
+<td>2×</td>
+<td>30.02 秒</td>
+<td>1793（59.7）</td>
+<td>897（29.9）</td>
+<td>896</td>
+<td>0</td>
+<td>1.9 MB/s</td>
+<td>0.78 / 6.85 ms</td>
+<td>6.67 / 24.82 ms</td>
+</tr>
+<tr>
+<td>4×</td>
+<td>15.01 秒</td>
+<td>1785（118.9）</td>
+<td>446（29.7）</td>
+<td>1338</td>
+<td>0</td>
+<td>3.9 MB/s</td>
+<td>0.83 / 11.91 ms</td>
+<td>6.33 / 18.68 ms</td>
+</tr>
+<tr>
+<td>8×（只解 I 帧）</td>
+<td>7.51 秒</td>
+<td>36（4.8）</td>
+<td>33（4.4）</td>
+<td>2</td>
+<td>1767</td>
+<td>7.8 MB/s</td>
+<td>8.64 / 174.61 ms</td>
+<td>8.32 / 9.83 ms</td>
+</tr>
+<tr>
+<td>16×（只解 I 帧）</td>
+<td>3.92 秒</td>
+<td>35（8.9）</td>
+<td>33（8.4）</td>
+<td>2</td>
+<td>1767</td>
+<td>14.9 MB/s</td>
+<td>8.97 / 169.24 ms</td>
+<td>8.31 / 10.19 ms</td>
+</tr>
+<tr>
+<td>16× + IMMEDIATE_OUT</td>
+<td>3.92 秒</td>
+<td>35（8.9）</td>
+<td>33（8.4）</td>
+<td>2</td>
+<td>1767</td>
+<td>14.9 MB/s</td>
+<td>9.07 / 169.15 ms</td>
+<td>8.22 / 9.61 ms</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>2×、4× 送显都稳定在 29.7～29.9
+fps，没有迟到丢帧：“流畅”的意思是送显帧率稳在上限，不是 120 fps
+全部显示（计划第 8 节第 2 条）。</li>
+<li>计划第 6 节风险 3（4× 的瓶颈是 RGA + 画图，不是解码）：4×
+时每秒解码约 119 × 0.83 ≈ 99 ms，RGA 约 30 × 6.3 ≈ 190 ms，RGA
+的开销确实比解码大，但两者都远没有占满（推断 Qt
+画图更轻，没单独测）。</li>
+<li>8×、16×：每秒送显的 IDR 数 ≈ 倍速 × 每秒 IDR 数（aaa.264 是 36 个 /
+60 秒，8× 时 4.8、16× 时 9.6，实测解码 4.8、8.9
+fps），和计划一致。“超上限 2”是两个 IDR 只隔 6 帧（0.2 秒），16×
+时不到送显间隔。</li>
+<li>16× 读盘 14.9 MB/s（计划算的 15.6 MB/s），eMMC 跟得上。</li>
+<li><strong>IMMEDIATE_OUT 没有区别</strong>：MPP 的
+<code>enable_fast_play</code> 默认就是开的（<code>mpp_dec_cfg.cpp</code>
+第 272 行，IDR 解完马上输出），计划第 6 节风险 2（只喂 IDR
+会攒帧）不成立。</li>
+<li>I 帧模式的“取帧最大 170 ms”是切进 I 帧模式后的第一帧（推断：重新
+seek 后要从 IDR 一路读到下一个 IDR）。</li>
+</ul>
+<p><strong>M4 上板实测</strong></p>
+<ul>
+<li><code>N4_UI_DEMO=1</code> 演示顺序（1× → 4× → 16× → 1× → 暂停 → 继续
+→ 拖动预览 3 次 → 松手 → 跳到空档里 →
+退出）走完，截图核对：每一步画面时间都对；跳空档时提示“这段没有录像：15:34:31
+→ 15:34:44，跳过 12.3 秒”；按“退出”后程序自己结束（回放线程 stop + join
+干净）。</li>
+<li>故障注入：
+<ol type="1">
+<li>索引里有、文件被删（段
+1）：提示“文件打不开：15-32-43.mp4，已跳过”，接着播下一段；</li>
+<li>文件末尾损坏（段 0 截掉后 30%）：<code>av_read_frame</code> 报
+“Invalid data
+found”，提示“文件读到一半出错：15-31-43.mp4，已跳过”，接着播下一段；</li>
+<li>拖到空档里：显示后面那一段的第一帧，提示跳过了几秒。
+三种都不崩溃。做完用 <code>prepare_test_recordings.sh</code>
+重新生成了测试录像。</li>
+</ol></li>
+</ul>
+<p><strong>和计划不一样的地方</strong></p>
+<ul>
+<li>进出 I 帧模式时，在当前播放位置重新 seek 一次（计划写的是
+<code>reset()</code>）：解码器 reset 之后反正要从 IDR 开始，seek
+一次最简单。</li>
+<li>送显上限按帧时间算：和上一个送显帧的帧时间差 &lt; 倍速 × 33.3 ms ×
+0.9 就丢。按实际时间算的话，1× 时帧间隔本来就是 33.3
+ms，稍有抖动就会误丢。</li>
+<li>拖动预览用 <code>requestPreviewSeek</code>：显示 seek 落到的那个
+IDR，然后停住，等松手时的精确
+seek。请求只留最新的一个（拖得快时中间的预览直接被覆盖）。</li>
+<li><strong>同一段内 seek 不重新打开文件</strong>（第 39
+周没有）：目标还在当前打开的这一段时，直接
+<code>av_seek_frame</code>。板子上进出 16× 的重新 seek 从 130～150 ms
+降到 0.1～0.2 ms；跨段的预览还是要 100～150 ms（打开文件）。</li>
+<li>加了 <code>PlaybackEngineConfig</code>（送显上限、I
+帧阈值、迟到阈值、IMMEDIATE_OUT、播完是否退出）和
+<code>WarningCallback</code>（<code>SegmentReader</code>
+跳过坏段时界面要提示）。</li>
+<li><code>MppVideoDecoder</code>（Day 8 复制来的）加了
+<code>setImmediateOutput</code>，文件头注明了。</li>
+<li>加了 <code>N4_UI_DEMO</code>（自动点一遍）和
+<code>N4_SCREENSHOT_PATH</code>（定时截窗口图），上板自测用。</li>
+<li>界面的提示：红色警告还在显示时，后来的提示接在后面，不盖掉它（故障注入时“坏文件
+→ 跳过 → 空档”几条只差零点几秒）。</li>
+</ul>
+<p><strong>踩到的坑</strong></p>
+<ul>
+<li>截图本身会拖慢界面：在 UI 线程里把 1080×1920 存成 PNG 要卡 0.5
+秒左右，期间画面积压被丢，截出来的图像是“卡住了”。改成 UI 线程只
+<code>grab()</code>，PNG 编码放到另一个线程。</li>
+<li><code>QTimer::singleShot</code> 超过 2
+秒默认用粗精度定时器（会对齐到整秒），演示里几个相隔 0.3
+秒的步骤挤在同一时刻触发；改用 <code>Qt::PreciseTimer</code>。</li>
+<li>GCC 在花括号初始化列表里解析 lambda 的 <code>[=, this]</code>
+出错（报 “expected } at end of input”），改成显式列出捕获的变量。</li>
+<li>交叉编译时 AutoMoc 偶尔报 “AutoMoc subprocess
+error”，再编一次就好（moc 是转发到 rk-dev
+执行的，推断是偶发失败）。</li>
+</ul>
+<p><strong>没做 / 等用户定</strong></p>
+<ul>
+<li><strong>切段时卡一下</strong>（第 39 周发现，约 170 ms，每 60
+秒一次；4× 时每 15
+秒一次）：要改的话在快到段尾时，在另一个线程里提前打开下一段。</li>
+<li>录屏（第 40 周任务
+5）：<code>./run_on_board_with_mac.sh ui</code>，在板子屏幕上手动走一遍“选通道
+→ 选时间 → 播放 → 倍速 → 拖动”。</li>
+<li>多路同步回放（第 40 周“本周不学”）：4 个 <code>PlaybackEngine</code>
+共用一个 <code>PlaybackClock</code>
+需要给时钟加锁，现在的时钟只在一个线程里用。</li>
+</ul>
+<p><strong>给后面阶段的接口（在第 39 周的基础上）</strong></p>
+<ul>
+<li><code>src/playback/playback_engine.h</code>：<code>PlaybackEngineConfig</code>、<code>PlaybackEngine(config)</code>、<code>requestPreviewSeek(ms)</code>、<code>setWarningCallback(...)</code>（open
+之后调用）、<code>shouldDecodeKeyFramesOnly(rate)</code>；<code>PlaybackStats</code>
+多了
+<code>droppedLateCount</code>、<code>droppedByFpsCapCount</code>、<code>readBytes</code></li>
+<li><code>src/ui/playback_controller.h</code>：<code>PlaybackController(databaseFilePath)</code>、<code>listChannels()</code>、<code>openChannel(channelIndex)</code>；槽
+<code>seekTo / previewAt / setRate / setPaused / setOutputSize</code>；信号
+<code>pictureReady(QImage, qint64)</code>、<code>gapSkipped</code>、<code>playbackEnded</code>、<code>warningRaised</code></li>
+<li><code>src/ui/timeline_bar.h</code>：<code>setSegmentRanges(...)</code>、<code>setPositionMs(ms)</code>；信号
+<code>previewRequested(ms)</code>、<code>seekRequested(ms)</code></li>
+</ul>
+</body>
+</html>

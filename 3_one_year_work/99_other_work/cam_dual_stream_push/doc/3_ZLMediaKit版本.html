@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>3_ZLMediaKit版本</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#推流目标zlmediakit-的版本和编译方式"
+id="toc-推流目标zlmediakit-的版本和编译方式">推流目标：ZLMediaKit
+的版本和编译方式</a>
+<ul>
+<li><a href="#1-先说清楚本程序不链接-zlmediakit"
+id="toc-1-先说清楚本程序不链接-zlmediakit">1. 先说清楚：本程序不链接
+ZLMediaKit</a></li>
+<li><a href="#2-源码版本" id="toc-2-源码版本">2. 源码版本</a></li>
+<li><a href="#3-怎么编的交叉编译到-rk3588"
+id="toc-3-怎么编的交叉编译到-rk3588">3. 怎么编的（交叉编译到
+RK3588）</a></li>
+<li><a href="#4-板子上的部署" id="toc-4-板子上的部署">4.
+板子上的部署</a></li>
+<li><a href="#5-和本程序相关的-zlm-行为联调时看到的"
+id="toc-5-和本程序相关的-zlm-行为联调时看到的">5. 和本程序相关的 ZLM
+行为（联调时看到的）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="推流目标zlmediakit-的版本和编译方式">推流目标：ZLMediaKit
+的版本和编译方式</h1>
+<blockquote>
+<p>2026-12-07 记录。本程序推流的目标服务器是板子上运行的 ZLMediaKit
+<code>MediaServer</code>。</p>
+</blockquote>
+<h2 id="1-先说清楚本程序不链接-zlmediakit">1. 先说清楚：本程序不链接
+ZLMediaKit</h2>
+<p><code>cam_dual_stream_push</code> 只用 FFmpeg 6 的 libavformat
+推<strong>标准 RTSP</strong>（ANNOUNCE / SETUP / RECORD，RTP 走
+TCP），没有链接 ZLMediaKit 的任何库。ZLMediaKit
+是另外运行的服务器进程。换成 SRS、mediaMTX 等支持 RTSP
+推流的服务器，只需要改 <code>src/app/app_config.h</code> 里的
+<code>kMainUrl</code> / <code>kSubUrl</code>。</p>
+<p>下面记录的是 2026-12-07 联调时板子上那个 ZLMediaKit
+的版本，出了问题可以按这个版本复现。</p>
+<h2 id="2-源码版本">2. 源码版本</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源码位置（Mac）</td>
+<td><code>/Users/dev/Documents/AV/third_lib/ZLMediaKit</code></td>
+</tr>
+<tr>
+<td>分支</td>
+<td><code>master</code></td>
+</tr>
+<tr>
+<td>编译用的提交</td>
+<td><strong><code>44c2b03</code></strong>（<code>44c2b033</code>，2026-12-07
+11:43:18
++0800，<code>fix(videostack): 校验 span 范围并修正间距/key 冲突 (#4891)</code>）</td>
+</tr>
+<tr>
+<td>核对方法</td>
+<td>板子上 MediaServer
+启动日志第一行：<code>ZLMediaKit(git hash:44c2b03/2026-12-07T11:43:18+08:00,branch:master,...)</code>（<code>/userdata/zlm/log/2026-12-07_00.log</code>，当天所有启动记录都是这个
+hash）</td>
+</tr>
+<tr>
+<td>之后的本地提交</td>
+<td><code>e78e85b 添加打开脚本</code>：只加了
+<code>open_with_vccode.sh</code>，没改源码，不影响编出来的程序</td>
+</tr>
+</tbody>
+</table>
+<p>子模块（<code>git submodule status</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>子模块</th>
+<th>提交</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3rdpart/ZLToolKit</code></td>
+<td><code>d7d6012</code>（4.0-688）</td>
+</tr>
+<tr>
+<td><code>3rdpart/media-server</code></td>
+<td><code>21c4451</code>（v1.0.0-223）</td>
+</tr>
+<tr>
+<td><code>3rdpart/jsoncpp</code></td>
+<td><code>ca98c98</code>（1.9.0-239）</td>
+</tr>
+<tr>
+<td><code>3rdpart/pybind11</code></td>
+<td><code>ed5057d</code>（v3.0.0，本次编译没用到）</td>
+</tr>
+<tr>
+<td><code>www/webassist</code></td>
+<td><code>6689195</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-怎么编的交叉编译到-rk3588">3. 怎么编的（交叉编译到
+RK3588）</h2>
+<p>完整步骤在 ZLMediaKit 仓库的
+<code>BUILD_RK3588.md</code>，这里只记关键点：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译机</td>
+<td>OrbStack 虚拟机 <code>rk-dev</code>（Ubuntu 22.04 amd64）</td>
+</tr>
+<tr>
+<td>工具链</td>
+<td><code>/opt/atk-dlrk3588-toolchain</code>（正点原子 Buildroot
+SDK，GCC 10.4，sysroot 里是 glibc 2.38、OpenSSL 1.1.1l）</td>
+</tr>
+<tr>
+<td>CMake 参数</td>
+<td><code>-DCMAKE_TOOLCHAIN_FILE=.../toolchainfile.cmake -DCMAKE_BUILD_TYPE=Release -DCCACHE_FOUND=OFF -DENABLE_OBJCOPY=OFF -DENABLE_TESTS=OFF</code></td>
+</tr>
+<tr>
+<td>编译选项</td>
+<td><code>-O3 -g0 -include glibc237_compat.h</code>（板子的 glibc 是
+2.37，比 SDK 的老；兼容头把
+<code>__isoc23_*</code>、<code>fmod@GLIBC_2.38</code>
+换回旧版本符号，产物最高只依赖 GLIBC_2.34）</td>
+</tr>
+<tr>
+<td>WebRTC 依赖</td>
+<td>libsrtp <strong>v2.6.0</strong>（和本地 Google WebRTC 源码
+<code>third_party/libsrtp</code> 是同一个提交
+<code>fd08747</code>），静态链接，带 <code>-fPIC</code></td>
+</tr>
+<tr>
+<td>没开的功能</td>
+<td>WebRTC DataChannel（sysroot 里没有 usrsctp）、FFmpeg
+转码、VideoStack、Python 插件</td>
+</tr>
+<tr>
+<td>产物</td>
+<td><code>MediaServer</code>，约 12 MB，aarch64，动态依赖只有板子自带的
+libssl/libcrypto 1.1、libstdc++、glibc</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-板子上的部署">4. 板子上的部署</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目录</td>
+<td><code>/userdata/zlm/</code>（<code>MediaServer</code>、<code>config.ini</code>、<code>default.pem</code>、<code>www/</code>）</td>
+</tr>
+<tr>
+<td>HTTP 端口</td>
+<td><strong>8080</strong>（板子的 80 被 nginx
+占了，<code>config.ini</code> 里 <code>[http] port</code> 改成了
+8080）</td>
+</tr>
+<tr>
+<td>其他端口</td>
+<td>RTSP 554、RTMP 1935、HTTPS 443、RTP 10000、WebRTC 8000、SRT
+9000（默认值没改）</td>
+</tr>
+<tr>
+<td>API secret</td>
+<td>首次启动自动生成，写在 <code>/userdata/zlm/config.ini</code> 的
+<code>[api] secret</code></td>
+</tr>
+</tbody>
+</table>
+<p>启动：要用 <code>setsid</code>，否则 adb shell
+退出时守护进程（父进程）会收到 SIGHUP 退出（2026-12-07 实测）</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;cd /userdata/zlm &amp;&amp; setsid ./MediaServer -d &lt; /dev/null &gt; /dev/null 2&gt;&amp;1 &amp; sleep 3; pidof MediaServer&#39;</span></span></code></pre></div>
+<p>正常时 <code>pidof</code> 会打印两个
+pid：一个是守护进程，子进程退出后它会重新拉起；另一个是真正干活的子进程。</p>
+<p>停止：<code>adb shell 'killall MediaServer'</code>。注意：<strong>不要用
+<code>pkill -f "MediaServer -d"</code></strong>，它会匹配到 adb shell
+自己的命令行，把 adb shell 也一起杀掉。</p>
+<h2 id="5-和本程序相关的-zlm-行为联调时看到的">5. 和本程序相关的 ZLM
+行为（联调时看到的）</h2>
+<ul>
+<li>推流端断开后，ZLM 不会马上删掉这路流，默认还会保留 15
+秒（<code>config.ini</code> 里的
+<code>continue_push_ms</code>）。所以本程序退出后，马上拉流可能还能拿到
+SDP。确认程序真的在运行要看
+<code>pidof cam_dual_stream_push</code>，不要只靠 ffprobe 能连上。</li>
+<li>ZLM 被停掉时，本程序会在下一帧报
+<code>Broken pipe</code>，然后关掉两路推流并退出。2026-12-07 21:53
+实测：推了 4046 帧时 ZLM 收到 SIGTERM，程序正常收尾，没有崩溃。</li>
+</ul>
+</body>
+</html>

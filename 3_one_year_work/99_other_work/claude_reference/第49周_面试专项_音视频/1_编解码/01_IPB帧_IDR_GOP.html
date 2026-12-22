@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>01_IPB帧_IDR_GOP</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#题-01i-帧p-帧b-帧idrgop-分别是什么i-帧和-idr-有什么区别"
+id="toc-题-01i-帧p-帧b-帧idrgop-分别是什么i-帧和-idr-有什么区别">题
+01：I 帧、P 帧、B 帧、IDR、GOP 分别是什么？I 帧和 IDR 有什么区别？</a>
+<ul>
+<li><a href="#先自己答" id="toc-先自己答">先自己答</a></li>
+<li><a href="#30-秒版答案" id="toc-30-秒版答案">30 秒版答案</a></li>
+<li><a href="#追问三层" id="toc-追问三层">追问三层</a></li>
+<li><a href="#我的实测数据" id="toc-我的实测数据">我的实测数据</a></li>
+<li><a href="#依据" id="toc-依据">依据</a></li>
+<li><a href="#容易答错的地方"
+id="toc-容易答错的地方">容易答错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="题-01i-帧p-帧b-帧idrgop-分别是什么i-帧和-idr-有什么区别">题
+01：I 帧、P 帧、B 帧、IDR、GOP 分别是什么？I 帧和 IDR 有什么区别？</h1>
+<blockquote>
+<p>线：1 编解码 ｜ 出自：Day 1（<code>doc/gop.md</code>）、N3、N4 ｜
+难度：★ ｜ <strong>必考基础题，要能 30 秒说完</strong></p>
+</blockquote>
+<h2 id="先自己答">先自己答</h2>
+<p>（不看下面，先写或者录音）</p>
+<hr />
+<h2 id="30-秒版答案">30 秒版答案</h2>
+<details>
+<summary>答完再展开</summary>
+
+<ul>
+<li><strong>I
+帧</strong>：帧内编码，只用自己这一帧的数据就能解出来。最大。</li>
+<li><strong>P
+帧</strong>：前向预测，参考<strong>前面</strong>的帧，只存和参考帧的差别。比
+I 帧小很多。</li>
+<li><strong>B
+帧</strong>：双向预测，可以同时参考<strong>前面和后面</strong>的帧。最小，但解码顺序和显示顺序不一样。</li>
+<li><strong>IDR</strong>：一种特殊的 I
+帧。它告诉解码器"<strong>把之前的参考帧全部清掉</strong>"，后面的帧不会再参考
+IDR 之前的任何帧。所以 IDR
+是一个干净的起点，播放器可以从这里开始解。</li>
+<li><strong>GOP</strong>：两个 IDR（或 I 帧）之间的这一组帧。GOP 长度
+60，就是每 60 帧一个 I 帧，30 fps 下就是每 2 秒一个。</li>
+</ul>
+<p><strong>I 帧和 IDR 的区别</strong>：普通 I 帧之后的 P
+帧，<strong>还可能参考 I 帧之前的帧</strong>，所以从普通 I
+帧开始解不一定干净。只有 IDR 保证后面的帧不越过它往前参考。</p>
+</details>
+
+<h2 id="追问三层">追问三层</h2>
+<details>
+<summary>第 1 层：在你的项目里，哪些地方必须从 IDR 开始？</summary>
+
+<p>几乎所有"从中间开始"的地方都是：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>做法</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>录像分段</td>
+<td>每个新文件的第一帧必须是 IDR，否则单独打开这个文件播不了</td>
+<td>N3：每段首帧 <code>key_frame=1</code></td>
+</tr>
+<tr>
+<td>断线重连、队列丢帧后</td>
+<td>解码要丢掉帧，等下一个 IDR 才重新送</td>
+<td>N5：<code>isWaitingForKeyFrame</code></td>
+</tr>
+<tr>
+<td>回放 seek</td>
+<td>先跳到目标前面最近的 IDR，再往后解</td>
+<td>N4（见题 07）</td>
+</tr>
+<tr>
+<td>8×、16× 倍速</td>
+<td>只解 IDR，跳过所有 P 帧</td>
+<td>N4</td>
+</tr>
+</tbody>
+</table>
+</details>
+
+<details>
+<summary>第 2 层：怎么判断一帧是不是 IDR？</summary>
+
+<p>看 NAL 头里的类型：</p>
+<ul>
+<li><strong>H.264</strong>：NAL 头第一个字节的低 5
+位，<code>nal_unit_type = 5</code> 是 IDR 的 slice；7 是 SPS，8 是
+PPS。</li>
+<li><strong>H.265</strong>：NAL 头是 2 个字节，类型在第一个字节的第 1～6
+位（<code>(byte &gt;&gt; 1) &amp; 0x3F</code>）。19、20 是
+IDR（IDR_W_RADL、IDR_N_LP），21 是 CRA；32/33/34 是 VPS/SPS/PPS。</li>
+</ul>
+<p>N3 里判断关键帧<strong>自己按 NAL 类型算</strong>，不信 FFmpeg 的
+<code>AV_PKT_FLAG_KEY</code> 标志（N3 <code>1_实现记录.md</code> 第 16
+行）。</p>
+</details>
+
+<details>
+<summary>第 3 层：H.265 的 CRA 是什么？从 CRA 开始能解吗？</summary>
+
+<p>CRA（Clean Random Access）是 H.265 里另一种"随机访问点"。从 CRA
+开始解<strong>可以</strong>，但紧跟在它后面、显示顺序却在它前面的那些帧（RASL
+帧）可能参考了 CRA 之前的帧，要丢掉不显示。</p>
+<p>所以 CRA 比 IDR 灵活（压缩率更好），但处理更复杂。NVR 一般用
+IDR，简单可靠。</p>
+<p>（CRA 在够用线以外，答到这里就够了。）</p>
+</details>
+
+<h2 id="我的实测数据">我的实测数据</h2>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>测试片源 aaa.264</td>
+<td>1803 帧、36 个关键帧（60 秒）</td>
+<td>N3 <code>1_实现记录.md</code> 第 8 行</td>
+</tr>
+<tr>
+<td>N0 M3 编码</td>
+<td>GOP 60（30 fps 下 2 秒）</td>
+<td>N0 <code>app/app_config.h</code> 第 45 行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="依据">依据</h2>
+<ul>
+<li><a href="../../../../../1_base_work/day1_yuv2h264/doc/gop.html">Day
+1 gop.md</a></li>
+<li><a
+href="../../../../N3_work/n3_recorder/claude_reference/1_实现记录.html">N3
+1_实现记录.md</a> 第 8、16、37～44 行</li>
+</ul>
+<h2 id="容易答错的地方">容易答错的地方</h2>
+<ul>
+<li>说"I 帧就是 IDR"。所有 IDR 都是 I 帧，但 I 帧不一定是 IDR。</li>
+<li>说"B
+帧参考后面的帧，所以要等后面的帧<strong>显示</strong>完"。不对：是后面的帧要<strong>先解码</strong>，显示时再排回来（见题
+02）。</li>
+<li>GOP 说成"多少秒"。GOP
+是<strong>帧数</strong>；换算成秒要除以帧率。</li>
+</ul>
+</body>
+</html>

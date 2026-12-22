@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>m4流程</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#m4-拼好的画面显示到板子屏幕"
+id="toc-m4-拼好的画面显示到板子屏幕">M4 拼好的画面显示到板子屏幕</a>
+<ul>
+<li><a href="#0-学完能回答的问题" id="toc-0-学完能回答的问题">0.
+学完能回答的问题</a></li>
+<li><a href="#1-干了什么" id="toc-1-干了什么">1. 干了什么</a>
+<ul>
+<li><a href="#m4-数据流" id="toc-m4-数据流">M4 数据流</a></li>
+<li><a href="#m4-时序图" id="toc-m4-时序图">M4 时序图</a></li>
+</ul></li>
+<li><a href="#2-输入" id="toc-2-输入">2. 输入</a></li>
+<li><a href="#3-输出" id="toc-3-输出">3. 输出</a></li>
+<li><a href="#4-技术点" id="toc-4-技术点">4. 技术点</a>
+<ul>
+<li><a href="#41-linuxfifo命名管道问题-1"
+id="toc-41-linuxfifo命名管道问题-1">4.1 Linux：FIFO（命名管道）（问题
+1）</a></li>
+<li><a href="#42-gst-launch-10-管道问题-2"
+id="toc-42-gst-launch-10-管道问题-2">4.2 gst-launch-1.0 管道（问题
+2）</a></li>
+<li><a href="#43-linuxxdg_runtime_dir-和-wayland_display问题-3"
+id="toc-43-linuxxdg_runtime_dir-和-wayland_display问题-3">4.3
+Linux：<code>XDG_RUNTIME_DIR</code> 和
+<code>WAYLAND_DISPLAY</code>（问题 3）</a></li>
+<li><a href="#44-linux脚本怎么同时管两个进程"
+id="toc-44-linux脚本怎么同时管两个进程">4.4
+Linux：脚本怎么同时管两个进程</a></li>
+<li><a href="#45-播放速度由什么决定为什么实测没有快放问题-4"
+id="toc-45-播放速度由什么决定为什么实测没有快放问题-4">4.5
+播放速度由什么决定，为什么实测没有快放（问题 4）</a></li>
+<li><a href="#46-mpprga" id="toc-46-mpprga">4.6 MPP、RGA</a></li>
+<li><a href="#47-本篇重点汇总四个问题"
+id="toc-47-本篇重点汇总四个问题">4.7 本篇重点（汇总四个问题）</a></li>
+</ul></li>
+<li><a href="#5-业务场景nvr-本地预览" id="toc-5-业务场景nvr-本地预览">5.
+业务场景：NVR 本地预览</a></li>
+<li><a href="#6-怎么运行和验收" id="toc-6-怎么运行和验收">6.
+怎么运行和验收</a>
+<ul>
+<li><a href="#61-运行mac板子用-usb-连好先-adb-devices-确认"
+id="toc-61-运行mac板子用-usb-连好先-adb-devices-确认">6.1
+运行（Mac，板子用 USB 连好，先 <code>adb devices</code> 确认）</a></li>
+<li><a href="#62-验收" id="toc-62-验收">6.2 验收</a></li>
+</ul></li>
+<li><a href="#7-自己要敲的文件" id="toc-7-自己要敲的文件">7.
+自己要敲的文件</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="m4-拼好的画面显示到板子屏幕">M4 拼好的画面显示到板子屏幕</h1>
+<blockquote>
+<p><strong>n0 说明（2026-11-20 写，2026-12-09 补实测）</strong>：代码在
+<code>claude_reference/第02周_N0_M4和M5上板/</code>。2026-12-09
+用户手敲的工程（工程根 <code>src/</code>）上板跑了 M4：1803 帧，用时
+60048
+ms，<strong>按正常速度播，没有快放</strong>，和写文档时的推断相反，原因见
+4.5。实测记在第 6 节。屏幕画面、gst 日志、<code>GST_SINK</code>
+写错的验证还没做，那几处仍标“推断”。</p>
+<p>用户代码里的函数名和本文引用的参考代码不同：<code>runM4ShowMosaic</code>
+→ <code>runM4EncodeMosaicToFifo</code>（函数只写 FIFO，上屏是 gst
+做的）。</p>
+</blockquote>
+<blockquote>
+<p>架构见 <a href="m1流程.html">m1流程.md</a> 第 2 节；4 路解码、RGA
+拼图见 <a href="m2流程.html">m2流程.md</a>；编码见 <a
+href="m3流程.html">m3流程.md</a>。本篇只讲 M4
+新加的东西：<strong>输出从普通文件换成 FIFO，由板子上的 gst
+读出来显示</strong>。</p>
+</blockquote>
+<p>下文代码路径都相对于
+<code>claude_reference/第02周_N0_M4和M5上板/</code>；<code>src/</code>
+下的文件省略 <code>src/</code>。</p>
+<h2 id="0-学完能回答的问题">0. 学完能回答的问题</h2>
+<ol type="1">
+<li>FIFO 是什么？程序 <code>fopen</code> 一个 FIFO
+来写，为什么会停住？停到什么时候？</li>
+<li>gst 管道
+<code>filesrc ! h265parse ! mppvideodec ! waylandsink</code>
+里每个元素各干什么？</li>
+<li>板子上运行图形程序，为什么要设置
+<code>XDG_RUNTIME_DIR</code>？不设会怎样？（第 02 周问题 4）</li>
+<li>裸的 H.265 码流（没有时间戳）交给
+gst，播放速度由什么决定？为什么实测没有快放？（第 02 周问题 3）</li>
+</ol>
+<p>答案在第 4 节，第 4.7 节汇总。</p>
+<h2 id="1-干了什么">1. 干了什么</h2>
+<p>程序做的是：4 路解码 → RGA 拼 2×2 大图 → MPP 编码成
+H.265，编出来的码流写进一个 FIFO
+<code>/tmp/n0_mosaic.fifo</code>（命名管道，不落盘）。板子上另起一个
+<code>gst-launch-1.0</code> 进程，从 FIFO 的另一头读码流、用 MPP
+硬解、画到屏幕上。</p>
+<pre><code>本程序（n0_nvr_mosaic m4）                                         gst-launch-1.0（另一个进程）
+4 路解码 → RGA 拼图 → MPP 编码 H.265 → fwrite ──→ [ FIFO /tmp/n0_mosaic.fifo ] ──→ filesrc → h265parse → mppvideodec → waylandsink → 屏幕
+                                                  （内核里的管道，数据不落盘）</code></pre>
+<p>整个 M4 的代码只有一行：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// app/m4_show_mosaic.cpp:23-25（现在的 src/）</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> runM4EncodeMosaicToFifo<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> runMosaicEncodePipeline<span class="op">(</span>kM4FifoPath<span class="op">,</span> <span class="st">&quot;M4&quot;</span><span class="op">);</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>runMosaicEncodePipeline</code>（<code>app/m3_encode_mosaic.cpp:52</code>）做的是：4
+路解码 → RGA 拼 2×2 大图 → MPP 编码成 H.265，写进参数
+<code>outputPath</code>。M4 传进去的 <code>outputPath</code> 是 FIFO
+<code>kM4FifoPath</code> =
+<code>/tmp/n0_mosaic.fifo</code>（<code>app/app_config.h:52</code>），所以编出来的码流不落盘，直接流到
+FIFO 另一头的 gst。M4 的工作量都在脚本
+<code>run_m4_on_board_with_mac.sh</code> 里：建 FIFO、起
+gst、起程序、看着两个进程、收尾。</p>
+<h3 id="m4-数据流">M4 数据流</h3>
+<p><img src="img/arch/n0_m4_dataflow.svg" alt="M4 数据流" /></p>
+<p>左边、中间：4 路解码、主线程拼一张编一张。右边从上往下：编码器 → FIFO
+<code>/tmp/n0_mosaic.fifo</code> → 另一个进程
+<code>gst-launch-1.0</code> 读出来、硬解 → 屏幕。</p>
+<h3 id="m4-时序图">M4 时序图</h3>
+<blockquote>
+<p>按现在的 <code>src/</code> 画。</p>
+</blockquote>
+<p><img src="img/arch/n0_m4_sequence.svg" alt="M4 时序图" /></p>
+<p>图里 9 列，从右往左就是数据流动的方向：解码线程 → 帧队列 → 拼图段 →
+主线程 → EncodeStage → FIFO → gst-launch-1.0 →
+屏幕；最左边是运行脚本。有两个进程：我们的程序（右边 5 列）和
+gst（左边），中间隔着 FIFO。按 ⓪～⑤ 看：</p>
+<ul>
+<li><strong>⓪ Mac
+上</strong>：交叉编译、<code>adb push</code>、<code>adb shell</code>
+执行板子上的那段脚本。</li>
+<li><strong>① 板子上准备</strong>：脚本先 <code>mkfifo</code>，再起
+gst，最后起我们的程序。gst 以读方式打开 FIFO、程序以写方式打开
+FIFO（<code>EncodeStage::open</code> 里的
+<code>fopen("wb")</code>），<strong>先到的一方在 open
+里等另一方</strong>，两头都打开了才一起返回。</li>
+<li><strong>② 程序打开</strong>：打开 4 路解码、申请大图
+buffer、打开编码器；<code>EncodeStage::open</code> 里
+<code>fopen("wb")</code> 打开 FIFO（gst 已经在读端等着，这时两边的 open
+一起返回），然后写码流头。</li>
+<li><strong>③ 解码线程</strong>：4 个线程各自「取帧 → 没有就读 64 KB →
+送包」，取到一帧就 <code>push</code> 进自己的队列，满 4 帧就等。</li>
+<li><strong>④ 每圈</strong>：拼一张（4 路各 pop 一帧，RGA 贴进格子）→
+编一张 → 码流字节写进 FIFO；gst 同时在另一头读、<code>h265parse</code>
+切帧、<code>mppvideodec</code> 硬解、<code>waylandsink</code> 交给
+weston 上屏。gst 按正常速度播，读得比我们写得慢；FIFO 写满后
+<code>write</code> 阻塞，程序被拖成实时速度（2026-12-09 实测 1803 帧用时
+60048 ms）。</li>
+<li><strong>⑤ 结束</strong>：4 路都解完 → 排空编码器 → <code>join</code>
+→ <code>EncodeStage</code> 析构时关掉 FIFO 写端；gst 读到
+EOF，播完最后一帧退出；脚本删掉 FIFO，打印程序返回码。</li>
+</ul>
+<h2 id="2-输入">2. 输入</h2>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 路码流</td>
+<td>ch0 <code>aaa.264</code>（H.264 1920×1080，1803 帧）、ch1
+<code>out_720p.h265</code>（H.265 1280×720，1803 帧）、ch2
+<code>main_1080p.h264</code>（H.264 1920×1080，60 帧）、ch3
+<code>out.h265</code>（H.265 1920×1080，60 帧），都在
+<code>/userdata/av/</code>，见 <code>app/app_config.h:21-26</code></td>
+</tr>
+<tr>
+<td>编码参数</td>
+<td>H.265、CBR、4 Mbps、30 fps、GOP
+60（<code>app/app_config.h:42-45</code>、<code>app/m3_encode_mosaic.cpp:69-73</code>）</td>
+</tr>
+<tr>
+<td>FIFO 路径</td>
+<td><code>kM4FifoPath = "/tmp/n0_mosaic.fifo"</code>（<code>app/app_config.h:49</code>），必须和脚本里的
+<code>FIFO_PATH</code>（<code>run_m4_on_board_with_mac.sh:17</code>）一样</td>
+</tr>
+<tr>
+<td>板子上的 gst</td>
+<td>板子 Buildroot 自带 <code>gst-launch-1.0</code> 和 Rockchip 的 MPP
+插件（<code>mppvideodec</code>，源码在
+<code>rk_code/external/gstreamer-rockchip/gst/rockchipmpp/gstmppvideodec.c</code>）；weston
+已经在跑</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-输出">3. 输出</h2>
+<table>
+<thead>
+<tr>
+<th>输出</th>
+<th>预期（2026-12-09 实测过的标“实测”，其余是推断）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>屏幕</td>
+<td>2×2 画面在动；ch2、ch3 只有 60 帧，很快停在最后一帧，ch0、ch1
+一直动到结束（推断，待用户看屏幕确认）</td>
+</tr>
+<tr>
+<td>文件</td>
+<td>没有。码流经过 FIFO 直接交给 gst，<code>/tmp/n0_mosaic.fifo</code>
+本身大小始终是 0</td>
+</tr>
+<tr>
+<td>播放速度</td>
+<td>正常速度：1803 帧用时 60048 ms（实测），见 4.5</td>
+</tr>
+<tr>
+<td>程序日志</td>
+<td><code>拼了 1803 张大图，编码 1803 帧，用时 … ms</code>、<code>输出 … 字节（/tmp/n0_mosaic.fifo）</code>；用时约
+60 秒（实测 60048 ms），和片子本身的时长差不多，原因见 4.5</td>
+</tr>
+<tr>
+<td>脚本最后一行</td>
+<td><code>[run_m4] 程序返回 0；gst 日志在 /tmp/n0_gst.log</code>（<code>run_m4_on_board_with_mac.sh:69</code>）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-技术点">4. 技术点</h2>
+<h3 id="41-linuxfifo命名管道问题-1">4.1 Linux：FIFO（命名管道）（问题
+1）</h3>
+<p><strong>字面意思</strong>：FIFO = First In First
+Out，先进先出。<code>mkfifo 路径</code>
+在文件系统里建一个<strong>特殊文件</strong>（<code>ls -l</code>
+第一个字符是
+<code>p</code>），它不存数据，只是一个“名字”：一个进程以写方式打开它，另一个进程以读方式打开它，内核在中间搭一根管道，写进去的字节按顺序从另一头读出来。</p>
+<p><strong>作用</strong>：两个<strong>不相干</strong>的进程（本程序和
+gst）之间传数据，不落盘。普通管道 <code>a | b</code> 只能在 shell
+里把两个命令接起来；FIFO 有名字，谁知道路径谁就能打开。</p>
+<p>和 M4
+有关的三条规矩（<code>man 7 fifo</code>、<code>man 7 pipe</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>规矩</th>
+<th>在 M4 里的表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>以写方式打开时，<strong>没有读的一方就一直阻塞</strong>，直到有人以读方式打开</td>
+<td>本程序停在 <code>StreamFileWriter::open</code> 的
+<code>fopen(filePath, "wb")</code>（<code>sink/stream_file_writer.cpp:17</code>），也就是
+<code>EncodeStage::open</code> 第 1
+步（<code>pipeline/encode_stage.cpp:17-20</code>，注释写了“是 FIFO
+的话，这里会等到播放器打开它”）。所以脚本<strong>先起
+gst，再起程序</strong>；gst 起不来，程序就会一直停在这里</td>
+</tr>
+<tr>
+<td>管道里的缓冲区满了，<code>write</code>
+就阻塞，直到读的一方读走一些</td>
+<td>Linux 默认管道容量 65536 字节（<code>man 7 pipe</code>）。gst
+读得慢，<code>fwrite</code> 就停住 → 编码段停住 → 拼图停住 →
+各路队列满了 → 解码线程停在 <code>push</code>
+里。背压一路传回去，不会越积越多</td>
+</tr>
+<tr>
+<td>读的一方关掉以后还往里写，内核给写的进程发 <code>SIGPIPE</code>
+信号，默认动作是<strong>直接结束进程</strong></td>
+<td>gst 中途崩了，本程序会在下一次 <code>fwrite</code> 时被 SIGPIPE
+杀掉，不会打印“fwrite 没写完”（推断：程序没有处理
+SIGPIPE）。脚本最后打印的返回码会是 141（128 + SIGPIPE 的编号
+13，推断）</td>
+</tr>
+</tbody>
+</table>
+<p>写的一方 <code>fclose</code> 以后，读的一方读到 EOF（文件结束）。对
+gst 来说就是 <code>filesrc</code> 发出 EOS，整条管道收尾退出。本程序的
+<code>FilePtr</code> 在 <code>EncodeStage</code> 析构时
+<code>fclose</code>，所以 M4 正常结束时 gst 也会跟着结束。</p>
+<p>放在 <code>/tmp</code> 的原因：FIFO
+不占磁盘空间，只是一个“通道”（<code>app/app_config.h:47-48</code>
+的注释）。</p>
+<h3 id="42-gst-launch-10-管道问题-2">4.2 gst-launch-1.0 管道（问题
+2）</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run_m4_on_board_with_mac.sh:55（$FIFO_PATH、$GST_SINK 在脚本前面定义）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">XDG_RUNTIME_DIR</span><span class="op">=</span>/var/run <span class="va">WAYLAND_DISPLAY</span><span class="op">=</span>wayland-0 <span class="ex">gst-launch-1.0</span> filesrc location=<span class="va">$FIFO_PATH</span> ! h265parse ! mppvideodec ! <span class="va">$GST_SINK</span> <span class="op">&gt;</span> <span class="va">$GST_LOG</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">&amp;</span></span></code></pre></div>
+<p><code>gst-launch-1.0</code> 是 GStreamer
+的命令行工具：把一串元素（element）用 <code>!</code>
+连成一条管道，数据从左往右流。每个元素：</p>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>字面意思 → 在这里的作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filesrc location=…</code></td>
+<td>从文件读字节，按块往下游送 → 以读方式打开 FIFO（这一刻本程序的
+<code>fopen</code> 才返回），读到 EOF 时发出 EOS</td>
+</tr>
+<tr>
+<td><code>h265parse</code></td>
+<td>H.265 码流解析器：在字节流里找 NAL
+单元的起始码，切成一帧一帧（access unit），并从 VPS/SPS/PPS
+里读出宽高等信息告诉下游 → 本程序写进 FIFO
+的是连续字节，<code>fwrite</code>
+的边界和帧的边界没关系，必须有人重新切帧</td>
+</tr>
+<tr>
+<td><code>mppvideodec</code></td>
+<td>Rockchip 写的 GStreamer 插件，内部调用 MPP 解码 → 和本程序 4
+个解码线程用的是同一套 MPP 库、同一个硬件解码器，输出 NV12 的
+dma-buf</td>
+</tr>
+<tr>
+<td><code>waylandsink</code>（<code>$GST_SINK</code>，默认值在
+<code>run_m4_on_board_with_mac.sh:19</code>）</td>
+<td>Wayland 客户端：把每一帧交给 Wayland 合成器（板子上是 weston）显示 →
+屏幕上出现一个窗口</td>
+</tr>
+</tbody>
+</table>
+<p><code>&gt; $GST_LOG 2&gt;&amp;1 &amp;</code>：gst 的输出写进
+<code>/tmp/n0_gst.log</code>，<code>&amp;</code>
+让它在后台跑，脚本接着往下走。</p>
+<h3 id="43-linuxxdg_runtime_dir-和-wayland_display问题-3">4.3
+Linux：<code>XDG_RUNTIME_DIR</code> 和
+<code>WAYLAND_DISPLAY</code>（问题 3）</h3>
+<p><strong>字面意思</strong>：两个环境变量。<code>XDG_RUNTIME_DIR</code>
+是“当前用户放运行时文件（socket、锁文件）的目录”；<code>WAYLAND_DISPLAY</code>
+是“Wayland 合成器的 socket 文件名”。Wayland
+客户端（<code>waylandsink</code>、Qt 程序都是）连合成器时，去
+<code>$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY</code> 这个 socket 连。</p>
+<p><strong>为什么要手动设</strong>：weston
+启动时环境里有这两个变量，所以它把 socket 建在
+<code>/var/run/wayland-0</code>（在 weston 进程的环境变量里实测是
+<code>/var/run</code>）。<code>adb shell</code> 开出来的 shell
+是另一个环境，<strong>没有</strong>
+<code>XDG_RUNTIME_DIR</code>，客户端就不知道去哪找 socket。</p>
+<p><strong>不设会怎样</strong>：推断 <code>waylandsink</code>
+连不上合成器，gst 报错退出（日志里大概是
+<code>XDG_RUNTIME_DIR not set</code> 或 “could not connect to
+display”）。gst 一退出，FIFO 就没有读的一方，本程序永远停在
+<code>fopen</code> —— 这正是 4.4 里脚本要处理的情况。</p>
+<h3 id="44-linux脚本怎么同时管两个进程">4.4
+Linux：脚本怎么同时管两个进程</h3>
+<p>板子上的部分写在一个字符串 <code>BOARD_SCRIPT</code>
+里（<code>run_m4_on_board_with_mac.sh:53-71</code>），用<strong>一次</strong>
+<code>adb shell</code> 跑完，两个进程在同一个 shell
+里，结束时一起收拾：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>行</th>
+<th>做什么、为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 步</td>
+<td>:54</td>
+<td><code>rm -f</code> 再 <code>mkfifo</code>：上次异常退出可能留下 FIFO
+或同名普通文件，先删再建，保证是一个新的 FIFO</td>
+</tr>
+<tr>
+<td>第 2 步</td>
+<td>:55-56</td>
+<td>后台起 gst，<code>$!</code>（刚放到后台的进程号）记进
+<code>GST_PID</code></td>
+</tr>
+<tr>
+<td>第 3 步</td>
+<td>:57-58</td>
+<td>后台起本程序，进程号记进
+<code>APP_PID</code>。<code>LD_LIBRARY_PATH</code> 指向新版 MPP
+库（项目约定）</td>
+</tr>
+<tr>
+<td>第 4 步</td>
+<td>:59-65</td>
+<td>每秒看一次：<code>kill -0 PID</code>
+不发信号，只检查进程还在不在。程序还在、gst 已经没了 → 打印 gst
+日志、杀掉程序。没有这一步，gst 起不来时程序会永远停在
+<code>fopen</code>，脚本也跟着卡死</td>
+</tr>
+<tr>
+<td>第 5 步</td>
+<td>:66-70</td>
+<td><code>wait</code> 等两个进程结束，<code>$?</code>
+拿到程序的返回码；删掉 FIFO；用程序的返回码作为整个脚本的返回码</td>
+</tr>
+</tbody>
+</table>
+<p><code>$</code> 前面的 <code>\</code>：<code>BOARD_SCRIPT</code> 在
+Mac 上用双引号定义，<code>\$!</code>、<code>\$APP_PID</code> 让这些
+<code>$</code> 原样传到板子上，由板子上的 shell 展开；没有
+<code>\</code> 的 <code>$FIFO_PATH</code> 等在 Mac
+上就展开成具体值。</p>
+<p>故意让 gst
+起不来的验证方法：<code>GST_SINK=waylandsinkxxx ./run_m4_on_board_with_mac.sh</code>，预期
+1～2 秒后打印
+<code>[run_m4] gst 已经退出，程序还在，杀掉程序</code>，脚本正常结束（推断，待上板）。也可能看到另一种结果：gst
+在报错退出前 <code>filesrc</code> 已经打开过 FIFO，程序的
+<code>fopen</code> 返回了，接着写的时候被 SIGPIPE 结束，脚本打印
+<code>程序返回 141</code>。两种都算“不卡死”，看到哪种记哪种。</p>
+<h3 id="45-播放速度由什么决定为什么实测没有快放问题-4">4.5
+播放速度由什么决定，为什么实测没有快放（问题 4）</h3>
+<p><strong>时间戳是什么</strong>：每一帧“应该在第几毫秒显示”的标记。mp4、RTSP
+这些封装格式每帧都带时间戳；<strong>裸码流（Annex B 的 .h265
+文件）里没有</strong>，只有一个接一个的 NAL 单元。</p>
+<p>播放器按时间戳控制速度：帧早了就等，到点了才显示（一般的播放器都这么做，M5
+也是）。M4 交给 gst 的是裸码流：</p>
+<p>写文档时（2026-11-20）想到两种可能：</p>
+<ul>
+<li>如果 gst 拿不到时间戳，<code>waylandsink</code>
+收到一帧就显示一帧，<strong>播放速度 = 本程序写进 FIFO
+的速度</strong>。本程序是“能多快就多快”（M3 实测 113.6 fps），1803
+帧十几秒就播完，看起来是快放。</li>
+<li>如果 H.265 的 SPS 里带了帧率信息（VUI 里的 timing
+info），<code>h265parse</code>
+可以按帧率自己补时间戳，那就是正常速度。</li>
+</ul>
+<p><strong>2026-12-09 实测是第二种</strong>：1803 帧用时 60048
+ms，正好是 1803 ÷ 30 fps ≈ 60.1 秒。</p>
+<p><strong>怎么从“用时”看出来的</strong>：FIFO 有背压（4.1）。gst
+按时间戳慢慢播，读得慢，FIFO 的内核缓冲很快写满，本程序的
+<code>fwrite</code>
+就停住等，整条流水线被拖到和播放一样的速度。所以日志里的“用时”≈
+播放时长：接近 60 秒说明按正常速度播，接近 M3 的 16 秒说明是快放。</p>
+<p><strong>为什么 SPS 里有帧率</strong>（查 MPP 源码确认）：MPP 的 H.265
+编码器生成 SPS 时总是写
+VUI（<code>mpp/codec/enc/h265/h265e_ps.c:336</code> 把
+<code>m_vuiParametersPresentFlag</code> 设成 1），并且总是带 timing
+info（:384～386）：<code>num_units_in_tick</code> =
+<code>rc:fps_out_denom</code>，<code>time_scale</code> =
+<code>rc:fps_out_num</code>（:189～190）。我们在
+<code>MppEncoder::open</code> 里设的是 30 / 1，所以 SPS 里写的帧率是 30
+fps。</p>
+<p><strong><code>h265parse</code> 拿它补时间戳</strong>：这一步是 gst
+内部的行为，没查 gstreamer 源码（推断）；但和实测速度对得上。</p>
+<p>所以“裸码流没有时间戳”这句话要说准：<strong>每一帧没有单独的时间戳，但
+SPS 里有固定帧率</strong>，解析器可以按“第 N 帧 = N ÷
+帧率”自己算出来。这和 M5 里 <code>DecodeStage</code>
+按帧率打时间戳是同一个算法（见 <a
+href="pts时间戳计算.html">pts时间戳计算.md</a>）。</p>
+<p>这种做法的局限：只能表示固定帧率。像 M5 那样一路中途卡 2
+秒、各路帧率不同，SPS
+里的一个固定帧率就不够了，要靠每帧自己的时间戳加主时钟（M5）。</p>
+<h3 id="46-mpprga">4.6 MPP、RGA</h3>
+<p>M4 没有新的 MPP、RGA 知识点：编码器吐出的字节原样写进
+FIFO，码流头（VPS+SPS+PPS）写在最前面（<code>pipeline/encode_stage.cpp:25-31</code>）。gst
+的 <code>h265parse</code>
+必须先看到码流头才能告诉解码器宽高，所以码流头一定要先写。</p>
+<h3 id="47-本篇重点汇总四个问题">4.7 本篇重点（汇总四个问题）</h3>
+<ol type="1">
+<li><strong>FIFO</strong>：有名字的管道，一头写一头读，不落盘。写的一方
+<code>fopen</code> 时如果没有读的一方，就阻塞到对方打开为止；所以先起
+gst 再起程序，gst 起不来要由脚本把程序杀掉。</li>
+<li><strong>gst 管道</strong>：<code>filesrc</code> 读 FIFO →
+<code>h265parse</code> 把字节流切成帧 → <code>mppvideodec</code> 用 MPP
+硬解 → <code>waylandsink</code> 交给 weston 显示。</li>
+<li><strong><code>XDG_RUNTIME_DIR</code></strong>：Wayland 客户端靠它和
+<code>WAYLAND_DISPLAY</code> 找到合成器的
+socket（<code>/var/run/wayland-0</code>）；<code>adb shell</code>
+里没有，不设就连不上屏幕。</li>
+<li><strong>播放速度</strong>：裸码流的每一帧没有时间戳，但 MPP 编码器在
+SPS 里写了固定帧率（30 fps），<code>h265parse</code>
+按它补时间戳（推断），所以实测按正常速度播（1803 帧 60048 ms）；FIFO
+的背压把本程序也拖成了实时。帧率不固定、中途卡顿时，要靠每帧的时间戳 +
+主时钟（M5）。</li>
+</ol>
+<h2 id="5-业务场景nvr-本地预览">5. 业务场景：NVR 本地预览</h2>
+<p>NVR 接显示器时，最常见的界面就是“四分屏 /
+九分屏预览”：多路摄像头的画面拼在一起实时显示。</p>
+<ul>
+<li>真实产品一般<strong>不会</strong>像 M4 这样“拼好 → 编码 → 再解码 →
+显示”，那样白白多了一次编码和一次解码。直接把拼好的大图（dma-buf）交给显示（DRM/KMS
+或 Wayland）更省（推断，M4 这样做是为了复用 M3 的流水线，用现成的 gst
+快速看到画面）。</li>
+<li>但“编码后交给另一个进程”这条路本身很常见：把 FIFO 换成 RTSP
+推流，就是 NVR 的“远程预览 / 转发”；把 gst
+换成另一个程序，就是“录像进程和预览进程分开”。</li>
+<li>进程之间用 FIFO 传码流，一个进程挂了另一个也会受影响（4.1 的阻塞和
+SIGPIPE），所以真实系统里要处理“对方没起来 / 中途挂了”，M4 的脚本第 4
+步就是最简单的版本。</li>
+</ul>
+<h2 id="6-怎么运行和验收">6. 怎么运行和验收</h2>
+<h3 id="61-运行mac板子用-usb-连好先-adb-devices-确认">6.1
+运行（Mac，板子用 USB 连好，先 <code>adb devices</code> 确认）</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> claude_reference/第02周_N0_M4和M5上板</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="va">BUILD_DIR</span><span class="op">=</span>build <span class="ex">./run_m4_on_board_with_mac.sh</span> m4</span></code></pre></div>
+<h3 id="62-验收">6.2 验收</h3>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>怎么看</th>
+<th>预期（结果见下面的实测记录）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>屏幕</td>
+<td>用户看板子屏幕</td>
+<td>出现窗口，2×2 画面在动；ch2、ch3 播完 60 帧后停住</td>
+</tr>
+<tr>
+<td>程序日志</td>
+<td>运行输出</td>
+<td><code>拼了 1803 张大图，编码 1803 帧</code>；脚本最后
+<code>[run_m4] 程序返回 0</code></td>
+</tr>
+<tr>
+<td>gst 日志</td>
+<td><code>adb shell cat /tmp/n0_gst.log</code></td>
+<td>没有 ERROR；最后有 <code>Got EOS from element "pipeline0"</code>
+之类的正常结束（推断）</td>
+</tr>
+<tr>
+<td>播放速度</td>
+<td>看日志里的“用时”（背压让它 ≈ 播放时长，见 4.5）</td>
+<td>约 60 秒</td>
+</tr>
+<tr>
+<td>gst 起不来时</td>
+<td><code>GST_SINK=waylandsinkxxx ./run_m4_on_board_with_mac.sh m4</code></td>
+<td>1～2 秒后打印 <code>gst 已经退出，程序还在，杀掉程序</code>（或
+<code>程序返回 141</code>，见 4.4），脚本结束，不卡死</td>
+</tr>
+<tr>
+<td>FIFO 已删</td>
+<td><code>adb shell ls -l /tmp/n0_mosaic.fifo</code></td>
+<td><code>No such file or directory</code></td>
+</tr>
+</tbody>
+</table>
+<p>实测记录：</p>
+<pre><code>日期：2026-12-09（用户手敲的工程，工程根 src/，编译目录 cmake-build-rk3588-debug）
+程序日志：拼了 1803 张大图，编码 1803 帧，用时 60048 ms
+播放速度：正常速度（用时 ≈ 1803 ÷ 30 = 60.1 秒，原因见 4.5）
+屏幕：画面是否正常，待用户看板子屏幕确认
+gst 日志：没看
+gst 写错时（GST_SINK=waylandsinkxxx）：没测</code></pre>
+<h2 id="7-自己要敲的文件">7. 自己要敲的文件</h2>
+<p>M4 的 C++ 代码只有 <code>app/m4_show_mosaic.cpp</code>
+一行，复制即可。要练的是脚本：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>要练的点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_m4_on_board_with_mac.sh</code> 第 53～71 行</td>
+<td><code>mkfifo</code>；后台起进程 <code>&amp;</code> 和
+<code>$!</code>；<code>kill -0</code> 检查进程在不在；<code>wait</code>
+拿返回码；<code>\$</code> 和 <code>$</code> 的区别（哪边展开）</td>
+</tr>
+</tbody>
+</table>
+<p>自测：</p>
+<ol type="1">
+<li>在板子上手动体验 FIFO 的阻塞：开两个
+<code>adb shell</code>，一个执行
+<code>mkfifo /tmp/test.fifo; echo hello &gt; /tmp/test.fifo</code>（会停住），另一个执行
+<code>cat /tmp/test.fifo</code>（两边同时结束）。</li>
+<li>去掉 <code>XDG_RUNTIME_DIR=/var/run</code> 跑一次，看
+<code>/tmp/n0_gst.log</code> 里报什么，再改回来。</li>
+</ol>
+</body>
+</html>

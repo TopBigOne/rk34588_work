@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>writeRtpHeader 的headerBytes12内存解释</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#writertpheader-的headerbytes12内存解释"
+id="toc-writertpheader-的headerbytes12内存解释">writeRtpHeader
+的headerBytes12内存解释</a></li>
+<li><a href="#1-headerbytes12-指向哪里"
+id="toc-1-headerbytes12-指向哪里">1. headerBytes12 指向哪里</a></li>
+<li><a href="#2-12-个字节各写了什么第一个包的实际值"
+id="toc-2-12-个字节各写了什么第一个包的实际值">2. 12
+个字节各写了什么（第一个包的实际值）</a></li>
+<li><a href="#3-代码逐行解释" id="toc-3-代码逐行解释">3.
+代码逐行解释</a></li>
+<li><a href="#4-写成--24-会怎样你第一版的-bug"
+id="toc-4-写成--24-会怎样你第一版的-bug">4. 写成 <code>&amp; 24</code>
+会怎样（你第一版的 bug）</a></li>
+<li><a href="#5-一句话总结" id="toc-5-一句话总结">5. 一句话总结</a></li>
+</ul>
+</nav>
+<h3 id="writertpheader-的headerbytes12内存解释">writeRtpHeader
+的headerBytes12内存解释</h3>
+<blockquote>
+<p>这篇文档讲清楚三件事：<code>headerBytes12</code>
+指向哪块内存；<code>writeRtpHeader</code> 往这 12
+个字节里各写了什么；每一行为什么那样写。 例子用的是 2026-12-16
+板子实际发出的<strong>第一个 RTP 包</strong>。数字来自板子日志：初始
+seq=311，初始时间戳=2237251069，SSRC=5C61524F。第一个包装的是
+SEI，属于单 NAL 包，M=0。</p>
+</blockquote>
+<hr />
+<h2 id="1-headerbytes12-指向哪里">1. headerBytes12 指向哪里</h2>
+<p><code>writeRtpHeader</code>
+自己不申请内存。它拿到的是一个指针，指向调用方准备好的一块内存，然后往这块内存的<strong>前
+12 个字节</strong>里写数据。</p>
+<p>调用方是 <code>RtpPacketizer::appendPacket</code>：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 第 1 步 申请一整个包的内存：12 字节头 + 前缀 + 负载，vector 构造时全部清成 0</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> packet<span class="op">(</span>kRtpHeaderBytes <span class="op">+</span> prefixSizeBytes <span class="op">+</span> payloadSizeBytes<span class="op">);</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 第 2 步 packet.data() 是这块内存第一个字节的地址，传进去就成了 headerBytes12</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>writeRtpHeader<span class="op">(</span>packet<span class="op">.</span>data<span class="op">(),</span> isMarker<span class="op">,</span> payloadType<span class="op">,</span> nextSequenceNumber<span class="op">,</span> rtpTimestamp<span class="op">,</span> ssrc<span class="op">);</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">// 第 3 步 头后面接着拷前缀、负载</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>memcpy<span class="op">(</span>packet<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> kRtpHeaderBytes<span class="op">,</span> prefix<span class="op">,</span> prefixSizeBytes<span class="op">);</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>memcpy<span class="op">(</span>packet<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> kRtpHeaderBytes <span class="op">+</span> prefixSizeBytes<span class="op">,</span> payload<span class="op">,</span> payloadSizeBytes<span class="op">);</span></span></code></pre></div>
+<p>以第一个包为例：SEI 有 51 字节，单 NAL 包没有前缀，所以整个包是 12 +
+0 + 51 = 63 字节。</p>
+<pre><code>packet（63 字节，一整块连续内存）
+下标:  0  1  2  3  4  5  6  7  8  9  10 11 | 12 13 14 ...                 62
+     [------- RTP 头，writeRtpHeader 写 -------][------- SEI，memcpy 拷 -------]
+      ↑
+      headerBytes12 = packet.data()，指向下标 0</code></pre>
+<ul>
+<li><code>headerBytes12[0]</code> 就是
+<code>packet[0]</code>，<code>headerBytes12[11]</code> 就是
+<code>packet[11]</code>。函数写的就是 packet
+本身，不是一份副本，所以返回以后 packet 的前 12 字节已经填好了。</li>
+<li>参数名里的 <code>12</code>
+是在提醒调用方：传进来的内存<strong>至少要有 12
+字节</strong>。函数不会检查长度，内存不够就会写越界。</li>
+</ul>
+<hr />
+<h2 id="2-12-个字节各写了什么第一个包的实际值">2. 12
+个字节各写了什么（第一个包的实际值）</h2>
+<pre><code>字节下标:   0    1    2    3    4    5    6    7    8    9    10   11
+实际值:    80   60   01   37   85   59   BD   FD   5C   61   52   4F
+          ──   ──   ───────   ───────────────────   ───────────────────
+          V等  M+PT seq=311   timestamp=2237251069   SSRC=0x5C61524F</code></pre>
+<table>
+<thead>
+<tr>
+<th>字节</th>
+<th>值</th>
+<th>含义</th>
+<th>怎么算出来的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>80</code></td>
+<td>V=2、P=0、X=0、CC=0</td>
+<td>二进制 <code>10 0 0 0000</code>，最高 2 位是版本号 2，其余全 0</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>60</code></td>
+<td>M=0、PT=96</td>
+<td>二进制 <code>0 1100000</code>，最高位是 M，低 7 位是 96（0x60）</td>
+</tr>
+<tr>
+<td>2～3</td>
+<td><code>01 37</code></td>
+<td>序号 311</td>
+<td>311 = 0x0137，高字节 <code>01</code> 在前，低字节 <code>37</code>
+在后</td>
+</tr>
+<tr>
+<td>4～7</td>
+<td><code>85 59 BD FD</code></td>
+<td>时间戳 2237251069</td>
+<td>2237251069 = 0x8559BDFD，从最高字节写到最低字节</td>
+</tr>
+<tr>
+<td>8～11</td>
+<td><code>5C 61 52 4F</code></td>
+<td>SSRC</td>
+<td>0x5C61524F，同样从高字节写到低字节</td>
+</tr>
+</tbody>
+</table>
+<p>如果是一帧的最后一个包（M=1），字节 1 就是 <code>0x80 | 96</code> =
+<strong><code>E0</code></strong>。</p>
+<p>所有多字节字段都是<strong>大端</strong>（网络字节序）：高字节放在低地址，也就是先发出去。RTP
+协议规定线上就是这个顺序（RFC 3550），接收端不管是什么
+CPU，都按大端来读。</p>
+<hr />
+<h2 id="3-代码逐行解释">3. 代码逐行解释</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="bn">0x80</span><span class="op">;</span></span></code></pre></div>
+<p>字节 0 的 4 个字段（V、P、X、CC）在本工程里永远是“版本 2，其余为
+0”，所以直接写常量 <code>0x80</code>。</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;((</span>isMarker <span class="op">?</span> <span class="bn">0x80</span> <span class="op">:</span> <span class="bn">0x00</span><span class="op">)</span> <span class="op">|</span> <span class="op">(</span>payloadType <span class="op">&amp;</span> <span class="bn">0x7F</span><span class="op">));</span></span></code></pre></div>
+<ul>
+<li><code>isMarker ? 0x80 : 0x00</code>：M 位是这个字节的最高位，置 1
+就是 <code>0x80</code>。</li>
+<li><code>payloadType &amp; 0x7F</code>：PT 只有 7 位，用
+<code>0x7F</code>（二进制 <code>0111 1111</code>）把最高位清掉，免得 PT
+把 M 位的位置占了。</li>
+<li>两部分用 <code>|</code>（按位或）合到同一个字节里。</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;(</span>sequenceNumber <span class="op">&gt;&gt;</span> <span class="dv">8</span><span class="op">);</span>    <span class="co">// 0x0137 &gt;&gt; 8 = 0x01</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;(</span>sequenceNumber <span class="op">&amp;</span> <span class="bn">0xFF</span><span class="op">);</span>  <span class="co">// 0x0137 &amp; 0xFF = 0x37</span></span></code></pre></div>
+<p>16 位的数拆成两个字节：</p>
+<ul>
+<li><code>&gt;&gt; 8</code>：右移 8 位，把高字节移到最低位。</li>
+<li><code>&amp; 0xFF</code>：只保留最低 8 位，也就是低字节。</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;(</span>rtpTimestamp <span class="op">&gt;&gt;</span> <span class="dv">24</span><span class="op">);</span>  <span class="co">// 0x8559BDFD &gt;&gt; 24 = 0x85</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;(</span>rtpTimestamp <span class="op">&gt;&gt;</span> <span class="dv">16</span><span class="op">);</span>  <span class="co">// 0x8559BDFD &gt;&gt; 16 = 0x8559 → 截断成 0x59</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;(</span>rtpTimestamp <span class="op">&gt;&gt;</span> <span class="dv">8</span><span class="op">);</span>   <span class="co">// 0x8559BDFD &gt;&gt; 8  = 0x8559BD → 截断成 0xBD</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">7</span><span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;(</span>rtpTimestamp <span class="op">&amp;</span> <span class="bn">0xFF</span><span class="op">);</span> <span class="co">// 0xFD</span></span></code></pre></div>
+<p>32 位的数拆成 4 个字节，从最高字节开始依次写：</p>
+<ul>
+<li><strong>右移</strong>的作用是把想要的那个字节挪到最低 8 位。</li>
+<li><code>static_cast&lt;uint8_t&gt;</code> 转换时只保留最低 8
+位，高位直接丢掉。所以 <code>&gt;&gt; 16</code> 之后不用再
+<code>&amp; 0xFF</code>，结果也只剩 <code>0x59</code>。</li>
+<li>最后一行的 <code>&amp; 0xFF</code> 和直接 <code>static_cast</code>
+效果一样，写出来是为了让意思更清楚。</li>
+</ul>
+<p>SSRC 的 4 行（字节 8～11）和时间戳完全一样。</p>
+<hr />
+<h2 id="4-写成--24-会怎样你第一版的-bug">4. 写成 <code>&amp; 24</code>
+会怎样（你第一版的 bug）</h2>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>headerBytes12<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;(</span>rtpTimestamp <span class="op">&amp;</span> <span class="dv">24</span><span class="op">);</span>   <span class="co">// ✗</span></span></code></pre></div>
+<p><code>&amp; 24</code> 是<strong>按位与</strong>，不是移位。24
+的二进制是 <code>0001 1000</code>，与运算只保留原数的第 3、4
+位，其余都清零。拿第一个包的时间戳算一下：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>字节 4～6 写进去的值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✓
+<code>&gt;&gt; 24</code>、<code>&gt;&gt; 16</code>、<code>&gt;&gt; 8</code></td>
+<td><code>85 59 BD</code></td>
+</tr>
+<tr>
+<td>✗
+<code>&amp; 24</code>、<code>&amp; 16</code>、<code>&amp; 8</code></td>
+<td><code>18 10 08</code></td>
+</tr>
+</tbody>
+</table>
+<p>0x8559BDFD 的第 3、4 位刚好都是 1，所以 <code>&amp; 24</code> 得到
+24（0x18），<code>&amp; 16</code> 得到 0x10，<code>&amp; 8</code> 得到
+0x08。这三个字节和真实的时间戳毫无关系：字节 4 只可能是 0、8、16、24 这
+4 个值之一，字节 5 只可能是 0 或 16，字节 6 只可能是 0 或
+8。接收端从这样的时间戳里算不出“下一帧比这一帧晚
+3000”，检查脚本的“相邻帧差 3000”一项就会失败。</p>
+<p><strong>怎么区分</strong>：<code>&gt;&gt; n</code> 是“把第 n
+位以上的部分挪下来”，用来<strong>取某个字节</strong>；<code>&amp; 掩码</code>
+是“只留下掩码里为 1
+的那些位”，用来<strong>清掉不要的位</strong>。从多字节数里取第几个字节，用
+<code>&gt;&gt;</code>；只保留最低字节，用 <code>&amp; 0xFF</code>。</p>
+<hr />
+<h2 id="5-一句话总结">5. 一句话总结</h2>
+<p><code>headerBytes12</code> 就是 packet
+这块内存的开头。<code>writeRtpHeader</code> 用“右移 +
+截断”的办法，把版本号、M+PT、序号、时间戳、SSRC 按大端顺序填进前 12
+个字节；后面的前缀和负载由 <code>appendPacket</code> 用 memcpy
+接着放。</p>
+</body>
+</html>
