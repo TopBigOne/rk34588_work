@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>JD分析</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#jd-分析嵌入式音视频--nvr--ipc-岗位要什么"
+id="toc-jd-分析嵌入式音视频--nvr--ipc-岗位要什么">JD 分析：嵌入式音视频
+/ NVR / IPC 岗位要什么</a>
+<ul>
+<li><a href="#1-结论先看这里" id="toc-1-结论先看这里">1.
+结论（先看这里）</a></li>
+<li><a href="#2-要求出现次数" id="toc-2-要求出现次数">2.
+要求出现次数</a></li>
+<li><a href="#3-每份-jd-的摘要" id="toc-3-每份-jd-的摘要">3. 每份 JD
+的摘要</a></li>
+<li><a href="#4-对学习计划的调整建议" id="toc-4-对学习计划的调整建议">4.
+对学习计划的调整建议</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="jd-分析嵌入式音视频--nvr--ipc-岗位要什么">JD 分析：嵌入式音视频
+/ NVR / IPC 岗位要什么</h1>
+<blockquote>
+<p><strong>整理日期</strong>：2026-11-18
+<strong>来源</strong>：用户在招聘网站上找的 22 份 JD 截图，范围是
+NVR、IPC 和其他音视频相关岗位。去掉重复的和不相关的，剩下 <strong>18
+份</strong>。 <strong>用途</strong>：判断 <a
+href="README.html">README.md</a> 里的 NVR
+学习计划有没有学偏。以后每个阶段开始前，先在这里查它对应哪几份 JD。
+<strong>注意</strong>：次数是读截图时手数的，个别项可能差 1。</p>
+</blockquote>
+<hr />
+<h2 id="1-结论先看这里">1. 结论（先看这里）</h2>
+<ol type="1">
+<li><strong>市场要的是"嵌入式音视频"，专门招 NVR、IPC
+的岗位不多。</strong> 几乎每份 JD 都要这一组：<strong>C/C++ + 嵌入式
+Linux + H.264/H.265 + 瑞芯微/海思平台 + FFmpeg +
+RTSP/RTP</strong>。README 的主干（MPP → N1 RTSP 服务端 → N2 客户端 → N3
+录像）正好落在这一组上，<strong>方向没错</strong>。</li>
+<li><strong>有两块要求多，但计划里排得靠后或者没有：</strong>
+<ul>
+<li><strong>AI 部署</strong>（RKNN/NPU/yolo，8 份）：N10
+应该提进主干。</li>
+<li><strong>摄像头链路</strong>（Sensor/ISP/V4L2/驱动/总线，9
+份）：写驱动在够用线以外。够用线是能讲清 sensor → MIPI → ISP → V4L2
+这条链，建议加一个约 1 周的小阶段。</li>
+</ul></li>
+<li><strong>可以往后放的：</strong> LVGL（1 份）、HLS（1
+份）、HTTP-FLV（0 份）、NVR 业务功能（2 份）。ONVIF/GB28181 有 6
+份，排到 HLS 前面。</li>
+<li><strong>项目之外要另外准备的</strong>：C++（RAII、STL、多线程）、Linux
+系统编程（多进程、进程间通信、socket）、数据结构与算法。几乎每份 JD
+都写了，面试一定会问。</li>
+<li><strong>年限是硬门槛，只能靠作品抵。</strong> 18 份里大多数要 2～3
+年以上。最贴近现在水平的是 J18（1 年，点名 MPP）、J05 和
+J10（接受应届生或实习生）、J02（1～3 年）。</li>
+<li><strong>有一个备选方向</strong>：J11、J14 要的是 <strong>Android
+底层多媒体</strong>（OMX/Codec2、安卓多媒体框架）。这正好是"Android 背景
++ 现在学的 MPP"：RK 的 Android 系统里，Codec2 组件底下调用的就是
+MPP。现在不改计划，先记着。</li>
+</ol>
+<hr />
+<h2 id="2-要求出现次数">2. 要求出现次数</h2>
+<table>
+<thead>
+<tr>
+<th>要求</th>
+<th style="text-align: center;">次数</th>
+<th>哪几份 JD</th>
+<th>我们的计划</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C/C++ + 嵌入式 Linux</td>
+<td style="text-align: center;">18</td>
+<td>全部</td>
+<td>全程</td>
+</tr>
+<tr>
+<td>H.264/H.265（或泛指"编解码"）</td>
+<td style="text-align: center;">14</td>
+<td>J02 J03 J04 J05 J06 J07 J09 J10 J11 J13 J14 J15 J16 J17</td>
+<td>✅ Day 1～8</td>
+</tr>
+<tr>
+<td>瑞芯微/海思等安防芯片平台</td>
+<td style="text-align: center;">10</td>
+<td>J01 J02 J03 J04 J05 J07 J09 J10 J15 J18</td>
+<td>✅ 主线（J18 点名 MPP）</td>
+</tr>
+<tr>
+<td>RTSP/RTP</td>
+<td style="text-align: center;">9</td>
+<td>J03 J04 J06 J07 J08 J09 J10 J13 J17</td>
+<td>N1、N2</td>
+</tr>
+<tr>
+<td>FFmpeg</td>
+<td style="text-align: center;">9</td>
+<td>J02 J03 J06 J10 J12 J13 J14 J15 J17</td>
+<td>✅ Day 8，N3</td>
+</tr>
+<tr>
+<td><strong>Sensor/ISP/V4L2/驱动/BSP/总线</strong></td>
+<td style="text-align: center;"><strong>9</strong></td>
+<td>J01 J02 J03 J04 J05 J10 J11 J14 J15</td>
+<td>原来没有 → 已新增 N13 摄像头链路</td>
+</tr>
+<tr>
+<td><strong>AI 部署（RKNN/NPU/yolo/算法移植）</strong></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td>J02 J04 J05 J06 J10 J12 J15 J17</td>
+<td>原来排最后 → N10 已提进主干</td>
+</tr>
+<tr>
+<td>多线程/多进程/socket/网络编程</td>
+<td style="text-align: center;">8</td>
+<td>J03 J04 J06 J07 J08 J09 J12 J17</td>
+<td>N1、N2、N5</td>
+</tr>
+<tr>
+<td>ONVIF / GB28181</td>
+<td style="text-align: center;">6</td>
+<td>J03 J04 J08 J09 J10 J13</td>
+<td>N8、N9（已排到 HLS 前面）</td>
+</tr>
+<tr>
+<td>性能、内存泄漏、稳定性</td>
+<td style="text-align: center;">5</td>
+<td>J01 J02 J04 J06 J17</td>
+<td>N5</td>
+</tr>
+<tr>
+<td>WebRTC</td>
+<td style="text-align: center;">5</td>
+<td>J04 J06 J13 J14 J17</td>
+<td>没有（多是会议、医疗、机器人岗位）</td>
+</tr>
+<tr>
+<td>封装/存储（MP4/TS、录像）</td>
+<td style="text-align: center;">5</td>
+<td>J01 J02 J04 J09 J12</td>
+<td>N3</td>
+</tr>
+<tr>
+<td>音频（AAC/Opus/采集/AEC）</td>
+<td style="text-align: center;">5</td>
+<td>J03 J04 J05 J06 J13</td>
+<td>Day 8 有 AAC 软解；2026-12-05 新增 NA
+阶段补采集、G.711/AAC/Opus、音画同步、AEC</td>
+</tr>
+<tr>
+<td>GStreamer</td>
+<td style="text-align: center;">4</td>
+<td>J06 J12 J14 J15</td>
+<td>只在 Day 6 M4 用一下</td>
+</tr>
+<tr>
+<td>RTMP</td>
+<td style="text-align: center;">4</td>
+<td>J04 J07 J10 J13</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>码控、GOP、编码参数</td>
+<td style="text-align: center;">3</td>
+<td>J03 J04 J16</td>
+<td>N6</td>
+</tr>
+<tr>
+<td>GDB/CMake/Git 等工具链</td>
+<td style="text-align: center;">3</td>
+<td>J02 J04 J13</td>
+<td>✅ 全程在用</td>
+</tr>
+<tr>
+<td>NVR 业务功能（告警联动、网络/硬盘/设备管理）</td>
+<td style="text-align: center;">2</td>
+<td>J01 J09</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>MQTT/HTTP 云端通信</td>
+<td style="text-align: center;">2</td>
+<td>J04 J06</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>Android 底层多媒体（OMX/Codec2）</td>
+<td style="text-align: center;">2</td>
+<td>J11 J14</td>
+<td>没有（见结论 6）</td>
+</tr>
+<tr>
+<td>LVGL</td>
+<td style="text-align: center;">1</td>
+<td>J01</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>HLS</td>
+<td style="text-align: center;">1</td>
+<td>J10</td>
+<td>N7</td>
+</tr>
+<tr>
+<td>HTTP-FLV</td>
+<td style="text-align: center;">0</td>
+<td>—</td>
+<td>N7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关于 Sensor/ISP/驱动那 9 份</strong>：真正要求"写驱动"的是
+J05、J11、J14、J15（J02 是加分项）。J03、J04 要的是 Sensor/ISP
+的集成和调优，J01、J05、J10 要的是 I2C/SPI/UART 这些总线。</p>
+<hr />
+<h2 id="3-每份-jd-的摘要">3. 每份 JD 的摘要</h2>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>岗位类型</th>
+<th>年限</th>
+<th>关键要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J01</td>
+<td>NVR + 带屏设备，LVGL 界面</td>
+<td>3 年</td>
+<td>LVGL
+界面开发和性能优化；录像存储、回放、预览、告警联动、网络与硬盘管理、参数配置；加分：海思/瑞芯微平台、外设/网络/串口</td>
+</tr>
+<tr>
+<td>J02</td>
+<td>嵌入式视频处理</td>
+<td>1～3 年</td>
+<td>C/C++、数据结构；GCC/CMake/GDB/Git；交叉编译、ARM
+性能分析；H.264/H.265、FFmpeg；加分：RK/海思、AI
+后处理、多路采集与存储架构、驱动/sensor 调试</td>
+</tr>
+<tr>
+<td>J03</td>
+<td>IPC 编解码</td>
+<td>2 年 IPC</td>
+<td>编码参数调优、CBR/VBR、GOP 设计；VPU/ISP
+集成；编码原理（帧类型、QP、码控、参考帧管理）；Linux
+网络编程；加分：RTSP/SIP/RTCP/ONVIF/GB28181、瑞芯微/君正/爱芯、FFmpeg、x264/x265、ffprobe</td>
+</tr>
+<tr>
+<td>J04</td>
+<td>安防摄像头 C++</td>
+<td>2 年</td>
+<td>采集、编码、存储、网络传输；ONVIF/GB28181；配合调 Sensor/ISP/音频
+Codec/Wi-Fi；内存泄漏；C++11/14、多线程、TCP/UDP/RTP/RTSP、MP4/AVI/TS；Hi35xx/RV11xx/君正
+T 系列；加分：编码参数、低照度调试、RKNN/NPU</td>
+</tr>
+<tr>
+<td>J05</td>
+<td>安防芯片 SDK 移植</td>
+<td>3 年（优秀应届可）</td>
+<td>芯片 SDK 对接移植，实现采集、编码、推流；AI 人脸识别、移动侦测；BSP
+外设驱动（GPIO/I2S/传感器）；H.264/H.265/AAC；GPIO/I2C/SPI/I2S</td>
+</tr>
+<tr>
+<td>J06</td>
+<td>机器人多媒体应用</td>
+<td>5 年</td>
+<td>GStreamer/FFmpeg pipeline；音频前处理
+AEC/ANS；MQTT/WebSocket/HTTP；NPU
+部署和量化；RTSP/RTP/WebRTC；多线程、进程间通信、socket；perf/valgrind/strace</td>
+</tr>
+<tr>
+<td>J07</td>
+<td>IPC 系统架构</td>
+<td>3 年</td>
+<td>海思/MSTAR/君正/安霸 IPC
+方案，低功耗优先；RTSP/RTMP、TCP/IP；H.264/H.265</td>
+</tr>
+<tr>
+<td>J08</td>
+<td>IPC 软件开发</td>
+<td>3 年</td>
+<td>C/C++、Linux；TCP/IP
+网络编程；ONVIF/PSIA/GB28181、HTTP/RTSP/SIP/FTP</td>
+</tr>
+<tr>
+<td>J09</td>
+<td>智能一体机</td>
+<td>3～5 年</td>
+<td>网络管理、设备管理、平台接入、媒体传输；编解码、封装解析、媒体
+SDK；socket、Makefile、Shell、多进程多线程；海思优先；ONVIF/GB28181
+或封装解封装实现优先</td>
+</tr>
+<tr>
+<td>J10</td>
+<td>视频采集与图像处理</td>
+<td>未写（接受实习生）</td>
+<td>H.264/H.265 原理；yolov8
+训练和部署；USB/I2C/SPI/UART；加分：海思/联咏/sigmastar/瑞芯微、IPC/NVR、多目拼接、FFmpeg/x264/OpenCV/live555、GB28181/ONVIF/RTSP/RTMP/HLS</td>
+</tr>
+<tr>
+<td>J11</td>
+<td>芯片 Codec 驱动 + Android Codec2</td>
+<td>3 年（2 年 Codec）</td>
+<td>编码器驱动开发；H.264/H.265/VP9/AV1；Android OMX/Codec2 组件；Linux
+驱动、RTOS、ARM</td>
+</tr>
+<tr>
+<td>J12</td>
+<td>嵌入式 Linux C++（车载、无人机、机器人）</td>
+<td>5 年</td>
+<td>软件架构、中间件；相机/视频流/存储；算法移植；STL、RAII、多线程、异步；多进程、共享内存、消息队列；GStreamer/FFmpeg/DeepStream；Jetson</td>
+</tr>
+<tr>
+<td>J13</td>
+<td>视频会议</td>
+<td>3 年</td>
+<td>SIP/GB28181/RTP/RTCP；Opus/AAC/H.264/VP8/VP9/H.265；x264/x265/FFmpeg；WebRTC、freeswitch、MCU/SFU；H.323</td>
+</tr>
+<tr>
+<td>J14</td>
+<td>Linux/安卓多媒体底层</td>
+<td>2～5 年</td>
+<td>编解码器、多媒体架构；硬件驱动；RTOS；安卓底层多媒体；FFmpeg/GStreamer/WebRTC</td>
+</tr>
+<tr>
+<td>J15</td>
+<td>音视频 pipeline + CMOS 驱动</td>
+<td>未写</td>
+<td>pipeline 开发（输入、编解码、输出）；CMOS
+驱动；产线标定；rk/海思/高通/全志任一平台的
+pipeline；V4L2；GStreamer/FFmpeg；NPU 部署</td>
+</tr>
+<tr>
+<td>J16</td>
+<td>编解码协议优化与测试</td>
+<td>未写</td>
+<td>H.264/H.265/VP9/AV1/AVS2/AVS3 的理解、优化和测试</td>
+</tr>
+<tr>
+<td>J17</td>
+<td>医疗超声音视频传输</td>
+<td>3～5 年</td>
+<td>FFmpeg 编解码；WebRTC、RTP/RTCP、SDP，抖动、丢包、延迟；音视频 + AI
+数据融合；多线程、网络编程</td>
+</tr>
+<tr>
+<td>J18</td>
+<td>嵌入式视频处理</td>
+<td>1 年</td>
+<td>海思/瑞芯微视频芯片开发流程，<strong>掌握
+MPP</strong>；Linux、Bash；固件移植和调试</td>
+</tr>
+</tbody>
+</table>
+<p><strong>没算进统计的 4 份</strong>：</p>
+<ul>
+<li>IPC 编码那份发了两次（和 J03 是同一份）</li>
+<li>Codec 驱动那份发了两次（和 J11 是同一份）</li>
+<li>交付和运维岗：装机、接线、出厂检测，不是开发岗</li>
+<li>车载音频底层：Audio DSP、AudioFlinger、车载通话，和视频方向无关</li>
+</ul>
+<hr />
+<h2 id="4-对学习计划的调整建议">4. 对学习计划的调整建议</h2>
+<blockquote>
+<p>2026-11-18 用户确认，已按下面的建议改了 README（第 2～6、8
+节），并新增 N11～N14；第 2 节表里标"原来…→
+已…"的几行是改动前后的对照。</p>
+</blockquote>
+<p><strong>建议顺序</strong>：</p>
+<blockquote>
+<p>N0 → <strong>N1 RTSP 服务端 → N2 客户端 → N3 录像 → N10 AI
+检测（提前）→ N5 整合</strong> → 摄像头链路小阶段（新增）→ N6 码控 → N8
+ONVIF / N9 GB28181 → N4 回放 → N7 HLS（可选）</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>改动</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N10 AI 检测提进主干</td>
+<td>8 份要求。先跑通 SDK 自带的
+<code>external/rknpu2/examples/rknn_yolov5_demo</code>；J10 点名
+yolov8，到时候再查 RK 有没有现成的 yolov8 示例</td>
+</tr>
+<tr>
+<td>新增"摄像头链路"小阶段（约 1 周）</td>
+<td>9 份要求。不写驱动，只做到：读懂 IMX415
+的设备树（<code>rk3588-alientek-cameras.dtsi</code>）、用
+<code>media-ctl</code> 看链路结构、用 <code>i2c-tools</code> 读 sensor
+寄存器、知道 rkaiq 的 3A 是做什么的。Day 3、Day 4 已经用过 V4L2</td>
+</tr>
+<tr>
+<td>N6 码控补"QP"和"参考帧"</td>
+<td>J03 原文要求"帧类型、QP、码控、参考帧管理"。MPP
+支持配置参考帧：<code>mpi_enc_test.c</code> 第 490 行用
+<code>gop_mode</code> 生成 <code>rc:ref_cfg</code>，其中有安防常用的
+smart GOP（<code>mpi_enc_gen_smart_gop_ref_cfg</code>）</td>
+</tr>
+<tr>
+<td>ONVIF/GB28181 排到 HLS 前面</td>
+<td>6 份对 1 份</td>
+</tr>
+<tr>
+<td>N7 HLS/HTTP-FLV 改为可选</td>
+<td>HLS 只有 1 份，HTTP-FLV 0 份</td>
+</tr>
+<tr>
+<td>不加 LVGL</td>
+<td>只有 J01 一份。板子的默认配置里有 LVGL
+v9（<code>buildroot/configs/alientek_rk3588_defconfig</code> 第 25 行
+<code>#include "lvgl/v9/lvgl_sdl.config"</code>），以后要用时再说</td>
+</tr>
+<tr>
+<td>不加 WebRTC</td>
+<td>5 份都是会议、医疗、机器人岗位，不是安防主线</td>
+</tr>
+</tbody>
+</table>
+<p><strong>还可以整理出第二个作品</strong>：N1（板子当 IPC）+
+N6（码控）+ 摄像头链路，整理成"mini IPC"，对应 J03、J04、J07、J08 这类
+IPC 岗位。</p>
+</body>
+</html>
