@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>fwrite和write的区别</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#fwrite-和-write-的区别"
+id="toc-fwrite-和-write-的区别">fwrite 和 write 的区别</a>
+<ul>
+<li><a
+href="#1-先纠正一个直觉两个函数都是从一个地址开始连续写一大块内存"
+id="toc-1-先纠正一个直觉两个函数都是从一个地址开始连续写一大块内存">1.
+先纠正一个直觉：两个函数都是"从一个地址开始，连续写一大块内存"</a></li>
+<li><a href="#2-一张表看区别" id="toc-2-一张表看区别">2.
+一张表看区别</a></li>
+<li><a href="#3-关系fwrite-最终也是调用-write"
+id="toc-3-关系fwrite-最终也是调用-write">3. 关系：fwrite 最终也是调用
+write</a></li>
+<li><a href="#4-实测缓冲到底有多大作用"
+id="toc-4-实测缓冲到底有多大作用">4. 实测：缓冲到底有多大作用</a></li>
+<li><a href="#5-用-write-时要注意的两个坑"
+id="toc-5-用-write-时要注意的两个坑">5. 用 write 时要注意的两个坑</a>
+<ul>
+<li><a href="#坑-1短写partial-write-返回值可能比你要求的少"
+id="toc-坑-1短写partial-write-返回值可能比你要求的少">坑
+1：短写（partial write）—— 返回值可能比你要求的少</a></li>
+<li><a href="#坑-2write-返回了--数据到磁盘了"
+id="toc-坑-2write-返回了--数据到磁盘了">坑 2：<code>write</code> 返回了
+≠ 数据到磁盘了</a></li>
+</ul></li>
+<li><a href="#6-不要混用同一个文件别既-fwrite-又-write"
+id="toc-6-不要混用同一个文件别既-fwrite-又-write">6.
+不要混用：同一个文件别既 fwrite 又 write</a></li>
+<li><a href="#7-在本项目里怎么选" id="toc-7-在本项目里怎么选">7.
+在本项目里怎么选</a></li>
+<li><a href="#8-附第-4-节的测试程序" id="toc-8-附第-4-节的测试程序">8.
+附：第 4 节的测试程序</a></li>
+<li><a href="#9-一句话总结" id="toc-9-一句话总结">9. 一句话总结</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="fwrite-和-write-的区别">fwrite 和 write 的区别</h1>
+<blockquote>
+<p>出处：<a
+href="../src/sink/write_stream.cpp">src/sink/write_stream.cpp</a> 里一行
+<code>fwrite</code> 就写完一整帧码流。 相关文档：<a
+href="fread和fwrite%20的详细用法.html">fread和fwrite
+的详细用法.md</a>（fwrite 参数、返回值、缓冲的细节）、 <a
+href="%20void*%20能转成任何对象指针.html">void*
+能转成任何对象指针.md</a> 第 6.2 节（为什么不用 for 循环）</p>
+</blockquote>
+<hr />
+<h2 id="1-先纠正一个直觉两个函数都是从一个地址开始连续写一大块内存">1.
+先纠正一个直觉：两个函数都是"从一个地址开始，连续写一大块内存"</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span>  fwrite<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span><span class="op">*</span> ptr<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">,</span> <span class="dt">size_t</span> nmemb<span class="op">,</span> <span class="dt">FILE</span><span class="op">*</span> fp<span class="op">);</span>   <span class="co">// C 标准库</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">ssize_t</span> write <span class="op">(</span><span class="dt">int</span> fd<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span><span class="op">*</span> buf<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">);</span>                  <span class="co">// Linux 系统调用（POSIX）</span></span></code></pre></div>
+<p>两个函数都<strong>不是"写一个值"，而是"写一块内存"</strong>：给它一个起始地址和长度，它就把这段连续的字节原样写出去，循环在它们内部完成，调用方不用自己遍历。</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> data <span class="op">=</span> <span class="op">...;</span>            <span class="co">// 一帧码流，74674 字节，连续存放</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fwrite<span class="op">(</span>data<span class="op">.</span>data<span class="op">(),</span> <span class="dv">1</span><span class="op">,</span> data<span class="op">.</span>size<span class="op">(),</span> fp<span class="op">);</span>    <span class="co">// 一次写完 74674 字节</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>write<span class="op">(</span>fd<span class="op">,</span> data<span class="op">.</span>data<span class="op">(),</span> data<span class="op">.</span>size<span class="op">());</span>        <span class="co">// 一次写完 74674 字节（大多数情况下，见第 5 节）</span></span></code></pre></div>
+<pre><code>data.data()                                 data.data() + data.size()
+    ↓                                              ↓
+    ┌────┬────┬────┬────┬────┬────────────────────┐
+    │0x00│0x00│0x00│0x01│0x06│  …… 共 74674 字节  │ ──一次调用──→ 文件
+    └────┴────┴────┴────┴────┴────────────────────┘</code></pre>
+<p>前提只有一个：<strong>这段内存是连续的</strong>。<code>std::vector</code>、数组、<code>malloc</code>
+出来的内存、MPP buffer 都满足。不连续的（比如 NV12 缓冲区每行末尾有
+stride 填充）才需要自己循环，一段一段地写。</p>
+<p>既然都能一次写一大块，区别在哪？在<strong>层次</strong>和<strong>缓冲</strong>。</p>
+<hr />
+<h2 id="2-一张表看区别">2. 一张表看区别</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>fwrite</code></th>
+<th><code>write</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>属于</td>
+<td><strong>C 标准库</strong>（<code>&lt;cstdio&gt;</code> /
+<code>&lt;stdio.h&gt;</code>）</td>
+<td><strong>Linux / POSIX
+系统调用</strong>（<code>&lt;unistd.h&gt;</code>）</td>
+</tr>
+<tr>
+<td>跨平台</td>
+<td>✅ 任何有 C 编译器的地方都能用（Windows、Mac、Linux、单片机）</td>
+<td>只在 POSIX 系统（Linux、Mac）上有，Windows 要用别的 API</td>
+</tr>
+<tr>
+<td>文件句柄</td>
+<td><code>FILE*</code>（<code>fopen</code> 返回）</td>
+<td><code>int fd</code>（文件描述符，<code>open</code> 返回）</td>
+</tr>
+<tr>
+<td>缓冲</td>
+<td>✅
+<strong>有用户态缓冲区</strong>：先攒在内存里，攒满一块再交给内核</td>
+<td>❌ <strong>没有</strong>：每次调用都直接进内核</td>
+</tr>
+<tr>
+<td>计数单位</td>
+<td>按"元素"：<code>size</code> 字节一个，写 <code>nmemb</code> 个</td>
+<td>按字节：写 <code>count</code> 个字节</td>
+</tr>
+<tr>
+<td>返回值</td>
+<td>写成功的<strong>元素个数</strong>（<code>size_t</code>，出错时小于
+<code>nmemb</code>）</td>
+<td>写成功的<strong>字节数</strong>（<code>ssize_t</code>），出错返回
+<strong>-1</strong> 并设置 <code>errno</code></td>
+</tr>
+<tr>
+<td>写不完的情况</td>
+<td>内部会循环重试，正常情况下要么全写完、要么出错</td>
+<td>可能只写一部分（"短写"），要自己循环补写（见第 5 节）</td>
+</tr>
+<tr>
+<td>错误信息</td>
+<td><code>ferror(fp)</code> / <code>perror</code></td>
+<td><code>errno</code> / <code>perror</code> /
+<code>strerror(errno)</code></td>
+</tr>
+<tr>
+<td>多线程</td>
+<td>每次调用会给 <code>FILE</code> 加锁</td>
+<td>不加锁（内核保证单次调用的原子性，有条件）</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>普通文件、大量小块读写</td>
+<td>设备文件、管道、socket、需要 fd
+的场合（<code>ioctl</code>、<code>mmap</code>、DMA-BUF）</td>
+</tr>
+</tbody>
+</table>
+<p>一句话：<strong><code>fwrite</code> 是建在 <code>write</code>
+之上的一层"带缓冲的包装"</strong>。</p>
+<hr />
+<h2 id="3-关系fwrite-最终也是调用-write">3. 关系：fwrite 最终也是调用
+write</h2>
+<pre><code>你的程序
+  │  fwrite(data, 1, 74674, fp)
+  ▼
+┌──────────────────────────────────────┐
+│ C 标准库（glibc）：FILE 里的用户态缓冲区│  ← fwrite 先把数据拷到这里
+│  （一般几 KB，由实现按文件系统块大小定）│
+└──────────────────────────────────────┘
+  │  缓冲区满了 / fflush(fp) / fclose(fp) 时
+  │  调用 write(fd, 缓冲区, n)            ← 这才是真正的系统调用
+  ▼
+┌──────────────────────────────────────┐
+│ 内核：页缓存（page cache）             │  ← write 返回 = 数据到了这里，还没到磁盘
+└──────────────────────────────────────┘
+  │  内核择机写盘，或者你调用 fsync(fd)
+  ▼
+ 磁盘 / eMMC</code></pre>
+<ul>
+<li><strong>用
+<code>write</code></strong>：直接从第二层开始，每次调用都要从用户态切到内核态（系统调用），有固定开销。</li>
+<li><strong>用
+<code>fwrite</code></strong>：多了一层用户态缓冲。很多次小的
+<code>fwrite</code> 先攒在缓冲区里，攒满了才调一次
+<code>write</code>，系统调用的次数大大减少。</li>
+<li><strong>一次写一大块</strong>（比如 74674
+字节）：<code>fwrite</code> 发现数据比缓冲区还大，通常会绕过缓冲直接
+<code>write</code>，两者差别不大。</li>
+</ul>
+<p>可以用 <code>fileno(fp)</code> 拿到 <code>FILE*</code> 底层的
+fd，这也说明 <code>FILE*</code> 就是"fd + 缓冲区"的包装。</p>
+<hr />
+<h2 id="4-实测缓冲到底有多大作用">4. 实测：缓冲到底有多大作用</h2>
+<p>写 1,000,000 字节，两种方式各测一次（<code>-O2</code>
+编译，测试程序见第 8 节）：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>Mac（M 系列）</th>
+<th>RK3588 板子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fwrite</code> 一次写 1MB</td>
+<td>0.0016 s</td>
+<td>0.0035 s</td>
+</tr>
+<tr>
+<td><code>write</code> 一次写 1MB</td>
+<td>0.0009 s</td>
+<td>0.0037 s</td>
+</tr>
+<tr>
+<td><code>fwrite</code> 逐字节写 100 万次</td>
+<td>0.037 s</td>
+<td><strong>0.048 s</strong></td>
+</tr>
+<tr>
+<td><code>write</code> 逐字节写 100 万次</td>
+<td>0.80 s</td>
+<td><strong>1.05 s</strong>（慢 22 倍）</td>
+</tr>
+</tbody>
+</table>
+<p>结论：</p>
+<ul>
+<li><strong>一次写一大块</strong>：两者差不多，瓶颈在数据拷贝，不在函数本身。</li>
+<li><strong>很多次小块写</strong>：<code>fwrite</code>
+快一个数量级以上。100 万次 <code>fwrite</code> 背后只有几百次真正的
+<code>write</code>（缓冲区 4KB 时约 1000000 / 4096 ≈ 245 次），而 100
+万次 <code>write</code> 就是 100 万次系统调用。</li>
+<li>这也是 <code>read_nv12_rows</code> 一帧调 1620 次
+<code>fread</code>（每次一行）却不慢的原因 —— 背后是缓冲区在帮忙。</li>
+</ul>
+<hr />
+<h2 id="5-用-write-时要注意的两个坑">5. 用 write 时要注意的两个坑</h2>
+<h3 id="坑-1短写partial-write-返回值可能比你要求的少">坑
+1：短写（partial write）—— 返回值可能比你要求的少</h3>
+<p><code>write</code> 返回
+<code>n</code>（<code>0 &lt; n &lt; count</code>）是<strong>合法的</strong>，不算出错：只写了一部分，剩下的要自己接着写。普通文件很少遇到，管道、socket、被信号打断时常见。所以严谨的写法是循环：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 把 buf 里的 count 字节完整写出去</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> write_all<span class="op">(</span><span class="dt">int</span> fd<span class="op">,</span> <span class="dt">const</span> <span class="dt">uint8_t</span><span class="op">*</span> buf<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>count <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="dt">ssize_t</span> n <span class="op">=</span> write<span class="op">(</span>fd<span class="op">,</span> buf<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>n <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>errno <span class="op">==</span> EINTR<span class="op">)</span> <span class="cf">continue</span><span class="op">;</span>   <span class="co">// 被信号打断，重试</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>            perror<span class="op">(</span><span class="st">&quot;write&quot;</span><span class="op">);</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        buf   <span class="op">+=</span> n<span class="op">;</span>                         <span class="co">// 往后挪 n 字节（uint8_t* 才能这样做指针运算）</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        count <span class="op">-=</span> n<span class="op">;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>fwrite</code> 内部已经替你做了这个循环，所以
+<code>WriteStream::write</code> 只要比较一次返回值就够了。</p>
+<h3 id="坑-2write-返回了--数据到磁盘了">坑 2：<code>write</code> 返回了
+≠ 数据到磁盘了</h3>
+<p><code>write</code>
+只保证数据进了内核的页缓存。这时程序崩溃，数据不会丢（内核还会写盘）；但<strong>板子突然断电</strong>，数据可能还没写到
+eMMC 上。要确保落盘，调用 <code>fsync(fd)</code>。</p>
+<p><code>fwrite</code>
+多一层：数据可能还在用户态缓冲区里。<strong>程序崩溃</strong>时这部分会丢
+—— 所以一定要 <code>fclose</code>（本项目由 <code>FilePtr</code>
+析构时自动 <code>fclose</code>），或者需要时调用
+<code>fflush(fp)</code>。</p>
+<table>
+<thead>
+<tr>
+<th>数据在哪</th>
+<th>程序崩溃</th>
+<th>板子断电</th>
+<th>怎么推到下一层</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FILE</code> 的用户态缓冲区（只有 fwrite 有）</td>
+<td>❌ 丢</td>
+<td>❌ 丢</td>
+<td><code>fflush(fp)</code> / <code>fclose(fp)</code></td>
+</tr>
+<tr>
+<td>内核页缓存</td>
+<td>✅ 不丢</td>
+<td>❌ 可能丢</td>
+<td><code>fsync(fd)</code></td>
+</tr>
+<tr>
+<td>磁盘 / eMMC</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-不要混用同一个文件别既-fwrite-又-write">6.
+不要混用：同一个文件别既 fwrite 又 write</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">FILE</span><span class="op">*</span> fp <span class="op">=</span> fopen<span class="op">(</span><span class="st">&quot;out.h264&quot;</span><span class="op">,</span> <span class="st">&quot;wb&quot;</span><span class="op">);</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fwrite<span class="op">(</span>sps<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">40</span><span class="op">,</span> fp<span class="op">);</span>            <span class="co">// 这 40 字节还在 FILE 的缓冲区里</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>write<span class="op">(</span>fileno<span class="op">(</span>fp<span class="op">),</span> frame<span class="op">,</span> <span class="dv">74674</span><span class="op">);</span>   <span class="co">// 这 74674 字节直接进了内核</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>fclose<span class="op">(</span>fp<span class="op">);</span>                        <span class="co">// 这时才把 40 字节写出去</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">// 结果：文件里帧在前、SPS/PPS 在后 —— 顺序乱了，播放器打不开</span></span></code></pre></div>
+<p>必须混用的话，切换前先
+<code>fflush(fp)</code>。最简单的办法是：一个文件从头到尾只用一套。</p>
+<hr />
+<h2 id="7-在本项目里怎么选">7. 在本项目里怎么选</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用哪个</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1：读 NV12 文件、写 .h264 文件（<code>ReadYUV</code> /
+<code>WriteStream</code>）</td>
+<td><code>fread</code> / <code>fwrite</code></td>
+<td>普通文件、逐行小块读，缓冲正好有用；跨平台，代码简单</td>
+</tr>
+<tr>
+<td>Day 3：摄像头 <code>/dev/video0</code></td>
+<td><code>open</code> / <code>ioctl</code> / <code>mmap</code></td>
+<td>设备文件要用 fd，<code>ioctl</code> 只认
+fd；没有"读文件"这回事，是驱动把画面放进缓冲区</td>
+</tr>
+<tr>
+<td>摄像头画面交给 MPP</td>
+<td>DMA-BUF <strong>fd</strong></td>
+<td>内存直接在硬件之间传递，CPU 不拷贝，fread/fwrite/write 都用不上</td>
+</tr>
+<tr>
+<td>以后推流（socket）</td>
+<td><code>send</code> / <code>write</code></td>
+<td>socket 是 fd，而且要处理短写，正好用第 5 节的 <code>write_all</code>
+循环</td>
+</tr>
+</tbody>
+</table>
+<p>所以 <code>WriteStream</code> 现在用 <code>fwrite</code>
+是合适的。以后加推流时，再写一个 <code>StreamSink</code> 的实现（比如
+<code>RtspSink</code>），在它里面用 socket 的
+<code>send</code>，<code>EncodePipeline</code> 不用改。</p>
+<hr />
+<h2 id="8-附第-4-节的测试程序">8. 附：第 4 节的测试程序</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// wbench.c —— Mac：cc -O2 -o wbench wbench.c &amp;&amp; ./wbench</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">//            板子：用交叉编译器编译后 adb push 上去运行（把路径改成 /userdata/av/）</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;fcntl.h&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;time.h&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;unistd.h&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">double</span> now<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> timespec t<span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    clock_gettime<span class="op">(</span>CLOCK_MONOTONIC<span class="op">,</span> <span class="op">&amp;</span>t<span class="op">);</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t<span class="op">.</span>tv_sec <span class="op">+</span> t<span class="op">.</span>tv_nsec <span class="op">/</span> <span class="fl">1e9</span><span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> <span class="op">{</span> N <span class="op">=</span> <span class="dv">1000000</span> <span class="op">};</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">static</span> <span class="dt">unsigned</span> <span class="dt">char</span> buf<span class="op">[</span>N<span class="op">];</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    memset<span class="op">(</span>buf<span class="op">,</span> <span class="bn">0xAB</span><span class="op">,</span> N<span class="op">);</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> t<span class="op">;</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> now<span class="op">();</span> <span class="dt">FILE</span><span class="op">*</span> fp <span class="op">=</span> fopen<span class="op">(</span><span class="st">&quot;/tmp/w1.bin&quot;</span><span class="op">,</span> <span class="st">&quot;wb&quot;</span><span class="op">);</span> fwrite<span class="op">(</span>buf<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> N<span class="op">,</span> fp<span class="op">);</span> fclose<span class="op">(</span>fp<span class="op">);</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;fwrite x1       : </span><span class="sc">%.4f</span><span class="st"> s</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> now<span class="op">()</span> <span class="op">-</span> t<span class="op">);</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> now<span class="op">();</span> <span class="dt">int</span> fd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;/tmp/w2.bin&quot;</span><span class="op">,</span> O_WRONLY <span class="op">|</span> O_CREAT <span class="op">|</span> O_TRUNC<span class="op">,</span> <span class="bn">0644</span><span class="op">);</span> write<span class="op">(</span>fd<span class="op">,</span> buf<span class="op">,</span> N<span class="op">);</span> close<span class="op">(</span>fd<span class="op">);</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;write  x1       : </span><span class="sc">%.4f</span><span class="st"> s</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> now<span class="op">()</span> <span class="op">-</span> t<span class="op">);</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> now<span class="op">();</span> fp <span class="op">=</span> fopen<span class="op">(</span><span class="st">&quot;/tmp/w3.bin&quot;</span><span class="op">,</span> <span class="st">&quot;wb&quot;</span><span class="op">);</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span> fwrite<span class="op">(&amp;</span>buf<span class="op">[</span>i<span class="op">],</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> fp<span class="op">);</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    fclose<span class="op">(</span>fp<span class="op">);</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;fwrite x1000000 : </span><span class="sc">%.4f</span><span class="st"> s</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> now<span class="op">()</span> <span class="op">-</span> t<span class="op">);</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> now<span class="op">();</span> fd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;/tmp/w4.bin&quot;</span><span class="op">,</span> O_WRONLY <span class="op">|</span> O_CREAT <span class="op">|</span> O_TRUNC<span class="op">,</span> <span class="bn">0644</span><span class="op">);</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span> write<span class="op">(</span>fd<span class="op">,</span> <span class="op">&amp;</span>buf<span class="op">[</span>i<span class="op">],</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    close<span class="op">(</span>fd<span class="op">);</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;write  x1000000 : </span><span class="sc">%.4f</span><span class="st"> s</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> now<span class="op">()</span> <span class="op">-</span> t<span class="op">);</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<hr />
+<h2 id="9-一句话总结">9. 一句话总结</h2>
+<ul>
+<li><strong>相同点</strong>：都是"从一个地址开始，把连续的一块内存写出去"，不需要调用方
+for 循环逐字节写。</li>
+<li><strong>不同点</strong>：<code>fwrite</code> 是 C
+标准库，带用户态缓冲，跨平台，按元素计数；<code>write</code>
+是系统调用，没有缓冲，每次都进内核，按字节计数，可能短写。</li>
+<li><strong>关系</strong>：<code>fwrite</code> 内部最终调用
+<code>write</code>，多出来的那层缓冲让"大量小块写"快一个数量级（板子实测
+22 倍）。</li>
+<li><strong>怎么选</strong>：普通文件用
+<code>fwrite</code>；设备、socket、DMA-BUF 这些需要 fd 的场合用
+<code>write</code> / <code>ioctl</code> 那一套。</li>
+</ul>
+</body>
+</html>

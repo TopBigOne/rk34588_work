@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>面试会问的问题</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#面试会问的问题摄像头--零拷贝--硬件编码"
+id="toc-面试会问的问题摄像头--零拷贝--硬件编码">面试会问的问题：摄像头 →
+零拷贝 → 硬件编码</a>
+<ul>
+<li><a href="#1-零拷贝是怎么实现的" id="toc-1-零拷贝是怎么实现的">1.
+零拷贝是怎么实现的？</a>
+<ul>
+<li><a href="#30-秒版" id="toc-30-秒版">30 秒版</a></li>
+<li><a href="#展开讲" id="toc-展开讲">展开讲</a></li>
+</ul></li>
+<li><a href="#2-stride-是什么填错了会怎样"
+id="toc-2-stride-是什么填错了会怎样">2. stride
+是什么？填错了会怎样？</a>
+<ul>
+<li><a href="#30-秒版-1" id="toc-30-秒版-1">30 秒版</a></li>
+<li><a href="#展开讲-1" id="toc-展开讲-1">展开讲</a></li>
+</ul></li>
+<li><a href="#3-为什么要-4-个-buffer不用-1-个"
+id="toc-3-为什么要-4-个-buffer不用-1-个">3. 为什么要 4 个 buffer，不用 1
+个？</a>
+<ul>
+<li><a href="#30-秒版-2" id="toc-30-秒版-2">30 秒版</a></li>
+<li><a href="#展开讲-2" id="toc-展开讲-2">展开讲</a></li>
+</ul></li>
+<li><a href="#4-忘了-qbuf-会怎样" id="toc-4-忘了-qbuf-会怎样">4. 忘了
+QBUF 会怎样？</a>
+<ul>
+<li><a href="#30-秒版-3" id="toc-30-秒版-3">30 秒版</a></li>
+<li><a href="#展开讲-3" id="toc-展开讲-3">展开讲</a></li>
+</ul></li>
+<li><a href="#5-摄像头侧着装怎么办" id="toc-5-摄像头侧着装怎么办">5.
+摄像头侧着装怎么办？</a>
+<ul>
+<li><a href="#30-秒版-4" id="toc-30-秒版-4">30 秒版</a></li>
+<li><a href="#展开讲-4" id="toc-展开讲-4">展开讲</a></li>
+</ul></li>
+<li><a href="#6-编码速度跟不上摄像头怎么办"
+id="toc-6-编码速度跟不上摄像头怎么办">6.
+编码速度跟不上摄像头怎么办？</a>
+<ul>
+<li><a href="#30-秒版-5" id="toc-30-秒版-5">30 秒版</a></li>
+<li><a href="#展开讲-5" id="toc-展开讲-5">展开讲</a></li>
+</ul></li>
+<li><a href="#附探针程序" id="toc-附探针程序">附：探针程序</a></li>
+<li><a href="#自测" id="toc-自测">自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="面试会问的问题摄像头--零拷贝--硬件编码">面试会问的问题：摄像头 →
+零拷贝 → 硬件编码</h1>
+<blockquote>
+<p>回顾 <code>src/main.cpp</code> 时整理出来的 6 个问题，都是 Day 3
+亲手踩过或实测过的。 每题分两部分：<strong>30
+秒版</strong>（面试时先说这个）和<strong>展开讲</strong>（面试官追问时用，带实测数字）。
+不用背流程。每一步都能回答"不做会怎样"，流程自然就记住了。</p>
+</blockquote>
+<p>整个程序的链路（<code>src/main.cpp</code>）：</p>
+<pre><code>open → QUERYCAP → S_FMT/G_FMT → REQBUFS 4 → QUERYBUF + mmap → EXPBUF → mpp_buffer_import
+     → QBUF ×4 → STREAMON → 编码器 init → 循环（DQBUF → encode → QBUF → 写文件）→ EOS → 清理</code></pre>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>要解决的问题</th>
+<th>对应的步骤</th>
+<th>本文哪一题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 谈好格式</td>
+<td>驱动最终给了什么格式、每行多少字节？</td>
+<td>S_FMT → G_FMT</td>
+<td>第 2 题</td>
+</tr>
+<tr>
+<td>② 准备内存，打通共享</td>
+<td>帧放在哪？编码器怎么不拷贝就读到它？</td>
+<td>REQBUFS → EXPBUF → import</td>
+<td>第 1、3 题</td>
+</tr>
+<tr>
+<td>③ 跑起来</td>
+<td>一帧一帧地取、编、还</td>
+<td>DQBUF → encode → QBUF</td>
+<td>第 4、5、6 题</td>
+</tr>
+<tr>
+<td>④ 收尾</td>
+<td>按相反的顺序释放</td>
+<td>STREAMOFF → put → munmap → close</td>
+<td>第 1 题末尾</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-零拷贝是怎么实现的">1. 零拷贝是怎么实现的？</h2>
+<h3 id="30-秒版">30 秒版</h3>
+<p>摄像头驱动分配了 4 块 buffer，ISP 直接往里面写画面。我用
+<code>VIDIOC_EXPBUF</code> 把每块 buffer 导出成一个 <strong>dma_buf
+fd</strong>，再用 <code>mpp_buffer_import</code>（类型
+<code>MPP_BUFFER_TYPE_EXT_DMA</code>）把这个 fd 包成
+<code>MppBuffer</code> 交给编码器。这样 ISP
+写的和编码器读的是<strong>同一块物理内存</strong>，CPU
+一个字节都不用搬。</p>
+<h3 id="展开讲">展开讲</h3>
+<p><strong>先说人话</strong>：零拷贝的意思是，摄像头写好的画面，编码器直接拿去读，不用
+CPU 先复制一份。</p>
+<p><strong>打个比方</strong>：摄像头和编码器是两个部门，画面是放在仓库里的一箱货。</p>
+<ul>
+<li>普通做法：CPU
+把货从摄像头的仓库<strong>搬</strong>到编码器的仓库，一帧 3.1 MB，每秒
+30 帧，就是每秒搬 93 MB。</li>
+<li>零拷贝：不搬货，只把<strong>仓库钥匙</strong>复制一把给编码器。dma_buf
+fd 就是这把钥匙。</li>
+</ul>
+<p><strong>代码里是哪几步</strong>（<code>src/main.cpp</code> 第
+212～272 行）：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>代码</th>
+<th>做了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>VIDIOC_REQBUFS</code>（第 204 行）</td>
+<td>让摄像头驱动分配 4 块
+buffer。内存是<strong>驱动</strong>分配的（<code>V4L2_MEMORY_MMAP</code>）</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>VIDIOC_QUERYBUF</code> + <code>mmap</code>（第 221～226
+行）</td>
+<td>拿到 buffer 的大小，并映射一个<strong>本程序 CPU
+能用</strong>的地址（M2 存 NV12 文件时用。M3 编码用不到它）</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>VIDIOC_EXPBUF</code>（第 256 行）</td>
+<td>把 buffer 导出成 dma_buf fd。<strong>这个 fd
+可以交给别的硬件用</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>mpp_buffer_import</code>（第 267 行）</td>
+<td>把 fd 包成 <code>MppBuffer</code>，类型填
+<code>MPP_BUFFER_TYPE_EXT_DMA</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>encoder.encode(g_bufs[filledBufIndex].mppBuf, ...)</code>（第
+360 行）</td>
+<td>编码器直接读这块内存</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>EXT_DMA</code> 是什么意思</strong>：MPP 的头文件
+<code>inc/mpp_buffer.h</code> 第 121 行写的是
+<code>ext_dma : the DMABUF(DMA buffers) come from the application</code>，也就是"内存是应用从外面带进来的"，MPP
+只是借用，不负责分配。第 126
+行还写了：<code>MPP_BUFFER_TYPE_EXT_DMA is only used for general external dma_buf fd import</code>。</p>
+<p><strong>怎么证明真的是零拷贝</strong>（见 <a
+href="../验证代码运行结果/验证M3代码_零copy导入.html">验证M3代码_零copy导入.md</a>
+第二节）：</p>
+<ul>
+<li><code>main.cpp</code> 里搜不到 <code>memcpy</code>，也没有
+<code>fwrite(g_bufs...)</code>。送给编码器的是 <code>mppBuf</code>，不是
+<code>start</code> 指针。</li>
+<li>日志里 4 块 buffer 各有一个不同的 fd（实测 12、13、14、15）。</li>
+</ul>
+<p><strong>清理顺序</strong>（<code>release_resources()</code>，第
+400～430 行）：STREAMOFF → <code>mpp_buffer_put</code> →
+<code>munmap</code> → <code>close(dmaFd)</code> →
+<code>close(videoFd)</code>。跟申请的顺序相反：后拿到的先还。</p>
+<p><strong>面试官可能追问</strong></p>
+<table>
+<thead>
+<tr>
+<th>追问</th>
+<th>答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mmap 拿到的指针为什么不能直接给编码器？</td>
+<td>那是<strong>本进程虚拟地址</strong>，只有 CPU
+能用。编码器是另一块硬件，它要的是能找到物理内存的东西，也就是 dma_buf
+fd</td>
+</tr>
+<tr>
+<td>还有别的零拷贝方式吗？</td>
+<td>有。<code>V4L2_MEMORY_DMABUF</code>：先由 MPP（或
+DRM）分配内存，再把 fd 交给摄像头去写，方向正好反过来。见 <a
+href="../guide/04_摄像头和V4L2知识.html">guide/04</a> 6.3 节</td>
+</tr>
+<tr>
+<td>import 填 <code>MPP_BUFFER_TYPE_DRM</code> 行不行？</td>
+<td>实测也能编（2026-10-18），因为 dma_buf fd
+是通用的。但语义上内存是外面来的，应该写 <code>EXT_DMA</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-stride-是什么填错了会怎样">2. stride
+是什么？填错了会怎样？</h2>
+<h3 id="30-秒版-1">30 秒版</h3>
+<p>stride
+是图像在内存里<strong>实际</strong>的宽和高：<code>hor_stride</code>
+是每行占多少字节，<code>ver_stride</code> 是 Y 平面占多少行，<strong>UV
+平面就从第 ver_stride 行开始</strong>。这两个值必须用驱动
+<code>G_FMT</code> 返回的，不能自己猜。我实测过：摄像头的 UV 从第 1080
+行开始，如果按 16 对齐填成 1088，编码器会从错误的位置读
+UV，画面底部出现<strong>绿条</strong>，颜色也偏了。</p>
+<h3 id="展开讲-1">展开讲</h3>
+<p><strong>先说人话</strong>：图像在内存里是一行接一行放的。为了让硬件读起来快，每行末尾、整张图末尾可能会多留一些空位。stride
+就是"算上空位以后的尺寸"。</p>
+<p><strong>NV12 在内存里长什么样</strong>（1920×1080）：</p>
+<pre><code>偏移 0                 ┌──────────────── 1920 字节 ────────────────┐
+                       │ Y 平面：1080 行（亮度）                    │
+偏移 1920×1080         ├────────────────────────────────────────────┤  ← UV 从这里开始
+     = 2,073,600       │ UV 平面：540 行（颜色，U V 交替）          │
+偏移 3,110,400         ├────────────────────────────────────────────┤  ← sizeimage 到这里结束
+                       │ 空位（驱动按高度 1088 分配，多出 23,040 字节） │
+偏移 3,133,440         └────────────────────────────────────────────┘  ← buffer 长度</code></pre>
+<p>数字都是板子实测的（M2/M3 日志）：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>实测</th>
+<th>怎么来的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bytesperline（= hor_stride）</td>
+<td>1920</td>
+<td>G_FMT</td>
+</tr>
+<tr>
+<td>sizeimage</td>
+<td>3,110,400</td>
+<td>G_FMT，= 1920 × 1080 × 1.5</td>
+</tr>
+<tr>
+<td>buffer 长度</td>
+<td>3,133,440</td>
+<td>QUERYBUF，= 1920 × <strong>1088</strong> × 1.5（驱动按 16
+对齐分配）</td>
+</tr>
+<tr>
+<td>ver_stride</td>
+<td><strong>1080</strong></td>
+<td><code>sizeimage / bytesperline × 2 / 3</code>（<code>main.cpp</code>
+第 316 行）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>填成 1088 会怎样</strong>：编码器以为 UV 从 1920 × 1088 =
+2,088,960 开始读，比真实位置晚了 15,360 字节，也就是 8 行 UV。</p>
+<ul>
+<li>每一行的颜色都取自下面 16
+行图像的颜色，所以<strong>颜色偏</strong>。</li>
+<li>读到最后 8 行 UV 时已经越过真实数据，读进了末尾的空位。空位里是
+0，U=V=0 在 YUV
+里就是<strong>绿色</strong>，所以<strong>底部出现绿条</strong>。</li>
+<li>不会越界崩溃：2,088,960 + 1920 × 1088 / 2 = 3,133,440，正好等于
+buffer 长度。</li>
+</ul>
+<p>2026-10-18 实测复现过（<a
+href="../验证代码运行结果/验证M3代码_零copy导入.html">验证M3代码</a>
+三、A）。</p>
+<p><strong>陷阱</strong>：buffer 长度 3,133,440 看起来像是高度
+1088，很容易让人以为 ver_stride 是 1088。但驱动实际是从第 1080 行开始写
+UV 的，<strong>buffer 分配得大，不代表 UV 从后面开始</strong>。所以
+ver_stride 要按 sizeimage 算，不能按 buffer 长度算。2026-10-17 用
+v4l2-ctl 抓帧，画面颜色正常，确认了这一点。</p>
+<p><strong>MPP 文档里的定义</strong>（《MPP 开发参考》第 214～215
+行）：</p>
+<ul>
+<li><code>hor_stride</code>：垂直方向相邻两行之间的距离，单位是字节</li>
+<li><code>ver_stride</code>：图像分量之间间隔的行数</li>
+</ul>
+<p>更多见 Day 1 的 <a
+href="../../day1_yuv2h264/doc/stride.html">stride.md</a> 第 4
+节"ver_stride 决定了 UV 从哪里开始"。</p>
+<p><strong>面试官可能追问</strong></p>
+<table>
+<thead>
+<tr>
+<th>追问</th>
+<th>答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1 编文件时 ver_stride 为什么是 1088？</td>
+<td>文件里的 YUV 是我自己读进 MPP 分配的 buffer
+的，<strong>排布由我决定</strong>，按 16 对齐就行。摄像头的 buffer
+是<strong>驱动</strong>排的，排布由驱动决定，必须照着它填</td>
+</tr>
+<tr>
+<td>怎么知道驱动的排布？</td>
+<td>只看 <code>G_FMT</code> 返回的 bytesperline 和 sizeimage。不要用
+S_FMT 时自己填的值，驱动可能改过</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-为什么要-4-个-buffer不用-1-个">3. 为什么要 4 个 buffer，不用 1
+个？</h2>
+<h3 id="30-秒版-2">30 秒版</h3>
+<p>buffer
+在三个地方轮转：驱动手里空着等写的、驱动写好等取的、程序手里正在编码的。只有
+1 块的话，程序拿着它编码时，驱动手里没有空
+buffer，这段时间来的帧全部丢掉。我实测过：只给 1
+块，程序什么都不做，也只能收到 <strong>10fps</strong>（摄像头是
+30fps）。给 4 块就能收满 30fps，偶尔处理慢一点也能扛住。</p>
+<h3 id="展开讲-2">展开讲</h3>
+<p><strong>先说人话</strong>：摄像头每 33
+毫秒拍一帧，它需要一块<strong>空的</strong> buffer
+才能往里写。程序拿走一块去编码时，这块就不能写了，必须还有别的空 buffer
+顶上。</p>
+<p><strong>打个比方</strong>：食堂打饭，餐盘就是
+buffer。阿姨（摄像头）每 33
+毫秒盛一份，你（程序）端走一盘去吃（编码），吃完把盘子还回去（QBUF）。只有
+1 个盘子的话，你吃饭的时候阿姨没有盘子可盛，这份饭只能倒掉（丢帧）。</p>
+<p>轮转示意图见 <a href="../guide/04_摄像头和V4L2知识.html">guide/04</a>
+第 7 节（<code>img/v4l2/05_buffer_rotation.svg</code>）。</p>
+<p><strong>2026-10-21 实测</strong>：写了一个探针程序，DQBUF 以后故意
+<code>usleep</code> 一段时间（模拟编码耗时），再 QBUF。用
+<code>v4l2_buffer.sequence</code>（摄像头给每帧编的序号）数丢了多少帧，每组收
+90 帧：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">buffer 个数</th>
+<th style="text-align: center;">每帧处理时间</th>
+<th style="text-align: center;">收到的帧率</th>
+<th style="text-align: center;">丢帧</th>
+<th>sequence 实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: center;">0 ms（什么都不做）</td>
+<td style="text-align: center;"><strong>10.0 fps</strong></td>
+<td style="text-align: center;">每 3 帧丢 2 帧</td>
+<td>90, 93, 96, 99…</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">20 ms</td>
+<td style="text-align: center;">10.0 fps</td>
+<td style="text-align: center;">每 3 帧丢 2 帧</td>
+<td>90, 93, 96…</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">20 ms</td>
+<td style="text-align: center;">20.1 fps</td>
+<td style="text-align: center;">134 帧里丢 44 帧</td>
+<td>45, 46, 48, 49, 51…</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: center;">0 ms</td>
+<td style="text-align: center;"><strong>30.0 fps</strong></td>
+<td style="text-align: center;">0</td>
+<td>30, 31, 32, 33…</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: center;">20 ms</td>
+<td style="text-align: center;"><strong>30.0 fps</strong></td>
+<td style="text-align: center;">0</td>
+<td>30, 31, 32, 33…</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：</p>
+<ul>
+<li>1 块时，就算程序立刻还回去也只有
+10fps。<strong>原因按现象推断（板子上没有内核源码，未核实）</strong>：ISP
+在一帧开始之前就要把"下一帧写到哪块 buffer"配置好。只有 1
+块时，它正在被写或者在程序手里，配置的时刻总是赶不上，于是 3
+帧里只能抓到 1 帧。</li>
+<li>2 块、每帧处理 20 ms，比一帧的时间 33 ms
+还短，照样丢帧。原因同上：除了正在写的那块，还得有一块<strong>提前</strong>排好队。</li>
+<li>4 块：正在写 1 块 + 排队 1～2 块 + 程序手里 1 块，够用了。</li>
+</ul>
+<p><strong>面试官可能追问</strong></p>
+<table>
+<thead>
+<tr>
+<th>追问</th>
+<th>答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>那给 10 块是不是更好？</td>
+<td>多出来的 buffer
+只能扛<strong>短时间</strong>的慢（比如偶尔有一帧编了 50
+ms）。如果<strong>每帧</strong>都比 33 ms 慢，再多 buffer
+也会被耗光，见第 6 题。而且每块 3
+MB，多了浪费内存，延迟也会变大（排队的帧越多，最新画面离你越远）</td>
+</tr>
+<tr>
+<td>4 这个数是从哪来的？</td>
+<td>MPP 官方的 <code>mpi_enc_test</code> 也用 4
+块：<code>test/mpi_enc_test.c</code> 第 190 行
+<code>camera_source_init(cmd-&gt;file_input, 4, ...)</code>。这是经验值，不是硬性规定</td>
+</tr>
+<tr>
+<td>驱动会不会改你要的块数？</td>
+<td>会。所以 <code>main.cpp</code> 第 205 行检查了
+<code>requestBufs.count != kBufCount</code>。实测要 1、2、4
+块，驱动都照给了</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-忘了-qbuf-会怎样">4. 忘了 QBUF 会怎样？</h2>
+<h3 id="30-秒版-3">30 秒版</h3>
+<p>DQBUF 是从驱动借一块 buffer，QBUF 是还回去。只借不还，4
+块借完以后驱动手里一块都没有，第 5 次 DQBUF
+就会<strong>一直阻塞</strong>，程序卡死，不报错也不退出。我实测过，用
+<code>timeout 8</code> 才把它杀掉。另外，QBUF 必须放在 <strong>encode
+返回之后</strong>，提前还的话，摄像头可能在编码器读的同时往里写下一帧，画面会撕裂。</p>
+<h3 id="展开讲-3">展开讲</h3>
+<p><strong>先说人话</strong>：buffer 只有 4 块，是借用关系。DQBUF
+借一块，QBUF 还一块，借了不还就没得用了。</p>
+<p><strong>实测</strong>（2026-10-18，<a
+href="../验证代码运行结果/验证M3代码_零copy导入.html">验证M3代码</a>
+三、B）：</p>
+<ul>
+<li>在副本上删掉编码循环里的
+<code>queue_buffer(index)</code>，<code>kFrames</code>（现在叫
+<code>kFrameCount</code>）改成 10</li>
+<li>结果：程序卡住不动，8 秒后被 <code>timeout</code> 杀掉，退出码
+124</li>
+<li>日志最后一行是 <code>frame 0</code>。因为日志每 30
+帧才打一行，看不出到底编了几帧。按 4 块 buffer 推算，应该是前 4
+帧编完、第 5 次 DQBUF 卡住</li>
+</ul>
+<p><strong>为什么是"卡死"而不是"报错"</strong>：程序是用阻塞方式打开
+<code>/dev/video22</code> 的（没加 <code>O_NONBLOCK</code>），DQBUF
+没有写好的帧时就会一直等。驱动没有空
+buffer，就永远写不出新帧，所以会永远等下去。</p>
+<p><strong><code>main.cpp</code> 里的写法</strong>（第 360～367
+行）：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>encoder<span class="op">.</span>encode<span class="op">(</span><span class="va">g_bufs</span><span class="op">[</span>filledBufIndex<span class="op">].</span>mppBuf<span class="op">,</span> <span class="kw">false</span><span class="op">,</span> packet<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    queue_buffer<span class="op">(</span>filledBufIndex<span class="op">);</span>   <span class="co">// 失败也要还</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">// ⭐ encode() 返回时硬件已经读完这一帧，现在才能还给摄像头</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>queue_buffer<span class="op">(</span>filledBufIndex<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>两个要点：</p>
+<ol type="1">
+<li><strong>成功、失败都要还</strong>。失败那条路也有
+<code>queue_buffer(index)</code>。</li>
+<li><strong>顺序是 encode 之后再 QBUF</strong>。QBUF 以后，这块 buffer
+随时可能被摄像头写入下一帧。如果编码器还在读，就会读到半张旧图、半张新图（撕裂）。零拷贝时这一点尤其重要，因为编码器读的就是摄像头的原始内存，中间没有副本保护。</li>
+</ol>
+<p><strong>面试官可能追问</strong></p>
+<table>
+<thead>
+<tr>
+<th>追问</th>
+<th>答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>怎么避免卡死后查不出原因？</td>
+<td>DQBUF 之前先用 <code>poll()</code> 等 fd 可读，并设置超时（比如 2
+秒），超时就打印日志退出，不会无声无息地卡住。MPP 的
+<code>camera_source.c</code> 没有这么做：它也是阻塞打开（第 212
+行），遇到 EINTR/EAGAIN 就每 10 ms 重试（第 149～165
+行），同样可能一直等下去（<code>poll</code> 的写法未实测）</td>
+</tr>
+<tr>
+<td>跳过开头的 30 帧时也要 QBUF 吗？</td>
+<td>要。<code>main.cpp</code> 第 342～347 行，取出来马上还回去</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-摄像头侧着装怎么办">5. 摄像头侧着装怎么办？</h2>
+<h3 id="30-秒版-4">30 秒版</h3>
+<p>用 MPP 编码器的预处理旋转：<code>prep:rotation</code> 设成 1 或
+3（逆时针 90° 或 270°），由硬件转，不占
+CPU。<code>width</code>、<code>height</code>、<code>stride</code>
+<strong>仍然填摄像头的 1920×1080</strong>，它们描述的是输入。MPP
+会自动把输出改成 1080×1920。摄像头芯片自带的 flip 只能做镜像或
+180°，转不了 90°。我们这块板子用的是 <code>rotation = 3</code>。</p>
+<h3 id="展开讲-4">展开讲</h3>
+<p>详细见 <a
+href="画面旋转_prep_rotation和sensor翻转.html">画面旋转_prep_rotation和sensor翻转.md</a>，这里只列面试要点。</p>
+<p><strong>实测结果</strong>（2026-10-18 四个值都试过，2026-10-21 用
+<code>rotation = 3</code> 跑 500 帧复测）：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">rotation</th>
+<th>意思（《MPP 开发参考》第 658 行）</th>
+<th>输出分辨率（ffprobe）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0</td>
+<td>不转</td>
+<td>1920×1080</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td>逆时针 90°</td>
+<td>1080×1920</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>180°</td>
+<td>1920×1080</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3</strong></td>
+<td><strong>逆时针 270°</strong></td>
+<td><strong>1080×1920</strong>，画面是正的</td>
+</tr>
+</tbody>
+</table>
+<p>2026-10-21 复测：500 帧、8,227,043 字节、High
+profile、解码没有错误。</p>
+<p><strong>代码</strong>（<code>main.cpp</code> 第 311～316
+行）：只加了一行 <code>cfg.rotation = 3;</code>，其他参数不变。</p>
+<p><strong>两种方法怎么选</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>编码器 <code>prep:rotation</code></th>
+<th>摄像头 flip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在链路哪一站</td>
+<td>最后一站（编码器）</td>
+<td>第一站（摄像头芯片）</td>
+</tr>
+<tr>
+<td>能转多少</td>
+<td>90° / 180° / 270°</td>
+<td>水平镜像、垂直镜像、两个都开 = 180°</td>
+</tr>
+<tr>
+<td>影响范围</td>
+<td>只有这一路编码输出</td>
+<td>所有出口（主路、副路、抓帧）</td>
+</tr>
+<tr>
+<td>适合</td>
+<td><strong>侧着装</strong>（90°）</td>
+<td><strong>倒着装</strong>（180°）、镜像</td>
+</tr>
+</tbody>
+</table>
+<p><strong>面试官可能追问</strong></p>
+<table>
+<thead>
+<tr>
+<th>追问</th>
+<th>答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>为什么 flip 转不了 90°？</td>
+<td>flip
+只是让芯片换个方向读像素（从右往左、从下往上），行还是行、列还是列。转
+90° 要把行变成列，芯片做不到</td>
+</tr>
+<tr>
+<td>预览画面（video23）会跟着转吗？</td>
+<td>不会。prep:rotation 只作用在这一路编码上。要所有出口都转，就用 RGA
+旋转（Day 4），代价是多一次处理</td>
+</tr>
+<tr>
+<td>转 90° 以后有什么要注意的？</td>
+<td>输出变成竖屏，播放端、推流对端要支持竖屏分辨率</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-编码速度跟不上摄像头怎么办">6.
+编码速度跟不上摄像头怎么办？</h2>
+<h3 id="30-秒版-5">30 秒版</h3>
+<p>先说会发生什么：摄像头不会等你。驱动手里没有空 buffer
+时，新来的帧直接<strong>丢掉</strong>，用
+<code>v4l2_buffer.sequence</code> 能看出跳号。我实测过：每帧处理 50
+ms（比一帧的 33 ms 慢），收到的帧率就掉到 <strong>20fps</strong>，每帧
+100 ms 就掉到 <strong>10fps</strong>。多加 buffer
+只能扛短时间的慢，扛不住持续的慢。解决办法：先测出编码到底多慢，再选降分辨率/帧率、多线程流水线，或者换更快的编码参数。</p>
+<h3 id="展开讲-5">展开讲</h3>
+<p><strong>先说人话</strong>：摄像头 30fps，意思是每 33 毫秒必须有一块空
+buffer 给它写。程序处理一帧要是超过 33 毫秒，还 buffer
+的速度跟不上，buffer 迟早被借光，后面的帧就没地方放了。</p>
+<p><strong>2026-10-21 实测</strong>（同第 3 题的探针，4 块
+buffer，每组收 90 帧）：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">每帧处理时间</th>
+<th style="text-align: center;">收到的帧率</th>
+<th style="text-align: center;">摄像头实际拍了</th>
+<th style="text-align: center;">丢了</th>
+<th>开头几帧的 sequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0 ms</td>
+<td style="text-align: center;">30.0 fps</td>
+<td style="text-align: center;">90 帧</td>
+<td style="text-align: center;">0</td>
+<td>30, 31, 32, 33, 34, 35</td>
+</tr>
+<tr>
+<td style="text-align: center;">20 ms</td>
+<td style="text-align: center;">30.0 fps</td>
+<td style="text-align: center;">90 帧</td>
+<td style="text-align: center;">0</td>
+<td>30, 31, 32, 33, 34, 35</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>50 ms</strong></td>
+<td style="text-align: center;"><strong>20.1 fps</strong></td>
+<td style="text-align: center;">134 帧</td>
+<td style="text-align: center;">44 帧</td>
+<td>30, 31, 32, 33, 34, <strong>36</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>100 ms</strong></td>
+<td style="text-align: center;"><strong>10.2 fps</strong></td>
+<td style="text-align: center;">263 帧</td>
+<td style="text-align: center;">173 帧</td>
+<td>30, 31, 32, 33, <strong>36, 39</strong></td>
+</tr>
+</tbody>
+</table>
+<p>从表里能看出三件事：</p>
+<ol type="1">
+<li><strong>收到的帧率 ≈ 1000 /
+每帧处理时间</strong>。处理成了瓶颈，摄像头再快也没用。</li>
+<li><strong>开头 4 帧没丢</strong>：4 块 buffer
+事先都排好了队，先把这一段扛过去了，之后才开始跳号。这就是"多加 buffer
+只能扛短时间"。</li>
+<li><strong>驱动不报错</strong>。DQBUF 照常返回，只是 sequence
+跳号。不主动检查的话，你根本不知道丢了帧。</li>
+</ol>
+<p><strong>我们的程序跟得上吗？</strong> 跟得上。2026-10-21 跑 500
+帧的日志：<code>frame 0</code> 在 21:18:34.232，<code>frame 480</code>
+在 21:18:50.234，480 帧用了 16.0 秒，正好 30fps。RK3588 的硬件编码器编
+1080p 远快于 33 ms。精确的每帧耗时等以后做"性能对比"时再测。</p>
+<p><strong>怎么发现丢帧</strong>：DQBUF 以后比较
+<code>buf.sequence</code> 和上一帧的差，不等于 1
+就是丢了。<code>main.cpp</code>
+现在没有做这个检查，以后加帧率统计时一起加。</p>
+<p><strong>跟不上时的办法</strong></p>
+<table>
+<thead>
+<tr>
+<th>办法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先测量</td>
+<td>打印每帧 encode 的耗时、统计 sequence
+跳号。先确认是不是真的慢、慢在哪一步</td>
+</tr>
+<tr>
+<td>降输入</td>
+<td>降低分辨率（比如改用 selfpath 出小图），或者降低摄像头帧率</td>
+</tr>
+<tr>
+<td>流水线 / 多线程</td>
+<td>一个线程专门 DQBUF/QBUF，一个线程专门编码，中间用队列连起来（Day 5
+的 <code>mpi_enc_mt_test</code>）。注意：这时 buffer
+要等编码线程用完才能还，buffer 个数要相应增加</td>
+</tr>
+<tr>
+<td>主动丢帧</td>
+<td>业务允许的话，比如只要 15fps，就每两帧编一帧，另一帧直接 QBUF
+还回去。这比被动丢帧更可控</td>
+</tr>
+<tr>
+<td>找真正的瓶颈</td>
+<td>硬件编码一般不是瓶颈（见上面：1080p 跑满 30fps），瓶颈常在 CPU
+处理，比如 CPU 拷贝帧数据、软件画
+OSD、写慢速存储。所以零拷贝本身就是在防这个问题</td>
+</tr>
+</tbody>
+</table>
+<p><strong>面试官可能追问</strong></p>
+<table>
+<thead>
+<tr>
+<th>追问</th>
+<th>答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>丢帧是丢最新的还是最旧的？</td>
+<td>按实测现象，是没有空 buffer
+的那段时间里拍的帧没地方写，被丢掉了。已经写进 buffer
+等着被取的帧不会被覆盖（sequence 一直是递增的，没有回退）</td>
+</tr>
+<tr>
+<td>怎么证明是编码慢，而不是摄像头本身掉帧？</td>
+<td>处理时间设成 0，收到的是 30.0fps、0 丢帧，说明摄像头本身没问题</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附探针程序">附：探针程序</h2>
+<p>第 3、6 题的数据来自一个独立的小程序。它和 <code>main.cpp</code>
+前半段一样（打开
+video22、S_FMT、REQBUFS、QBUF、STREAMON），只是循环里不编码，改成
+<code>usleep</code> 指定的毫秒数。先跳过 30 帧，再统计 90 帧的
+sequence。</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 参数：buffer 个数、每帧处理毫秒、统计帧数</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;/tmp/drop_probe 4 50 90&#39;</span></span></code></pre></div>
+<blockquote>
+<p>编译时踩到一个坑：板子的 glibc 比工具链 sysroot 里的旧，代码里用了
+<code>atoi</code> 后，运行报
+<code>version `GLIBC_2.38' not found</code>（新 glibc 把
+<code>atoi</code> / <code>strtol</code> 链接到
+<code>__isoc23_strtol</code>）。改成自己解析数字就好了。<code>main.cpp</code>
+里没有用到这类函数，所以没遇到这个问题。</p>
+</blockquote>
+<hr />
+<h2 id="自测">自测</h2>
+<ul class="task-list">
+<li><label><input
+type="checkbox" />用一句话说清楚零拷贝：谁写、谁读、交给 MPP
+的是什么？</label></li>
+<li><label><input type="checkbox" />mmap 拿到的指针和 EXPBUF 拿到的
+fd，分别给谁用？</label></li>
+<li><label><input type="checkbox" />1080p NV12 的 UV
+平面从第几个字节开始？ver_stride 填 1088
+时编码器从哪里开始读？为什么底部是绿色？</label></li>
+<li><label><input type="checkbox" />buffer 长度 3,133,440 和 sizeimage
+3,110,400 为什么不一样？算 ver_stride 该用哪个？</label></li>
+<li><label><input type="checkbox" />只有 1 块 buffer 时实测收到多少
+fps？为什么 2 块、每帧处理 20 ms 也会丢帧？</label></li>
+<li><label><input type="checkbox" />忘了
+QBUF，程序是报错还是卡死？为什么？</label></li>
+<li><label><input type="checkbox" />QBUF 为什么必须在 encode
+之后？</label></li>
+<li><label><input type="checkbox" />prep:rotation 设成 3
+时，width/height 填多少？输出是多少？</label></li>
+<li><label><input type="checkbox" />每帧处理 50 ms 时实测收到多少
+fps？怎么在程序里发现丢帧？</label></li>
+</ul>
+</body>
+</html>

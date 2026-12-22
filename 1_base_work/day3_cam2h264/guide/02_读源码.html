@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>02_读源码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#02--读源码camera_sourcec-和-mpi_enc_testc-的摄像头部分"
+id="toc-02--读源码camera_sourcec-和-mpi_enc_testc-的摄像头部分">02 ·
+读源码：camera_source.c 和 mpi_enc_test.c 的摄像头部分</a>
+<ul>
+<li><a href="#1-先认识-v4l220-分钟" id="toc-1-先认识-v4l220-分钟">1.
+先认识 V4L2（20 分钟）</a></li>
+<li><a href="#2-读-utilscamera_sourcec15-小时"
+id="toc-2-读-utilscamera_sourcec15-小时">2. 读
+<code>utils/camera_source.c</code>（1.5 小时）</a>
+<ul>
+<li><a href="#21-camera_source_init第-112-行分-6-段读"
+id="toc-21-camera_source_init第-112-行分-6-段读">2.1
+<code>camera_source_init</code>（第 112 行）：分 6 段读</a></li>
+<li><a href="#22-star-第-224285-行一块缓冲区的三种身份"
+id="toc-22-star-第-224285-行一块缓冲区的三种身份">2.2 ⭐ 第 224～285
+行：一块缓冲区的三种身份</a></li>
+<li><a href="#23-读的时候会发现的几处怪代码"
+id="toc-23-读的时候会发现的几处怪代码">2.3
+读的时候会发现的几处"怪代码"</a></li>
+<li><a href="#24-camera_frame_to_buf第-429-行里的-sync_end-起作用吗"
+id="toc-24-camera_frame_to_buf第-429-行里的-sync_end-起作用吗">2.4
+<code>camera_frame_to_buf</code>（第 429 行）里的 <code>sync_end</code>
+起作用吗？</a></li>
+</ul></li>
+<li><a href="#3-读-testmpi_enc_testc-的摄像头部分40-分钟"
+id="toc-3-读-testmpi_enc_testc-的摄像头部分40-分钟">3. 读
+<code>test/mpi_enc_test.c</code> 的摄像头部分（40 分钟）</a>
+<ul>
+<li><a href="#31-stride官方是怎么碰巧对上的"
+id="toc-31-stride官方是怎么碰巧对上的">3.1
+stride：官方是怎么"碰巧"对上的</a></li>
+<li><a href="#32-为什么编码完才能还第-851-行"
+id="toc-32-为什么编码完才能还第-851-行">3.2 为什么"编码完才能还"（第 851
+行）</a></li>
+</ul></li>
+<li><a href="#4-读完自测写代码前答一遍"
+id="toc-4-读完自测写代码前答一遍">4. 读完自测（写代码前答一遍）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="02--读源码camera_sourcec-和-mpi_enc_testc-的摄像头部分">02 ·
+读源码：camera_source.c 和 mpi_enc_test.c 的摄像头部分</h1>
+<blockquote>
+<p>写代码之前，先看懂官方是怎么从摄像头取帧、怎么交给编码器的。约 3
+小时。<strong>不需要摄像头，现在就能读。</strong> 返回总览：<a
+href="../readme.html">../readme.md</a></p>
+</blockquote>
+<blockquote>
+<p><strong>行号说明</strong>：本文所有行号都对应 MPP 官方源码
+<code>rk_code/external/mpp/</code>（2026-10-15 核对）：</p>
+<ul>
+<li><code>utils/camera_source.c</code>（441 行）</li>
+<li><code>test/mpi_enc_test.c</code>（本地这份加过中文注释，行号和正点原子
+A 盘里那份对不上；总计划里写的"第 595～660 行"是按 A 盘那份算的）</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="1-先认识-v4l220-分钟">1. 先认识 V4L2（20 分钟）</h2>
+<p>V4L2（Video for Linux 2）是 Linux
+内核给摄像头这类设备提供的接口。它<strong>没有库可以链接</strong>：打开
+<code>/dev/videoN</code>，然后全靠
+<code>ioctl(fd, VIDIOC_xxx, &amp;结构体)</code>
+跟驱动说话。结构体和命令都定义在 <code>linux/videodev2.h</code>（工具链
+sysroot 里有）。</p>
+<p>本项目用到的 ioctl，按调用顺序：</p>
+<table>
+<thead>
+<tr>
+<th>ioctl</th>
+<th>干什么</th>
+<th>用到的结构体</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VIDIOC_QUERYCAP</code></td>
+<td>问"你是什么设备、支持什么"</td>
+<td><code>v4l2_capability</code></td>
+</tr>
+<tr>
+<td><code>VIDIOC_S_FMT</code> / <code>VIDIOC_G_FMT</code></td>
+<td>设置 /
+读回图像格式（宽高、像素格式、<strong>每行字节数</strong>）</td>
+<td><code>v4l2_format</code></td>
+</tr>
+<tr>
+<td><code>VIDIOC_REQBUFS</code></td>
+<td>让驱动分配 N 块缓冲区</td>
+<td><code>v4l2_requestbuffers</code></td>
+</tr>
+<tr>
+<td><code>VIDIOC_QUERYBUF</code></td>
+<td>查第 i 块缓冲区的大小和 mmap 偏移</td>
+<td><code>v4l2_buffer</code></td>
+</tr>
+<tr>
+<td><code>VIDIOC_EXPBUF</code></td>
+<td>把第 i 块缓冲区导出成 <strong>dma_buf fd</strong></td>
+<td><code>v4l2_exportbuffer</code></td>
+</tr>
+<tr>
+<td><code>VIDIOC_QBUF</code></td>
+<td>把一块空缓冲区交给驱动（"往这里写"）</td>
+<td><code>v4l2_buffer</code></td>
+</tr>
+<tr>
+<td><code>VIDIOC_STREAMON</code> / <code>STREAMOFF</code></td>
+<td>开始 / 停止采集</td>
+<td><code>v4l2_buf_type</code></td>
+</tr>
+<tr>
+<td><code>VIDIOC_DQBUF</code></td>
+<td>取出一块写好画面的缓冲区（没有就阻塞等）</td>
+<td><code>v4l2_buffer</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>缓冲区的轮转</strong>（这是整个 V4L2
+采集最核心的一张图）：</p>
+<pre><code>          QBUF（空的交给驱动）                     DQBUF（取出写好的）
+ 应用 ───────────────────────→ 驱动的&quot;待写&quot;队列 ──摄像头写满一帧──→ 驱动的&quot;已写&quot;队列 ───────────────→ 应用
+  ↑                                                                                         │
+  └──────────────────────────────── 用完（编码完）再 QBUF ←───────────────────────────────────┘</code></pre>
+<p>4
+块缓冲区在这个圈里转：任何时刻，有的在等摄像头写，有的在被编码器读。应用拿着的那块，驱动不会去写。</p>
+<blockquote>
+<p>⚠️ <strong>板子上是 Multiplanar 类型</strong>（2026-10-15
+实测：<code>v4l2-ctl -d /dev/video31 --all</code> 显示
+<code>Video Capture Multiplanar</code>）。所以 buffer 类型要用
+<code>V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE</code>，格式要读
+<code>fmt.pix_mp</code>，<code>v4l2_buffer</code> 要带
+<code>planes</code> 数组。NV12 只有 1 个 plane（Y 和 UV
+在同一块内存里）。</p>
+</blockquote>
+<hr />
+<h2 id="2-读-utilscamera_sourcec15-小时">2. 读
+<code>utils/camera_source.c</code>（1.5 小时）</h2>
+<p>在 CLion 里用 <code>Cmd + L</code>
+跳到指定行号，<strong>按下面的顺序读</strong>：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">顺序</th>
+<th>函数 / 位置</th>
+<th style="text-align: center;">行号</th>
+<th>要看懂什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><code>CamFrame</code> / <code>CamSource</code> 结构体</td>
+<td style="text-align: center;">36～50</td>
+<td>每块缓冲区记了 4 样东西：CPU 地址
+<code>start</code>、长度、<strong>dma_buf fd
+<code>export_fd</code></strong>、包装好的
+<strong><code>MppBuffer buffer</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><code>camera_source_ioctl</code></td>
+<td style="text-align: center;">91～108</td>
+<td>ioctl
+被信号打断（<code>EINTR</code>）或者暂时没数据（<code>EAGAIN</code>）时，睡
+10ms 重试</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>⭐ <code>camera_source_init</code></td>
+<td style="text-align: center;">112～325</td>
+<td><strong>整个文件的骨架</strong>，见 2.1</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>⭐ <code>camera_source_get_frame</code></td>
+<td style="text-align: center;">367～397</td>
+<td><code>VIDIOC_DQBUF</code>，返回缓冲区序号</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>⭐ <code>camera_source_put_frame</code></td>
+<td style="text-align: center;">400～427</td>
+<td><code>VIDIOC_QBUF</code>，把缓冲区还给驱动</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>⭐ <code>camera_frame_to_buf</code></td>
+<td style="text-align: center;">429～441</td>
+<td>按序号拿出启动时包装好的 <code>MppBuffer</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td><code>camera_source_deinit</code></td>
+<td style="text-align: center;">329～364</td>
+<td>释放顺序：STREAMOFF → <code>mpp_buffer_put</code> →
+<code>munmap</code> → <code>close(export_fd)</code> →
+<code>close(fd)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="21-camera_source_init第-112-行分-6-段读">2.1
+<code>camera_source_init</code>（第 112 行）：分 6 段读</h3>
+<table>
+<thead>
+<tr>
+<th>段</th>
+<th style="text-align: center;">行号</th>
+<th>在干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 打开设备</td>
+<td style="text-align: center;">128</td>
+<td><code>open(device, O_RDWR | O_CLOEXEC)</code></td>
+</tr>
+<tr>
+<td>② 查能力</td>
+<td style="text-align: center;">145～158</td>
+<td><code>QUERYCAP</code>，必须支持 CAPTURE（或 CAPTURE_MPLANE）和
+STREAMING</td>
+</tr>
+<tr>
+<td>③ 设格式</td>
+<td style="text-align: center;">161～206</td>
+<td>有 MPLANE 就用 MPLANE 类型（164～165）；<code>ENUM_FMT</code>
+打印支持的格式；<code>S_FMT</code> → <code>G_FMT</code> 读回实际值</td>
+</tr>
+<tr>
+<td>④ 要缓冲区</td>
+<td style="text-align: center;">209～221</td>
+<td><code>REQBUFS</code>：<code>count = bufcnt</code>，<code>memory = V4L2_MEMORY_MMAP</code>；驱动给的数量不对就失败</td>
+</tr>
+<tr>
+<td>⑤ ⭐ 每块缓冲区：mmap + EXPBUF + import</td>
+<td style="text-align: center;">224～285</td>
+<td>见 2.2，<strong>零拷贝的关键</strong></td>
+</tr>
+<tr>
+<td>⑥ 全部 QBUF，开始采集，丢掉前几帧</td>
+<td style="text-align: center;">287～318</td>
+<td>4 块都交给驱动 → <code>STREAMON</code> → 取 4
+帧马上还回去（314～318，跳过不稳定的帧）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-star-第-224285-行一块缓冲区的三种身份">2.2 ⭐ 第 224～285
+行：一块缓冲区的三种身份</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>QUERYBUF<span class="op">(</span>i<span class="op">)</span>                         <span class="co">// 236：查第 i 块的长度和 mem_offset</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>start <span class="op">=</span> mmap<span class="op">(...,</span> mem_offset<span class="op">)</span>       <span class="co">// 244～258：身份 1：CPU 地址（CPU 想看画面时用）</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>EXPBUF<span class="op">(</span>i<span class="op">)</span> → expbuf<span class="op">.</span>fd               <span class="co">// 266～271：身份 2：dma_buf fd（别的硬件用）</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>info<span class="op">.</span>type <span class="op">=</span> MPP_BUFFER_TYPE_EXT_DMA <span class="co">// 278</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>info<span class="op">.</span>fd   <span class="op">=</span> expbuf<span class="op">.</span>fd               <span class="co">// 279</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>mpp_buffer_import<span class="op">(&amp;</span>buffer<span class="op">,</span> <span class="op">&amp;</span>info<span class="op">)</span>   <span class="co">// 282：身份 3：MppBuffer（交给编码器用）</span></span></code></pre></div>
+<p>同一块物理内存，三个"把手"：</p>
+<ul>
+<li><code>start</code> 给 CPU 用（M2 存一帧到文件时用它）</li>
+<li><code>export_fd</code> 是 dma_buf 的文件描述符，任何支持 dma_buf
+的硬件（编码器、RGA、显示）都能凭它访问这块内存</li>
+<li><code>buffer</code> 是 MPP
+认识的包装，<code>mpp_frame_set_buffer(frame, buffer)</code>
+就能送去编码</li>
+</ul>
+<p><strong>零拷贝</strong>就是：编码器拿到的是摄像头写的那块内存本身，不是一份拷贝。</p>
+<p><code>mpp_buffer_import</code> 的行为见 <code>mpp_buffer.h</code>
+的注释（工具链 sysroot 里那份已经加了中文注释）：group 传 NULL，所以这块
+buffer 挂在 MPP 内部的 misc group 下面；引用计数为
+1；<code>mpp_buffer_put</code> 以后 MPP
+解除引用，<strong>内存本身还是摄像头驱动的</strong>，MPP
+不会释放它。</p>
+<h3 id="23-读的时候会发现的几处怪代码">2.3
+读的时候会发现的几处"怪代码"</h3>
+<p>这份代码是官方测试用的，有几处不严谨，自己写的时候注意：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">行号</th>
+<th>代码</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">167～168</td>
+<td><code>vfmt.fmt.pix.width = width</code></td>
+<td>MPLANE 类型应该写 <code>fmt.pix_mp</code>。能用是因为
+<code>pix</code> 和 <code>pix_mp</code> 在同一个 union 里，前 3
+个字段（width、height、pixelformat）的位置刚好一样</td>
+</tr>
+<tr>
+<td style="text-align: center;">206</td>
+<td>只打印了 width 和 height</td>
+<td><strong>没读 <code>bytesperline</code></strong>。stride
+完全没用驱动返回的值，而是由 mpi_enc_test 自己算（见第 3 节）</td>
+</tr>
+<tr>
+<td style="text-align: center;">280～281</td>
+<td><code>info.size = buf_len &amp; 0x07ffffff</code><br><code>info.index = (buf_len &amp; 0xf8000000) &gt;&gt; 27</code></td>
+<td>把长度的高 5 位当成 index，很奇怪。1080p 的缓冲区只有 3MB，高位都是
+0，所以实际上 size 就是 buf_len，index 是 0</td>
+</tr>
+<tr>
+<td style="text-align: center;">388</td>
+<td><code>if (buf.index &gt; ctx-&gt;bufcnt)</code></td>
+<td>越界检查差 1，应该是 <code>&gt;=</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">49</td>
+<td><code>CamFrame fbuf[10]</code></td>
+<td>最多 10 块，<code>bufcnt</code> 超过 10 会写越界，没有检查</td>
+</tr>
+<tr>
+<td style="text-align: center;">421～425</td>
+<td><code>QBUF</code> 失败也返回 <code>MPP_OK</code></td>
+<td>调用方不知道缓冲区没还回去</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24-camera_frame_to_buf第-429-行里的-sync_end-起作用吗">2.4
+<code>camera_frame_to_buf</code>（第 429 行）里的 <code>sync_end</code>
+起作用吗？</h3>
+<p>它在返回 buffer 之前调用了 <code>mpp_buffer_sync_end(buf)</code>。按
+MPP 源码推断，<strong>对 import
+进来的摄像头缓冲区，这一句什么也不做</strong>（按源码推断，未实测）：</p>
+<ul>
+<li><code>mpp_buffer_create</code>
+里：<code>p-&gt;uncached = (group-&gt;flags &amp; MPP_ALLOC_FLAG_CACHABLE) ? 0 : 1</code>（<code>mpp/base/mpp_buffer_impl.cpp</code>
+第 444 行）</li>
+<li>import 时 group 是 NULL，用的是 misc group，创建时没有
+<code>MPP_BUFFER_FLAGS_CACHABLE</code> 标志 →
+<code>uncached = 1</code></li>
+<li><code>check_buf_need_sync</code> 看到 <code>uncached</code>
+就直接返回 <code>MPP_OK</code>（<code>mpp/base/mpp_buffer.cpp</code> 的
+<code>check_buf_need_sync</code>）</li>
+</ul>
+<p>而且 CPU
+本来就没写这块内存（是摄像头硬件写的、编码器硬件读的），本来也不需要刷
+CPU 的 cache。<strong>只有 M6 的拷贝版本</strong>（CPU memcpy 到一块
+CACHABLE 的 MppBuffer）才真正需要 <code>sync_end</code>，和 Day 1
+一样。</p>
+<hr />
+<h2 id="3-读-testmpi_enc_testc-的摄像头部分40-分钟">3. 读
+<code>test/mpi_enc_test.c</code> 的摄像头部分（40 分钟）</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">顺序</th>
+<th>位置</th>
+<th style="text-align: center;">行号</th>
+<th>要看懂什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><code>test_ctx_init</code></td>
+<td style="text-align: center;">188～190</td>
+<td>输入路径以 <code>/dev/video</code> 开头 →
+<code>camera_source_init(file_input, 4, width, height, fmt)</code>：<strong>4
+块缓冲区</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>stride 从哪来</td>
+<td style="text-align: center;">155～158 +
+<code>utils/mpi_enc_utils.c</code> 613～616</td>
+<td>见 3.1</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>⭐ 取帧</td>
+<td style="text-align: center;">626～637</td>
+<td><code>get_frame</code> → 前 50 帧直接 <code>put_frame</code>
+丢掉（629～632）→ <code>camera_frame_to_buf</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>送进编码器</td>
+<td style="text-align: center;">655～656</td>
+<td><code>mpp_frame_set_buffer(frame, cam_buf)</code>：和 Day 1
+唯一的区别就是这块 buffer 的来源</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>⭐ 还回去</td>
+<td style="text-align: center;">851～852</td>
+<td><strong>编码完、所有 packet 都取完以后</strong>（在
+<code>do { ... } while (!eoi)</code> 后面）才
+<code>camera_source_put_frame</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>释放</td>
+<td style="text-align: center;">270～272</td>
+<td><code>camera_source_deinit</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-stride官方是怎么碰巧对上的">3.1
+stride：官方是怎么"碰巧"对上的</h3>
+<p><code>test_ctx_init</code> 第 155～158 行：命令行给了 stride
+就用，没给就按 16 对齐（1080 →
+1088）。但在这之前，<code>mpi_enc_utils.c</code> 第 613～616
+行已经替你填好了默认值：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>cmd<span class="op">-&gt;</span>hor_stride<span class="op">)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    cmd<span class="op">-&gt;</span>hor_stride <span class="op">=</span> mpi_enc_width_default_stride<span class="op">(</span>cmd<span class="op">-&gt;</span>width<span class="op">,</span> cmd<span class="op">-&gt;</span>format<span class="op">);</span>  <span class="co">// NV12：ALIGN(1920, 8) = 1920</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>cmd<span class="op">-&gt;</span>ver_stride<span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    cmd<span class="op">-&gt;</span>ver_stride <span class="op">=</span> MPP_ALIGN<span class="op">(</span>cmd<span class="op">-&gt;</span>height<span class="op">,</span> <span class="dv">2</span><span class="op">);</span>                              <span class="co">// ALIGN(1080, 2) = 1080</span></span></code></pre></div>
+<p>所以命令行跑 <code>mpi_enc_test -w 1920 -h 1080</code> 时，stride
+实际是 <strong>1920 × 1080</strong>，正好和摄像头缓冲区的排布一致（第 01
+篇第 4 节实测：<code>bytesperline</code> 1920，<code>sizeimage</code>
+3,110,400）。test_ctx_init 里"按 16 对齐"的那个分支根本走不到。</p>
+<blockquote>
+<p>这也说明 Day 1 笔记里"mpi_enc_test 的 ver_stride 是 1088"只在直接调用
+<code>test_ctx_init</code>、不经过 <code>mpi_enc_utils</code>
+填默认值时才成立。Day 1 自己的 <code>MppEncoder</code> 用 1088
+没问题，因为它读文件时也按 1088 摆放；但 Day 3
+的缓冲区是驱动摆的，<strong>必须用驱动的排布</strong>。</p>
+</blockquote>
+<h3 id="32-为什么编码完才能还第-851-行">3.2 为什么"编码完才能还"（第 851
+行）</h3>
+<p><code>QBUF</code>
+一调用，驱动就可能马上让摄像头往这块内存写下一帧。如果编码器还在读，读到的就是"上半截旧画面
++ 下半截新画面"，也就是画面撕裂。</p>
+<p>Day 1 的 <code>MppEncoder::encode()</code> 里是
+<code>encode_put_frame</code> + 阻塞的
+<code>encode_get_packet</code>，<code>encode()</code>
+返回时硬件已经读完了这一帧，所以<strong>在 <code>encode()</code>
+返回之后 QBUF 是安全的</strong>。</p>
+<hr />
+<h2 id="4-读完自测写代码前答一遍">4. 读完自测（写代码前答一遍）</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />MMAP 和 DMA-BUF 有什么区别？为什么
+<code>VIDIOC_EXPBUF</code> 之后就能零拷贝？</label></li>
+<li><label><input
+type="checkbox" />一块摄像头缓冲区有哪三个"把手"？分别给谁用？</label></li>
+<li><label><input type="checkbox" />为什么要申请 4 块缓冲区，只申请 1
+块会怎样？</label></li>
+<li><label><input type="checkbox" />一帧还没编码完，能不能先
+QBUF？为什么？官方代码在哪一行还回去的？</label></li>
+<li><label><input type="checkbox" /><code>mpp_buffer_import</code> 和
+<code>mpp_buffer_get</code> 有什么区别？<code>mpp_buffer_put</code>
+以后摄像头的内存会被释放吗？</label></li>
+<li><label><input type="checkbox" />摄像头缓冲区的 stride
+由谁决定？1080p NV12 的 UV 从第几行开始？Day 1
+的编码器按多少算？</label></li>
+<li><label><input type="checkbox" /><code>camera_frame_to_buf</code>
+里的 <code>sync_end</code>
+对摄像头缓冲区起作用吗？什么时候才必须调用？</label></li>
+<li><label><input type="checkbox" />板子的 video 节点是 Multiplanar
+类型，写代码时要注意哪三个地方？</label></li>
+<li><label><input type="checkbox" />这个过程和 Android Camera2 +
+MediaCodec 的 Surface 输入有什么相似之处？（提示：Surface 背后也是
+dma_buf 在相机和编码器之间传递）</label></li>
+</ul>
+</body>
+</html>

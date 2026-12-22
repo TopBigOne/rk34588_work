@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>dma_buf_fd给了谁_从EXPBUF到编码器</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#dma_buf-fd-给了谁从-vidioc_expbuf-到硬件编码器"
+id="toc-dma_buf-fd-给了谁从-vidioc_expbuf-到硬件编码器">dma_buf fd
+给了谁：从 VIDIOC_EXPBUF 到硬件编码器</a>
+<ul>
+<li><a href="#1-一张图看完" id="toc-1-一张图看完">1. 一张图看完</a></li>
+<li><a href="#2-先说人话fd-是什么为什么要钥匙"
+id="toc-2-先说人话fd-是什么为什么要钥匙">2. 先说人话：fd
+是什么，为什么要"钥匙"</a>
+<ul>
+<li><a href="#21-fd-是什么" id="toc-21-fd-是什么">2.1 fd 是什么</a></li>
+<li><a href="#22-为什么不直接给地址" id="toc-22-为什么不直接给地址">2.2
+为什么不直接给地址</a></li>
+<li><a href="#23-expbuf-做了什么没做什么"
+id="toc-23-expbuf-做了什么没做什么">2.3 EXPBUF
+做了什么、没做什么</a></li>
+</ul></li>
+<li><a href="#3-逐步跟踪fd-走过的-4-站"
+id="toc-3-逐步跟踪fd-走过的-4-站">3. 逐步跟踪：fd 走过的 4 站</a>
+<ul>
+<li><a href="#第-①-站vidioc_expbuf--驱动发钥匙"
+id="toc-第-①-站vidioc_expbuf--驱动发钥匙">第 ① 站：VIDIOC_EXPBUF ——
+驱动发钥匙</a></li>
+<li><a href="#第-②-站mpp_buffer_import--钥匙包进-mppbuffer"
+id="toc-第-②-站mpp_buffer_import--钥匙包进-mppbuffer">第 ②
+站：mpp_buffer_import —— 钥匙包进 MppBuffer</a></li>
+<li><a href="#第-③-站encode--mpp-把钥匙写进编码器寄存器"
+id="toc-第-③-站encode--mpp-把钥匙写进编码器寄存器">第 ③ 站：encode() ——
+MPP 把钥匙写进编码器寄存器</a></li>
+<li><a href="#第-④-站内核驱动--把钥匙换成硬件地址"
+id="toc-第-④-站内核驱动--把钥匙换成硬件地址">第 ④ 站：内核驱动 ——
+把钥匙换成硬件地址</a></li>
+</ul></li>
+<li><a href="#4-板子实测亲眼看到-fd-交给了编码器"
+id="toc-4-板子实测亲眼看到-fd-交给了编码器">4. 板子实测：亲眼看到 fd
+交给了编码器</a>
+<ul>
+<li><a href="#41-程序打开了哪些-fd" id="toc-41-程序打开了哪些-fd">4.1
+程序打开了哪些 fd</a></li>
+<li><a href="#42-内核的-dma_buf-记录谁挂在这块内存上"
+id="toc-42-内核的-dma_buf-记录谁挂在这块内存上">4.2 内核的 dma_buf
+记录：谁挂在这块内存上</a></li>
+<li><a href="#43-程序退出后" id="toc-43-程序退出后">4.3
+程序退出后</a></li>
+<li><a href="#44-自己试一试" id="toc-44-自己试一试">4.4
+自己试一试</a></li>
+</ul></li>
+<li><a href="#5-钥匙的一生申请和归还" id="toc-5-钥匙的一生申请和归还">5.
+钥匙的一生：申请和归还</a></li>
+<li><a href="#6-常见疑问" id="toc-6-常见疑问">6. 常见疑问</a></li>
+<li><a href="#7-自测" id="toc-7-自测">7. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="dma_buf-fd-给了谁从-vidioc_expbuf-到硬件编码器">dma_buf fd
+给了谁：从 VIDIOC_EXPBUF 到硬件编码器</h1>
+<blockquote>
+<p>问题：<code>main.cpp</code> 里
+<code>V4L2_CHECK(VIDIOC_EXPBUF, &amp;exportBuf);</code> 把第 i 块 buffer
+换成了一个 dma_buf fd。<strong>这个 fd 最后给谁用了？</strong>
+答案：给了 <strong>RK3588
+的硬件编码器</strong>（<code>rkvenc-core</code>）。中间经过你的程序、MPP、内核驱动转了
+4 手，每一手都有源码，最后一步还在板子上抓到了内核的记录。
+本文的源码行号和实测数据都是 2026-10-21 核对的（IMX415 接在 MIPI
+CSI3，<code>/dev/video22</code>）。</p>
+</blockquote>
+<hr />
+<h2 id="1-一张图看完">1. 一张图看完</h2>
+<p><img src="../img/v4l2/09_dmabuf_fd_flow.svg"
+alt="dma_buf fd 的旅程" /></p>
+<ul>
+<li><strong>下面一排是数据</strong>：ISP 往 4 块 buffer
+里写画面，编码器从<strong>同一块</strong>内存读。数据从头到尾没有挪过地方。</li>
+<li><strong>上面一排是钥匙（fd）</strong>：从 EXPBUF 发出来，经过
+MPP、内核驱动，最后交到编码器手里。</li>
+<li><strong>你的程序</strong>只负责传钥匙，自己不读画面。CPU
+复制的字节数是 0，这就是"零拷贝"。</li>
+</ul>
+<hr />
+<h2 id="2-先说人话fd-是什么为什么要钥匙">2. 先说人话：fd
+是什么，为什么要"钥匙"</h2>
+<h3 id="21-fd-是什么">2.1 fd 是什么</h3>
+<p>fd（file descriptor，文件描述符）就是一个小整数，比如 12。在 Linux
+里，你 <code>open</code>
+一个东西，内核就给你一个号码，以后用这个号码代表它。<code>open("/dev/video22")</code>
+得到的 <code>g_videoFd</code> 是 fd，<code>fopen</code>
+打开的文件底下也是 fd。</p>
+<p>dma_buf fd
+也是一个号码，只是它代表的不是文件，而是<strong>一块内存</strong>。</p>
+<h3 id="22-为什么不直接给地址">2.2 为什么不直接给地址</h3>
+<p><code>mmap</code> 已经拿到了
+<code>g_bufs[i].start</code>，为什么还要再弄一个 fd？</p>
+<p><strong>打个比方</strong>：buffer 是仓库里的一个货架。</p>
+<ul>
+<li><code>mmap</code> 拿到的 <code>start</code>
+像是"<strong>我家</strong>到货架的路线图"。这是本进程的虚拟地址，只有本程序的
+CPU 能用。编码器是另一块硬件，它看不懂这张路线图。</li>
+<li>dma_buf fd
+像是"货架的<strong>钥匙</strong>"。谁拿到钥匙，内核就能帮它找到这个货架。编码器、RGA、显示控制器都认这把钥匙。</li>
+</ul>
+<p>所以要把内存交给另一块硬件，就要交 fd，不能交指针。</p>
+<h3 id="23-expbuf-做了什么没做什么">2.3 EXPBUF 做了什么、没做什么</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>做了</strong></td>
+<td>让摄像头驱动给第 i 块 buffer 发一把钥匙（新的 fd），写回
+<code>exportBuf.fd</code></td>
+</tr>
+<tr>
+<td><strong>没做</strong></td>
+<td>没分配新内存（内存在 REQBUFS 时已经分好了），没复制任何数据</td>
+</tr>
+</tbody>
+</table>
+<p>导出前后，摄像头写的、mmap
+看到的、编码器读的，都是<strong>同一块物理内存</strong>。</p>
+<hr />
+<h2 id="3-逐步跟踪fd-走过的-4-站">3. 逐步跟踪：fd 走过的 4 站</h2>
+<h3 id="第-①-站vidioc_expbuf--驱动发钥匙">第 ① 站：VIDIOC_EXPBUF ——
+驱动发钥匙</h3>
+<p><code>src/main.cpp</code> 第 251～258 行：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>v4l2_exportbuffer exportBuf <span class="op">=</span> <span class="op">{};</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>exportBuf<span class="op">.</span>type              <span class="op">=</span> kBufType<span class="op">;</span>   <span class="co">// 多平面采集，和 REQBUFS 一样</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>exportBuf<span class="op">.</span>index             <span class="op">=</span> i<span class="op">;</span>          <span class="co">// 第几块 buffer</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>exportBuf<span class="op">.</span>plane             <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>          <span class="co">// 第几个 plane（NV12 只有 1 个）</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>exportBuf<span class="op">.</span>flags             <span class="op">=</span> O_CLOEXEC<span class="op">;</span>  <span class="co">// 新 fd 的属性</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>V4L2_CHECK<span class="op">(</span>VIDIOC_EXPBUF<span class="op">,</span> <span class="op">&amp;</span>exportBuf<span class="op">);</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="va">g_bufs</span><span class="op">[</span>i<span class="op">].</span>dmaFd <span class="op">=</span> exportBuf<span class="op">.</span>fd<span class="op">;</span>           <span class="co">// 驱动写回来的钥匙</span></span></code></pre></div>
+<p><strong>实测</strong>：4 块 buffer 拿到的 fd 是 12、13、14、15（日志
+<code>buffer 0: length 3133440, dma_buf fd 12</code> 等）。</p>
+<h3 id="第-②-站mpp_buffer_import--钥匙包进-mppbuffer">第 ②
+站：mpp_buffer_import —— 钥匙包进 MppBuffer</h3>
+<p><code>src/main.cpp</code> 第 261～267 行：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>MppBufferInfo bufInfo <span class="op">=</span> <span class="op">{};</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>bufInfo<span class="op">.</span>type          <span class="op">=</span> MPP_BUFFER_TYPE_EXT_DMA<span class="op">;</span>  <span class="co">// 外面来的 dma_buf</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>bufInfo<span class="op">.</span>fd            <span class="op">=</span> exportBuf<span class="op">.</span>fd<span class="op">;</span>                   <span class="co">// ⭐ 钥匙交给 MPP</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>bufInfo<span class="op">.</span>size          <span class="op">=</span> planes<span class="op">[</span><span class="dv">0</span><span class="op">].</span>length<span class="op">;</span>         <span class="co">// 3,133,440</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>bufInfo<span class="op">.</span>index         <span class="op">=</span> i<span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>mpp_buffer_import<span class="op">(&amp;</span><span class="va">g_bufs</span><span class="op">[</span>i<span class="op">].</span>mppBuf<span class="op">,</span> <span class="op">&amp;</span>bufInfo<span class="op">);</span></span></code></pre></div>
+<p>MPP 里面做了什么？<code>EXT_DMA</code> 类型的 import 在
+<code>rk_code/external/mpp/osal/allocator/allocator_ext_dma.c</code> 第
+74～85 行：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> MPP_RET allocator_ext_dma_import<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> MppBufferInfo <span class="op">*</span>info<span class="op">)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>info<span class="op">-&gt;</span>ptr<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        mpp_err_f<span class="op">(</span><span class="st">&quot;The ext_dma is not used for userptr</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> MPP_ERR_VALUE<span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">((</span>info<span class="op">-&gt;</span>fd <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">?</span> MPP_ERR_VALUE <span class="op">:</span> MPP_OK<span class="op">);</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>只检查了 fd 是不是 &gt;=
+0</strong>，没有分配内存，也没有复制数据。MPP 只是把这个 fd 记在
+MppBuffer 里。</p>
+<p><code>EXT_DMA</code> 的含义见 <code>inc/mpp_buffer.h</code> 第 121
+行：<code>ext_dma : the DMABUF(DMA buffers) come from the application</code>，也就是"内存是应用带进来的"。</p>
+<h3 id="第-③-站encode--mpp-把钥匙写进编码器寄存器">第 ③ 站：encode() ——
+MPP 把钥匙写进编码器寄存器</h3>
+<p><strong>3a. 你的程序把 MppBuffer 送进去</strong></p>
+<p><code>src/main.cpp</code> 第 360
+行：<code>encoder.encode(g_bufs[filledBufIndex].mppBuf, false, packet)</code></p>
+<p><code>src/encoder/mpp_encoder.cpp</code> 第 154 行和第 159 行：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_buffer<span class="op">(</span>inputFrame<span class="op">,</span> frameBuffer<span class="op">);</span>              <span class="co">// MppBuffer 挂到 MppFrame 上</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span><span class="va">encoderApi_</span><span class="op">-&gt;</span>encode_put_frame<span class="op">(</span><span class="va">encoderCtx_</span><span class="op">,</span> inputFrame<span class="op">));</span> <span class="co">// 送进 MPP</span></span></code></pre></div>
+<p><strong>3b. MPP 的硬件抽象层把 fd 取出来，写进寄存器</strong></p>
+<p>RK3588 的 H.264 编码器叫 VEPU580。对应的代码在
+<code>rk_code/external/mpp/mpp/hal/rkenc/h264e/hal_h264e_vepu580.c</code>
+的 <code>setup_vepu580_io_buf()</code> 函数里（第 1324 行起）：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>MppBuffer buf_in <span class="op">=</span> mpp_frame_get_buffer<span class="op">(</span>frm<span class="op">);</span>       <span class="co">// 第 1329 行：从 MppFrame 拿回 MppBuffer</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>RK_S32 fd_in <span class="op">=</span> mpp_buffer_get_fd<span class="op">(</span>buf_in<span class="op">);</span>           <span class="co">// 第 1334 行：⭐ 取出 fd（就是 12～15 之一）</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>regs<span class="op">-&gt;</span>reg_base<span class="op">.</span>adr_src0   <span class="op">=</span> fd_in<span class="op">;</span>                  <span class="co">// 第 1342～1344 行：⭐ fd 写进&quot;输入图像地址&quot;寄存器</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>regs<span class="op">-&gt;</span>reg_base<span class="op">.</span>adr_src1   <span class="op">=</span> fd_in<span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>regs<span class="op">-&gt;</span>reg_base<span class="op">.</span>adr_src2   <span class="op">=</span> fd_in<span class="op">;</span></span></code></pre></div>
+<p>注意，这里寄存器里填的<strong>是
+fd，不是真正的硬件地址</strong>。真正的地址要到第 ④ 站才换出来。</p>
+<p><strong>3c. Y 和 UV 用同一个 fd，靠偏移量区分</strong></p>
+<p><code>adr_src0</code> 是 Y，<code>adr_src1</code> 是
+UV。两个都填同一个 fd，那编码器怎么知道 UV 在哪？靠偏移量。同一个文件第
+1365～1369 行：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> VEPU541_FMT_YUV420SP <span class="op">:</span>           <span class="co">// NV12 就是 YUV420SP</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> VEPU541_FMT_YUV422SP <span class="op">:</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    off_in<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> hor_stride <span class="op">*</span> ver_stride<span class="op">;</span>   <span class="co">// ⭐ UV 的偏移 = hor_stride × ver_stride</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    off_in<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> hor_stride <span class="op">*</span> ver_stride<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">break</span><span class="op">;</span></span></code></pre></div>
+<p>第 1400～1401 行把偏移量登记到第 161、162 号寄存器上：</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>mpp_dev_multi_offset_update<span class="op">(</span>offsets<span class="op">,</span> <span class="dv">161</span><span class="op">,</span> off_in<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mpp_dev_multi_offset_update<span class="op">(</span>offsets<span class="op">,</span> <span class="dv">162</span><span class="op">,</span> off_in<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span></code></pre></div>
+<blockquote>
+<p>💡 <strong>这就是 ver_stride 填错会出绿条的根源</strong>：编码器找 UV
+的位置就是 <code>hor_stride × ver_stride</code>。填 1080 时是 1920 ×
+1080 = 2,073,600，正好是驱动写 UV 的位置；填 1088 时变成 2,088,960，晚了
+8 行 UV。见 <a href="面试会问的问题.html">面试会问的问题.md</a> 第 2
+题。</p>
+</blockquote>
+<h3 id="第-④-站内核驱动--把钥匙换成硬件地址">第 ④ 站：内核驱动 ——
+把钥匙换成硬件地址</h3>
+<p>MPP 通过 <code>/dev/mpp_service</code>
+把寄存器和偏移量交给内核（同一个文件第 2249
+行：<code>mpp_dev_ioctl(ctx-&gt;dev, MPP_DEV_REG_OFFS, ctx-&gt;offsets)</code>）。内核里的编码器驱动拿到
+fd 以后：</p>
+<ol type="1">
+<li>通过 fd 找到这块 dma_buf</li>
+<li>把这块内存"挂"到编码器上（attach）</li>
+<li>算出编码器能用的硬件地址，加上偏移量，替换掉寄存器里的 fd</li>
+<li>启动编码器，编码器通过 DMA 直接读内存</li>
+</ol>
+<blockquote>
+<p>⚠️ 工程里没有内核源码，上面 4 步是<strong>按 MPP
+源码推断的</strong>。不过第 2
+步（挂上）在板子上能直接看到证据，见下一节。</p>
+</blockquote>
+<hr />
+<h2 id="4-板子实测亲眼看到-fd-交给了编码器">4. 板子实测：亲眼看到 fd
+交给了编码器</h2>
+<p>2026-10-21 让程序在板子上编码，运行到第 4
+秒左右时，看了两样东西。</p>
+<h3 id="41-程序打开了哪些-fd">4.1 程序打开了哪些 fd</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;ls -l /proc/$(pidof day3_cam2h264)/fd&#39;</span></span></code></pre></div>
+<p>实测（只列相关的）：</p>
+<pre><code>11 -&gt; /dev/video22                       ← g_videoFd：摄像头节点
+12 -&gt; /dmabuf:2543-day3_cam2h264         ← ⭐ EXPBUF 导出的 4 个 fd
+13 -&gt; /dmabuf:2543-day3_cam2h264
+14 -&gt; /dmabuf:2543-day3_cam2h264
+15 -&gt; /dmabuf:2543-day3_cam2h264
+17 -&gt; /dev/mpp_service                   ← MPP 跟内核编码器驱动说话的通道（第 ④ 站）
+18 ~ 27 -&gt; /dmabuf:...                   ← MPP 自己分配的内存（参考帧、码流输出等）</code></pre>
+<ul>
+<li>fd 12～15 就是日志里打印的
+<code>dma_buf fd</code>。它们指向的不是普通文件，而是
+<code>/dmabuf:</code>，说明代表的是一块内存。</li>
+<li>12～15 的权限是 <code>lr-x</code>（只读），因为
+<code>exportBuf.flags</code> 只填了 <code>O_CLOEXEC</code>，没加
+<code>O_RDWR</code>。编码器只读不写，只读就够了。MPP 自己分配的 18～27
+是 <code>lrwx</code>（可读写）。</li>
+</ul>
+<h3 id="42-内核的-dma_buf-记录谁挂在这块内存上">4.2 内核的 dma_buf
+记录：谁挂在这块内存上</h3>
+<p>内核把每一块 dma_buf 的信息记在
+<code>/sys/kernel/debug/dma_buf/bufinfo</code> 里：</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;cat /sys/kernel/debug/dma_buf/bufinfo&#39;</span></span></code></pre></div>
+<p>实测，摄像头的 4 块 buffer 都长这样（4 块一模一样，只列一块）：</p>
+<pre><code>size        flags     mode      count     exp_name          ino
+03133440    00000000  00080005  00000001  videobuf2_cma_sg  00000482  2543-day3_cam2h264
+    Attached Devices:
+    fdbd0000.rkvenc-core
+Total 1 devices attached</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>size</td>
+<td>3,133,440</td>
+<td>就是 QUERYBUF 拿到的 buffer 长度（1920 × 1088 × 1.5）</td>
+</tr>
+<tr>
+<td>exp_name</td>
+<td><code>videobuf2_cma_sg</code></td>
+<td><strong>谁分配的这块内存</strong>：videobuf2 是 V4L2 驱动的 buffer
+管理框架，也就是摄像头驱动</td>
+</tr>
+<tr>
+<td>后面的名字</td>
+<td><code>2543-day3_cam2h264</code></td>
+<td>哪个进程导出的（2543 是当时的进程号）</td>
+</tr>
+<tr>
+<td><strong>Attached Devices</strong></td>
+<td><strong><code>fdbd0000.rkvenc-core</code></strong></td>
+<td>⭐ <strong>哪个硬件挂在这块内存上：RK3588
+的硬件编码器</strong>（<code>fdbd0000</code> 是它的寄存器地址）</td>
+</tr>
+</tbody>
+</table>
+<p>这就是"fd
+给了谁"最直接的证据：<strong>内存是摄像头驱动分配的，挂在上面的是编码器。</strong></p>
+<blockquote>
+<p>ISP 为什么不在 Attached Devices 里？因为 ISP
+就是这块内存的<strong>主人</strong>（分配者），自己用自己的内存不需要"挂上"。只有借用别人内存的设备才会出现在这里。</p>
+</blockquote>
+<h3 id="43-程序退出后">4.3 程序退出后</h3>
+<p>再看一次 <code>bufinfo</code>，<code>videobuf2_cma_sg</code>
+的记录数是 <strong>0</strong>：4 块 buffer 都释放了。程序
+<code>release_resources()</code> 里的
+<code>mpp_buffer_put</code>、<code>close(dmaFd)</code>，加上内核在进程退出时的兜底回收，把钥匙都收回了。</p>
+<h3 id="44-自己试一试">4.4 自己试一试</h3>
+<p>程序要<strong>在运行中</strong>才看得到，所以在一个终端运行程序，另一个终端执行：</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 终端 1：运行（500 帧大约 17 秒）</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 终端 2：趁它运行时看</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;ls -l /proc/$(pidof day3_cam2h264)/fd | grep -E &quot;dmabuf|video|mpp&quot;&#39;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;cat /sys/kernel/debug/dma_buf/bufinfo&#39;</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-A3</span> videobuf2_cma_sg</span></code></pre></div>
+<blockquote>
+<p>⚠️ 不要用 <code>adb shell './day3_cam2h264 &amp;'</code>
+放到后台再看：adb shell 一结束，后台程序会被一起杀掉（2026-10-21
+实测，编到第 60 帧就没了），而且 <code>/userdata/av/cam_m3.h264</code>
+会只剩半个文件。</p>
+</blockquote>
+<hr />
+<h2 id="5-钥匙的一生申请和归还">5. 钥匙的一生：申请和归还</h2>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>代码</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REQBUFS</td>
+<td><code>main.cpp</code> 第 204 行</td>
+<td>摄像头驱动分配 4 块内存（还没有 fd）</td>
+</tr>
+<tr>
+<td>EXPBUF</td>
+<td>第 256 行</td>
+<td>驱动发钥匙：fd 12～15</td>
+</tr>
+<tr>
+<td>import</td>
+<td>第 267 行</td>
+<td>MPP 记下 fd，包成 MppBuffer</td>
+</tr>
+<tr>
+<td>每一帧 encode</td>
+<td>第 360 行</td>
+<td>MPP 取出 fd → 内核 → 编码器挂上内存、读画面</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_put</code></td>
+<td>第 409 行</td>
+<td>MPP 不再引用这把钥匙</td>
+</tr>
+<tr>
+<td><code>munmap</code></td>
+<td>第 413 行</td>
+<td>程序的 CPU 地址也不要了</td>
+</tr>
+<tr>
+<td><code>close(dmaFd)</code></td>
+<td>第 417 行</td>
+<td>钥匙交回。所有人都不用了，内核才真正回收内存</td>
+</tr>
+</tbody>
+</table>
+<p>释放顺序和申请顺序相反：后拿到的先还。</p>
+<blockquote>
+<p>为什么 <code>close</code> 一定要做：fd 是有限的资源（每个进程默认最多
+1024
+个）。程序跑一次就退出时，内核会自动回收，看不出问题；但以后整理成类、反复打开关闭摄像头时，不关就会越积越多。</p>
+</blockquote>
+<hr />
+<h2 id="6-常见疑问">6. 常见疑问</h2>
+<table>
+<thead>
+<tr>
+<th>疑问</th>
+<th>答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一块 buffer 现在有 3 个"把手"：<code>start</code>
+指针、<code>dmaFd</code>、<code>mppBuf</code>，它们是什么关系？</td>
+<td>都指向同一块物理内存。<code>start</code> 给本程序 CPU 用（M2 存 NV12
+文件时用），<code>dmaFd</code> 是给别的硬件的钥匙，<code>mppBuf</code>
+是 MPP 对这把钥匙的包装</td>
+</tr>
+<tr>
+<td>M3 编码根本没用 <code>start</code>，为什么还要 mmap？</td>
+<td>编码确实用不到它。保留它是为了需要 CPU 看画面时能用，比如存一帧 NV12
+调试。不做 mmap，EXPBUF 和编码也能正常工作（按原理推断，未实测）</td>
+</tr>
+<tr>
+<td>import 时填 <code>MPP_BUFFER_TYPE_DRM</code> 行不行？</td>
+<td>2026-10-18 实测也能编，因为 fd
+是通用的钥匙。但语义上内存是外面来的，应该写 <code>EXT_DMA</code></td>
+</tr>
+<tr>
+<td>编码器是在 <code>encode()</code> 里读的，还是后台慢慢读？</td>
+<td><code>encode()</code>
+里用的是阻塞模式，<code>encode_put_frame</code>
+要等编码器用完这一帧才返回（<code>mpp_encoder.cpp</code> 第 156～158
+行的注释）。所以 <code>encode()</code> 返回以后才能 QBUF</td>
+</tr>
+<tr>
+<td>别的硬件也能用这把钥匙吗？</td>
+<td>能。RGA（Day 4）、显示控制器都认 dma_buf fd。以后"摄像头 → RGA 缩放
+→ 编码"整条链路都可以零拷贝，传的都是 fd</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-自测">7. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />dma_buf fd 是什么？它和
+<code>mmap</code> 拿到的 <code>start</code>
+指针有什么区别？</label></li>
+<li><label><input type="checkbox" /><code>VIDIOC_EXPBUF</code>
+分配内存了吗？复制数据了吗？</label></li>
+<li><label><input type="checkbox" />fd 从 EXPBUF 出来以后，经过了哪 4
+站才到编码器？</label></li>
+<li><label><input type="checkbox" />MPP 的 <code>EXT_DMA</code> import
+里面做了什么？</label></li>
+<li><label><input type="checkbox" />编码器的寄存器里，Y 和 UV
+用的是同一个 fd 吗？UV 的位置怎么算？</label></li>
+<li><label><input
+type="checkbox" />怎么在板子上亲眼确认"这块内存是摄像头驱动分配的、编码器挂在上面"？</label></li>
+<li><label><input type="checkbox" />为什么 ISP 不出现在 Attached Devices
+里？</label></li>
+<li><label><input type="checkbox" />为什么 fd 12～15
+是只读的？</label></li>
+</ul>
+</body>
+</html>

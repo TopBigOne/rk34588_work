@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>我不理解的代码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#我不理解的代码" id="toc-我不理解的代码">我不理解的代码</a>
+<ul>
+<li><a href="#以后再挖" id="toc-以后再挖">以后再挖</a></li>
+<li><a href="#1-函数里-return-一个局部变量为什么没问题"
+id="toc-1-函数里-return-一个局部变量为什么没问题">1. 函数里
+<code>return</code> 一个局部变量，为什么没问题？</a>
+<ul>
+<li><a href="#答返回的是值不是地址"
+id="toc-答返回的是值不是地址">答：返回的是"值"，不是"地址"</a></li>
+<li><a href="#会不会多拷贝一次"
+id="toc-会不会多拷贝一次">会不会多拷贝一次？</a></li>
+<li><a href="#拷贝的是句柄不是画面"
+id="toc-拷贝的是句柄不是画面">拷贝的是"句柄"，不是画面</a></li>
+<li><a href="#顺带返回-unique_ptr-也没问题"
+id="toc-顺带返回-unique_ptr-也没问题">顺带：返回 <code>unique_ptr</code>
+也没问题</a></li>
+</ul></li>
+<li><a href="#2-mpp_dec_cfg_initdecodercfg-不就成二级指针了吗"
+id="toc-2-mpp_dec_cfg_initdecodercfg-不就成二级指针了吗">2.
+<code>mpp_dec_cfg_init(&amp;decoderCfg)</code> 不就成二级指针了吗？</a>
+<ul>
+<li><a href="#答对就是二级指针而且这里就是要传二级指针"
+id="toc-答对就是二级指针而且这里就是要传二级指针">答：对，就是二级指针，而且这里<strong>就是要传二级指针</strong></a></li>
+<li><a href="#什么时候写-看函数要不要写回你的变量"
+id="toc-什么时候写-看函数要不要写回你的变量">什么时候写
+<code>&amp;</code>：看函数要不要写回你的变量</a></li>
+<li><a href="#这次写错过的两处编译器都没报错"
+id="toc-这次写错过的两处编译器都没报错">这次写错过的两处，编译器都没报错</a></li>
+</ul></li>
+<li><a href="#3-chunkresizereadsizebytes-解决了什么问题"
+id="toc-3-chunkresizereadsizebytes-解决了什么问题">3.
+<code>chunk.resize(readSizeBytes)</code> 解决了什么问题？</a>
+<ul>
+<li><a
+href="#答fread-只往内存里写字节不会改-vector-的-size③-把-size-改成真正读到的字节数"
+id="toc-答fread-只往内存里写字节不会改-vector-的-size③-把-size-改成真正读到的字节数">答：<code>fread</code>
+只往内存里写字节，不会改 vector 的 size；③ 把 size
+改成真正读到的字节数</a></li>
+<li><a href="#去掉-③-会怎样举个例子" id="toc-去掉-③-会怎样举个例子">去掉
+③ 会怎样：举个例子</a></li>
+<li><a href="#③-会不会很慢" id="toc-③-会不会很慢">③
+会不会很慢？</a></li>
+<li><a href="#代码里的-todo-可以换成"
+id="toc-代码里的-todo-可以换成">代码里的 TODO 可以换成</a></li>
+</ul></li>
+<li><a
+href="#4-stdvector-不维护-size-吗java-的-listadd-之后-size-就变了"
+id="toc-4-stdvector-不维护-size-吗java-的-listadd-之后-size-就变了">4.
+<code>std::vector</code> 不维护 size 吗？Java 的 <code>List.add()</code>
+之后 size 就变了</a>
+<ul>
+<li><a
+href="#答vector-维护-size但只在通过它自己的成员函数改数据时才维护fread-绕过了它"
+id="toc-答vector-维护-size但只在通过它自己的成员函数改数据时才维护fread-绕过了它">答：vector
+维护
+size，但只在<strong>通过它自己的成员函数</strong>改数据时才维护；<code>fread</code>
+绕过了它</a></li>
+<li><a href="#和-java-对照" id="toc-和-java-对照">和 Java 对照</a></li>
+<li><a href="#为什么不一个字节一个字节-push_back"
+id="toc-为什么不一个字节一个字节-push_back">为什么不一个字节一个字节
+<code>push_back</code>？</a></li>
+</ul></li>
+<li><a
+href="#5-notfullwaitlock-this--return-framessize--capacityframecount--isaborted--是什么意思"
+id="toc-5-notfullwaitlock-this--return-framessize--capacityframecount--isaborted--是什么意思">5.
+<code>notFull.wait(lock, [this]() { return frames.size() &lt; capacityFrameCount || isAborted; });</code>
+是什么意思？</a>
+<ul>
+<li><a
+href="#答一直等到队列没满或者被叫停条件不成立就睡着睡着时把锁让出来"
+id="toc-答一直等到队列没满或者被叫停条件不成立就睡着睡着时把锁让出来">答：一直等到"队列没满"或者"被叫停"；条件不成立就睡着，睡着时把锁让出来</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="我不理解的代码">我不理解的代码</h1>
+<p>写 Day 5 M1
+时问过的问题，按时间顺序记下来。每条都对着自己写的代码讲，行号是
+2026-11-11 提交 240ce69 时的样子。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>问题</th>
+<th>代码位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>函数里 <code>return</code> 一个局部变量，为什么没问题？</td>
+<td><a
+href="../src/common/nv12_picture.cpp#L11-L19">nv12_picture.cpp:11-19</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>decoderCfg</code>
+已经是指针了，<code>mpp_dec_cfg_init(&amp;decoderCfg)</code>
+不就成二级指针了吗？</td>
+<td><a
+href="../src/decoder/mpp_decoder.cpp#L22">mpp_decoder.cpp:22</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>chunk.resize(readSizeBytes)</code> 解决了什么问题？</td>
+<td><a
+href="../src/source/stream_file_reader.cpp#L29-L30">stream_file_reader.cpp:29-30</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>std::vector</code> 不维护 size 吗？Java 的
+<code>List.add()</code> 之后 size 就变了</td>
+<td><a
+href="../src/source/stream_file_reader.cpp#L24">stream_file_reader.cpp:24</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="以后再挖">以后再挖</h2>
+<p>2026-11-13
+定的做法：每个知识点只学到“够用线”，判断标准是“不懂它，我能不能看懂、写出眼前这段
+MPP 相关的代码”。超出够用线的问题不展开，先在这里记一行，等 Day 5
+做完再挑一两条专门花半天挖。</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><code>unique_ptr</code>
+怎么判断删除器里有没有 <code>pointer</code>
+这个成员类型（模板检测技巧）—— 11-13 记。够用线：删除器里写了
+<code>using pointer = X;</code>，<code>unique_ptr</code> 就存
+<code>X</code>，否则存 <code>T*</code></label></li>
+<li><label><input type="checkbox" />weston
+是什么、怎么给它写图形界面程序（Wayland 协议、Qt/GTK 的 wayland 后端）——
+11-17 记。够用线：weston 是板子上的 Wayland
+桌面，负责把各个程序的画面合成到 HDMI 屏上；播视频时用 GStreamer 的
+<code>waylandsink</code>，并设置
+<code>XDG_RUNTIME_DIR=/var/run</code></label></li>
+</ul>
+<hr />
+<h2 id="1-函数里-return-一个局部变量为什么没问题">1. 函数里
+<code>return</code> 一个局部变量，为什么没问题？</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Nv12Picture makeAlignedNv12Picture<span class="op">(</span><span class="at">const</span> <span class="dt">int</span> width<span class="op">,</span> <span class="at">const</span> <span class="dt">int</span> height<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    Nv12Picture nv12Picture<span class="op">;</span>          <span class="co">// 局部变量，函数结束就销毁</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    nv12Picture<span class="op">.</span>width <span class="op">=</span> width<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nv12Picture<span class="op">;</span>               <span class="co">// 返回它</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="答返回的是值不是地址">答：返回的是"值"，不是"地址"</h3>
+<p>返回类型是 <code>Nv12Picture</code>（不是 <code>Nv12Picture *</code>
+或
+<code>Nv12Picture &amp;</code>），叫<strong>按值返回</strong>：调用的地方拿到的是<strong>自己的一份</strong>，和函数里的局部变量没有关系了。局部变量销毁不影响它。</p>
+<p>出问题的是返回<strong>指向局部变量的指针或引用</strong>：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Nv12Picture <span class="op">*</span>makeBad<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    Nv12Picture nv12Picture<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">&amp;</span>nv12Picture<span class="op">;</span>   <span class="co">// ✗ 返回栈上这块内存的地址；函数一结束这块栈被回收，调用者拿到悬空指针</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>Nv12Picture <span class="op">&amp;</span>makeBad2<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    Nv12Picture nv12Picture<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nv12Picture<span class="op">;</span>    <span class="co">// ✗ 引用也一样，指向已经销毁的对象（gcc 会给 warning）</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>Nv12Picture makeOk<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    Nv12Picture nv12Picture<span class="op">;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nv12Picture<span class="op">;</span>    <span class="co">// ✓ 按值返回</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>记法：返回"值"没问题，返回指向局部变量的"指针 /
+引用"有问题。</strong></p>
+<h3 id="会不会多拷贝一次">会不会多拷贝一次？</h3>
+<p><code>Nv12Picture picture = makeAlignedNv12Picture(1280, 720);</code>
+这一句，编译器一般会做
+<strong>NRVO</strong>（具名返回值优化）：直接在调用者的
+<code>picture</code> 那块内存上构造，一次拷贝都没有。</p>
+<ul>
+<li>C++17 只<strong>保证</strong>
+<code>return Nv12Picture{...};</code>（返回临时对象）这种写法省掉拷贝</li>
+<li>返回有名字的局部变量时，NRVO 是可选的，gcc
+开优化后基本都会做（推断，没看汇编确认）</li>
+<li>就算没做，也只是拷贝 1 个指针 + 4 个 int（约 24
+字节），可以忽略</li>
+</ul>
+<h3 id="拷贝的是句柄不是画面">拷贝的是"句柄"，不是画面</h3>
+<p><code>Nv12Picture</code> 里的 <code>mppBuf</code> 是
+<code>MppBuffer</code>，本质是 <code>void*</code>，只是个句柄。拷贝
+<code>Nv12Picture</code>：</p>
+<ul>
+<li><strong>不会</strong>复制画面数据</li>
+<li><strong>不会</strong>释放 buffer：<code>Nv12Picture</code>
+没有析构函数，局部变量销毁时什么都不做</li>
+</ul>
+<p>所以 <code>Nv12Picture</code> 只是一张"描述"：画面在哪块
+buffer、宽高和 stride 是多少。buffer 由 <code>allocNv12Buffer</code>
+返回的 <code>MppBufferPtr</code> 负责释放。</p>
+<h3 id="顺带返回-unique_ptr-也没问题">顺带：返回 <code>unique_ptr</code>
+也没问题</h3>
+<p><code>allocNv12Buffer</code> 里
+<code>return MppBufferPtr(picture.mppBuf);</code> 返回的是
+<code>unique_ptr</code>，它不能拷贝，但：</p>
+<ul>
+<li>返回<strong>临时对象</strong>：C++17
+保证直接构造在调用者那里，不拷贝也不移动</li>
+<li>返回<strong>有名字的局部
+<code>unique_ptr</code></strong>：编译器会自动把它<strong>移动</strong>出去，也合法</li>
+</ul>
+<hr />
+<h2 id="2-mpp_dec_cfg_initdecodercfg-不就成二级指针了吗">2.
+<code>mpp_dec_cfg_init(&amp;decoderCfg)</code> 不就成二级指针了吗？</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// mpp_decoder.h</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>MppDecCfg decoderCfg <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span>                      <span class="co">// MppDecCfg 就是 void*</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// mpp_decoder.cpp:22</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>MPP_CHECK<span class="op">(</span>mpp_dec_cfg_init<span class="op">(&amp;</span>decoderCfg<span class="op">),</span> <span class="kw">false</span><span class="op">);</span>     <span class="co">// &amp;decoderCfg 是 void**</span></span></code></pre></div>
+<h3
+id="答对就是二级指针而且这里就是要传二级指针">答：对，就是二级指针，而且这里<strong>就是要传二级指针</strong></h3>
+<p>因为 <code>mpp_dec_cfg_init</code>
+要<strong>新建</strong>一个配置对象，再把它的地址<strong>写回你的变量</strong>。看
+MPP 源码（<a
+href="../../../rk_code/external/mpp/mpp/base/mpp_dec_cfg.cpp#L276">mpp_dec_cfg.cpp:276</a>，只留关键行）：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>MPP_RET mpp_dec_cfg_init<span class="op">(</span>MppDecCfg <span class="op">*</span>cfg<span class="op">)</span>      <span class="co">// 参数类型 MppDecCfg*，也就是 void**</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    MppDecCfgImpl <span class="op">*</span>p <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> mpp_calloc<span class="op">(</span>MppDecCfgImpl<span class="op">,</span> <span class="dv">1</span><span class="op">);</span>         <span class="co">// 第 287 行：在堆上新建一个配置对象</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>cfg <span class="op">=</span> p<span class="op">;</span>                                 <span class="co">// 第 300 行：顺着地址找到&quot;你的变量&quot;，把新对象的地址写进去</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> MPP_OK<span class="op">;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>调用前后：</p>
+<pre><code>调用前：  decoderCfg = nullptr                    ← 你的成员变量，配置对象还不存在
+                ↑
+          &amp;decoderCfg（void**）                    ← 告诉函数：&quot;往这个格子里写&quot;
+
+函数里：  *cfg = p;                                ← 写进去
+
+调用后：  decoderCfg = p ──→ [MppDecCfgImpl，堆上的配置对象]</code></pre>
+<p>如果传 <code>decoderCfg</code> 本身，函数拿到的只是 nullptr
+的一份拷贝，改了拷贝，你的变量还是 nullptr。</p>
+<p>这和 C 语言的 <code>int x; scanf("%d", &amp;x);</code> 是一个道理：C
+没有引用，函数要把结果"带出来"，只能让调用者传变量的地址。</p>
+<h3 id="什么时候写-看函数要不要写回你的变量">什么时候写
+<code>&amp;</code>：看函数要不要写回你的变量</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>参数类型（头文件里的声明）</th>
+<th>调用写法</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_dec_cfg_init</code></td>
+<td><code>MppDecCfg *</code></td>
+<td><code>&amp;decoderCfg</code></td>
+<td>新建对象，写回你的变量</td>
+</tr>
+<tr>
+<td><code>mpp_create</code></td>
+<td><code>MppCtx *</code>、<code>MppApi **</code></td>
+<td><code>&amp;decoderCtx, &amp;decoderApi</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>mpp_packet_init</code></td>
+<td><code>MppPacket *</code></td>
+<td><code>&amp;rawPacket</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>decode_get_frame</code></td>
+<td><code>MppFrame *</code></td>
+<td><code>&amp;rawFrame</code></td>
+<td>取出一帧，写回你的变量</td>
+</tr>
+<tr>
+<td><code>mpp_dec_cfg_set_u32</code></td>
+<td><code>MppDecCfg</code></td>
+<td><code>decoderCfg</code></td>
+<td>只是使用这个对象</td>
+</tr>
+<tr>
+<td><code>mpp_init</code>、<code>control</code></td>
+<td><code>MppCtx</code></td>
+<td><code>decoderCtx</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>mpp_dec_cfg_deinit</code></td>
+<td><code>MppDecCfg</code></td>
+<td><code>decoderCfg</code></td>
+<td>释放对象，但不把你的变量置空</td>
+</tr>
+<tr>
+<td><code>mpp_frame_deinit</code></td>
+<td><code>MppFrame *</code></td>
+<td><code>&amp;frame</code></td>
+<td>释放后<strong>顺手把你的变量置成 NULL</strong>，所以要地址</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规则：变量的类型照头文件写（<code>MppDecCfg</code>，不加
+<code>*</code>）；调用时加不加 <code>&amp;</code>，看这个参数在声明里是
+<code>MppDecCfg</code> 还是 <code>MppDecCfg *</code>。</strong></p>
+<h3
+id="这次写错过的两处编译器都没报错">这次写错过的两处，编译器都没报错</h3>
+<table>
+<thead>
+<tr>
+<th>写错的</th>
+<th>实际是什么</th>
+<th>为什么编译器不报</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_init(&amp;decoderCtx, ...)</code></td>
+<td>传的是 <code>void**</code>（成员变量自己的地址）</td>
+<td>C++ 里<strong>任何指针都能自动转成
+<code>void*</code></strong>，参数类型 <code>MppCtx</code> 就是
+<code>void*</code></td>
+<td>MPP 把你对象内部的地址当成解码器实例用：返回错误或段错误</td>
+</tr>
+<tr>
+<td>成员声明成 <code>MppDecCfg *decoderCfg</code></td>
+<td>变量本身是 <code>void**</code>，后面传给
+<code>control</code>、<code>set_u32</code></td>
+<td>同上，<code>void**</code> 自动转成 <code>void*</code></td>
+<td>配置对象根本没建出来，<code>init</code> 失败</td>
+</tr>
+</tbody>
+</table>
+<p>MPP
+的句柄（<code>MppCtx</code>、<code>MppDecCfg</code>、<code>MppFrame</code>、<code>MppPacket</code>、<code>MppBuffer</code>）全是
+<code>void*</code>，<strong>多一个或少一个
+<code>&amp;</code>、<code>*</code>，编译器都不会报</strong>。写完对着头文件的声明逐个核对参数类型。</p>
+<p>声明的位置（CLion 里按住 ⌘ 点函数名能跳过去）：</p>
+<ul>
+<li><code>typedef void* MppDecCfg;</code>：<code>rk_vdec_cfg.h:45</code></li>
+<li><code>MPP_RET mpp_dec_cfg_init(MppDecCfg *cfg);</code>：<code>rk_vdec_cfg.h:68</code>，同一个文件第
+32～35 行的注释写了调用顺序：init → GET_CFG → set → SET_CFG</li>
+<li><code>MPP_RET mpp_init(MppCtx ctx, MppCtxType type, MppCodingType coding);</code>：<code>rk_mpi.h:330</code></li>
+</ul>
+<p>（以上是交叉编译工具链 sysroot
+里的头文件：<code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot/usr/include/rockchip/</code>）</p>
+<hr />
+<h2 id="3-chunkresizereadsizebytes-解决了什么问题">3.
+<code>chunk.resize(readSizeBytes)</code> 解决了什么问题？</h2>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> StreamFileReader<span class="op">::</span>readChunk<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> <span class="op">&amp;</span>chunk<span class="op">,</span> <span class="dt">bool</span> <span class="op">&amp;</span>isLastChunk<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    chunk<span class="op">.</span>resize<span class="op">(</span>chunkSizeBytes<span class="op">);</span>                                               <span class="co">// ① 撑到 64K</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">size_t</span> readSizeBytes <span class="op">=</span> fread<span class="op">(</span>chunk<span class="op">.</span>data<span class="op">(),</span> <span class="dv">1</span><span class="op">,</span> chunkSizeBytes<span class="op">,</span> filePtr<span class="op">.</span>get<span class="op">());</span>  <span class="co">// ② 读</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    chunk<span class="op">.</span>resize<span class="op">(</span>readSizeBytes<span class="op">);</span>                                                <span class="co">// ③ 这一行</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    isLastChunk <span class="op">=</span> readSizeBytes <span class="op">&lt;</span> chunkSizeBytes<span class="op">;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3
+id="答fread-只往内存里写字节不会改-vector-的-size③-把-size-改成真正读到的字节数">答：<code>fread</code>
+只往内存里写字节，不会改 vector 的 size；③ 把 size
+改成真正读到的字节数</h3>
+<ul>
+<li>① 先把 vector 撑到 64K，<code>fread</code> 才有地方写</li>
+<li>② <code>fread</code> 是 C 函数，它只拿到 <code>chunk.data()</code>
+这个裸指针，不知道外面是
+<code>std::vector</code>。读了多少，只通过返回值告诉你，<strong><code>chunk.size()</code>
+还是 65536</strong></li>
+<li>③ 把 size 缩成 <code>readSizeBytes</code>，调用者用
+<code>chunk.size()</code> 才是对的</li>
+</ul>
+<h3 id="去掉-③-会怎样举个例子">去掉 ③ 会怎样：举个例子</h3>
+<p>假设文件 140000 字节，每块 65536 字节（数字是为了好算举的例子，不是
+aaa.264 的实际大小）：</p>
+<table>
+<thead>
+<tr>
+<th>第几次读</th>
+<th>① 之后 size</th>
+<th>fread 读到</th>
+<th>没有 ③ 时 <code>chunk.size()</code></th>
+<th>有 ③</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>65536</td>
+<td>65536</td>
+<td>65536 ✓</td>
+<td>65536</td>
+</tr>
+<tr>
+<td>2</td>
+<td>65536</td>
+<td>65536</td>
+<td>65536 ✓</td>
+<td>65536</td>
+</tr>
+<tr>
+<td>3</td>
+<td>65536</td>
+<td><strong>8928</strong></td>
+<td><strong>65536 ✗</strong></td>
+<td><strong>8928</strong> ✓</td>
+</tr>
+</tbody>
+</table>
+<p>第 3 次时 chunk 里是：</p>
+<pre><code>[0 ～ 8927]       这次 fread 写进来的：文件真正的末尾
+[8928 ～ 65535]   第 2 块留下的旧数据（① 时 size 本来就是 65536，resize 什么都不改，也不清零）</code></pre>
+<p>没有 ③，<code>DecodeStage</code> 会按 <code>chunk.data()</code> +
+<code>chunk.size()</code> 把整整 65536 字节送给解码器，等于把第 2
+块的后半段码流又送了一遍。结果可能是解码报错、末尾多出重复的帧、帧数对不上
+1803，M1 的验收（1803 帧、0 错误）就过不了。</p>
+<p>中间的块每次都读满 64K，有没有 ③
+都一样，<strong>只有最后一块会出问题</strong>，所以这种错平时很难发现。</p>
+<h3 id="③-会不会很慢">③ 会不会很慢？</h3>
+<p>不会。缩小 size <strong>不释放内存</strong>，capacity 还是
+64K；下一次 ① <code>resize(65536)</code> 只是把 size
+改回去，不重新申请内存。</p>
+<h3 id="代码里的-todo-可以换成">代码里的 TODO 可以换成</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// fread 只往 data() 里写字节，不会改 vector 的 size；最后一块读不满 64K，</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// 要把 size 缩成实际读到的字节数，不然后面会把上一块残留的旧数据也当成码流送给解码器</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>chunk<span class="op">.</span>resize<span class="op">(</span>readSizeBytes<span class="op">);</span></span></code></pre></div>
+<hr />
+<h2 id="4-stdvector-不维护-size-吗java-的-listadd-之后-size-就变了">4.
+<code>std::vector</code> 不维护 size 吗？Java 的 <code>List.add()</code>
+之后 size 就变了</h2>
+<h3
+id="答vector-维护-size但只在通过它自己的成员函数改数据时才维护fread-绕过了它">答：vector
+维护
+size，但只在<strong>通过它自己的成员函数</strong>改数据时才维护；<code>fread</code>
+绕过了它</h3>
+<p>vector 内部就是 3 个指针（gcc 自带的
+libstdc++，<code>stl_vector.h</code> 第 93～95 行）：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pointer _M_start<span class="op">;</span>           <span class="co">// 第一个元素的地址（data() 返回的就是它）</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>pointer _M_finish<span class="op">;</span>          <span class="co">// 最后一个元素的下一个位置</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>pointer _M_end_of_storage<span class="op">;</span>  <span class="co">// 申请到的内存的末尾</span></span></code></pre></div>
+<ul>
+<li><code>size()</code> = <code>_M_finish - _M_start</code>（第 918～919
+行）</li>
+<li><code>capacity()</code> =
+<code>_M_end_of_storage - _M_start</code></li>
+</ul>
+<p><code>size</code> 不是数出来的，就是 <code>_M_finish</code>
+这个指针的位置。谁去挪 <code>_M_finish</code>？只有 vector
+自己的成员函数：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>会不会改 size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>push_back</code>、<code>emplace_back</code></td>
+<td>会（第 1194 行 <code>++this-&gt;_M_impl._M_finish</code>）</td>
+</tr>
+<tr>
+<td><code>insert</code>、<code>erase</code>、<code>resize</code>、<code>assign</code>、<code>clear</code></td>
+<td>会</td>
+</tr>
+<tr>
+<td><code>chunk[i] = x</code>、<code>*(chunk.data() + i) = x</code></td>
+<td><strong>不会</strong>：只是往已有的位置写值</td>
+</tr>
+<tr>
+<td><code>fread(chunk.data(), ...)</code>、<code>memcpy(chunk.data(), ...)</code></td>
+<td><strong>不会</strong>：同上</td>
+</tr>
+</tbody>
+</table>
+<p><code>fread</code> 是 C 函数，它收到的只是 <code>chunk.data()</code>
+这个裸指针（<code>uint8_t*</code>），等于"从这个地址开始往后写字节"。它不知道这块内存属于一个
+vector，更碰不到 <code>_M_finish</code>。vector
+这边也不知道有人往它的内存里写了东西，所以 size 不变。</p>
+<h3 id="和-java-对照">和 Java 对照</h3>
+<p><code>List.add()</code> 会让 size 变大，是因为 add <strong>是 List
+自己的方法</strong>，它在里面做了 <code>size++</code>。对应到 C++ 是
+<code>push_back</code>，它也会让 size 变大。</p>
+<p><code>fread</code> 对应的不是 <code>List.add()</code>，而是 Java 的
+<strong><code>InputStream.read(byte[] buf)</code></strong>：</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">byte</span><span class="op">[]</span> buf <span class="op">=</span> <span class="kw">new</span> <span class="dt">byte</span><span class="op">[</span><span class="dv">65536</span><span class="op">];</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> n <span class="op">=</span> in<span class="op">.</span><span class="fu">read</span><span class="op">(</span>buf<span class="op">);</span>       <span class="co">// 最后一块可能只读到 8928 个字节</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// buf.length 还是 65536，不会变成 8928</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// 真正有效的只有 buf[0] ~ buf[n-1]，要靠返回值 n 自己记着</span></span></code></pre></div>
+<p>这和 <code>fread</code> 完全一样：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Java</th>
+<th>C++</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先准备好一块固定大小的内存</td>
+<td><code>new byte[65536]</code></td>
+<td><code>chunk.resize(65536)</code></td>
+</tr>
+<tr>
+<td>往里读</td>
+<td><code>in.read(buf)</code></td>
+<td><code>fread(chunk.data(), 1, 65536, file)</code></td>
+</tr>
+<tr>
+<td>读到多少</td>
+<td>返回值 <code>n</code></td>
+<td>返回值 <code>readSizeBytes</code></td>
+</tr>
+<tr>
+<td>容器大小变不变</td>
+<td><code>buf.length</code> 不变</td>
+<td><code>chunk.size()</code> 不变</td>
+</tr>
+<tr>
+<td>怎么记住有效长度</td>
+<td>自己保存 <code>n</code>，或者 <code>ByteBuffer.limit(n)</code></td>
+<td><code>chunk.resize(readSizeBytes)</code></td>
+</tr>
+</tbody>
+</table>
+<p>所以第 3 节那句
+<code>chunk.resize(readSizeBytes)</code>，作用就相当于 Java 里的
+<code>ByteBuffer.limit(n)</code>：告诉后面用这块数据的人，有效的只有前
+<code>readSizeBytes</code> 个字节。</p>
+<h3 id="为什么不一个字节一个字节-push_back">为什么不一个字节一个字节
+<code>push_back</code>？</h3>
+<p>那样 size 会自动对，但 64K 要调用 65536 次
+<code>push_back</code>，每次都要判断容量够不够，还要另外从文件一个字节一个字节地读。<code>fread</code>
+一次把 64K 整块拷进连续内存，再 <code>resize</code> 一下修正
+size，快得多。用 <code>resize</code> + <code>data()</code> +
+<code>fread</code> 来读整块，是 C++ 里的常见写法。</p>
+<h2
+id="5-notfullwaitlock-this--return-framessize--capacityframecount--isaborted--是什么意思">5.
+<code>notFull.wait(lock, [this]() { return frames.size() &lt; capacityFrameCount || isAborted; });</code>
+是什么意思？</h2>
+<p>（2026-11-16，M2 <code>FrameQueue::push</code>）</p>
+<h3
+id="答一直等到队列没满或者被叫停条件不成立就睡着睡着时把锁让出来">答：一直等到"队列没满"或者"被叫停"；条件不成立就睡着，睡着时把锁让出来</h3>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>是什么</th>
+<th>在这里起什么作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>notFull</code></td>
+<td>条件变量 <code>std::condition_variable</code></td>
+<td>等空位的线程睡在它上面；<code>pop</code> 取走一帧后
+<code>notFull.notify_one()</code> 叫醒一个</td>
+</tr>
+<tr>
+<td><code>lock</code></td>
+<td>上一行的 <code>std::unique_lock&lt;std::mutex&gt;</code></td>
+<td>wait 睡前替你解锁、醒来再加锁；<code>lock_guard</code>
+不能中途解锁，所以这里必须用 <code>unique_lock</code></td>
+</tr>
+<tr>
+<td><code>[this]() { ... }</code></td>
+<td>lambda（匿名函数），返回 bool</td>
+<td>判断"能不能往下走"。<code>[this]</code> 捕获
+this，函数体里才能用成员变量</td>
+</tr>
+</tbody>
+</table>
+<p>带条件的 wait 等价于：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(!(</span>frames<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;</span> capacityFrameCount <span class="op">||</span> isAborted<span class="op">))</span> <span class="op">{</span> <span class="co">// 条件不成立</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    notFull<span class="op">.</span>wait<span class="op">(</span>lock<span class="op">);</span> <span class="co">// 解锁 → 睡着 → 被叫醒 → 重新加锁 → 回到 while 再检查</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// 到这里：拿着锁，而且条件成立</span></span></code></pre></div>
+<ul>
+<li>一进来条件就成立：不睡，直接往下走</li>
+<li>睡着时必须解锁：否则 pop 线程拿不到锁、取不走帧，两边互相卡死</li>
+<li>醒来要再检查条件：可能是虚假唤醒，或者被叫醒到拿到锁之间状态又变了</li>
+<li>叫停时：<code>abort()</code> 设 <code>isAborted = true</code> 再
+<code>notFull.notify_all()</code>，push 醒来条件成立，下一行
+<code>if (isAborted) return false;</code> 退出</li>
+</ul>
+</body>
+</html>

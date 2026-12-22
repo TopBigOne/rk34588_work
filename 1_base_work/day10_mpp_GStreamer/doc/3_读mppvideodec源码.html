@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>3_读mppvideodec源码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-3-步读-mppvideodec-的源码gstmppdecc--gstmppvideodecc"
+id="toc-第-3-步读-mppvideodec-的源码gstmppdecc--gstmppvideodecc">第 3
+步：读 mppvideodec 的源码（gstmppdec.c + gstmppvideodec.c）</a>
+<ul>
+<li><a href="#这一步干了什么"
+id="toc-这一步干了什么">这一步干了什么</a></li>
+<li><a href="#够用线" id="toc-够用线">够用线</a></li>
+<li><a href="#1-三层类谁负责什么" id="toc-1-三层类谁负责什么">1.
+三层类：谁负责什么</a></li>
+<li><a href="#2-总表gstreamer-回调--mpp-调用--板上日志"
+id="toc-2-总表gstreamer-回调--mpp-调用--板上日志">2. 总表：GStreamer
+回调 → MPP 调用 → 板上日志</a></li>
+<li><a href="#3-两个线程一个送码流一个取图像"
+id="toc-3-两个线程一个送码流一个取图像">3.
+两个线程：一个送码流，一个取图像</a></li>
+<li><a href="#4-送码流handle_frame" id="toc-4-送码流handle_frame">4.
+送码流：handle_frame</a></li>
+<li><a href="#5-取图像loop" id="toc-5-取图像loop">5.
+取图像：loop</a></li>
+<li><a href="#6-零拷贝mpp-帧怎么变成-gstbuffer"
+id="toc-6-零拷贝mpp-帧怎么变成-gstbuffer">6. 零拷贝：MPP 帧怎么变成
+GstBuffer</a></li>
+<li><a href="#7-结束eos-怎么进-mpp又怎么出来"
+id="toc-7-结束eos-怎么进-mpp又怎么出来">7. 结束：EOS 怎么进
+MPP、又怎么出来</a></li>
+<li><a href="#8-和-day-2-mpi_dec_lightcpp-对比"
+id="toc-8-和-day-2-mpi_dec_lightcpp-对比">8. 和 Day 2
+<code>mpi_dec_light.cpp</code> 对比</a></li>
+<li><a href="#9-元素属性对应哪里" id="toc-9-元素属性对应哪里">9.
+元素属性对应哪里</a></li>
+<li><a href="#学完能回答" id="toc-学完能回答">学完能回答</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-3-步读-mppvideodec-的源码gstmppdecc--gstmppvideodecc">第 3
+步：读 mppvideodec 的源码（gstmppdec.c + gstmppvideodec.c）</h1>
+<blockquote>
+<p>2026-12-03。源码在 SDK 的
+<code>external/gstreamer-rockchip/gst/rockchipmpp/</code>，本仓库里有一份：<code>rk_code/external/gstreamer-rockchip/gst/rockchipmpp/</code>。
+文中的行号都是这份源码的行号，已经逐个核对过。 板上日志是用
+<code>GST_LOG_LEVEL=5 ./run_example_on_board.sh gst01</code>
+实测的，完整日志在 <code>output/gst01_mppdec_debug5.log</code>（35085
+行，不提交）。</p>
+</blockquote>
+<h2 id="这一步干了什么">这一步干了什么</h2>
+<p>把 <code>mppvideodec</code> 这个元素拆开来看：GStreamer
+什么时候调它的哪个函数，这个函数里又调了哪个 MPP 接口。读完以后，看到
+gst01 里的 <code>mppvideodec</code>，就能说出它内部是 Day 2
+写过的哪几步。</p>
+<ul>
+<li><strong>输入</strong>：gst01 的
+pipeline（<code>filesrc ! qtdemux ! h264parse ! mppvideodec ! fakesink</code>），解码
+<code>/userdata/day8_media/yequ_640x480.mp4</code></li>
+<li><strong>输出</strong>：一张"GStreamer 回调 → MPP 调用 →
+板上日志"的对照表，和 Day 2 <code>mpi_dec_light.cpp</code>
+的逐项对比</li>
+<li><strong>技术点</strong>：
+<ul>
+<li>MPP：<code>mpp_create</code> / <code>mpp_init</code> /
+<code>decode_put_packet</code> / <code>decode_get_frame</code> / info
+change / <code>MPP_DEC_SET_EXT_BUF_GROUP</code> / EOS 包</li>
+<li>GStreamer：<code>GstVideoDecoder</code>
+基类的回调（<code>start</code>、<code>set_format</code>、<code>handle_frame</code>、<code>finish</code>、<code>stop</code>）、pad
+task（元素自己开的线程）、<code>GstMemory</code> 包装 dma-buf fd</li>
+<li>Linux：<code>dup(fd)</code> 复制文件描述符</li>
+</ul></li>
+<li><strong>业务场景</strong>：用 GStreamer 做播放器、NVR
+时，解码出问题（卡住、花屏、内存涨），要能打开
+<code>GST_DEBUG=mpp*:5</code>，看日志定位到插件里哪个函数、哪个 MPP
+调用</li>
+</ul>
+<h2 id="够用线">够用线</h2>
+<table>
+<thead>
+<tr>
+<th>学到</th>
+<th>先不学（只记一句，记进 <a
+href="我不理解的代码.html">我不理解的代码.md</a>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每个 GStreamer 回调对应哪个 MPP 调用</td>
+<td><code>G_DEFINE_ABSTRACT_TYPE</code> 这些 GObject 宏怎么生成类型</td>
+</tr>
+<tr>
+<td>两个线程：谁送码流、谁取图像</td>
+<td><code>gst_mpp_dec_get_frame</code> 里按 PTS 配对的算法细节</td>
+</tr>
+<tr>
+<td>解码出来的图像怎么零拷贝交给下游</td>
+<td>AFBC 压缩格式、隔行扫描（interlace）</td>
+</tr>
+<tr>
+<td>结束时 EOS 怎么从 GStreamer 传进 MPP、再传回来</td>
+<td>RGA 转换（<code>rga_convert</code>）的内部实现</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-三层类谁负责什么">1. 三层类：谁负责什么</h2>
+<pre><code>GstVideoDecoder          GStreamer 自带的视频解码器基类（gst-plugins-base）
+   │                      负责：收 buffer、拆帧、排队、时间戳、caps 协商。子类只填回调
+   ▼
+GstMppDec                gstmppdec.c，所有 MPP 解码器共用（抽象类，不能直接创建）
+   │                      负责：MPP 生命周期、开取帧线程、把 MPP 帧包成 GstBuffer
+   ├─▶ GstMppVideoDec     gstmppvideodec.c，H.264/H.265/VP8/VP9/AV1/MPEG
+   │                      负责：怎么送一个包、怎么取一帧、怎么发 EOS
+   └─▶ GstMppJpegDec      gstmppjpegdec.c，JPEG（本步不看）</code></pre>
+<p>回调是在 <code>class_init</code>
+里登记的（"把函数指针填进类的函数表"）：</p>
+<table>
+<thead>
+<tr>
+<th>登记位置</th>
+<th>登记了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gstmppdec.c:1192～1198</td>
+<td>基类 <code>GstVideoDecoder</code>
+的回调：<code>start</code>、<code>stop</code>、<code>flush</code>、<code>drain</code>、<code>finish</code>、<code>set_format</code>、<code>handle_frame</code></td>
+</tr>
+<tr>
+<td>gstmppvideodec.c:372</td>
+<td>又把 <code>set_format</code> 换成自己的（先判断编码格式，再调回
+gstmppdec.c 的那个）</td>
+</tr>
+<tr>
+<td>gstmppvideodec.c:374～379</td>
+<td>GstMppDec 自己定义的 5
+个回调：<code>startup</code>、<code>get_mpp_packet</code>、<code>send_mpp_packet</code>、<code>poll_mpp_frame</code>、<code>shutdown</code></td>
+</tr>
+</tbody>
+</table>
+<p>所以读代码的顺序是：<strong>gstmppdec.c 管流程，遇到
+<code>klass-&gt;xxx(...)</code> 就跳到 gstmppvideodec.c
+看具体实现</strong>。</p>
+<h2 id="2-总表gstreamer-回调--mpp-调用--板上日志">2. 总表：GStreamer
+回调 → MPP 调用 → 板上日志</h2>
+<table>
+<thead>
+<tr>
+<th>时机（谁触发）</th>
+<th>函数</th>
+<th>调用的 MPP 接口</th>
+<th>板上日志（gst01 实测）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pipeline NULL→READY（我们调
+<code>gst_element_set_state</code>）</td>
+<td><code>gst_mpp_dec_start</code>（gstmppdec.c:243）</td>
+<td><code>mpp_create</code>（251）</td>
+<td><code>0.021 s starting</code> / <code>started</code>，主线程</td>
+</tr>
+<tr>
+<td>上游第一次发来 caps</td>
+<td><code>gst_mpp_video_dec_set_format</code>（gstmppvideodec.c:170）→
+<code>gst_mpp_dec_set_format</code>（gstmppdec.c:350）</td>
+<td>caps 名 →
+<code>MppCodingType</code>（gstmppvideodec.c:180）；<code>MPP_DEC_SET_PARSER_FAST_MODE</code>（373）；<code>mpp_init(ctx, MPP_CTX_DEC, AVC)</code>（376）；<code>MPP_DEC_SET_DISABLE_ERROR</code>（383）</td>
+<td><code>0.026 s setting format: video/x-h264, stream-format=avc, ..., codec_data=(buffer)014d401e...</code></td>
+</tr>
+<tr>
+<td>每来一帧码流（第一帧时多做几件事）</td>
+<td><code>gst_mpp_dec_handle_frame</code>（gstmppdec.c:1018）</td>
+<td>第一帧：建 buffer group 并
+<code>MPP_DEC_SET_EXT_BUF_GROUP</code>（1044）；<code>startup</code> 送
+codec_data（gstmppvideodec.c:205～209）；开取帧线程（1053）</td>
+<td><code>0.027 s handling frame 0</code>，<code>0.028 s starting decoding thread</code></td>
+</tr>
+<tr>
+<td>同上，每一帧</td>
+<td><code>send_mpp_packet</code>（gstmppvideodec.c:237）</td>
+<td><code>mpp_packet_init</code>（232）→
+<code>decode_put_packet</code>（245）</td>
+<td><code>handling frame N</code>，共 <strong>7009</strong> 条</td>
+</tr>
+<tr>
+<td>取帧线程，循环跑</td>
+<td><code>gst_mpp_dec_loop</code>（gstmppdec.c:908）→
+<code>poll_mpp_frame</code>（gstmppvideodec.c:259）</td>
+<td><code>MPP_SET_OUTPUT_TIMEOUT</code>（267）→
+<code>decode_get_frame</code>（270）</td>
+<td>第一帧是 info
+change：<code>0.029 s applying NV12 640x480 (640x480)</code></td>
+</tr>
+<tr>
+<td>取到 info change 帧</td>
+<td>同上，gstmppdec.c:926～928</td>
+<td><code>MPP_DEC_SET_INFO_CHANGE_READY</code>（927）</td>
+<td><code>video info changed</code></td>
+</tr>
+<tr>
+<td>取到正常帧</td>
+<td><code>gst_mpp_dec_get_gst_buffer</code>（gstmppdec.c:776）</td>
+<td><code>mpp_frame_get_buffer</code>（794）→
+<code>mpp_buffer_get_fd</code>、<code>mpp_buffer_inc_ref</code></td>
+<td><code>import MPP buffer</code> 共 <strong>7009</strong>
+条；<code>finish frame ts=...</code> 共 <strong>7009</strong> 条</td>
+</tr>
+<tr>
+<td>上游发 EOS（文件读完）</td>
+<td><code>gst_mpp_dec_finish</code>（gstmppdec.c:338）→
+<code>reset(drain=TRUE)</code> → <code>stop_task</code> →
+<code>shutdown</code>（gstmppvideodec.c:276）</td>
+<td>送一个空的 EOS 包：<code>mpp_packet_set_eos</code>（290）+
+<code>decode_put_packet</code></td>
+<td><code>2.713 s finishing</code>，<code>stopping decoding thread</code></td>
+</tr>
+<tr>
+<td>取帧线程取到带 EOS 标志的帧</td>
+<td><code>gst_mpp_dec_loop</code>，gstmppdec.c:980～997</td>
+<td><code>mpp_frame_get_eos</code></td>
+<td><code>2.719 s got eos</code>，<code>leaving output thread: eos</code></td>
+</tr>
+<tr>
+<td>pipeline 切回 NULL</td>
+<td><code>gst_mpp_dec_stop</code>（gstmppdec.c:290）</td>
+<td><code>mpi-&gt;reset</code>（235）、<code>mpp_destroy</code>（314）</td>
+<td><code>2.720 s stopping</code> / <code>stopped</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>板上插件和这份源码不是同一次编译的</strong>：板子
+<code>gst-inspect-1.0 rockchipmpp</code> 显示 Version 1.14.4，SDK 源码的
+meson.build 也是 1.14.4，但日志里的行号对不上（例如
+<code>finish frame</code> 在板上日志里是 gstmppdec.c:913，源码里是 973
+行）。说明是同一个版本号下的不同提交。<strong>看日志时按函数名找，不要按行号找</strong>。</p>
+</blockquote>
+<h2 id="3-两个线程一个送码流一个取图像">3.
+两个线程：一个送码流，一个取图像</h2>
+<p>日志第 3 列是线程地址，gst01 里一共出现 3 个：</p>
+<table>
+<thead>
+<tr>
+<th>线程地址</th>
+<th>是谁</th>
+<th>日志里干的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x55904eb0b0</code></td>
+<td>我们的主线程（<code>gst_element_set_state</code> 在这里调）</td>
+<td><code>start</code>、<code>stop</code></td>
+</tr>
+<tr>
+<td><code>0x7f94000b70</code></td>
+<td>上游 qtdemux 的 streaming 线程，它 push 数据时顺着调到
+mppvideodec</td>
+<td><code>set_format</code>、<code>handle_frame</code> ×
+7009、<code>finish</code></td>
+</tr>
+<tr>
+<td><code>0x7f94000d10</code></td>
+<td>mppvideodec 自己开的取帧线程（pad task）</td>
+<td><code>loop</code> →
+<code>decode_get_frame</code>、<code>finish frame</code> ×
+7009、<code>got eos</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code>qtdemux 的线程                                 mppvideodec 的取帧线程（gst_pad_start_task 开的）
+───────────────                                ─────────────────────────────────────────
+handle_frame(帧 N)                              loop()  ← GStreamer 反复调用，直到 pause
+  mpp_packet_init(包, 码流地址, 大小)              decode_get_frame(超时 200 ms)
+  decode_put_packet ──── MPP 内部队列 ────▶         ├─ info change → INFO_CHANGE_READY
+  （放不进去就每 2 ms 重试，最多 2 s）                ├─ 正常帧 → 包成 GstBuffer → finish_frame → 推给 fakesink
+  return                                          └─ EOS 帧 → pause 自己</code></pre>
+<ul>
+<li><strong>为什么要两个线程</strong>：MPP
+是异步的，送进一个包不一定马上出一帧（H.264 有 B
+帧重排、有参考帧缓存）。一个线程只管送，另一个只管取，谁也不用等谁。和
+MPP 自带的 <code>mpi_dec_mt_test</code> 是同一个思路</li>
+<li><strong>开线程的地方</strong>：gstmppdec.c:1053
+<code>gst_pad_start_task(decoder-&gt;srcpad, gst_mpp_dec_loop, ...)</code>。pad
+task 是 GStreamer 给元素开线程的标准办法：它会<strong>反复调用</strong>
+<code>gst_mpp_dec_loop</code>，所以 loop 函数里没有
+<code>while</code>，每次只处理一帧就返回</li>
+<li><strong>停线程的地方</strong>：gstmppdec.c:997
+<code>gst_pad_pause_task</code>（取到 EOS
+或出错时自己暂停），gstmppdec.c:214
+<code>gst_pad_stop_task</code>（真正停掉）</li>
+<li><strong>两个超时</strong>：取帧
+<code>MPP_OUTPUT_TIMEOUT_MS = 200</code>（gstmppdec.c:41），超时就返回
+NULL，loop 直接 return，下一轮再取；送包
+<code>MPP_INPUT_TIMEOUT_MS = 2000</code>（gstmppdec.c:42），送不进去超过
+2 秒就报 <code>failed to send packet</code></li>
+</ul>
+<h2 id="4-送码流handle_frame">4. 送码流：handle_frame</h2>
+<p>gstmppdec.c:1018～1133，按顺序：</p>
+<table>
+<thead>
+<tr>
+<th>第几步</th>
+<th>行号</th>
+<th>干了什么</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1036～1045</td>
+<td>第一帧时 <code>gst_mpp_allocator_new()</code>
+建一个分配器，取出它里面的 MPP buffer group，用
+<code>MPP_DEC_SET_EXT_BUF_GROUP</code> 交给解码器</td>
+<td>让 MPP 从这个 group 分配图像内存，后面才能零拷贝交给下游（见第 6
+节）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1047～1054</td>
+<td>第一帧时调 <code>klass-&gt;startup</code>，再开取帧线程</td>
+<td>startup 里送 codec_data，见下面</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1058～1059</td>
+<td><code>gst_buffer_map</code>
+拿到码流地址，<code>get_mpp_packet</code> 里
+<code>mpp_packet_init(&amp;mpkt, data, size)</code>（gstmppvideodec.c:232）</td>
+<td><code>mpp_packet_init</code>
+<strong>不复制数据</strong>，包里存的就是 GstBuffer
+的地址；所以送完之前不能 unmap</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1064</td>
+<td><code>mpp_packet_set_pts</code></td>
+<td>让 MPP 把时间戳带到输出帧上</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1069～1081</td>
+<td>循环调 <code>send_mpp_packet</code>，最多 2 秒</td>
+<td>MPP 内部队列满时 <code>decode_put_packet</code> 返回非
+0，要等取帧线程取走几帧再送</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1084～1093</td>
+<td>送成功后 unmap，把输入 buffer 换成一个空
+buffer（只保留时间戳和标志）</td>
+<td>码流已经交给 MPP 了，没必要再占着内存</td>
+</tr>
+</tbody>
+</table>
+<p><strong>codec_data 是什么</strong>：板上日志里 caps 是
+<code>stream-format=avc</code>，带一个
+<code>codec_data=(buffer)014d401e...</code>。mp4 里的 H.264 不是
+<code>00 00 00 01</code> 开头的 Annex B 格式，SPS/PPS
+不在码流里，而是单独放在 mp4 头的 avcC 里，qtdemux 把它放进 caps 的
+<code>codec_data</code>
+字段。<code>gst_mpp_video_dec_startup</code>（gstmppvideodec.c:193）在第一帧前把它用
+<code>mpp_packet_set_extra_data</code> 标记后送进 MPP（206～209），MPP
+就知道这是 avcC 头，从里面取 SPS/PPS。</p>
+<p>Day 2 读的是裸 <code>.h264</code> 文件（Annex B），SPS/PPS
+就在码流里，所以没有这一步。sink pad 的
+caps（gstmppvideodec.c:66）只要求
+<code>parsed=true, alignment=au</code>，没有限制
+<code>stream-format</code>，所以 h264parse 不用转格式，avc
+直接送进来了。</p>
+<p><strong><code>alignment=au</code> 是什么</strong>：au = access
+unit，一个 buffer 正好是一帧的码流。h264parse 保证这一点，所以
+handle_frame 一次送一个完整的帧，不用像 Day 2
+那样处理"一次没送完、指针往后挪"（<code>mpi_dec_light.cpp:154</code>）。gstmppdec.c:1158
+的 <code>gst_video_decoder_set_packetized(decoder, TRUE)</code>
+也是在告诉基类：输入已经按帧切好了。</p>
+<h2 id="5-取图像loop">5. 取图像：loop</h2>
+<p>gstmppdec.c:908～1015，每次调用处理一帧：</p>
+<table>
+<thead>
+<tr>
+<th>第几步</th>
+<th>行号</th>
+<th>干了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>917～922</td>
+<td><code>poll_mpp_frame(200 ms)</code>：设
+<code>MPP_SET_OUTPUT_TIMEOUT</code>（只在超时值变化时设一次，gstmppvideodec.c:265～268），再
+<code>decode_get_frame</code>。取不到（超时）就直接返回</td>
+</tr>
+<tr>
+<td>2</td>
+<td>926～930</td>
+<td>是 info change 帧：<code>MPP_DEC_SET_INFO_CHANGE_READY</code> 通知
+MPP 继续，<code>gst_mpp_dec_apply_info_change</code> 读宽高和
+stride，设置输出 caps（NV12 640x480）。这一帧不输出</td>
+</tr>
+<tr>
+<td>3</td>
+<td>932～934</td>
+<td><code>gst_mpp_dec_get_frame</code>：在基类排队等输出的
+<code>GstVideoCodecFrame</code> 里，按 PTS
+找出和这一帧对应的那个（线外，不展开）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>939～943</td>
+<td>没有 buffer，或者 MPP 标了 discard / errinfo，就丢掉这一帧</td>
+</tr>
+<tr>
+<td>5</td>
+<td>952</td>
+<td><code>gst_mpp_dec_get_gst_buffer</code>：把 MPP 帧包成
+GstBuffer（零拷贝，见第 6 节）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>957</td>
+<td><code>gst_buffer_resize(buffer, 0, GST_VIDEO_INFO_SIZE)</code>：MPP
+的 buffer 比一帧大（有对齐、页对齐），截成正好一帧</td>
+</tr>
+<tr>
+<td>7</td>
+<td>976</td>
+<td><code>gst_video_decoder_finish_frame</code>：交给基类，基类推给下游</td>
+</tr>
+<tr>
+<td>8</td>
+<td>980～998</td>
+<td>帧上有 EOS 标志就设 <code>task_ret = GST_FLOW_EOS</code>，然后
+<code>gst_pad_pause_task</code> 停掉自己</td>
+</tr>
+</tbody>
+</table>
+<p><strong>info change 和 Day 2 的区别</strong>：Day 2 在 info change
+时才按 <code>buf_size</code> 建 buffer
+group、<code>MPP_DEC_SET_EXT_BUF_GROUP</code>，然后
+<code>INFO_CHANGE_READY</code>（<code>mpi_dec_light.cpp:238～249</code>）。gstreamer
+插件在<strong>第一帧送进去之前</strong>就把 group 交给了 MPP（第 4 节第
+1 步），所以 info change 时只需要
+<code>INFO_CHANGE_READY</code>，不用再建 group。group 是 internal
+类型的（gstmppallocator.c:288
+<code>mpp_buffer_group_get_internal</code>），MPP
+需要多少就自己从里面分配多少。对照《MPP
+开发参考》3.3.2，这属于"模式二：半内部分配模式"——用户建 group
+交给解码器，内存由 MPP 按需分配。Day 2 默认也是这个模式，区别只在建
+group 的时间。</p>
+<p><strong>板上实测对上了</strong>：<code>applying NV12 640x480 (640x480)</code>
+括号里是 hor_stride × ver_stride，640 没有多出对齐，所以 gst03 用
+<code>GstVideoFrame</code> 读到的 stride 也是 640；gst02 打印的每帧大小
+460800 = 640 × 480 × 1.5，就是第 6 步 resize 后的大小。</p>
+<h2 id="6-零拷贝mpp-帧怎么变成-gstbuffer">6. 零拷贝：MPP 帧怎么变成
+GstBuffer</h2>
+<p><code>gst_mpp_dec_get_gst_buffer</code>（gstmppdec.c:776）→
+<code>gst_mpp_allocator_import_mppbuf</code>（gstmppallocator.c:154）：</p>
+<pre><code>MppFrame
+  └─ mpp_frame_get_buffer()          → MppBuffer（MPP 的一块 DRM 内存）
+       └─ mpp_buffer_get_fd()         → dma-buf fd（gstmppallocator.c:164）
+            └─ dup(fd)                → 复制一个新 fd，指向同一块物理内存（178）
+                 └─ gst_fd_allocator_alloc()  → GstMemory（dma-buf 类型）（178）
+                      └─ 放进 gst_buffer_new() 建的 GstBuffer（gstmppdec.c:805、837）
+                           └─ gst_buffer_add_video_meta_full()：写上 stride、各平面偏移（839）</code></pre>
+<ul>
+<li><strong>没有拷贝像素</strong>：GstMemory 里存的是
+fd，不是像素数据。下游要读像素时 mmap 这个 fd（gst03 里
+<code>gst_video_frame_map</code> 就是这么读的）；下游如果也支持
+dma-buf（例如 kmssink、RGA），直接把 fd 传过去，CPU
+一个字节都不碰。gst02 打印的"dma-buf：是"就是这里来的</li>
+<li><strong>为什么要 <code>dup(fd)</code></strong>：<code>dup</code> 是
+Linux 系统调用，复制一个文件描述符，新旧两个 fd
+指向同一个内核对象（这里是同一块 dma-buf 内存）。GstMemory 释放时会
+close 自己的 fd，如果不复制，就把 MPP 还在用的 fd
+关掉了。各关各的，互不影响</li>
+<li><strong>内存什么时候还给
+MPP</strong>：<code>mpp_buffer_inc_ref(mbuf)</code>（183）先给 MppBuffer
+引用计数加 1，再用 <code>gst_mini_object_set_qdata</code> 把 mbuf 挂在
+GstMemory 上，并登记释放函数
+<code>gst_mpp_mem_destroy</code>（184）。下游用完、GstMemory
+被释放时，GStreamer 调 <code>gst_mpp_mem_destroy</code> →
+<code>mpp_buffer_put</code>（124），引用计数减 1，MPP
+才能把这块内存拿去解下一帧。这就是 <code>gst_ptr.h</code> 里
+<code>GstSampleUnrefDeleter</code> 注释说的"释放 sample 时，buffer
+背后的 MPP 帧才还给解码器"</li>
+<li><strong>推论</strong>：appsink 如果攒着 sample 不释放，MPP 的 buffer
+会被占光，解码就卡住。gst03 设 <code>max-buffers=4</code>，就是限制
+appsink 最多攒 4 帧</li>
+</ul>
+<p>需要转格式或旋转时（<code>self-&gt;convert</code>，比如设了
+<code>format=RGBA</code> 或
+<code>rotation=90</code>），gstmppdec.c:844～853 会再调
+<code>gst_mpp_dec_rga_convert</code> 用 RGA
+转一次。这时就有一次硬件拷贝了。gst01 没设，<code>convert</code> 是
+FALSE，直接在 845 行返回。</p>
+<h2 id="7-结束eos-怎么进-mpp又怎么出来">7. 结束：EOS 怎么进
+MPP、又怎么出来</h2>
+<p>板上日志 2.713 s～2.722 s 这一段：</p>
+<pre><code>qtdemux 线程   finishing                       gst_mpp_dec_finish（gstmppdec.c:338）
+               → reset(drain=TRUE)            gstmppdec.c:219
+               → stopping decoding thread     gst_mpp_dec_stop_task（193）
+               → klass-&gt;shutdown(drain=TRUE)  gstmppvideodec.c:276：
+                    mpp_packet_init(&amp;mpkt, NULL, 0)   空包
+                    mpp_packet_set_eos(mpkt)          打上 EOS 标志
+                    decode_put_packet                 送进去，失败就每 1 ms 重试
+               → 等取帧线程自己停下（gstmppdec.c:205～211）
+
+取帧线程       把 MPP 里剩下的帧取完、推完
+               got eos                        取到带 EOS 标志的帧（gstmppdec.c:980～982）
+               leaving output thread: eos     gst_pad_pause_task（997）
+
+fakesink       收到 EOS → pipeline 的 bus 上发 EOS 消息 → 我们的 waitForEndOfStreamOrError 返回
+
+主线程         stopping / stopped              切 NULL：gst_mpp_dec_stop → mpp_destroy（314）</code></pre>
+<p>和 Day 2 一样：文件读完后送一个带 EOS 标志的包（Day 2 在
+<code>mpi_dec_light.cpp:163</code>），然后一直取帧，直到取到带 EOS
+标志的帧才算解完。只是插件把"送"和"取"分在了两个线程。</p>
+<p><code>drain=FALSE</code> 的情况（seek、flush）不送 EOS 包，直接
+<code>mpi-&gt;reset</code>（gstmppvideodec.c:282～285），丢掉 MPP
+里还没解完的帧。</p>
+<h2 id="8-和-day-2-mpi_dec_lightcpp-对比">8. 和 Day 2
+<code>mpi_dec_light.cpp</code> 对比</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Day 2 自己写</th>
+<th>mppvideodec 插件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>裸 <code>.h264</code> 文件（Annex
+B），按固定大小读，一次可能送不完</td>
+<td>h264parse 切好的一帧（<code>alignment=au</code>），一次送完</td>
+</tr>
+<tr>
+<td>SPS/PPS</td>
+<td>在码流里</td>
+<td>mp4 的 avcC，作为 codec_data 用
+<code>mpp_packet_set_extra_data</code> 先送</td>
+</tr>
+<tr>
+<td>线程</td>
+<td>一个线程，送一个包、取几帧，交替进行</td>
+<td>两个线程：上游线程送，pad task 取</td>
+</tr>
+<tr>
+<td>buffer group</td>
+<td>info change 时按 <code>buf_size</code>
+建，<code>EXT_BUF_GROUP</code>，再 <code>INFO_CHANGE_READY</code></td>
+<td>第一帧前就建好交给 MPP；info change 时只调
+<code>INFO_CHANGE_READY</code></td>
+</tr>
+<tr>
+<td>内存类型</td>
+<td>ION（默认
+<code>MPP_DEC_BUF_HALF_INT</code>，<code>mpi_dec_utils.c:610～613</code>）</td>
+<td>DRM（gstmppallocator.c:288）</td>
+</tr>
+<tr>
+<td>输出</td>
+<td><code>fwrite</code> 到 <code>.yuv</code> 文件（CPU 读像素）</td>
+<td>dma-buf fd 包成 GstMemory 推给下游（不碰像素）</td>
+</tr>
+<tr>
+<td>帧什么时候还给 MPP</td>
+<td>写完文件马上 <code>mpp_frame_deinit</code></td>
+<td>下游释放 GstBuffer 时，<code>gst_mpp_mem_destroy</code> →
+<code>mpp_buffer_put</code></td>
+</tr>
+<tr>
+<td>EOS</td>
+<td>送带 EOS 的包，取到带 EOS 的帧就退出循环</td>
+<td>一样，只是放在 <code>shutdown</code> 和 <code>loop</code> 两处</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-元素属性对应哪里">9. 元素属性对应哪里</h2>
+<p><code>gst-inspect-1.0 mppvideodec</code>
+能看到的属性，和源码的对应关系：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>默认</th>
+<th>源码</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fast-mode</code></td>
+<td>TRUE</td>
+<td>gstmppdec.c:373</td>
+<td><code>MPP_DEC_SET_PARSER_FAST_MODE</code>，必须在
+<code>mpp_init</code> 之前设（源码注释 372 行）</td>
+</tr>
+<tr>
+<td><code>ignore-error</code></td>
+<td>TRUE</td>
+<td>gstmppdec.c:383</td>
+<td><code>MPP_DEC_SET_DISABLE_ERROR</code>：码流有错也继续输出，不丢帧</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td>auto</td>
+<td>gstmppvideodec.c 的 <code>PROP_FORMAT</code></td>
+<td>和 MPP 输出不同时，<code>convert=TRUE</code>，用 RGA 转</td>
+</tr>
+<tr>
+<td><code>rotation</code>、<code>width</code>、<code>height</code></td>
+<td>0</td>
+<td>gstmppdec.c:1207～1223</td>
+<td>同上，走 RGA；只有板上有 RGA 时才有这几个属性</td>
+</tr>
+<tr>
+<td><code>crop-rectangle</code></td>
+<td>无</td>
+<td>gstmppdec.c:811～835</td>
+<td>不改像素，只在 GstBuffer 上加
+<code>GstVideoCropMeta</code>，告诉下游显示哪一块</td>
+</tr>
+<tr>
+<td><code>dma-feature</code></td>
+<td>FALSE</td>
+<td>gstmppdec.c:419～429</td>
+<td>输出 caps 上加 <code>memory:DMABuf</code>，下游明确知道是
+dma-buf</td>
+</tr>
+</tbody>
+</table>
+<p>环境变量
+<code>GST_MPP_DEC_DEFAULT_IGNORE_ERROR=0</code>、<code>GST_MPP_DEC_DEFAULT_FAST_MODE=0</code>、<code>GST_MPP_DEC_DMA_FEATURE=1</code>
+可以改这几个默认值（gstmppdec.c:1236～1256）。</p>
+<h2 id="学完能回答">学完能回答</h2>
+<ol type="1">
+<li>gst01 里 <code>mppvideodec</code> 从创建到销毁，按顺序调了哪些 MPP
+接口？（<code>mpp_create</code> → <code>PARSER_FAST_MODE</code> →
+<code>mpp_init</code> → <code>DISABLE_ERROR</code> →
+<code>EXT_BUF_GROUP</code> → 送 codec_data →
+<code>decode_put_packet</code> / <code>decode_get_frame</code>
+循环，中间一次 <code>INFO_CHANGE_READY</code> → EOS 包 →
+<code>reset</code> → <code>mpp_destroy</code>）</li>
+<li>送码流和取图像在哪两个线程？日志里怎么区分？（第 3 列线程地址）</li>
+<li>gst02 为什么能看到"dma-buf：是"？（<code>dup(fd)</code> 包成
+GstFdMemory，没有拷贝像素）</li>
+<li>appsink 攒着 sample 不放，为什么解码会卡住？（MppBuffer
+的引用计数一直没减，MPP 没有空闲 buffer 可用）</li>
+<li>mp4 里的 H.264 没有 SPS/PPS，MPP 怎么知道宽高？（codec_data 作为
+extra data 先送）</li>
+</ol>
+</body>
+</html>

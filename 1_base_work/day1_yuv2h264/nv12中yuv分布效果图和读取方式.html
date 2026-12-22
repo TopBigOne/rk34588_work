@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>nv12中yuv分布效果图和读取方式</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#nv12-中-yuv-的分布和读取方式"
+id="toc-nv12-中-yuv-的分布和读取方式">NV12 中 YUV 的分布和读取方式</a>
+<ul>
+<li><a href="#1-先弄清楚-yuv-420-是什么"
+id="toc-1-先弄清楚-yuv-420-是什么">1. 先弄清楚 YUV 4:2:0 是什么</a></li>
+<li><a href="#2-nv12-在文件里怎么排紧密排列没有-stride"
+id="toc-2-nv12-在文件里怎么排紧密排列没有-stride">2. NV12
+在文件里怎么排（紧密排列，没有 stride）</a>
+<ul>
+<li><a href="#21-用一张-64-的小图举例"
+id="toc-21-用一张-64-的小图举例">2.1 用一张 6×4 的小图举例</a></li>
+<li><a href="#22-19201080-的文件" id="toc-22-19201080-的文件">2.2
+1920×1080 的文件</a></li>
+</ul></li>
+<li><a href="#3-nv12-在-mpp-硬件缓冲区里怎么排有-stride"
+id="toc-3-nv12-在-mpp-硬件缓冲区里怎么排有-stride">3. NV12 在 MPP
+硬件缓冲区里怎么排（有 stride）</a>
+<ul>
+<li><a href="#31-还是-64-的小图假设-hor_stride--8ver_stride--6"
+id="toc-31-还是-64-的小图假设-hor_stride--8ver_stride--6">3.1 还是 6×4
+的小图，假设
+<code>hor_stride = 8</code>、<code>ver_stride = 6</code></a></li>
+<li><a href="#32-19201080-的真实情况"
+id="toc-32-19201080-的真实情况">3.2 1920×1080 的真实情况</a></li>
+</ul></li>
+<li><a href="#4-一帧到底多大文件里-vs-缓冲区里"
+id="toc-4-一帧到底多大文件里-vs-缓冲区里">4. 一帧到底多大：文件里 vs
+缓冲区里</a>
+<ul>
+<li><a href="#41-文件里一帧width--height--3--2"
+id="toc-41-文件里一帧width--height--3--2">4.1
+文件里一帧：<code>width × height × 3 / 2</code></a></li>
+<li><a href="#42-缓冲区里一帧hor_stride--ver_stride--3--2"
+id="toc-42-缓冲区里一帧hor_stride--ver_stride--3--2">4.2
+缓冲区里一帧：<code>hor_stride × ver_stride × 3 / 2</code></a></li>
+<li><a href="#43-stride-不是对齐后的宽高"
+id="toc-43-stride-不是对齐后的宽高">4.3 stride
+不是"对齐后的宽高"</a></li>
+<li><a href="#44-其他格式一帧多大" id="toc-44-其他格式一帧多大">4.4
+其他格式一帧多大</a></li>
+</ul></li>
+<li><a href="#5-用-fread-读一帧" id="toc-5-用-fread-读一帧">5. 用 fread
+读一帧</a>
+<ul>
+<li><a href="#51-为什么不能一次-fread-整帧"
+id="toc-51-为什么不能一次-fread-整帧">5.1 为什么不能一次 fread
+整帧</a></li>
+<li><a href="#52-正确做法逐行读每行写到对的位置"
+id="toc-52-正确做法逐行读每行写到对的位置">5.2
+正确做法：逐行读，每行写到对的位置</a></li>
+<li><a href="#53-逐句解释" id="toc-53-逐句解释">5.3 逐句解释</a></li>
+<li><a href="#54-19201080-时前后几行的读写位置"
+id="toc-54-19201080-时前后几行的读写位置">5.4 1920×1080
+时，前后几行的读写位置</a></li>
+</ul></li>
+<li><a href="#6-找任意一个像素的-yuv" id="toc-6-找任意一个像素的-yuv">6.
+找任意一个像素的 Y、U、V</a></li>
+<li><a href="#7-和其他-yuv-420-格式对比"
+id="toc-7-和其他-yuv-420-格式对比">7. 和其他 YUV 4:2:0 格式对比</a></li>
+<li><a href="#8-常见错误和画面表现" id="toc-8-常见错误和画面表现">8.
+常见错误和画面表现</a></li>
+<li><a href="#9-自己动手验证" id="toc-9-自己动手验证">9.
+自己动手验证</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="nv12-中-yuv-的分布和读取方式">NV12 中 YUV 的分布和读取方式</h1>
+<blockquote>
+<p>配合 <code>read_nv12_frame()</code>（流程文档
+M3）一起看。这个函数现在封装成了
+<code>ReadYUV::read_frame()</code>（<code>src/source/read_yuv.cpp</code>），读法完全一样。弄懂这篇，就弄懂了
+M3 最难的部分。 图都在 <code>img/nv12/</code>，由同目录的
+<code>gen_nv12_svg.py</code> 生成：改图就改脚本，再执行
+<code>python3 gen_nv12_svg.py .</code> 重新生成。 图例：蓝色 = Y，绿色 =
+U，橙色 = V，斜线格 = 填充；同一种底色 = 同一个 2×2 像素组（共用同一对
+U、V）。</p>
+</blockquote>
+<hr />
+<h2 id="1-先弄清楚-yuv-420-是什么">1. 先弄清楚 YUV 4:2:0 是什么</h2>
+<p>一张图的每个像素，用 3 个分量描述：</p>
+<ul>
+<li><strong>Y</strong>：亮度（黑白画面就只有 Y）</li>
+<li><strong>U（Cb）、V（Cr）</strong>：色度（颜色信息）</li>
+</ul>
+<p>人眼对亮度敏感、对颜色不敏感，所以 <strong>4:2:0</strong>
+这样省空间： <strong>每个像素都有自己的 Y，但每 2×2 = 4 个像素共用一对
+U、V。</strong></p>
+<p><img src="img/nv12/01_yuv420_sampling.svg"
+alt="YUV 4:2:0 采样：每 2×2 个像素共用一对 U、V" /></p>
+<p>所以一张 <code>W × H</code> 的图： | 分量 | 个数 | 1920×1080 时 |
+|---|---|---| | Y | <code>W × H</code> | 2,073,600 | | U |
+<code>(W/2) × (H/2)</code> | 518,400 | | V | <code>(W/2) × (H/2)</code>
+| 518,400 | | <strong>合计</strong> |
+<strong><code>W × H × 3 / 2</code></strong> | <strong>3,110,400
+字节</strong> |</p>
+<p>这就是代码里 <code>× 3 / 2</code> 的来历：Y 占 1 份，U+V 一共占 0.5
+份。</p>
+<hr />
+<h2 id="2-nv12-在文件里怎么排紧密排列没有-stride">2. NV12
+在文件里怎么排（紧密排列，没有 stride）</h2>
+<p>NV12 = <strong>两个平面</strong>：</p>
+<ol type="1">
+<li><strong>Y 平面</strong>：所有 Y，一行接一行</li>
+<li><strong>UV 平面</strong>：U、V
+<strong>交错</strong>存放（UVUV...），也是一行接一行</li>
+</ol>
+<h3 id="21-用一张-64-的小图举例">2.1 用一张 6×4 的小图举例</h3>
+<p><img src="img/nv12/02_file_6x4.svg" alt="NV12 文件布局（6×4）" /></p>
+<p>要点：</p>
+<ul>
+<li><strong>UV 平面只有 <code>H/2</code> 行</strong>（4 行 Y → 2 行
+UV），因为上下 2 行共用。</li>
+<li><strong>UV 每一行还是 <code>W</code> 个字节</strong>：一行有
+<code>W/2</code> 个 U 和 <code>W/2</code> 个 V，交错起来正好
+<code>W</code> 个字节。</li>
+<li>每一对 <code>Uxy Vxy</code> 管左右 2 个、上下 2 个像素。比如
+<code>U01 V01</code> 管 <code>Y02 Y03 Y12 Y13</code>。</li>
+</ul>
+<h3 id="22-19201080-的文件">2.2 1920×1080 的文件</h3>
+<p><img src="img/nv12/03_file_1080p.svg"
+alt="NV12 文件布局（1920×1080）" /></p>
+<p>文件里<strong>没有任何填充</strong>：第 2 帧从偏移 3,110,400 开始，60
+帧一共 186,624,000 字节。</p>
+<hr />
+<h2 id="3-nv12-在-mpp-硬件缓冲区里怎么排有-stride">3. NV12 在 MPP
+硬件缓冲区里怎么排（有 stride）</h2>
+<p>硬件编码器要求<strong>按 16 对齐</strong>：</p>
+<ul>
+<li><code>hor_stride = ALIGN(width, 16)</code>：<strong>一行占多少字节</strong>（行宽对齐）</li>
+<li><code>ver_stride = ALIGN(height, 16)</code>：<strong>Y
+平面占多少行</strong>（行数对齐），决定了 UV 平面从哪里开始</li>
+</ul>
+<h3 id="31-还是-64-的小图假设-hor_stride--8ver_stride--6">3.1 还是 6×4
+的小图，假设
+<code>hor_stride = 8</code>、<code>ver_stride = 6</code></h3>
+<p>（真实情况是按 16 对齐，这里用 8 和 6 是为了把图画小）</p>
+<p><img src="img/nv12/04_buffer_6x4.svg"
+alt="NV12 在硬件缓冲区里（6×4，hor_stride = 8，ver_stride = 6）" /></p>
+<p>和文件对比，有两处不一样：</p>
+<ol type="1">
+<li><strong>每行末尾多了 <code>hor_stride - width</code>
+个填充字节</strong> → 每行的起点是 <code>row × hor_stride</code>，不是
+<code>row × width</code></li>
+<li><strong>Y 平面多了 <code>ver_stride - height</code> 行填充</strong>
+→ UV 平面的起点是 <code>hor_stride × ver_stride</code>，不是
+<code>width × height</code></li>
+</ol>
+<h3 id="32-19201080-的真实情况">3.2 1920×1080 的真实情况</h3>
+<pre><code>hor_stride = ALIGN(1920, 16) = 1920   ← 1920 本来就是 16 的倍数，行尾没有填充
+ver_stride = ALIGN(1080, 16) = 1088   ← 多了 8 行填充</code></pre>
+<p><img src="img/nv12/05_buffer_1080p.svg"
+alt="NV12 在硬件缓冲区里（1920×1080）" /></p>
+<p><strong>最关键的一个数</strong>：UV 在文件里从
+<strong>2,073,600</strong> 开始，在缓冲区里从 <strong>2,088,960</strong>
+开始，差了 15,360 字节（8 行）。</p>
+<hr />
+<h2 id="4-一帧到底多大文件里-vs-缓冲区里">4. 一帧到底多大：文件里 vs
+缓冲区里</h2>
+<p>同一帧图像有<strong>两个大小</strong>，算法不一样，不要混：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>算法</th>
+<th>1920×1080 NV12</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>文件里</strong>（紧密排列）</td>
+<td><code>width × height × 3 / 2</code></td>
+<td><strong>3,110,400</strong> 字节</td>
+<td>判断文件有几帧、第 N 帧从哪开始</td>
+</tr>
+<tr>
+<td><strong>缓冲区里</strong>（按 stride 排布）</td>
+<td><code>hor_stride × ver_stride × 3 / 2</code></td>
+<td><strong>3,133,440</strong> 字节</td>
+<td><code>mpp_buffer_get</code> 申请多大的内存</td>
+</tr>
+</tbody>
+</table>
+<h3 id="41-文件里一帧width--height--3--2">4.1
+文件里一帧：<code>width × height × 3 / 2</code></h3>
+<pre><code>Y  平面：1920 × 1080           = 2,073,600 字节   每个像素 1 个 Y，1 字节
+UV 平面：1920 × (1080 / 2)     = 1,036,800 字节   540 行，每行 960 对 UV = 1920 字节
+合计   ：1920 × 1080 × 3 / 2   = 3,110,400 字节   ≈ 2.97 MB</code></pre>
+<ul>
+<li>第 N 帧（从 0 数）在文件里的偏移：<code>N × 3,110,400</code></li>
+<li>文件帧数：<code>文件大小 / 3,110,400</code>，必须整除，除不尽说明宽高填错了或者文件不完整</li>
+<li><code>in_1080p_60f.nv12</code>：60 × 3,110,400 =
+<strong>186,624,000</strong> 字节</li>
+</ul>
+<h3 id="42-缓冲区里一帧hor_stride--ver_stride--3--2">4.2
+缓冲区里一帧：<code>hor_stride × ver_stride × 3 / 2</code></h3>
+<pre><code>Y  平面：1920 × 1088           = 2,088,960 字节   多了 8 行填充
+UV 平面：1920 × (1088 / 2)     = 1,044,480 字节   多了 4 行填充
+合计   ：1920 × 1088 × 3 / 2   = 3,133,440 字节   比文件里多 23,040 字节</code></pre>
+<p><code>read_yuv.cpp</code> 里申请缓冲区时又按 64 对齐了一次（照抄官方
+<code>mpi_enc_test.c</code> 的 <code>test_ctx_init</code>）：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ALIGN<span class="op">(</span>horStride<span class="op">,</span> <span class="dv">64</span><span class="op">)</span> <span class="op">*</span> ALIGN<span class="op">(</span>verStride<span class="op">,</span> <span class="dv">64</span><span class="op">)</span> <span class="op">*</span> <span class="dv">3</span> <span class="op">/</span> <span class="dv">2</span>   <span class="co">// 1920 和 1088 本来就是 64 的倍数，结果还是 3,133,440</span></span></code></pre></div>
+<p>多对齐一次只会让缓冲区更大、不会更小，是一种保险：换个分辨率也不会因为缓冲区不够而越界。</p>
+<h3 id="43-stride-不是对齐后的宽高">4.3 stride 不是"对齐后的宽高"</h3>
+<p>1920×1080 NV12 时，<code>hor_stride</code> 刚好等于
+<code>ALIGN(width, 16)</code>，<code>ver_stride</code> 刚好等于
+<code>ALIGN(height, 16)</code>，很容易误以为 stride
+就是"对齐后的宽高"。其实它们说的不是一件事：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>说的是什么</th>
+<th>单位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code> / <code>height</code></td>
+<td>图像有多大（有效像素）</td>
+<td>像素</td>
+</tr>
+<tr>
+<td><code>hor_stride</code></td>
+<td>内存里<strong>从一行的开头到下一行的开头</strong>隔了多少</td>
+<td><strong>字节</strong></td>
+</tr>
+<tr>
+<td><code>ver_stride</code></td>
+<td>内存里 Y 平面<strong>占多少行</strong>（决定 UV
+平面从哪一行开始）</td>
+<td><strong>行</strong></td>
+</tr>
+</tbody>
+</table>
+<p>stride（跨距/步长）描述的是"图在内存里怎么摆"，width/height
+描述的是"图有多大"。两种情况下 stride 和对齐后的宽高不相等：</p>
+<ol type="1">
+<li><strong>一个像素不止 1 字节</strong>：<code>hor_stride</code>
+是字节数，YUYV 一个像素 2 字节，RGB888 一个像素 3 字节。1920 宽的
+RGB888，<code>hor_stride</code> = 5760</li>
+<li><strong>内存不是自己申请的</strong>：Day 3 用摄像头时，缓冲区由 V4L2
+驱动分配，stride 要从驱动返回的 <code>bytesperline</code> 读，可能是
+2048，和 <code>ALIGN(1920, 16)</code> 没关系</li>
+</ol>
+<h3 id="44-其他格式一帧多大">4.4 其他格式一帧多大</h3>
+<p><strong>文件里一帧 =
+<code>width × height × 系数</code></strong>（1920×1080 时）：</p>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>系数</th>
+<th>为什么</th>
+<th>1920×1080 一帧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YUV400（灰度）</td>
+<td>1</td>
+<td>只有 Y</td>
+<td>2,073,600</td>
+</tr>
+<tr>
+<td><strong>NV12 / NV21 / I420</strong></td>
+<td><strong>1.5</strong></td>
+<td>4:2:0，4 个像素共用一对 UV</td>
+<td><strong>3,110,400</strong></td>
+</tr>
+<tr>
+<td>NV16 / YUYV / UYVY / YUV422P</td>
+<td>2</td>
+<td>4:2:2，左右 2 个像素共用一对 UV</td>
+<td>4,147,200</td>
+</tr>
+<tr>
+<td>YUV444 / RGB888 / BGR888</td>
+<td>3</td>
+<td>每个像素 3 个分量，各 1 字节</td>
+<td>6,220,800</td>
+</tr>
+<tr>
+<td>RGBA8888 / ARGB8888</td>
+<td>4</td>
+<td>每个像素 4 字节</td>
+<td>8,294,400</td>
+</tr>
+<tr>
+<td>P010（10bit 4:2:0，每个分量占 2 字节）</td>
+<td>3</td>
+<td>1.5 × 2</td>
+<td>6,220,800</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>NV21 和 NV12 一样大</strong>：只是 UV
+交错的顺序反了（VUVU…），字节数完全相同</li>
+<li><strong>I420 和 NV12 一样大</strong>：只是 U、V
+分成两个平面放，总字节数不变</li>
+</ul>
+<p><strong>缓冲区里一帧</strong>：MPP 官方 <code>mpi_enc_test.c</code>
+的算法是：</p>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>缓冲区大小</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NV12 / NV21 / I420</td>
+<td><code>hor_stride × ver_stride × 3 / 2</code></td>
+<td><code>hor_stride</code> 以字节为单位，Y 每像素 1
+字节，所以数值等于按像素对齐后的宽度</td>
+</tr>
+<tr>
+<td>YUYV / NV16 / YUV422P</td>
+<td><code>hor_stride × ver_stride × 2</code></td>
+<td>422SP/422P 的 <code>hor_stride</code> 等于像素宽，所以乘 2</td>
+</tr>
+<tr>
+<td>RGB888 / RGBA8888 等 RGB 格式</td>
+<td><code>hor_stride × ver_stride</code></td>
+<td><code>hor_stride</code> 已经是"一行多少字节"（如 RGB888 = 宽 ×
+3），<strong>不用再乘系数</strong></td>
+</tr>
+</tbody>
+</table>
+<p>（官方代码在两边都先 <code>MPP_ALIGN(..., 64)</code> 再相乘，见
+<code>mpi_enc_test.c</code> 的 <code>test_ctx_init</code>。YUYV
+在官方代码里归在乘 2 的那一组，同时它的 <code>hor_stride</code> 又是
+<code>宽 × 2</code>，所以官方申请的缓冲区比实际需要大一倍，属于宽裕的写法。）</p>
+<hr />
+<h2 id="5-用-fread-读一帧">5. 用 fread 读一帧</h2>
+<h3 id="51-为什么不能一次-fread-整帧">5.1 为什么不能一次 fread 整帧</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fread<span class="op">(</span>dst<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3110400</span><span class="op">,</span> fp<span class="op">);</span>   <span class="co">// ❌ 错误</span></span></code></pre></div>
+<p>文件是紧密排列的，一次读进来，UV 会落在缓冲区偏移 2,073,600
+的位置。但编码器去 <strong>2,088,960</strong> 找 UV（它是按
+<code>hor_stride × ver_stride</code> 算的），结果：</p>
+<ul>
+<li>UV 的前 8 行被当成了 Y 的填充行，没人用</li>
+<li>编码器读到的 UV 整体错位了 8 行，还多读了 8 行垃圾</li>
+<li>画面表现：<strong>颜色上下错位，底部发绿</strong></li>
+</ul>
+<p>如果宽度不是 16 的倍数（比如
+1366），行尾也有填充，整块读进来每一行都会往左偏，画面<strong>斜着错位</strong>。</p>
+<h3 id="52-正确做法逐行读每行写到对的位置">5.2
+正确做法：逐行读，每行写到对的位置</h3>
+<p>下图上半部分是 <code>read_nv12_frame</code>
+做的事：文件里的每一行，搬到缓冲区里对应的那一行；下半部分是整帧一次
+<code>fread</code> 会变成什么样。</p>
+<p><img src="img/nv12/06_fread_row_by_row.svg"
+alt="read_nv12_frame 逐行搬运，以及整帧 fread 的错误结果" /></p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="dt">bool</span> read_nv12_frame<span class="op">(</span><span class="dt">FILE</span><span class="op">*</span> fp<span class="op">,</span> <span class="dt">uint8_t</span><span class="op">*</span> dst<span class="op">,</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                            <span class="dt">int</span> width<span class="op">,</span> <span class="dt">int</span> height<span class="op">,</span> <span class="dt">int</span> hor_stride<span class="op">,</span> <span class="dt">int</span> ver_stride<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// ① Y：height 行，每行从文件读 width 字节，写到 row * hor_stride 的位置</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> height<span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fread<span class="op">(</span>dst <span class="op">+</span> row <span class="op">*</span> hor_stride<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> width<span class="op">,</span> fp<span class="op">)</span> <span class="op">!=</span> <span class="op">(</span><span class="dt">size_t</span><span class="op">)</span>width<span class="op">)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">// ② UV：从 hor_stride * ver_stride 开始（第 1088 行，不是第 1080 行）</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">//    只有 height/2 行，但每行还是 width 字节（U、V 交错：UVUV...）</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint8_t</span><span class="op">*</span> dst_uv <span class="op">=</span> dst <span class="op">+</span> hor_stride <span class="op">*</span> ver_stride<span class="op">;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> height <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fread<span class="op">(</span>dst_uv <span class="op">+</span> row <span class="op">*</span> hor_stride<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> width<span class="op">,</span> fp<span class="op">)</span> <span class="op">!=</span> <span class="op">(</span><span class="dt">size_t</span><span class="op">)</span>width<span class="op">)</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="53-逐句解释">5.3 逐句解释</h3>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fread(目标地址, 1, width, fp)</code></td>
+<td>从文件<strong>当前位置</strong>读 <code>width</code>
+个字节，读完文件位置自动往后挪 <code>width</code></td>
+</tr>
+<tr>
+<td><code>dst + row * hor_stride</code></td>
+<td>第 <code>row</code> 行在缓冲区里的起点。跳过的是
+<code>hor_stride</code>，所以每行末尾的填充被留空</td>
+</tr>
+<tr>
+<td>Y 循环 <code>row &lt; height</code></td>
+<td>只读 1080 行有效数据，第 1080～1087 行填充不碰</td>
+</tr>
+<tr>
+<td><code>dst_uv = dst + hor_stride * ver_stride</code></td>
+<td>直接跳到第 1088 行，跳过填充行</td>
+</tr>
+<tr>
+<td>UV 循环 <code>row &lt; height / 2</code></td>
+<td>UV 只有 540 行</td>
+</tr>
+<tr>
+<td>UV 每行读 <code>width</code>（不是 <code>width/2</code>）</td>
+<td>一行里 U、V 各 <code>width/2</code> 个，交错起来 <code>width</code>
+字节</td>
+</tr>
+<tr>
+<td><code>!= (size_t)width</code> 就 <code>return false</code></td>
+<td>读不满一行 = 文件读完了（或者文件大小不对）→
+告诉调用方没有下一帧了</td>
+</tr>
+</tbody>
+</table>
+<p><strong>fread 不需要 seek</strong>：文件是紧密排列的，读完 Y
+的最后一行，文件位置正好停在 UV 的开头；读完 UV
+的最后一行，正好停在下一帧的开头。所以 M4
+里循环调用这个函数就能一帧一帧往下读。</p>
+<h3 id="54-19201080-时前后几行的读写位置">5.4 1920×1080
+时，前后几行的读写位置</h3>
+<table>
+<thead>
+<tr>
+<th>读的是</th>
+<th>文件偏移（读）</th>
+<th>缓冲区偏移（写）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Y 第 0 行</td>
+<td>0</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>Y 第 1 行</td>
+<td>1,920</td>
+<td>1,920</td>
+<td><code>hor_stride == width</code>，Y 部分两边一样</td>
+</tr>
+<tr>
+<td>Y 第 1079 行</td>
+<td>2,071,680</td>
+<td>2,071,680</td>
+<td></td>
+</tr>
+<tr>
+<td>（填充 8 行）</td>
+<td>—</td>
+<td>2,073,600～2,088,959</td>
+<td>不读不写</td>
+</tr>
+<tr>
+<td><strong>UV 第 0 行</strong></td>
+<td><strong>2,073,600</strong></td>
+<td><strong>2,088,960</strong></td>
+<td>⭐ 从这里开始两边差 15,360</td>
+</tr>
+<tr>
+<td>UV 第 539 行</td>
+<td>3,108,480</td>
+<td>3,123,840</td>
+<td></td>
+</tr>
+<tr>
+<td>下一帧 Y 第 0 行</td>
+<td>3,110,400</td>
+<td>0</td>
+<td>同一块 <code>frmBuf</code> 重复使用</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-找任意一个像素的-yuv">6. 找任意一个像素的 Y、U、V</h2>
+<p>设像素坐标 <code>(x, y)</code>，<code>dst</code> 是缓冲区起点：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">uint8_t</span><span class="op">*</span> Y_plane  <span class="op">=</span> dst<span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">uint8_t</span><span class="op">*</span> UV_plane <span class="op">=</span> dst <span class="op">+</span> hor_stride <span class="op">*</span> ver_stride<span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">uint8_t</span> Y <span class="op">=</span> Y_plane <span class="op">[</span> y      <span class="op">*</span> hor_stride <span class="op">+</span>  x              <span class="op">];</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">uint8_t</span> U <span class="op">=</span> UV_plane<span class="op">[(</span>y <span class="op">/</span> <span class="dv">2</span><span class="op">)</span> <span class="op">*</span> hor_stride <span class="op">+</span> <span class="op">(</span>x <span class="op">/</span> <span class="dv">2</span><span class="op">)</span> <span class="op">*</span> <span class="dv">2</span>     <span class="op">];</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">uint8_t</span> V <span class="op">=</span> UV_plane<span class="op">[(</span>y <span class="op">/</span> <span class="dv">2</span><span class="op">)</span> <span class="op">*</span> hor_stride <span class="op">+</span> <span class="op">(</span>x <span class="op">/</span> <span class="dv">2</span><span class="op">)</span> <span class="op">*</span> <span class="dv">2</span> <span class="op">+</span> <span class="dv">1</span> <span class="op">];</span></span></code></pre></div>
+<ul>
+<li><code>y / 2</code>、<code>x / 2</code>：4 个像素共用一对
+UV，所以坐标都除以 2</li>
+<li><code>* 2</code>：每对 UV 占 2 个字节（U、V 各一个）</li>
+<li><code>+ 1</code>：V 紧跟在 U 后面</li>
+</ul>
+<p><img src="img/nv12/07_pixel_lookup.svg"
+alt="找像素 (3,1) 的 Y、U、V" /></p>
+<p>例：像素 <code>(3, 1)</code> → Y 在 <code>1 × 1920 + 3</code>；U 在
+UV 平面的 <code>0 × 1920 + 1 × 2 = 2</code>，V 在 <code>3</code>，也就是
+6×4 例子里的 <code>U01 V01</code>。</p>
+<hr />
+<h2 id="7-和其他-yuv-420-格式对比">7. 和其他 YUV 4:2:0 格式对比</h2>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>排列</th>
+<th>MPP 里的名字</th>
+<th>读法区别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NV12</strong></td>
+<td>Y 平面 + UV 交错平面（UVUV）</td>
+<td><code>MPP_FMT_YUV420SP</code></td>
+<td>本文</td>
+</tr>
+<tr>
+<td><strong>NV21</strong></td>
+<td>Y 平面 + VU 交错平面（VUVU）</td>
+<td><code>MPP_FMT_YUV420SP_VU</code></td>
+<td>和 NV12 读法<strong>完全一样</strong>，只是 U、V 顺序反了；Android
+摄像头常用</td>
+</tr>
+<tr>
+<td><strong>I420 / YUV420P</strong></td>
+<td>Y 平面 + U 平面 + V 平面（三个分开）</td>
+<td><code>MPP_FMT_YUV420P</code></td>
+<td>U、V 各 <code>H/2</code> 行、每行 <code>W/2</code> 字节，行距
+<code>hor_stride/2</code>（见 <code>utils.c</code> 565～592 行）</td>
+</tr>
+</tbody>
+</table>
+<p><img src="img/nv12/08_formats.svg"
+alt="NV12 / NV21 / I420 对比" /></p>
+<p><code>SP</code> = Semi-Planar（半平面：Y 一个平面，UV
+合在一个平面）；<code>P</code> = Planar（全平面：Y、U、V
+三个平面）。</p>
+<hr />
+<h2 id="8-常见错误和画面表现">8. 常见错误和画面表现</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>画面表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整帧一次 <code>fread</code></td>
+<td>底部发绿、颜色上下错位；宽度不对齐时整个画面斜着错位</td>
+</tr>
+<tr>
+<td>UV 起点写成 <code>width * height</code></td>
+<td>底部绿条、颜色错位</td>
+</tr>
+<tr>
+<td>UV 每行读 <code>width / 2</code></td>
+<td>每行只读了一半
+UV，颜色错乱；文件位置也没走到下一帧的开头，后面每一帧都错位</td>
+</tr>
+<tr>
+<td>UV 读 <code>height</code> 行（没除以 2）</td>
+<td>多读了 540 行，把下一帧的 Y 当成 UV 读了；而且写到
+<code>2,088,960 + 1080 × 1920 = 4,162,560</code>，超出了 3,133,440
+字节的缓冲区，<strong>越界写内存</strong>，可能直接崩溃</td>
+</tr>
+<tr>
+<td>Y 每行用 <code>row * width</code> 当写入位置</td>
+<td>宽度不是 16 的倍数时画面斜着错位</td>
+</tr>
+<tr>
+<td>写完没调用 <code>mpp_buffer_sync_end</code></td>
+<td>花屏、残影（硬件读到缓存里还没刷下去的旧数据）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="9-自己动手验证">9. 自己动手验证</h2>
+<p><strong>在 Mac 上直接播放原始 NV12
+文件</strong>（确认素材本身没问题）：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">FF</span><span class="op">=</span>/usr/local/ffmpeg/4.4/bin</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 <span class="dt">\</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    /Users/dev/Documents/AV/rk_test_data/in_1080p_60f.nv12</span></code></pre></div>
+<p><strong>故意用错误的格式播放，感受一下错位是什么样子</strong>：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 当成 I420 播放：Y 正常，颜色全乱</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> yuv420p <span class="at">-video_size</span> 1920x1080 in_1080p_60f.nv12</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 宽度写错一个像素：画面斜着错位</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1919x1080 in_1080p_60f.nv12</span></code></pre></div>
+<p><strong>用 xxd 看第一帧 UV 的开头</strong>（文件偏移 2,073,600 =
+0x1FA400）：</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">xxd</span> <span class="at">-s</span> 2073600 <span class="at">-l</span> 32 in_1080p_60f.nv12</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 实际输出：</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 001fa400: 7190 7190 7190 7190 7190 7190 7190 7190  q.q.q.q.q.q.q.q.</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 001fa410: 7090 7090 7090 7090 7090 7090 7090 7090  p.p.p.p.p.p.p.p.</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">#           ↑↑ ↑↑</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">#           U  V   ← U=0x71(113)、V=0x90(144) 一对一对交替出现，这就是&quot;UV 交错&quot;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 值都在 128 附近：128 表示没有颜色偏移，越偏离 128 颜色越浓</span></span></code></pre></div>
+</body>
+</html>

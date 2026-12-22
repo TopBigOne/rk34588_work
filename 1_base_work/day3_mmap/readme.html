@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>readme</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#day3_mmap在-rk3588-上动手学-mmap"
+id="toc-day3_mmap在-rk3588-上动手学-mmap">day3_mmap：在 RK3588 上动手学
+mmap</a>
+<ul>
+<li><a href="#1-和其他工程的关系" id="toc-1-和其他工程的关系">1.
+和其他工程的关系</a></li>
+<li><a href="#2-四个实验里程碑" id="toc-2-四个实验里程碑">2.
+四个实验（里程碑）</a></li>
+<li><a href="#3-每个实验的思路不是完整代码"
+id="toc-3-每个实验的思路不是完整代码">3.
+每个实验的思路（不是完整代码）</a>
+<ul>
+<li><a href="#m1一个指针到登记表里查它是谁"
+id="toc-m1一个指针到登记表里查它是谁">M1：一个指针，到"登记表"里查它是谁</a></li>
+<li><a href="#m2同一块内存两个指针-star"
+id="toc-m2同一块内存两个指针-star">M2：同一块内存，两个指针 ⭐</a></li>
+<li><a href="#m3自己调-dma_buf_ioctl_sync"
+id="toc-m3自己调-dma_buf_ioctl_sync">M3：自己调
+DMA_BUF_IOCTL_SYNC</a></li>
+<li><a href="#m4drm-dumb-buffer" id="toc-m4drm-dumb-buffer">M4：DRM dumb
+buffer</a></li>
+</ul></li>
+<li><a href="#4-板子上要先确认的事white_large_square-还没确认"
+id="toc-4-板子上要先确认的事white_large_square-还没确认">4.
+板子上要先确认的事（⬜ 还没确认）</a></li>
+<li><a href="#5-写代码时注意" id="toc-5-写代码时注意">5.
+写代码时注意</a></li>
+<li><a href="#6-运行" id="toc-6-运行">6. 运行</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="day3_mmap在-rk3588-上动手学-mmap">day3_mmap：在 RK3588 上动手学
+mmap</h1>
+<blockquote>
+<p>为什么有这个工程（2026-10-27）：用户在
+<code>/Users/dev/Documents/GCC_Work/CPP/mmap</code> 里系统学了
+mmap（stage1～9），其中 stage5 "设备与驱动层 mmap" 讲了
+V4L2、DMA-BUF、DRM，但 Mac 上没有这些设备，只能打印文字。 RK3588
+上全都有。这个工程把 stage5
+的理论在真实硬件上<strong>动手做一遍</strong>。</p>
+<p>先读：<a
+href="../day3_camera_cache_test/doc/open_ioctl_mmap是什么.html">day3_camera_cache_test/doc/open_ioctl_mmap是什么.md</a>（open
+/ ioctl / mmap 从头讲，9 张图）。</p>
+<p>写代码时看：<a
+href="具体编码day3_mmap的流程.html">具体编码day3_mmap的流程.md</a>（M1～M4
+每一步的任务拆解和参考代码，已交叉编译通过）。</p>
+<p>实验结果解读：<a
+href="doc/1-理解M1的运行结果.html">doc/1-理解M1的运行结果.md</a>（怎么到
+maps 里查指针、31 行分 9 组、库文件为什么变成 4 行、s 和 p
+写时复制实测、从高往低找空位，6 张图）。</p>
+<p>M2 结果解读：<a
+href="doc/2-理解M2的运行结果.html">doc/2-理解M2的运行结果.md</a>（pagemap
+逐页实测 A、B 是同一批物理页、maps 两行对比、offset 对两种 fd
+意思不一样、buffer 物理上分 8 段、EXPBUF 的 flags 和"每次新建一个
+dma_buf"、关掉摄像头后 B 还能用，4 张图）。</p>
+<p>M2 代码怎么串起来：<a
+href="doc/5-理解M2代码的串联流程.html">doc/5-理解M2代码的串联流程.md</a>（7
+步流程图：open → S_FMT → REQBUFS → QUERYBUF → mmap → EXPBUF →
+mmap；ioctl"填表 → 写回"，exportBuf.fd 是怎么来的；mmap 靠 fd 和 V4L2
+连起来；CameraBuffers 每个字段是哪一步填的）。</p>
+<p>知识点：<a
+href="doc/3-理解v4l2_format.html">doc/3-理解v4l2_format.md</a>（结构体里套了哪些结构体、type
+选哪个成员、本板 30 个节点只用到 pix_mp 和 meta、没有音频参数、S_FMT
+填什么写回什么、平面、bytesperline，7 张图）；<a
+href="doc/4-理解v4l2_requestbuffers.html">doc/4-理解v4l2_requestbuffers.md</a>（REQBUFS
+背后分配了什么、每块比一帧大、count 上限 64 和 0 = 释放、三种
+memory、队列只认一个 fd，4 张图）。</p>
+</blockquote>
+<hr />
+<h2 id="1-和其他工程的关系">1. 和其他工程的关系</h2>
+<table>
+<thead>
+<tr>
+<th>工程</th>
+<th>回答什么问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>day3_cam2h264</td>
+<td>摄像头 → 零拷贝 → H.264 编码，怎么写（mmap 只是其中一步）</td>
+</tr>
+<tr>
+<td>day3_camera_cache_test</td>
+<td>摄像头的 buffer 对 CPU 是 cached 还是 uncached（测速度）</td>
+</tr>
+<tr>
+<td><strong>day3_mmap（本工程）</strong></td>
+<td><strong>mmap
+本身</strong>：映射到了哪里、两个指针是不是同一块内存、sync
+在做什么、显示怎么用 mmap</td>
+</tr>
+<tr>
+<td><a
+href="https://github.com/TopBigOne/GCC_Work/tree/master/CPP/mmap">GCC_Work/CPP/mmap
+</a></td>
+<td>mmap 的通用理论（文件、匿名、共享内存、内核原理），在 Mac 上</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-四个实验里程碑">2. 四个实验（里程碑）</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>实验</th>
+<th>要看到什么</th>
+<th style="text-align: center;">状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>M1</strong></td>
+<td>看 <code>/proc/self/maps</code>：摄像头
+buffer、dma_buf、malloc、文件映射在地址空间里长什么样</td>
+<td>每种映射一行，能认出哪一行是摄像头 buffer、哪一行是 dma_buf</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M2</strong></td>
+<td>⭐
+<strong>同一块内存，两个指针</strong>：<code>mmap(videoFd, mem_offset)</code>
+和 <code>mmap(EXPBUF 的 fd, 0)</code> 指向同一块摄像头 buffer</td>
+<td>从指针 A 写一串字，从指针 B 读出来一模一样 →
+证明是同一块物理内存</td>
+<td style="text-align: center;">✅ 2026-10-31</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M3</strong></td>
+<td>自己调 <code>DMA_BUF_IOCTL_SYNC</code>：不经过 MPP，直接对 dma_buf
+fd 做 sync</td>
+<td>理解 M6 里 <code>mpp_buffer_sync_begin / end</code>
+背后在做什么；计时看 sync 一次要多久</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M4</strong></td>
+<td>DRM dumb buffer：<code>/dev/dri/card0</code> 申请一块显存，mmap
+后往里画一个色块</td>
+<td>接了显示器的话，屏幕上出现色块（没接显示器就只做到 mmap 成功）</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+</tbody>
+</table>
+<p>做完 M1～M4，stage5 里"只打印文字"的 V4L2、DMA-BUF、DRM
+三部分，就都在真实硬件上跑过了。</p>
+<hr />
+<h2 id="3-每个实验的思路不是完整代码">3.
+每个实验的思路（不是完整代码）</h2>
+<h3
+id="m1一个指针到登记表里查它是谁">M1：一个指针，到"登记表"里查它是谁</h3>
+<h4 id="一句话需求">一句话需求</h4>
+<p><strong>拿到几个指针，到 <code>/proc/self/maps</code>
+里找到每个指针所在的那一行，看那一行是怎么描述它的。</strong></p>
+<h4 id="为什么要做">为什么要做</h4>
+<p>程序里的指针只是一个数字（虚拟地址），比如
+<code>0x7f8a000000</code>。光看这个数字，<strong>分不出</strong>它是
+malloc 来的、文件映射来的，还是摄像头 buffer。</p>
+<p>Linux
+给每个程序都记了一张<strong>登记表</strong>：从哪个地址到哪个地址，归谁管、能读还是能写。这张表就是
+<code>/proc/&lt;pid&gt;/maps</code>（程序自己看自己用
+<code>/proc/self/maps</code>），它是一个普通文本文件，用
+<code>fgets</code> 一行一行读就行。</p>
+<blockquote>
+<p>打个比方：指针是<strong>门牌号</strong>，maps
+是小区物业的<strong>登记簿</strong>。门牌号上看不出住的是谁，查登记簿就知道："3
+栋 1～4 号，住户 /dev/video22，可读可写，共用"。</p>
+</blockquote>
+<p>你之前问过"mmap 就是把一个 fd 变成一个能操作的指针？"，M1
+就是这句话的<strong>证据</strong>：mmap(videoFd)
+返回的指针，在登记簿里那一行写的就是 <code>/dev/video22</code>。</p>
+<h4 id="登记簿的一行长什么样">登记簿的一行长什么样</h4>
+<pre><code>起始地址-结束地址      权限  偏移     设备  inode  路径（谁的）
+7f8a000000-7f8a2fd000  rw-s  00000000 00:06 12345  /dev/video22
+                       ││││
+                       │││└─ s = MAP_SHARED（共用），p = MAP_PRIVATE（私有）
+                       ││└── x 可执行
+                       │└─── w 可写
+                       └──── r 可读</code></pre>
+<p>（这一行是举例，具体以板子上打印出来的为准。）</p>
+<h4
+id="程序要做的事分三小步一步一步来">程序要做的事（分三小步，一步一步来）</h4>
+<p><strong>第 1 步：只看 malloc 和文件，先跑通</strong></p>
+<ol type="1">
+<li><code>malloc</code> 一块 4 MB 的内存，得到指针
+<code>mallocAddr</code>（超过 128 KB 的 malloc，glibc 内部会用
+mmap）</li>
+<li>打开一个普通文件（比如程序自己写一个
+<code>/tmp/day3_mmap_test.bin</code>，4 KB），<code>mmap</code> 得到
+<code>fileAddr</code></li>
+<li>打印这两个地址</li>
+<li>用 <code>fopen("/proc/self/maps")</code> +
+<code>fgets</code>，把整个文件<strong>原样打印</strong>出来</li>
+<li>你自己用眼睛在输出里找：哪一行包含
+<code>mallocAddr</code>？哪一行包含 <code>fileAddr</code>？</li>
+</ol>
+<p><strong>第 2 步：加上摄像头 buffer</strong></p>
+<ol start="6" type="1">
+<li>打开 <code>/dev/video22</code>，S_FMT、REQBUFS(4)，对 4 块 buffer
+分别 QUERYBUF + mmap（和 day3_cam2h264 一样，<strong>不用
+STREAMON</strong>）</li>
+<li>打印 4 个地址，再打印一次 maps，找到它们</li>
+</ol>
+<p><strong>第 3 步：加上 dma_heap</strong></p>
+<ol start="8" type="1">
+<li>从 <code>/dev/dma_heap/system</code> 申请一块 3 MB，mmap（和
+day3_camera_cache_test 的 <code>alloc_dma_heap</code> 一样）</li>
+<li>打印地址，再打印一次 maps，找到它</li>
+</ol>
+<p><strong>选做</strong>：写一个函数
+<code>print_maps_line_containing(const void* address)</code>，自动找出包含这个地址的那一行，只打印那一行，不用眼睛找。（注意：解析十六进制不能用
+<code>sscanf</code> / <code>strtoul</code>，见第 5
+节，要自己写一个小循环。）</p>
+<h4
+id="期望看到的输出大概样子warning-是我的猜测要上板验证">期望看到的输出（大概样子，⚠️
+是我的猜测，要上板验证）</h4>
+<pre><code>[M1] mallocAddr   = 0x7f9b400010
+[M1] fileAddr     = 0x7f9c7ff000
+[M1] cameraAddr0  = 0x7f9a000000
+[M1] heapAddr     = 0x7f99d00000
+
+7f9b400000-7f9b801000 rw-p 00000000 00:00 0                        ← malloc：没有路径，p
+7f9c7ff000-7f9c800000 rw-s 00000000 b3:08 1234 /tmp/day3_mmap_test.bin  ← 文件：路径是文件名，s
+7f9a000000-7f9a2fb000 rw-s 00000000 00:06 567  /dev/video22        ← 摄像头 buffer
+7f99d00000-7f9a000000 rw-s 00000000 00:09 89   /dmabuf:            ← dma_heap（路径具体写什么，不确定）</code></pre>
+<h4 id="做完要回答的问题">做完要回答的问题</h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>问题</th>
+<th>和什么有关</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>malloc 那一行，路径那一列是空的，为什么？</td>
+<td>匿名映射（MAP_ANONYMOUS）：不对应任何文件</td>
+</tr>
+<tr>
+<td>2</td>
+<td>摄像头 4 块 buffer 是 4 行，还是合成了 1 行？</td>
+<td>每次 mmap 是一段独立的映射</td>
+</tr>
+<tr>
+<td>3</td>
+<td>摄像头那一行的"偏移"列，和 QUERYBUF 拿到的 <code>mem_offset</code>
+一样吗？</td>
+<td>mmap 的最后一个参数</td>
+</tr>
+<tr>
+<td>4</td>
+<td>dma_heap 那一行的路径写的是什么？是
+<code>/dev/dma_heap/system</code> 吗？</td>
+<td>mmap 的是 <code>allocData.fd</code>，不是 <code>heapFd</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>malloc 那行是 <code>p</code>，摄像头那行是
+<code>s</code>，为什么？</td>
+<td>MAP_PRIVATE / MAP_SHARED</td>
+</tr>
+</tbody>
+</table>
+<p>问题 4 最有意思：如果路径<strong>不是</strong>
+<code>/dev/dma_heap/system</code>，就说明 mmap 的对象确实是新拿到的
+dma_buf fd，而不是 heap 本身（对应 open_ioctl_mmap是什么.md 里 heapFd 和
+allocData.fd 那张图）。</p>
+<h3 id="m2同一块内存两个指针-star">M2：同一块内存，两个指针 ⭐</h3>
+<p><strong>要证明的事</strong>：M2（day3_cam2h264）里 CPU 用
+<code>mmap(videoFd, mem_offset)</code> 拿到的指针，和 M3 里交给编码器的
+EXPBUF fd，<strong>背后是同一块物理内存</strong>。之前我们是用 bufinfo
+间接证明的，这次直接证明。</p>
+<p><strong>步骤</strong>：</p>
+<ol type="1">
+<li>打开 video22，S_FMT、REQBUFS（不用 STREAMON，不需要真的拍）</li>
+<li>对第 0 块：
+<ul>
+<li>指针 A：QUERYBUF 拿 <code>mem_offset</code> →
+<code>mmap(videoFd, mem_offset)</code></li>
+<li>指针 B：<code>VIDIOC_EXPBUF</code> 拿 dma_buf fd →
+<code>mmap(dmaBufFd, 0)</code></li>
+</ul></li>
+<li>打印两个地址：<strong>应该不一样</strong>（两扇门，门牌号不同）</li>
+<li>通过指针 A 写一串字，比如 <code>"hello from A"</code></li>
+<li>通过指针 B 读出来：<strong>应该是同一串字</strong></li>
+<li>反过来，从 B 写、从 A 读，再试一次</li>
+</ol>
+<p><strong>要回答的问题</strong>：两个地址不一样，为什么读写的是同一块内存？（提示：页表，open_ioctl_mmap是什么.md
+第 1 节）</p>
+<h3 id="m3自己调-dma_buf_ioctl_sync">M3：自己调 DMA_BUF_IOCTL_SYNC</h3>
+<p><strong>要理解的事</strong>：M6 的
+<code>mpp_buffer_sync_begin / end</code>，MPP 源码里就是对 dma_buf fd 调
+<code>ioctl(fd, DMA_BUF_IOCTL_SYNC, &amp;sync)</code>（<code>rk_code/external/mpp/osal/mpp_dmabuf.cpp</code>
+第 33、49 行）。这次不经过 MPP，自己调。</p>
+<p><strong>步骤</strong>：</p>
+<ol type="1">
+<li>从 dma_heap <code>system</code>（cached）申请一块 3 MB，mmap</li>
+<li>写之前：<code>sync.flags = DMA_BUF_SYNC_START | DMA_BUF_SYNC_WRITE</code>，ioctl</li>
+<li>memset 写满</li>
+<li>写之后：<code>sync.flags = DMA_BUF_SYNC_END | DMA_BUF_SYNC_WRITE</code>，ioctl</li>
+<li>用 <code>steady_clock</code> 量 sync_start、memset、sync_end
+各花多久</li>
+<li>再对 <code>system-uncached</code> 的一块做同样的事，比较</li>
+</ol>
+<p><strong>要回答的问题</strong>：cached 和 uncached 两块，sync_end
+花的时间一样吗？为什么？（提示：MPP 源码 <code>mpp_buffer.cpp</code> 第
+293～297 行，uncached 的 buffer 直接跳过 sync）</p>
+<h3 id="m4drm-dumb-buffer">M4：DRM dumb buffer</h3>
+<p><strong>要理解的事</strong>：以后要把画面显示到屏幕上（预览），会用到
+DRM。dumb buffer 是 DRM 里最简单的一种显存：CPU 用 mmap 直接写像素。和
+stage5 打印的步骤一样：</p>
+<pre><code>open(&quot;/dev/dri/card0&quot;)
+ioctl(DRM_IOCTL_MODE_CREATE_DUMB)   → 申请一块显存，拿到 handle、pitch（每行字节数）、size
+ioctl(DRM_IOCTL_MODE_MAP_DUMB)      → 拿到一个&quot;假 offset&quot;
+mmap(drmFd, offset)                 → CPU 指针
+往指针里写像素                       → 地址 = y * pitch + x * 4（XRGB8888）</code></pre>
+<p>真的显示到屏幕上，还要再做 <code>DRM_IOCTL_MODE_ADDFB</code> + 设置
+CRTC，步骤比较多，M4 先做到"mmap 成功、写进像素"，显示放到后面（Day 4
+以后）。</p>
+<p><strong>要回答的问题</strong>：<code>pitch</code> 和
+<code>width × 4</code> 一样吗？（和摄像头的 stride、stage5 的
+<code>line_length</code> 是同一个概念）</p>
+<hr />
+<h2 id="4-板子上要先确认的事white_large_square-还没确认">4.
+板子上要先确认的事（⬜ 还没确认）</h2>
+<table>
+<thead>
+<tr>
+<th>事情</th>
+<th>怎么确认</th>
+<th>影响哪个实验</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有没有 <code>/dev/dri/card0</code></td>
+<td><code>adb shell ls -l /dev/dri/</code></td>
+<td>M4</td>
+</tr>
+<tr>
+<td>有没有接显示器</td>
+<td>看板子</td>
+<td>M4 能不能看到色块</td>
+</tr>
+<tr>
+<td>EXPBUF 拿到的 fd 能不能 mmap</td>
+<td>M2 里实测</td>
+<td>M2</td>
+</tr>
+<tr>
+<td>相机 App 有没有占着 video22</td>
+<td><code>adb shell 'fuser /dev/video22'</code></td>
+<td>M1、M2</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-写代码时注意">5. 写代码时注意</h2>
+<ul>
+<li><strong>不要用
+<code>scanf</code>、<code>sscanf</code>、<code>atoi</code>、<code>strtol</code></strong>：工具链的
+glibc 比板子新，</li>
+<li>这几个函数会链接到 <code>GLIBC_2.38</code> 才有的
+<code>__isoc23_*</code> 版本，</li>
+<li>板子上一运行就报
+<code>version GLIBC_2.38 not found</code>（2026-10-21
+写丢帧探针时踩过；GCC_Work/CPP/mmap 交叉编译时也查出来了）。</li>
+<li>读文件用 <code>fgets</code> /
+<code>std::getline</code>，数字自己解析或用
+<code>std::istringstream</code>。
+<ul>
+<li>编译完可以检查：<code>aarch64-buildroot-linux-gnu-objdump -T cmake-build-rk3588-debug/day3_mmap | grep GLIBC_2.38</code>，没有输出才对。</li>
+</ul></li>
+<li>名字按
+<code>rk_work/coding_style.md</code>：<code>videoFd</code>、<code>dmaBufFd</code>、<code>drmFd</code>、<code>mmapAddress</code>、<code>mapLengthBytes</code>……</li>
+<li>mmap 失败返回 <code>MAP_FAILED</code>，不是 <code>NULL</code>。</li>
+<li>每个 mmap 都要 munmap，每个 fd 都要 close，顺序和申请相反。</li>
+</ul>
+<hr />
+<h2 id="6-运行">6. 运行</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day3_mmap</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m1     <span class="co"># M1：到 /proc/self/maps 里查指针是谁</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m2     <span class="co"># M2：同一块内存，两个指针</span></span></code></pre></div>
+<p>不带参数时跑 main.cpp 里写的默认实验（experimentName
+为空就改指向它，2026-10-31 调 M1 时是 "m1"）。参数不是 m1 / m2 时返回
+1。CLion 里运行时，在 Run Configuration 的 <strong>Program
+arguments</strong> 填 <code>m1</code> 或 <code>m2</code>。</p>
+<p><strong>代码目录</strong>（2026-10-31 从一个 main.cpp 拆开，main.cpp
+只负责按参数选实验、调用）：</p>
+<pre><code>src/
+├── main.cpp                       ./day3_mmap m1 | m2
+├── experiments/
+│   ├── m1_maps.h / .cpp           run_m1_maps()、create_test_file()
+│   └── m2_two_pointers.h / .cpp   run_m2_two_pointers()
+├── camera/
+│   └── camera_buffers.h / .cpp    CameraBuffers、open_camera_and_map_buffers()、close_camera()   ← M1 M2
+├── dma_heap/
+│   └── dma_heap_buffer.h / .cpp   DmaHeapBuffer、alloc_dma_heap()、free_dma_heap()           ← M1 第 3 步、M3
+└── common/
+    ├── log.h                      带颜色的日志（每个 .cpp 自己的 kTag：Main、M1、M2、Camera、DmaHeap、Maps）
+    └── maps_printer.h / .cpp      print_whole_maps()、print_maps_line_containing()（parse_hex 是内部函数）</code></pre>
+<p>以后加 M3、M4：在 <code>src/experiments/</code> 加
+<code>m3_sync.h/.cpp</code>、<code>m4_dumb.h/.cpp</code>，CMakeLists
+里加上 .cpp，main.cpp 里加一个 <code>if</code>。</p>
+<p>编译目录 <code>cmake-build-rk3588-debug/</code>
+已经配好（交叉编译）。CLion 里要加 <strong>RK3588-Debug</strong>
+profile（CMake options 填
+<code>-DCMAKE_TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code>），和
+day3_cam2h264 一样。</p>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>adb_shell会吃掉终端输入</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#adb-shell-会吃掉终端输入一次粘贴多行命令时后面的行消失了"
+id="toc-adb-shell-会吃掉终端输入一次粘贴多行命令时后面的行消失了">adb
+shell 会吃掉终端输入：一次粘贴多行命令时后面的行消失了</a>
+<ul>
+<li><a href="#1-现象" id="toc-1-现象">1. 现象</a></li>
+<li><a href="#2-为什么" id="toc-2-为什么">2. 为什么</a>
+<ul>
+<li><a href="#21-粘贴的多行先排队在终端的输入里"
+id="toc-21-粘贴的多行先排队在终端的输入里">2.1
+粘贴的多行，先排队在终端的"输入"里</a></li>
+<li><a href="#22-adb-shell-会读-stdin转发到板子"
+id="toc-22-adb-shell-会读-stdin转发到板子">2.2 <code>adb shell</code>
+会读 stdin，转发到板子</a></li>
+<li><a href="#23-复现不用真的粘贴" id="toc-23-复现不用真的粘贴">2.3
+复现（不用真的粘贴）</a></li>
+</ul></li>
+<li><a href="#3-修法给-adb-一个空的输入--devnull"
+id="toc-3-修法给-adb-一个空的输入--devnull">3. 修法：给 adb 一个空的输入
+<code>&lt; /dev/null</code></a>
+<ul>
+<li><a href="#31-验证2026-10-18-实测"
+id="toc-31-验证2026-10-18-实测">3.1 验证（2026-10-18 实测）</a></li>
+</ul></li>
+<li><a href="#4-什么时候不能加--devnull"
+id="toc-4-什么时候不能加--devnull">4. 什么时候<strong>不能</strong>加
+<code>&lt; /dev/null</code></a></li>
+<li><a href="#5-举一反三" id="toc-5-举一反三">5. 举一反三</a></li>
+<li><a href="#6-自测" id="toc-6-自测">6. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="adb-shell-会吃掉终端输入一次粘贴多行命令时后面的行消失了">adb
+shell 会吃掉终端输入：一次粘贴多行命令时后面的行消失了</h1>
+<blockquote>
+<p>2026-10-18
+真实遇到：一次粘贴两行命令，第二行没执行，第一行还报了莫名其妙的错。
+修法：脚本里所有 <code>adb shell</code> 都加
+<code>&lt; /dev/null</code>。day1、day2、day3 的脚本都已经改了。
+前置：<a href="重定向和_dev_null.html">重定向和_dev_null.md</a>（0 号口
+stdin、<code>&lt;</code>、<code>/dev/null</code>）</p>
+</blockquote>
+<hr />
+<h2 id="1-现象">1. 现象</h2>
+<p>一次粘贴了两行：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">KEEP</span><span class="op">=</span>1 <span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/cam_m2.nv12</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 result_from_board/cam_m2.nv12</span></code></pre></div>
+<p>输出（实测）：</p>
+<pre><code>=== 从板子拉取 /userdata/av/cam_m2.nv12（ffplay -f rawvideo -pixel_format nv12 -video_size 1920x1080 result_from_board/cam_m2.nv12
+3110400 字节）→ result_from_board/cam_m2.nv12 ===
+/userdata/av/cam_m2.nv12: 1 file pulled, 0 skipped. 9.2 MB/s (3110400 bytes in 0.323s)
+大小不一致：板子 ffplay -f rawvideo -pixel_format nv12 -video_size 1920x1080 result_from_board/cam_m2.nv12
+3110400 字节，Mac 3110400 字节。板子上的文件保留，没有删除</code></pre>
+<p>两个怪事：</p>
+<ol type="1">
+<li><strong>第二行 <code>ffplay ...</code>
+跑进了"板子上的文件大小"里</strong>，于是报"大小不一致"（明明都是
+3110400）</li>
+<li><strong>ffplay 没有执行</strong></li>
+</ol>
+<hr />
+<h2 id="2-为什么">2. 为什么</h2>
+<h3 id="21-粘贴的多行先排队在终端的输入里">2.1
+粘贴的多行，先排队在终端的"输入"里</h3>
+<p>粘贴两行时，终端把两行都放进 shell 的输入里排队：shell
+先执行第一行（脚本），<strong>第二行还在输入里等着</strong>，等脚本结束了再执行。</p>
+<p>这个"输入"就是<strong>0 号口 stdin</strong>（见 <a
+href="重定向和_dev_null.html">重定向和_dev_null.md</a> 第 1
+节）。脚本里的每个命令默认都继承这个 stdin。</p>
+<h3 id="22-adb-shell-会读-stdin转发到板子">2.2 <code>adb shell</code>
+会读 stdin，转发到板子</h3>
+<p><code>adb shell "命令"</code> 的设计是：<strong>把 Mac
+这边的输入转发给板子上的程序</strong>（这样在板子上跑需要输入的程序时，可以在
+Mac 上打字）。所以它会去读 stdin——正好把排队的第二行读走了。</p>
+<p>脚本里查文件大小这一句：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">BOARD_SIZE</span><span class="op">=</span><span class="va">$($ADB</span> shell <span class="st">&quot;stat -c %s &#39;</span><span class="va">$SRC</span><span class="st">&#39; 2&gt;/dev/null&quot;</span> <span class="kw">|</span> <span class="fu">tr</span> <span class="at">-d</span> <span class="st">&#39;\r&#39;</span><span class="va">)</span></span></code></pre></div>
+<p>adb 读走了 <code>ffplay ...</code> 那一行，结果它混进了
+<code>$( )</code> 捕获的输出里，<code>BOARD_SIZE</code> 变成了"ffplay
+... 换行 3110400"。和 Mac 上的 <code>3110400</code> 一比，当然不一样。
+（为什么读走的输入会出现在输出里，和 adb
+的实现有关，没深究；结果就是变量被污染了。）</p>
+<p>第二行被 adb 读走、转发到板子上就没了，所以<strong>ffplay
+不会再执行</strong>。</p>
+<h3 id="23-复现不用真的粘贴">2.3 复现（不用真的粘贴）</h3>
+<p>用 <code>printf ... |</code>
+给脚本"喂"一行输入，效果和粘贴一样（2026-10-18 实测）：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;echo pasted-line\n&#39;</span> <span class="kw">|</span> <span class="va">KEEP</span><span class="op">=</span>1 <span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/cam_m2.nv12</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 修之前：大小不一致：板子 echo pasted-line</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">#         3110400 字节，Mac 3110400 字节。……</span></span></code></pre></div>
+<hr />
+<h2 id="3-修法给-adb-一个空的输入--devnull">3. 修法：给 adb 一个空的输入
+<code>&lt; /dev/null</code></h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">$ADB</span> shell <span class="st">&quot;stat -c %s &#39;</span><span class="va">$SRC</span><span class="st">&#39; 2&gt;/dev/null&quot;</span> <span class="op">&lt;</span> /dev/null <span class="kw">|</span> <span class="fu">tr</span> <span class="at">-dc</span> <span class="st">&#39;0-9&#39;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">#                                          └ 0 号口改成从黑洞读：adb 一读就是&quot;结束&quot;，不会去碰终端的输入</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">#                                                              └ 只留数字，再防一层</span></span></code></pre></div>
+<p><strong>脚本里所有 <code>adb shell</code> 都这样加</strong>（day3 8
+处、day1 10 处、day2 9 处，共 27 处，2026-10-18 提交）：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">$ADB</span> shell <span class="st">&quot;mkdir -p </span><span class="va">$REMOTE_DIR</span><span class="st">&quot;</span> <span class="op">&lt;</span> /dev/null <span class="kw">||</span> <span class="bu">exit</span> 1</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="va">$ADB</span> shell <span class="st">&quot;chmod +x </span><span class="va">$REMOTE_DIR</span><span class="st">/</span><span class="va">$BIN_NAME</span><span class="st">&quot;</span> <span class="op">&lt;</span> /dev/null <span class="kw">||</span> <span class="bu">exit</span> 1</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">exec</span> <span class="va">$ADB</span> shell <span class="st">&quot;LD_LIBRARY_PATH=... </span><span class="va">$REMOTE_DIR</span><span class="st">/</span><span class="va">$BIN_NAME</span><span class="st"> </span><span class="va">$*</span><span class="st">&quot;</span> <span class="op">&lt;</span> /dev/null     <span class="co"># 运行程序的这一句也加</span></span></code></pre></div>
+<h3 id="31-验证2026-10-18-实测">3.1 验证（2026-10-18 实测）</h3>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>修之前</th>
+<th>修之后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>printf 'echo pasted-line\n' | KEEP=1 ./run_move_file_from_board_via_usb.sh ...</code></td>
+<td>报"大小不一致"</td>
+<td>✅ <code>已拷贝到 result_from_board/cam_m2.nv12</code></td>
+</tr>
+<tr>
+<td>正常用法 / 文件不存在</td>
+<td>—</td>
+<td>✅ 正常 / <code>板子上找不到 ...</code>，退出码 1</td>
+</tr>
+<tr>
+<td><code>printf 'echo SECOND-LINE\n' | { ./run_on_board_with_mac.sh; cat; }</code></td>
+<td>第二行被吃掉</td>
+<td>✅ 程序照常跑完，<strong>脚本结束后还能读到第二行</strong></td>
+</tr>
+</tbody>
+</table>
+<p>现在可以放心一次粘贴多行了。</p>
+<hr />
+<h2 id="4-什么时候不能加--devnull">4. 什么时候<strong>不能</strong>加
+<code>&lt; /dev/null</code></h2>
+<p>加了以后，板子上的程序<strong>收不到任何键盘输入</strong>。以下情况不要加：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进入板子的交互式 shell</td>
+<td><code>adb shell</code>（不带命令），要在里面敲命令</td>
+</tr>
+<tr>
+<td>板子上的程序要你输入东西</td>
+<td>程序里有
+<code>scanf</code>、<code>fgets(stdin)</code>，或者要按回车继续</td>
+</tr>
+</tbody>
+</table>
+<p>我们的程序都不读键盘，所以都加了。<strong>Ctrl+C
+不受影响</strong>：Ctrl+C 是终端发给本地 adb 进程的信号，不走 stdin，adb
+退出后板子上的程序也会结束。</p>
+<blockquote>
+<p>另一种写法 <code>adb shell -n "命令"</code>（<code>-n</code> = 不读
+stdin），效果应该一样，没实测，脚本里用的是
+<code>&lt; /dev/null</code>。</p>
+</blockquote>
+<hr />
+<h2 id="5-举一反三">5. 举一反三</h2>
+<p>不只是 adb，<strong>会读 stdin
+的命令放在脚本里，都可能吃掉粘贴的下一行</strong>。常见的还有
+<code>ssh 主机 "命令"</code>（和 adb shell 一样会转发输入）、在
+<code>while read</code> 循环里调用 ssh
+等。解决办法一样：<code>&lt; /dev/null</code>，或者用它们自己的"不读输入"选项（ssh
+是 <code>-n</code>）。</p>
+<hr />
+<h2 id="6-自测">6. 自测</h2>
+<ul class="task-list">
+<li><label><input
+type="checkbox" />粘贴两行命令时，第二行在执行第一行的时候放在哪里？</label></li>
+<li><label><input type="checkbox" /><code>adb shell</code> 为什么会读
+stdin？它读走第二行以后发生了什么？</label></li>
+<li><label><input
+type="checkbox" />不真的粘贴，怎么复现这个问题？</label></li>
+<li><label><input type="checkbox" /><code>&lt; /dev/null</code>
+为什么能解决？</label></li>
+<li><label><input type="checkbox" />什么情况下不能给 adb shell 加
+<code>&lt; /dev/null</code>？</label></li>
+</ul>
+</body>
+</html>

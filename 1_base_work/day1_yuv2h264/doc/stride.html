@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>stride</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#stride跨距" id="toc-stride跨距">stride（跨距）</a>
+<ul>
+<li><a href="#1-一句话" id="toc-1-一句话">1. 一句话</a></li>
+<li><a href="#2-两种-stride" id="toc-2-两种-stride">2. 两种
+stride</a></li>
+<li><a href="#3-为什么要对齐" id="toc-3-为什么要对齐">3.
+为什么要对齐</a></li>
+<li><a href="#4-ver_stride-决定了-uv-从哪里开始"
+id="toc-4-ver_stride-决定了-uv-从哪里开始">4. ver_stride 决定了 UV
+从哪里开始</a></li>
+<li><a href="#5-逐行读read_image--readyuvread_nv12_rows"
+id="toc-5-逐行读read_image--readyuvread_nv12_rows">5.
+逐行读（<code>read_image</code> /
+<code>ReadYUV::read_nv12_rows</code>）</a></li>
+<li><a href="#6-两次对齐16-和-64-是两回事"
+id="toc-6-两次对齐16-和-64-是两回事">6. 两次对齐：16 和 64
+是两回事</a></li>
+<li><a href="#7-在本项目代码里" id="toc-7-在本项目代码里">7.
+在本项目代码里</a></li>
+<li><a href="#8-自测" id="toc-8-自测">8. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="stride跨距">stride（跨距）</h1>
+<blockquote>
+<p>从 <a href="笔记_10_02.html">笔记_10_02.md</a>
+拆出来，补上了本项目代码里的用法。 NV12
+在文件和缓冲区里怎么排、怎么逐行读，配图版见 <a
+href="../nv12中yuv分布效果图和读取方式.html">nv12中yuv分布效果图和读取方式.md</a>。</p>
+</blockquote>
+<hr />
+<h2 id="1-一句话">1. 一句话</h2>
+<p><strong>stride：内存里一行的起点到下一行起点的字节数。</strong>
+硬件要求每行按固定字节数对齐，所以每行末尾可能多出一段填充；行数也可能被补齐。</p>
+<pre><code>          ←──────── width（有效像素）───────→←─ 填充 ─→
+          ┌──────────────────────────────────┬────────┐
+  第 0 行 │ Y Y Y Y Y Y Y Y ……               │ ░░░░░░ │
+  第 1 行 │ Y Y Y Y Y Y Y Y ……               │ ░░░░░░ │
+          │ ……                               │        │
+          └──────────────────────────────────┴────────┘
+          ←──────────── hor_stride（一行实际占的字节）──────────→</code></pre>
+<hr />
+<h2 id="2-两种-stride">2. 两种 stride</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>别名</th>
+<th>含义</th>
+<th>1920×1080 时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hor_stride</code></td>
+<td>width stride、pitch</td>
+<td>一行占多少<strong>字节</strong>（含行尾填充）</td>
+<td><code>ALIGN(1920, 16)</code> = <strong>1920</strong>（本来就是 16
+的倍数，没有填充）</td>
+</tr>
+<tr>
+<td><code>ver_stride</code></td>
+<td>height stride</td>
+<td>Y 平面占多少<strong>行</strong>（含补齐的行）</td>
+<td><code>ALIGN(1080, 16)</code> = <strong>1088</strong>（多出 8
+行）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>本来就对齐时，<code>hor_stride == width</code>、<code>ver_stride == height</code>；没对齐时向上取整。</li>
+<li><strong>单位是字节，不是像素</strong>：NV12 的 Y 每像素 1
+字节，所以两者数值相同；换成 RGB888（每像素 3
+字节），<code>hor_stride</code> 至少是 <code>width × 3</code>。</li>
+<li>例子：1280×720 → stride 1280×720（都已对齐）；1366×768 → stride
+1376×768。</li>
+</ul>
+<hr />
+<h2 id="3-为什么要对齐">3. 为什么要对齐</h2>
+<p>硬件（编码器、RGA、显示）按固定宽度的块读写内存：</p>
+<ul>
+<li>编码器按 16×16 的宏块处理图像，1080 不是 16 的倍数，最后一行宏块只有
+8 行有效 —— 所以缓冲区要补成 1088 行</li>
+<li>DMA 一次搬运的字节数是固定的，每行起点对齐了效率才高</li>
+</ul>
+<p>所以缓冲区比图像"大一圈"，多出来的部分是填充，内容不重要。</p>
+<hr />
+<h2 id="4-ver_stride-决定了-uv-从哪里开始">4. ver_stride 决定了 UV
+从哪里开始</h2>
+<p>NV12 是先放 Y 平面，再放 UV 平面。UV 的起点是 <strong>Y
+平面占的总字节数</strong>：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>buf_uv <span class="op">=</span> buf_y <span class="op">+</span> hor_stride <span class="op">*</span> ver_stride<span class="op">;</span>   <span class="co">// 1920 × 1088</span></span></code></pre></div>
+<p><strong>UV 从缓冲区的第 1088 行开始，不是第 1080 行。</strong>
+而文件里是紧密排列的，UV 从第 1080 行开始 —— 这就是不能整帧
+<code>fread</code>、必须逐行读的原因。</p>
+<hr />
+<h2 id="5-逐行读read_image--readyuvread_nv12_rows">5.
+逐行读（<code>read_image</code> /
+<code>ReadYUV::read_nv12_rows</code>）</h2>
+<p>每行只从文件读 <code>width</code> 个字节，写到缓冲区里
+<code>row * hor_stride</code> 的位置：</p>
+<table>
+<thead>
+<tr>
+<th>平面</th>
+<th>读几行</th>
+<th>每行读多少字节</th>
+<th>写到哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Y</td>
+<td><code>height</code>（1080）</td>
+<td><code>width</code>（1920）</td>
+<td><code>dst + row * hor_stride</code></td>
+</tr>
+<tr>
+<td>UV</td>
+<td><code>height / 2</code>（540）</td>
+<td><code>width</code>（1920，U、V 交错）</td>
+<td><code>dst + hor_stride * ver_stride + row * hor_stride</code></td>
+</tr>
+</tbody>
+</table>
+<p>不逐行读（整帧一次 fread）的后果：UV 起点错了 8
+行，画面颜色错位，底部发绿。详见 <a
+href="../nv12中yuv分布效果图和读取方式.html">nv12中yuv分布效果图和读取方式.md</a>
+第 5、8 节。</p>
+<hr />
+<h2 id="6-两次对齐16-和-64-是两回事">6. 两次对齐：16 和 64 是两回事</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>对齐到</th>
+<th>用途</th>
+<th>1920×1080</th>
+<th>在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stride</td>
+<td><strong>16</strong></td>
+<td>告诉编码器图像怎么排布</td>
+<td>1920 × 1088</td>
+<td><code>mpi_enc_test.c</code> <code>test_ctx_init</code> 160～161
+行；本项目 <code>MppEncoder::init</code></td>
+</tr>
+<tr>
+<td>缓冲区大小</td>
+<td><strong>64</strong></td>
+<td>申请内存时再留余量（和官方 demo 一样）</td>
+<td><code>ALIGN(1920,64) × ALIGN(1088,64) × 3/2</code> = 1920 × 1088 ×
+1.5 = <strong>3,133,440 字节</strong></td>
+<td><code>mpi_enc_test.c</code> 225 行；本项目
+<code>ReadYUV::prepare</code></td>
+</tr>
+</tbody>
+</table>
+<p>1920 和 1088 正好都是 64
+的倍数，所以这里两次对齐结果一样；换个分辨率（比如 1366 → stride
+1376，缓冲区按 1408 算）就不一样了。</p>
+<hr />
+<h2 id="7-在本项目代码里">7. 在本项目代码里</h2>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/encoder/mpp_encoder.cpp</code>
+<code>MppEncoder::init</code></td>
+<td><code>horStride = ALIGN(cfg.width, 16)</code>、<code>verStride = ALIGN(cfg.height, 16)</code>；设置
+<code>prep:hor_stride</code> / <code>prep:ver_stride</code></td>
+</tr>
+<tr>
+<td><code>src/encoder/mpp_encoder.cpp</code>
+<code>MppEncoder::encode</code></td>
+<td><code>mpp_frame_set_hor_stride</code> / <code>set_ver_stride</code>
+—— <strong>必须和 <code>prep:*</code> 一致</strong></td>
+</tr>
+<tr>
+<td><code>src/source/read_yuv.cpp</code>
+<code>ReadYUV::prepare</code></td>
+<td>按 64 对齐算缓冲区大小，申请 DRM 内存</td>
+</tr>
+<tr>
+<td><code>src/source/read_yuv.cpp</code>
+<code>ReadYUV::read_nv12_rows</code></td>
+<td>按 stride 逐行读</td>
+</tr>
+<tr>
+<td><code>src/pipeline/encode_pipeline.cpp</code> <code>run</code></td>
+<td><code>source_.prepare(encoder_.hor_stride(), encoder_.ver_stride())</code>：输入缓冲区的排布从编码器拿，保证两边一致</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-自测">8. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />1920×1080 的 NV12，为什么
+<code>ver_stride</code> 是 1088？UV 分量的起始地址在哪里？</label></li>
+<li><label><input type="checkbox" /><code>frame_size</code> 为什么再按
+64 对齐一次？和 16 对齐有什么区别？</label></li>
+<li><label><input type="checkbox" />stride 的单位是字节还是像素？RGB888
+时 <code>hor_stride</code> 至少多大？</label></li>
+<li><label><input type="checkbox" /><code>prep:hor_stride</code> 和
+<code>mpp_frame_set_hor_stride</code> 不一致会怎样？</label></li>
+</ul>
+</body>
+</html>

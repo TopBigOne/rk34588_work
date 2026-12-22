@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>画面旋转_prep_rotation和sensor翻转</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#画面旋转编码器的-preprotation-和摄像头的-flip"
+id="toc-画面旋转编码器的-preprotation-和摄像头的-flip">画面旋转：编码器的
+prep:rotation 和摄像头的 flip</a>
+<ul>
+<li><a href="#1-先确认画面到底转了多少度"
+id="toc-1-先确认画面到底转了多少度">1.
+先确认：画面到底转了多少度</a></li>
+<li><a href="#2-方法一编码器旋转-preprotation"
+id="toc-2-方法一编码器旋转-preprotation">2. 方法一：编码器旋转
+<code>prep:rotation</code></a>
+<ul>
+<li><a href="#21-是什么" id="toc-21-是什么">2.1 是什么</a></li>
+<li><a href="#22-怎么用" id="toc-22-怎么用">2.2 怎么用</a></li>
+<li><a href="#23-实测要点" id="toc-23-实测要点">2.3 实测要点</a></li>
+<li><a href="#24-特点" id="toc-24-特点">2.4 特点</a></li>
+</ul></li>
+<li><a href="#3-方法二摄像头自己翻转sensor-flip"
+id="toc-3-方法二摄像头自己翻转sensor-flip">3.
+方法二：摄像头自己翻转（sensor flip）</a>
+<ul>
+<li><a href="#31-是什么" id="toc-31-是什么">3.1 是什么</a></li>
+<li><a href="#32-实测2026-10-18" id="toc-32-实测2026-10-18">3.2
+实测（2026-10-18）</a></li>
+<li><a href="#33-特点" id="toc-33-特点">3.3 特点</a></li>
+</ul></li>
+<li><a href="#4-对比用哪个" id="toc-4-对比用哪个">4.
+对比：用哪个</a></li>
+<li><a href="#5-自己动手" id="toc-5-自己动手">5. 自己动手</a></li>
+<li><a href="#6-自测" id="toc-6-自测">6. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="画面旋转编码器的-preprotation-和摄像头的-flip">画面旋转：编码器的
+prep:rotation 和摄像头的 flip</h1>
+<blockquote>
+<p>问题：编出来的画面方向不对。有两种办法转正：<strong>让编码器在编码前转</strong>（<code>prep:rotation</code>），或者<strong>让摄像头自己翻转着输出</strong>（sensor
+的 flip）。 本文的结果都是 2026-10-18 在板子上实测的（IMX415 装在 MIPI
+CSI3，video22）。</p>
+</blockquote>
+<hr />
+<h2 id="1-先确认画面到底转了多少度">1. 先确认：画面到底转了多少度</h2>
+<p>一开始以为画面是"倒着的"（180°），实测四个方向一对比才发现：<strong>摄像头是侧着装的，画面转了
+90°</strong>。</p>
+<p><img src="../img/v4l2/08_rotation_0123.png"
+alt="prep:rotation 取 0、1、2、3 的效果" /></p>
+<p>从左到右是 <code>prep:rotation</code> = 0、1、2、3
+时编出来的第一帧（缩小显示）：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">rotation</th>
+<th>意思（MPP 开发参考第 658 行）</th>
+<th>输出分辨率（ffprobe 实测）</th>
+<th>画面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0</td>
+<td>不转</td>
+<td>1920×1080</td>
+<td>侧着（这就是原来的样子）</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td>逆时针 90°</td>
+<td><strong>1080×1920</strong></td>
+<td>倒着的竖屏</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>180°</td>
+<td>1920×1080</td>
+<td>反方向侧着</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3</strong></td>
+<td><strong>逆时针 270°（= 顺时针 90°）</strong></td>
+<td><strong>1080×1920</strong></td>
+<td>✅ <strong>正的</strong>（空调在上、桌子在下、墙上的画是正的）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️
+正确的值取决于<strong>板子现在怎么放</strong>：板子转了，答案就变了。所以先像上面这样四个都试一遍，看哪个是正的。</p>
+</blockquote>
+<p><strong>怎么判断转了多少度</strong>：看画面里"一定朝上"的东西（天花板、墙上挂的画、文字）在画面的哪一边——在左边或右边就是
+90°，在下面就是 180°。</p>
+<hr />
+<h2 id="2-方法一编码器旋转-preprotation">2. 方法一：编码器旋转
+<code>prep:rotation</code></h2>
+<h3 id="21-是什么">2.1 是什么</h3>
+<p>MPP 编码器在<strong>编码之前</strong>有一个预处理阶段（prep =
+preprocess），可以对输入图像做旋转、镜像，再去压缩。由硬件做，<strong>不占
+CPU</strong>。</p>
+<h3 id="22-怎么用">2.2 怎么用</h3>
+<p>day3 的 <code>MppEncoder</code>
+已经支持了（<code>src/encoder/mpp_encoder.cpp</code> 里
+<code>CFG_SET("prep:rotation", cfg.rotation);</code>），只要设置
+<code>EncoderConfig</code> 的 <code>rotation</code>：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>EncoderConfig cfg<span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>width     <span class="op">=</span> width<span class="op">;</span>          <span class="co">// 1920：仍然填摄像头的宽高</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>height    <span class="op">=</span> height<span class="op">;</span>         <span class="co">// 1080</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>horStride <span class="op">=</span> bytesPerLine<span class="op">;</span>   <span class="co">// stride 也还是摄像头的（输入图像的排布没变）</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>verStride <span class="op">=</span> <span class="op">...;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>rotation  <span class="op">=</span> <span class="dv">3</span><span class="op">;</span>              <span class="co">// ⭐ 逆时针 270°，把侧着的画面转正</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">值</th>
+<th>宏（<code>rk_venc_cmd.h</code>）</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0</td>
+<td><code>MPP_ENC_ROT_0</code></td>
+<td>不转</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td><code>MPP_ENC_ROT_90</code></td>
+<td>逆时针 90°</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><code>MPP_ENC_ROT_180</code></td>
+<td>180°</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><code>MPP_ENC_ROT_270</code></td>
+<td>逆时针 270°</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-实测要点">2.3 实测要点</h3>
+<table>
+<thead>
+<tr>
+<th>要点</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code> / <code>height</code> / <code>stride</code>
+要不要跟着交换？</td>
+<td><strong>不用</strong>。仍然填摄像头的
+1920×1080（描述的是<strong>输入</strong>）；转 90° / 270°
+时，<strong>MPP 自己</strong>把输出改成 1080×1920（ffprobe 实测）</td>
+</tr>
+<tr>
+<td>日志里的 <code>encoder ready</code></td>
+<td>4 种都是 <code>stride 1920x1080</code>（输入的排布没变）</td>
+</tr>
+<tr>
+<td>编码能不能正常完成</td>
+<td>4 种都正常：30 帧、退出码 0</td>
+</tr>
+<tr>
+<td>码流大小</td>
+<td>30 帧 38～41 万字节，四种差不多</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24-特点">2.4 特点</h3>
+<ul>
+<li>✅ 能转 90° / 180° / 270°，<strong>任意装法都能转正</strong></li>
+<li>✅ 硬件做，不占 CPU</li>
+<li>⚠️ <strong>只影响这一路编码的输出</strong>。ISP
+的副出口（video23，预览用）、抓帧存的 NV12，都还是侧着的</li>
+<li>⚠️ 转 90° 以后变成竖屏，播放器、推流对方要能处理竖屏</li>
+</ul>
+<hr />
+<h2 id="3-方法二摄像头自己翻转sensor-flip">3.
+方法二：摄像头自己翻转（sensor flip）</h2>
+<h3 id="31-是什么">3.1 是什么</h3>
+<p>IMX415
+芯片内部支持"倒着读像素"：从右往左读就是<strong>水平翻转</strong>（镜像），从下往上读就是<strong>垂直翻转</strong>。两个都开
+= <strong>旋转 180°</strong>。</p>
+<p>开关在摄像头子设备 <code>/dev/v4l-subdev2</code> 上（见 <a
+href="FindCamera输出的每个字段是什么.html">FindCamera输出的每个字段是什么.md</a>
+第 1 节）：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;v4l2-ctl -d /dev/v4l-subdev2 -C horizontal_flip,vertical_flip&#39;</span>      <span class="co"># 看（默认都是 0）</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;v4l2-ctl -d /dev/v4l-subdev2 -c horizontal_flip=1,vertical_flip=1&#39;</span>  <span class="co"># 两个都开 = 180°</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;v4l2-ctl -d /dev/v4l-subdev2 -c horizontal_flip=0,vertical_flip=0&#39;</span>  <span class="co"># 恢复</span></span></code></pre></div>
+<p>代码里对应 <code>VIDIOC_S_CTRL</code>（<code>V4L2_CID_HFLIP</code> /
+<code>V4L2_CID_VFLIP</code>），对子设备的 fd 调用（未实测）。</p>
+<h3 id="32-实测2026-10-18">3.2 实测（2026-10-18）</h3>
+<p>两个都设成 1，再用 <code>v4l2-ctl</code> 从 video22 抓一帧：</p>
+<ul>
+<li><strong>画面转了 180°</strong>，和编码器 <code>rotation = 2</code>
+的结果方向一样</li>
+<li>颜色正常（翻转后 Bayer 排列会变，驱动 / ISP
+处理好了；<code>media-ctl</code> 看摄像头输出格式，前后都还是
+<code>SGBRG10_1X10/3864x2192</code>）</li>
+<li>测完恢复成 0（3A 服务没有把它改回去，设置后读回来是 1）</li>
+</ul>
+<h3 id="33-特点">3.3 特点</h3>
+<ul>
+<li>✅
+在源头翻转，<strong>后面所有的出口都是转好的</strong>：主路、副路、抓帧、编码，全都一样</li>
+<li>✅ 不花任何算力（只是芯片换个方向读）</li>
+<li>❌ <strong>只能镜像和 180°，转不了 90°</strong>：flip
+是"镜子"，两面镜子合起来最多转 180°</li>
+<li>⚠️
+是摄像头的全局设置：所有用这个摄像头的程序都受影响；断电、重启后会恢复默认</li>
+</ul>
+<hr />
+<h2 id="4-对比用哪个">4. 对比：用哪个</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>编码器 <code>prep:rotation</code></th>
+<th>摄像头 flip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在链路哪一站</td>
+<td>MPP 编码器（最后一站）</td>
+<td>摄像头芯片（第一站）</td>
+</tr>
+<tr>
+<td>能转多少</td>
+<td>90° / 180° / 270°</td>
+<td>水平镜像、垂直镜像、180°</td>
+</tr>
+<tr>
+<td>影响范围</td>
+<td>只有这一路编码输出</td>
+<td>所有出口（主路、副路、抓帧）</td>
+</tr>
+<tr>
+<td>代价</td>
+<td>硬件做，不占 CPU</td>
+<td>没有代价</td>
+</tr>
+<tr>
+<td>改在哪</td>
+<td><code>EncoderConfig::rotation</code></td>
+<td><code>/dev/v4l-subdev2</code> 的控制项</td>
+</tr>
+<tr>
+<td><strong>现在这块板子</strong></td>
+<td>✅ <strong>用 <code>rotation = 3</code></strong>（摄像头侧着装，要转
+90°）</td>
+<td>❌ 转不了 90°</td>
+</tr>
+</tbody>
+</table>
+<p><strong>怎么选：</strong></p>
+<ul>
+<li>摄像头<strong>倒着装</strong>（180°）→ 优先用
+<strong>flip</strong>：源头就转好，所有输出都对</li>
+<li>摄像头<strong>侧着装</strong>（90°）→ 只能用
+<strong><code>prep:rotation</code></strong>（或者 Day 4 的 RGA
+<code>imrotate</code>，可以转所有出口的画面，但要多一次处理）</li>
+<li>摄像头<strong>镜像</strong>了（左右反）→ 用
+<code>horizontal_flip</code>（编码器也有
+<code>prep:mirroring</code>，MPP 开发参考第 659 行，未实测）</li>
+</ul>
+<hr />
+<h2 id="5-自己动手">5. 自己动手</h2>
+<p>在 <code>src/main.cpp</code> 设置编码器参数的地方加一行：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>rotation <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span></code></pre></div>
+<p>跑完拉回来，用 <a
+href="../验证代码运行结果/验证M3代码_零copy导入.html">验证M3代码_零copy导入.md</a>
+的 ⑤、⑥-0、⑥ 检查：</p>
+<ul>
+<li><code>ffprobe</code> 看到 <strong>width=1080,
+height=1920</strong></li>
+<li><code>ffplay -f h264 -framerate 30 result_from_board/cam_m3.h264</code>
+画面是<strong>正的竖屏</strong></li>
+</ul>
+<hr />
+<h2 id="6-自测">6. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />怎么判断画面转了 90° 还是
+180°？</label></li>
+<li><label><input type="checkbox" />用 <code>prep:rotation</code> 转 90°
+时，<code>width</code>、<code>height</code>、<code>stride</code>
+要不要交换？输出分辨率谁来改？</label></li>
+<li><label><input type="checkbox" />编码器旋转只影响哪一路输出？副出口
+video23 会跟着转吗？</label></li>
+<li><label><input type="checkbox" />摄像头的 flip 为什么转不了 90°？两个
+flip 都开等于什么？</label></li>
+<li><label><input
+type="checkbox" />摄像头倒着装、侧着装，分别优先用哪种方法？</label></li>
+</ul>
+</body>
+</html>

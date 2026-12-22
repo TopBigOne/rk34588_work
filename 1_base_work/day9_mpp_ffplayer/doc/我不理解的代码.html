@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>我不理解的代码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#day-9-我不理解的代码" id="toc-day-9-我不理解的代码">Day 9
+我不理解的代码</a>
+<ul>
+<li><a href="#以后再挖" id="toc-以后再挖">以后再挖</a></li>
+<li><a
+href="#1-struct-mppvideodecoder-为什么只在-h-里声明一个名字成员写在-c-里"
+id="toc-1-struct-mppvideodecoder-为什么只在-h-里声明一个名字成员写在-c-里">1.
+<code>struct MppVideoDecoder</code> 为什么只在 .h
+里声明一个名字，成员写在 .c 里？</a>
+<ul>
+<li><a href="#答这是-c-里常见的不透明指针opaque-pointer写法"
+id="toc-答这是-c-里常见的不透明指针opaque-pointer写法">答：这是 C
+里常见的“不透明指针”（opaque pointer）写法</a></li>
+<li><a href="#前提编译器处理指针时不需要知道结构体有哪些成员"
+id="toc-前提编译器处理指针时不需要知道结构体有哪些成员">前提：编译器处理指针时，不需要知道结构体有哪些成员</a></li>
+<li><a href="#最小例子3-个文件" id="toc-最小例子3-个文件">最小例子（3
+个文件）</a></li>
+<li><a href="#对到-day9-的代码上" id="toc-对到-day9-的代码上">对到 day9
+的代码上</a></li>
+<li><a href="#为什么不把-struct-mppvideodecoder-写进头文件"
+id="toc-为什么不把-struct-mppvideodecoder-写进头文件">为什么不把
+<code>struct MppVideoDecoder</code> 写进头文件？</a></li>
+<li><a href="#什么时候应该写在头文件里"
+id="toc-什么时候应该写在头文件里">什么时候应该写在头文件里</a></li>
+</ul></li>
+<li><a href="#2-项目里为什么会用到-avbsfcontext"
+id="toc-2-项目里为什么会用到-avbsfcontext">2. 项目里为什么会用到
+<code>AVBSFContext</code>？</a>
+<ul>
+<li><a
+href="#答它是-ffmpeg-的码流过滤器这里用来把-mp4-里的包转成-mpp-认识的格式"
+id="toc-答它是-ffmpeg-的码流过滤器这里用来把-mp4-里的包转成-mpp-认识的格式">答：它是
+FFmpeg 的码流过滤器，这里用来把 mp4 里的包转成 MPP 认识的格式</a></li>
+<li><a href="#为什么要转同样的-h264有两种装法"
+id="toc-为什么要转同样的-h264有两种装法">为什么要转：同样的
+H.264，有两种装法</a></li>
+<li><a href="#数据流" id="toc-数据流">数据流</a></li>
+<li><a href="#在代码里的位置"
+id="toc-在代码里的位置">在代码里的位置</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="day-9-我不理解的代码">Day 9 我不理解的代码</h1>
+<p>写 Day 9
+时问过的问题，按时间顺序记下来。每条都对着自己写的代码讲，行号是
+2026-11-25 提交 cba9ada 时的样子。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>问题</th>
+<th>代码位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>struct MppVideoDecoder</code> 为什么只在 .h
+里声明一个名字，成员写在 .c 里？（不透明指针）</td>
+<td><a
+href="../src/video/mpp_video_decoder.h#L22">mpp_video_decoder.h:22</a>、<a
+href="../src/video/mpp_video_decoder.c#L20">mpp_video_decoder.c:20</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>项目里为什么会用到 <code>AVBSFContext</code>？</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L109">mpp_video_decoder.c:109</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="以后再挖">以后再挖</h2>
+<p>超出够用线的问题不展开，先在这里记一行（判断标准：不懂它，能不能看懂、写出眼前这段
+MPP 相关的代码）。</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />CLion 为什么把
+<code>mpp_video_decoder.c:20</code> 的
+<code>struct MppVideoDecoder</code> 标成 "never used" —— 11-23
+记。够用线：是误报。工程里只通过 typedef 别名
+<code>MppVideoDecoder</code> 和成员 <code>decoder-&gt;xxx</code>
+用它，CLion
+的检查大概没把这两种用法算成"用了结构体"（推断，未验证）；编译、运行都正常，不要点
+"Remove unused struct"。这种写法本身是什么、为什么这么写，见下面第 1
+条</label></li>
+</ul>
+<hr />
+<h2
+id="1-struct-mppvideodecoder-为什么只在-h-里声明一个名字成员写在-c-里">1.
+<code>struct MppVideoDecoder</code> 为什么只在 .h
+里声明一个名字，成员写在 .c 里？</h2>
+<blockquote>
+<p>11-25 问。起因是上面那条 CLion 警告。</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// mpp_video_decoder.h:22 —— 只有名字，没有成员</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> MppVideoDecoder MppVideoDecoder<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// mpp_video_decoder.c:20 —— 完整的成员列表，只有这个 .c 能看到</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> MppVideoDecoder <span class="op">{</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    MppCtx decoderCtx<span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    MppApi <span class="op">*</span>decoderApi<span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    AVBufferRef <span class="op">*</span>selfRef<span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<h3 id="答这是-c-里常见的不透明指针opaque-pointer写法">答：这是 C
+里常见的“不透明指针”（opaque pointer）写法</h3>
+<p>“不透明”的意思是：外面的人拿到的只是一个指针，<strong>看不透</strong>它指向的东西里面有什么。</p>
+<h3
+id="前提编译器处理指针时不需要知道结构体有哪些成员">前提：编译器处理指针时，不需要知道结构体有哪些成员</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Secret<span class="op">;</span>          <span class="co">// 只告诉编译器“有个结构体叫 Secret”，没写成员。这叫“不完整类型”</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Secret <span class="op">*</span>pointer<span class="op">;</span> <span class="co">// ✓ 能编译：64 位系统上任何指针都是 8 字节，存的只是一个地址</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pointer<span class="op">-&gt;</span>value <span class="op">=</span> <span class="dv">1</span><span class="op">;</span>     <span class="co">// ✗ 编译报错：编译器不知道 Secret 里有没有 value，也不知道它在第几个字节</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">sizeof</span><span class="op">(</span><span class="kw">struct</span> Secret<span class="op">);</span>  <span class="co">// ✗ 编译报错：不知道有哪些成员，就算不出它占多大</span></span></code></pre></div>
+<p>只知道名字、不知道成员时，<strong>能做的只有拿着指针传来传去</strong>。不透明指针就是靠这一点实现的。</p>
+<h3 id="最小例子3-个文件">最小例子（3 个文件）</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// ===== counter.h：给别人 include 的 =====</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> Counter Counter<span class="op">;</span>      <span class="co">// 只有名字，没有成员</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>Counter <span class="op">*</span>counterCreate<span class="op">(</span><span class="dt">void</span><span class="op">);</span>        <span class="co">// 创建，返回指针</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> counterAdd<span class="op">(</span>Counter <span class="op">*</span>counter<span class="op">);</span>   <span class="co">// 通过函数操作</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> counterRelease<span class="op">(</span>Counter <span class="op">*</span>counter<span class="op">);</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">// ===== counter.c：只有这个文件知道成员 =====</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;counter.h&quot;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Counter <span class="op">{</span>                     <span class="co">// 完整定义，只写在 .c 里</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>Counter <span class="op">*</span>counterCreate<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">// calloc：分配并清零。只有这里能算出 sizeof(Counter)，所以“分配内存”只能由 .c 来做</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> calloc<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>Counter<span class="op">));</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> counterAdd<span class="op">(</span>Counter <span class="op">*</span>counter<span class="op">)</span> <span class="op">{</span> counter<span class="op">-&gt;</span>value<span class="op">++;</span> <span class="op">}</span>  <span class="co">// 只有 .c 能访问成员</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> counterRelease<span class="op">(</span>Counter <span class="op">*</span>counter<span class="op">)</span> <span class="op">{</span> free<span class="op">(</span>counter<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co">// ===== main.c：使用者 =====</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;counter.h&quot;</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    Counter <span class="op">*</span>counter <span class="op">=</span> counterCreate<span class="op">();</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    counterAdd<span class="op">(</span>counter<span class="op">);</span>       <span class="co">// ✓ 只能通过函数操作</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="co">// counter-&gt;value = 100;   // ✗ 编译报错，main.c 看不到成员</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    counterRelease<span class="op">(</span>counter<span class="op">);</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="对到-day9-的代码上">对到 day9 的代码上</h3>
+<table>
+<thead>
+<tr>
+<th>例子</th>
+<th>day9 的代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>counter.h</code> 里的
+<code>typedef struct Counter Counter;</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.h#L22">mpp_video_decoder.h:22</a>
+<code>typedef struct MppVideoDecoder MppVideoDecoder;</code></td>
+</tr>
+<tr>
+<td><code>counter.c</code> 里的
+<code>struct Counter { int value; };</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L20">mpp_video_decoder.c:20</a>
+<code>struct MppVideoDecoder { MppCtx decoderCtx; ... };</code></td>
+</tr>
+<tr>
+<td><code>counterCreate</code> 里的
+<code>calloc(1, sizeof(Counter))</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L177">mpp_video_decoder.c:177</a>
+<code>av_mallocz(sizeof(MppVideoDecoder))</code></td>
+</tr>
+<tr>
+<td><code>main.c</code> 只拿着指针</td>
+<td><a href="../src/pipeline/decoder.h#L29">decoder.h:29</a>
+<code>MppVideoDecoder *mppDecoder;</code>，只调用
+<code>mppVideoDecoderSendPacket</code> 这些函数</td>
+</tr>
+</tbody>
+</table>
+<p>MPP 自己也这么做：<a
+href="../../../rk_code/external/mpp/inc/rk_type.h#L130">rk_type.h:130</a>
+里 <code>typedef void* MppCtx;</code>，你只能拿着 <code>MppCtx</code>
+去调
+<code>mpp_create</code>、<code>decode_put_packet</code>，看不到里面有什么。</p>
+<p>（更正：之前在对话里说 FFmpeg 的 <code>AVBSFContext</code>
+也是这个思路，是错的。它的成员都写在公开头文件 <code>bsf.h</code>
+里，外面能直接访问，比如 <code>annexbFilterCtx-&gt;par_in</code>。）</p>
+<h3 id="为什么不把-struct-mppvideodecoder-写进头文件">为什么不把
+<code>struct MppVideoDecoder</code> 写进头文件？</h3>
+<p>可以写，C 语言不禁止，编译也能过。但在这个模块里写进 .h 有 3
+个具体的坏处，按重要程度排：</p>
+<p><strong>1. 外面可以绕过 Create
+自己造一个解码器，一释放就出问题</strong></p>
+<p>定义在 .h 里，外面就能算出 <code>sizeof</code>，于是可以这样写：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>MppVideoDecoder decoder<span class="op">;</span>  <span class="co">// 在栈上直接声明一个，没经过 mppVideoDecoderCreate</span></span></code></pre></div>
+<p>但这个解码器的生命周期靠引用计数管理：<a
+href="../src/video/mpp_video_decoder.c#L183">mpp_video_decoder.c:183</a>
+在 Create 里用 <code>av_buffer_create</code> 把它包起来，引用计数降到 0
+时，FFmpeg 调 <code>destroyMppVideoDecoder</code>
+释放它的内存。上面这种写法得到的解码器，<code>selfRef</code>
+是空的，引用计数根本没建起来，后面的流程都走不通。</p>
+<p>定义藏在 .c 里，外面算不出
+<code>sizeof</code>，上面那行会<strong>编译报错</strong>。外面只能调用
+<code>mppVideoDecoderCreate</code>，引用计数就一定会建好。</p>
+<p><strong>2. MPP 的头文件会传染到十几个文件</strong></p>
+<p>成员用到了
+<code>MppCtx</code>、<code>MppApi</code>、<code>MppDecCfg</code>、<code>MppBufferGroup</code>（定义在
+<code>rockchip/rk_mpi.h</code>），还有 <code>AVBSFContext</code>（定义在
+<code>libavcodec/bsf.h</code>）。现在这两个头文件<strong>只有</strong>
+<code>mpp_video_decoder.c</code> 自己 include。</p>
+<p>结构体搬进 .h 的话，.h 就得 include
+<code>rk_mpi.h</code>，依赖会一层层传出去：</p>
+<pre><code>mpp_video_decoder.h  →  pipeline/decoder.h  →  player/video_state.h  →  另外 14 个 .c/.h 文件</code></pre>
+<p>这些文件都会依赖 MPP 的头文件，哪怕它们只处理音频或字幕。（14 个是
+11-25 在 <code>src/</code> 下 grep <code>player/video_state.h</code>
+数出来的）</p>
+<p><strong>3. 外面可以随手改内部状态</strong></p>
+<p><code>hasPendingEndOfStream</code>、<code>hasSentEndOfStream</code>、<code>selfRef</code>
+这几个成员是互相牵连的。<code>decoder.c</code> 里如果有人写了
+<code>mppDecoder-&gt;hasSentEndOfStream = 1;</code>，编译器不会拦，解码器的状态就乱了。藏在
+.c 里，这种写法会直接编译报错，出了问题也只用查这一个文件。</p>
+<p>（还有一个小好处：改结构体的成员时，只有
+<code>mpp_video_decoder.c</code> 需要重新编译。）</p>
+<h3 id="什么时候应该写在头文件里">什么时候应该写在头文件里</h3>
+<p>判断方法：<strong>调用方需不需要碰它的成员？</strong></p>
+<ul>
+<li>需要 → 写在 .h 里。例：配置参数 <code>EncoderConfig</code>；FFmpeg
+的 <code>AVPacket</code>、<code>AVFrame</code>（调用方要读
+<code>frame-&gt;width</code>、<code>frame-&gt;pts</code>）</li>
+<li>不需要，并且内部有要维护的状态（引用计数、状态标志），或者依赖不想暴露的库
+→ 写在 .c 里（不透明指针）</li>
+</ul>
+<p><code>MppVideoDecoder</code>
+属于第二种：调用方只需要“送包、取帧、清空、释放”这 4
+个动作，内部状态不该让外面碰。</p>
+<hr />
+<h2 id="2-项目里为什么会用到-avbsfcontext">2. 项目里为什么会用到
+<code>AVBSFContext</code>？</h2>
+<blockquote>
+<p>11-25 问。</p>
+</blockquote>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// mpp_video_decoder.c:24</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>AVBSFContext <span class="op">*</span>annexbFilterCtx<span class="op">;</span> <span class="co">///&lt; mp4toannexb 码流过滤器：avcC 格式（4 字节长度开头）→ Annex B（起始码开头）</span></span></code></pre></div>
+<h3
+id="答它是-ffmpeg-的码流过滤器这里用来把-mp4-里的包转成-mpp-认识的格式">答：它是
+FFmpeg 的码流过滤器，这里用来把 mp4 里的包转成 MPP 认识的格式</h3>
+<p><strong>字面意思</strong>：<code>AVBSFContext</code> 是 FFmpeg
+的<strong>码流过滤器（bitstream
+filter，BSF）实例</strong>。码流过滤器只改压缩数据的<strong>封装格式</strong>，不解码，也不碰画面内容。</p>
+<p><strong>在这里的作用</strong>：把从 mp4 里读出来的 H.264/H.265 包，从
+<strong>avcC 格式</strong>转成 <strong>Annex B 格式</strong>，再交给
+MPP。</p>
+<h3 id="为什么要转同样的-h264有两种装法">为什么要转：同样的
+H.264，有两种装法</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>avcC（mp4、mkv 里的样子）</th>
+<th>Annex B（裸 .h264、.ts 里的样子）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每个 NAL 前面放什么</td>
+<td>4 字节的<strong>长度</strong></td>
+<td>起始码 <strong><code>00 00 00 01</code></strong></td>
+</tr>
+<tr>
+<td>SPS/PPS 放在哪</td>
+<td>不在包里，单独存在流参数的 <code>extradata</code> 里</td>
+<td>直接放在码流里，每个关键帧前面都有</td>
+</tr>
+</tbody>
+</table>
+<p>用字节示意一个关键帧包（数值是示意，不是实测）：</p>
+<pre><code>avcC:    [00 00 12 34][IDR 切片数据 ...]                ← 长度 0x1234，没有 SPS/PPS
+Annex B: [00 00 00 01][SPS][00 00 00 01][PPS][00 00 00 01][IDR 切片数据 ...]</code></pre>
+<p>MPP 解码器的标准输入是 Annex B，<code>mpi_dec_test</code>
+喂进去的就是裸 .h264 文件。如果把 mp4 里的包原样送进去，MPP
+找不到起始码，也拿不到 SPS/PPS，就解不出画面。</p>
+<p>FFmpeg 自带的软解码器（原版 ffplay 用的就是它）认识 avcC，会自己去
+<code>extradata</code> 里读 SPS/PPS，所以原版 ffplay 不需要这一步。换成
+MPP 硬解以后，格式转换就得我们自己做，这就是这个项目里多出
+<code>AVBSFContext</code> 的原因。</p>
+<h3 id="数据流">数据流</h3>
+<pre><code>mp4 文件 → av_read_frame（avcC 包）→ AVBSFContext: h264_mp4toannexb（Annex B 包）→ MPP decode_put_packet → 解出 NV12 帧</code></pre>
+<h3 id="在代码里的位置">在代码里的位置</h3>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>位置</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L109">mpp_video_decoder.c:109</a>
+<code>createAnnexbFilter</code></td>
+<td>按编码格式选 <code>h264_mp4toannexb</code> 或
+<code>hevc_mp4toannexb</code>。把流参数（含
+<code>extradata</code>）复制给 <code>par_in</code>，过滤器从里面读出
+SPS/PPS，以后插到每个关键帧前面</td>
+</tr>
+<tr>
+<td>送包</td>
+<td><a href="../src/video/mpp_video_decoder.c#L293">:293</a>
+<code>av_bsf_send_packet</code></td>
+<td>把一个 avcC 包交给过滤器</td>
+</tr>
+<tr>
+<td>取包</td>
+<td><a href="../src/video/mpp_video_decoder.c#L215">:215</a>
+<code>av_bsf_receive_packet</code></td>
+<td>取出转好的 Annex B 包，送进 MPP</td>
+</tr>
+<tr>
+<td>码流结束</td>
+<td><a href="../src/video/mpp_video_decoder.c#L282">:282</a>
+<code>av_bsf_send_packet(..., NULL)</code></td>
+<td>送一个空包，告诉过滤器后面没有包了</td>
+</tr>
+<tr>
+<td>seek</td>
+<td><a href="../src/video/mpp_video_decoder.c#L508">:508</a>
+<code>av_bsf_flush</code></td>
+<td>丢掉过滤器里还没取走的旧包</td>
+</tr>
+<tr>
+<td>释放</td>
+<td><a href="../src/video/mpp_video_decoder.c#L94">:94</a>
+<code>av_bsf_free</code></td>
+<td>释放过滤器</td>
+</tr>
+</tbody>
+</table>
+<p>它的用法和解码器一样，也是“send 一个、receive 一个”的模式。</p>
+<p>输入本来就是 Annex B 时（比如 .ts
+文件），这个过滤器会把包原样放行，所以代码不用区分文件类型，统一都过一遍。</p>
+</body>
+</html>

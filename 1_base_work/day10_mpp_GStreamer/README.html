@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#day-10学习-gstreamer-rockchipmpp-的-gstreamer-插件"
+id="toc-day-10学习-gstreamer-rockchipmpp-的-gstreamer-插件">Day 10：学习
+gstreamer-rockchip（MPP 的 GStreamer 插件）</a>
+<ul>
+<li><a href="#这一天学什么" id="toc-这一天学什么">这一天学什么</a></li>
+<li><a href="#够用线" id="toc-够用线">够用线</a></li>
+<li><a href="#学习步骤" id="toc-学习步骤">学习步骤</a></li>
+<li><a href="#示例代码" id="toc-示例代码">示例代码</a></li>
+<li><a href="#上板实测2026-12-02run_example_on_boardsh-all0-个失败"
+id="toc-上板实测2026-12-02run_example_on_boardsh-all0-个失败">上板实测（2026-12-02，<code>./run_example_on_board.sh all</code>，0
+个失败）</a>
+<ul>
+<li><a href="#gst03-的核对方法在-mac-上"
+id="toc-gst03-的核对方法在-mac-上">gst03 的核对方法（在 Mac
+上）</a></li>
+</ul></li>
+<li><a
+href="#第-3-步的源码地图行号已核对sdk-路径-externalgstreamer-rockchipgstrockchipmpp"
+id="toc-第-3-步的源码地图行号已核对sdk-路径-externalgstreamer-rockchipgstrockchipmpp">第
+3 步的源码地图（行号已核对，SDK 路径
+<code>external/gstreamer-rockchip/gst/rockchipmpp/</code>）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="day-10学习-gstreamer-rockchipmpp-的-gstreamer-插件">Day 10：学习
+gstreamer-rockchip（MPP 的 GStreamer 插件）</h1>
+<h2 id="这一天学什么">这一天学什么</h2>
+<p>RK 平台上的 GStreamer 由三部分组成：</p>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>是什么</th>
+<th>SDK 里的位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 标准 GStreamer 1.22.9</td>
+<td>上游的核心库 + plugins-base/good/bad/ugly</td>
+<td><code>buildroot/package/gstreamer1/</code></td>
+</tr>
+<tr>
+<td>② Rockchip 的插件（本日重点）</td>
+<td><code>gstreamer-rockchip</code> 仓库：<code>rockchipmpp</code>（MPP
+编解码）、<code>rkximage</code>（X11 显示
+dma-buf）、<code>kmssrc</code>（抓屏）。板子上实测只装了
+<code>rockchipmpp</code> 和 <code>kmssrc</code>，没有
+<code>rkximage</code>（推断：板子桌面是 weston，走 Wayland 不走
+X11，所以镜像没编它）</td>
+<td><code>external/gstreamer-rockchip/gst/</code></td>
+</tr>
+<tr>
+<td>③ 给上游打的补丁</td>
+<td>让标准元素用上 RGA、dma-buf，例如 <code>videoconvert</code> 用 RGA
+做格式转换</td>
+<td><code>buildroot/package/gstreamer1/gst1-plugins-base/*.patch</code>（22
+个）</td>
+</tr>
+</tbody>
+</table>
+<p><code>rockchipmpp</code> 插件内部调用的就是
+<code>mpp_create → mpp_init → decode_put_packet → decode_get_frame</code>
+这一套 MPP 接口，只是被放进了 GStreamer 的框架里。</p>
+<blockquote>
+<p>下文的 SDK 路径都相对于
+<code>/Users/dev/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10/</code>。</p>
+</blockquote>
+<h2 id="够用线">够用线</h2>
+<table>
+<thead>
+<tr>
+<th>要学到</th>
+<th>先不学</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>会用 <code>gst-launch-1.0</code> 搭出带 <code>mpp*</code> 元素的
+pipeline，会用 <code>gst-inspect-1.0</code> 查参数</td>
+<td>GObject 类型系统的内部实现</td>
+</tr>
+<tr>
+<td>认识 5 个概念：element、pad、caps、buffer、pipeline 状态</td>
+<td>caps 协商的细节、时钟同步</td>
+</tr>
+<tr>
+<td>能把 <code>gstmppdec.c</code> 里的每个 GStreamer 回调对应到 MPP
+调用</td>
+<td>从零写一个新插件</td>
+</tr>
+<tr>
+<td>能在自己的程序里用 <code>appsrc</code> / <code>appsink</code> 接入
+GStreamer</td>
+<td><code>playbin</code>、<code>decodebin</code> 怎么自动选元素</td>
+</tr>
+</tbody>
+</table>
+<h2 id="学习步骤">学习步骤</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>内容</th>
+<th>文档 / 代码</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>在板子上用起来：<code>gst-inspect-1.0</code>
+查元素，<code>gst-launch-1.0</code> 跑解码、编码</td>
+<td><a href="doc/1_在板子上用起来.html">doc/1_在板子上用起来.md</a>、<a
+href="run_gst_pipelines_on_board.sh">run_gst_pipelines_on_board.sh</a></td>
+<td><code>check</code>
+已上板（2026-12-02）；<code>decode</code>、<code>encode</code> 两条
+gst-launch 还没单独跑</td>
+</tr>
+<tr>
+<td>2</td>
+<td>写 GStreamer 应用程序：4 个示例，见下面"示例代码"</td>
+<td><a href="src/">src/</a>、<a
+href="run_example_on_board.sh">run_example_on_board.sh</a></td>
+<td><strong>2026-12-02 上板全部通过</strong>，结果见下面"上板实测"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>读
+<code>gstmppdec.c</code>、<code>gstmppvideodec.c</code>：每个回调对应哪个
+MPP 调用</td>
+<td><a
+href="doc/3_读mppvideodec源码.html">doc/3_读mppvideodec源码.md</a></td>
+<td>2026-12-03 写完，用 gst01 的 <code>mppdec:5</code>
+日志逐条对过源码</td>
+</tr>
+</tbody>
+</table>
+<h2 id="示例代码">示例代码</h2>
+<p>一个程序 <code>day10_mpp_GStreamer</code> 里放 4 个示例，<a
+href="src/main.cpp">src/main.cpp</a>
+按第一个参数分发。难度递增，每个只引入一两个新概念。</p>
+<p>运行：<code>./run_example_on_board.sh &lt;示例&gt; [示例参数]</code>，示例是
+<code>gst01</code>～<code>gst04</code>，或者
+<code>all</code>（用默认参数依次跑 4 个）</p>
+<table>
+<thead>
+<tr>
+<th>示例</th>
+<th>源码</th>
+<th>学什么</th>
+<th>数据流</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gst01</td>
+<td><a
+href="src/examples/gst01_parse_launch_decode.cpp">gst01_parse_launch_decode.cpp</a></td>
+<td>最短的 GStreamer 程序：<code>gst_parse_launch</code>、状态切换、bus
+等 EOS / ERROR</td>
+<td>mp4 → qtdemux → h264parse → mppvideodec → fakesink</td>
+</tr>
+<tr>
+<td>gst02</td>
+<td><a
+href="src/examples/gst02_build_pipeline_by_hand.cpp">gst02_build_pipeline_by_hand.cpp</a></td>
+<td>手动
+<code>gst_element_factory_make</code>、<code>g_object_set</code>、<code>gst_element_link</code>；qtdemux
+的动态 pad（<code>pad-added</code>）；pad probe 看每帧 buffer 的
+caps、PTS、是不是 dma-buf</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>gst03</td>
+<td><a
+href="src/examples/gst03_appsink_save_nv12.cpp">gst03_appsink_save_nv12.cpp</a></td>
+<td><code>appsink</code>
+把解码结果拿到自己的代码里；<code>GstSample</code>、<code>GstVideoFrame</code>
+读 stride，去掉对齐填充写 .yuv</td>
+<td>mp4 → … → mppvideodec → appsink → 本程序 → .yuv</td>
+</tr>
+<tr>
+<td>gst04</td>
+<td><a
+href="src/examples/gst04_appsrc_encode_h264.cpp">gst04_appsrc_encode_h264.cpp</a></td>
+<td><code>appsrc</code> 把自己生成的帧送进 GStreamer；设
+caps、打时间戳、推 buffer、发 EOS</td>
+<td>本程序画的 NV12 → appsrc → mpph264enc → h264parse → .h264</td>
+</tr>
+</tbody>
+</table>
+<p>目录：</p>
+<pre class="text"><code>src/
+├── main.cpp                    统一入口：gst_init，按 gst01～gst04 / all 分发
+├── common/
+│   ├── gst_ptr.h               GStreamer 对象的 unique_ptr 别名（自动 unref）
+│   └── gst_pipeline_control.*  切 pipeline 状态、等 bus 消息
+└── examples/
+    ├── gst_examples.h          4 个示例入口函数的声明
+    └── gst01～gst04_*.cpp       每个示例一个文件</code></pre>
+<p>程序只链接 GStreamer 的库，<strong>不链接
+MPP</strong>：<code>mppvideodec</code>、<code>mpph264enc</code> 是运行时
+GStreamer 按名字从板子的插件目录加载的。</p>
+<h2
+id="上板实测2026-12-02run_example_on_boardsh-all0-个失败">上板实测（2026-12-02，<code>./run_example_on_board.sh all</code>，0
+个失败）</h2>
+<p>板子上的 GStreamer 是 <strong>1.22.2</strong>（sysroot
+里的头文件和库是 1.22.9，用它编出来的程序在 1.22.2 上能正常跑）。mpp
+插件用的是板子出厂的 MPP 库（没设 <code>USE_NEW_MPP_LIB</code>）。</p>
+<table>
+<thead>
+<tr>
+<th>示例</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gst01</td>
+<td>状态依次走 NULL → READY → PAUSED → PLAYING，收到 EOS；解完整个
+yequ_640x480.mp4 用了 3344 ms</td>
+</tr>
+<tr>
+<td>gst02</td>
+<td>qtdemux 动态出现 2 个 pad：<code>video_0</code>（video/x-h264，连到
+h264parse）、<code>audio_0</code>（audio/mpeg，没人接）。mppvideodec
+输出 caps：<code>NV12, 640x480, framerate=30000/1001</code>；每帧 460800
+字节（= 640 × 480 × 1.5）、1 个内存块、<strong>是 dma-buf</strong>。共
+7009 帧（和 ffprobe 数出的包数一致），3345 ms，平均 2095.4
+fps（<code>sync=false</code>，fakesink 不等时间戳）</td>
+</tr>
+<tr>
+<td>gst03</td>
+<td>Y、UV 平面的 stride 都是 640 字节（640
+本身已经对齐，没有填充）。保存 30 帧，<strong>md5 和 ffmpeg 软解的前 30
+帧一致</strong>（<code>f00c5f2bfaf082b2e90711686b15c389</code>），见下面的核对方法</td>
+</tr>
+<tr>
+<td>gst04</td>
+<td>推 300 帧，输出 317.7 KB。ffprobe：H.264 High profile，1280x720，300
+帧，<strong>10 个 I 帧 + 290 个 P 帧</strong>（gop=30 生效）</td>
+</tr>
+</tbody>
+</table>
+<p>一个小发现：第 0 帧的 PTS 是 0.033 秒，不是 0。这个 mp4
+的视频流就是从 0.033 秒开始的（ffprobe 看到
+<code>start_time=0.033367</code>）。</p>
+<h3 id="gst03-的核对方法在-mac-上">gst03 的核对方法（在 Mac 上）</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/day8_media/yequ_640x480.mp4 /tmp/</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -vsync passthrough：按原样输出每一帧，不补帧、不丢帧（新版 ffmpeg 写作 -fps_mode passthrough，Mac 上是 4.4 只认老写法）</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ffmpeg</span> <span class="at">-i</span> /tmp/yequ_640x480.mp4 <span class="at">-vsync</span> passthrough <span class="at">-frames:v</span> 30 <span class="at">-pix_fmt</span> nv12 <span class="at">-f</span> rawvideo <span class="at">-y</span> /tmp/ffmpeg_30.yuv</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">md5</span> <span class="at">-q</span> output/gst03_decoded_nv12.yuv /tmp/ffmpeg_30.yuv</span></code></pre></div>
+<p><strong>坑</strong>：不加 <code>-vsync passthrough</code> 时 md5
+对不上。逐帧比较发现，像素内容完全一样，只是 ffmpeg
+的输出整体往后错了一帧，开头多出一帧重复画面。原因是视频流从 0.033
+秒开始，ffmpeg 输出 rawvideo 时默认按恒定帧率补帧，把 0 秒到 0.033
+秒补了一帧；MPP 解码这边没有问题。</p>
+<h2
+id="第-3-步的源码地图行号已核对sdk-路径-externalgstreamer-rockchipgstrockchipmpp">第
+3 步的源码地图（行号已核对，SDK 路径
+<code>external/gstreamer-rockchip/gst/rockchipmpp/</code>）</h2>
+<p>详细讲解（两个线程、零拷贝、EOS、和 Day 2 对比）见 <a
+href="doc/3_读mppvideodec源码.html">doc/3_读mppvideodec源码.md</a>。</p>
+<table>
+<thead>
+<tr>
+<th>GStreamer 回调</th>
+<th>位置</th>
+<th>里面调用的 MPP 接口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start</code></td>
+<td>gstmppdec.c:243</td>
+<td><code>mpp_create</code>（251 行）</td>
+</tr>
+<tr>
+<td><code>set_format</code></td>
+<td>gstmppdec.c:350</td>
+<td>先 <code>MPP_DEC_SET_PARSER_FAST_MODE</code>（373 行），再
+<code>mpp_init</code>（376 行）</td>
+</tr>
+<tr>
+<td><code>handle_frame</code>（每来一帧码流调用一次）</td>
+<td>gstmppdec.c:1018</td>
+<td><code>MPP_DEC_SET_EXT_BUF_GROUP</code>（1044
+行），第一帧时启动取帧线程（1053 行），再
+<code>send_mpp_packet</code>（1073 行）</td>
+</tr>
+<tr>
+<td><code>send_mpp_packet</code></td>
+<td>gstmppvideodec.c:237</td>
+<td><code>decode_put_packet</code>（245 行）</td>
+</tr>
+<tr>
+<td>取帧线程 <code>loop</code></td>
+<td>gstmppdec.c:908</td>
+<td><code>poll_mpp_frame</code> →
+<code>decode_get_frame</code>（gstmppvideodec.c:270）；info change 时
+<code>MPP_DEC_SET_INFO_CHANGE_READY</code>（927 行）</td>
+</tr>
+<tr>
+<td><code>get_gst_buffer</code></td>
+<td>gstmppdec.c:776</td>
+<td>把 MPP 输出的帧包成 GstBuffer</td>
+</tr>
+<tr>
+<td><code>rga_convert</code></td>
+<td>gstmppdec.c:748</td>
+<td>用 RGA 转格式、旋转</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>笔记_10_02</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#day-1-笔记1002" id="toc-day-1-笔记1002">Day 1
+笔记（10/02）</a>
+<ul>
+<li><a href="#今天学会了什么用自己的话写"
+id="toc-今天学会了什么用自己的话写">今天学会了什么（用自己的话写）</a>
+<ul>
+<li><a href="#stride" id="toc-stride">stride</a></li>
+<li><a href="#spsppsvps" id="toc-spsppsvps">SPS/PPS/VPS</a></li>
+<li><a href="#gop" id="toc-gop">GOP</a></li>
+</ul></li>
+<li><a href="#自测问题readme-14写代码前答一遍"
+id="toc-自测问题readme-14写代码前答一遍">自测问题（readme
+1.4，写代码前答一遍）</a></li>
+<li><a href="#踩了哪些坑怎么解决的"
+id="toc-踩了哪些坑怎么解决的">踩了哪些坑，怎么解决的</a></li>
+<li><a href="#实验数据和结论"
+id="toc-实验数据和结论">实验数据和结论</a></li>
+<li><a href="#下一步" id="toc-下一步">下一步</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="day-1-笔记1002">Day 1 笔记（10/02）</h1>
+<p><strong>今日进度</strong>：完成 readme 第 1 节（读
+<code>mpi_enc_test.c</code> 和 <code>utils.c</code> 的
+<code>read_image</code>），第 2 节写代码还没开始。</p>
+<h2 id="今天学会了什么用自己的话写">今天学会了什么（用自己的话写）</h2>
+<blockquote>
+<p>下面三个知识点内容比较多，已经各自拆成单独的文档（补上了板子实测数据），这里只留一句话总结。</p>
+</blockquote>
+<h3 id="stride">stride</h3>
+<ul>
+<li>内存里<strong>一行的起点到下一行起点的字节数</strong>；1920×1080 时
+<code>hor_stride = 1920</code>、<code>ver_stride = 1088</code>，UV 从第
+1088 行开始，所以要逐行读。</li>
+<li>详见 <a href="stride.html">stride.md</a></li>
+</ul>
+<h3 id="spsppsvps">SPS/PPS/VPS</h3>
+<ul>
+<li>解码必需的参数集，写在文件最开头：H.264 是 SPS + PPS（实测 40
+字节），H.265 多一个 VPS（实测 83 字节）。</li>
+<li>详见 <a href="sps_pps.html">sps_pps.md</a>、<a
+href="h265_vps.html">h265_vps.md</a></li>
+</ul>
+<h3 id="gop">GOP</h3>
+<ul>
+<li>从一个 I 帧（IDR）到下一个 I 帧之前的一组帧，默认
+<code>fps × 2</code>。实测 RK MPP 只出 I / P 帧，<strong>没有 B
+帧</strong>。</li>
+<li>详见 <a href="gop.html">gop.md</a></li>
+</ul>
+<h2 id="自测问题readme-14写代码前答一遍">自测问题（readme
+1.4，写代码前答一遍）</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />1920×1080 的 NV12，为什么
+<code>ver_stride</code> 是 1088？UV 分量的起始地址在哪里？</label></li>
+<li><label><input type="checkbox" /><code>frame_size</code> 为什么再按
+64 对齐一次？</label></li>
+<li><label><input type="checkbox" />为什么输入缓冲区必须用
+<code>mpp_buffer_get</code> 申请，不能用
+<code>malloc</code>？</label></li>
+<li><label><input type="checkbox" /><code>mpp_buffer_sync_end</code>
+是做什么的？不调用会怎样？</label></li>
+<li><label><input type="checkbox" />SPS/PPS
+是在哪一步拿到的？<code>MPP_ENC_HEADER_MODE_EACH_IDR</code>
+起什么作用？</label></li>
+<li><label><input type="checkbox" /><code>MPP_SET_OUTPUT_TIMEOUT</code>
+设成阻塞，和不设置有什么区别？</label></li>
+<li><label><input
+type="checkbox" />最后一帧是怎么告诉编码器"结束了"的？</label></li>
+</ul>
+<h2 id="踩了哪些坑怎么解决的">踩了哪些坑，怎么解决的</h2>
+<p>（还没写代码，写 M1～M4 时补）</p>
+<h2 id="实验数据和结论">实验数据和结论</h2>
+<p>（还没做，见 readme 3.1 实验记录表）</p>
+<h2 id="下一步">下一步</h2>
+<ul>
+<li>写代码：readme 第 2 节 M1 → M4（init → 取 SPS/PPS → 编 1 帧 → 编完
+60 帧）</li>
+<li>跑通后再做第 3 节的实验</li>
+</ul>
+</body>
+</html>

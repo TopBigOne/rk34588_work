@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1-理解M1的运行结果</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#1---理解-m1-的运行结果到-procselfmaps-里查指针是谁"
+id="toc-1---理解-m1-的运行结果到-procselfmaps-里查指针是谁">1 - 理解 M1
+的运行结果：到 /proc/self/maps 里查指针是谁</a>
+<ul>
+<li><a href="#0-先看这里m1-的目的一张表"
+id="toc-0-先看这里m1-的目的一张表">0. 先看这里：M1
+的目的（一张表）</a></li>
+<li><a href="#1-先说清楚m1-到底在干什么"
+id="toc-1-先说清楚m1-到底在干什么">1. 先说清楚：M1 到底在干什么</a>
+<ul>
+<li><a href="#11-一句大白话" id="toc-11-一句大白话">1.1
+一句大白话</a></li>
+<li><a href="#12-打个比方门牌号和登记簿"
+id="toc-12-打个比方门牌号和登记簿">1.2 打个比方：门牌号和登记簿</a></li>
+<li><a href="#13-整个-maps-原样打印用眼睛找是什么意思"
+id="toc-13-整个-maps-原样打印用眼睛找是什么意思">1.3 "整个 maps
+原样打印，用眼睛找"是什么意思</a></li>
+<li><a href="#14-程序替你找print_maps_line_containing"
+id="toc-14-程序替你找print_maps_line_containing">1.4
+程序替你找：print_maps_line_containing()</a></li>
+<li><a href="#15-为什么要学这个" id="toc-15-为什么要学这个">1.5
+为什么要学这个</a></li>
+</ul></li>
+<li><a href="#2-一行的-6-列" id="toc-2-一行的-6-列">2. 一行的 6
+列</a></li>
+<li><a href="#3-31-行分成-9-组" id="toc-3-31-行分成-9-组">3. 31 行分成 9
+组</a></li>
+<li><a href="#4-一组一组看" id="toc-4-一组一组看">4. 一组一组看</a>
+<ul>
+<li><a href="#41-①-程序自己④-动态库一个文件被切开映射成好几行"
+id="toc-41-①-程序自己④-动态库一个文件被切开映射成好几行">4.1 ①
+程序自己、④ 动态库：一个文件被"切开"映射成好几行</a></li>
+<li><a href="#42-②-heap小块-malloc-在这里"
+id="toc-42-②-heap小块-malloc-在这里">4.2 ② [heap]：小块 malloc
+在这里</a></li>
+<li><a href="#43-③-你的-malloc4-mb匿名映射"
+id="toc-43-③-你的-malloc4-mb匿名映射">4.3 ③ 你的 malloc(4
+MB)：匿名映射</a></li>
+<li><a href="#44-⑥-你-mmap-的文件s-和-p"
+id="toc-44-⑥-你-mmap-的文件s-和-p">4.4 ⑥ 你 mmap 的文件：s 和 p</a></li>
+<li><a href="#45-⑦-vvar-和-vdso内核送的小礼物"
+id="toc-45-⑦-vvar-和-vdso内核送的小礼物">4.5 ⑦ [vvar] 和
+[vdso]：内核送的小礼物</a></li>
+<li><a href="#46-⑧-ld-linux-aarch64so1搬运工"
+id="toc-46-⑧-ld-linux-aarch64so1搬运工">4.6 ⑧
+ld-linux-aarch64.so.1：搬运工</a></li>
+<li><a href="#47-⑨-stack栈" id="toc-47-⑨-stack栈">4.7 ⑨
+[stack]：栈</a></li>
+<li><a href="#48-⑤-零碎的匿名小块" id="toc-48-⑤-零碎的匿名小块">4.8 ⑤
+零碎的匿名小块</a></li>
+</ul></li>
+<li><a href="#5-整体布局和后-mmap-的地址反而小"
+id="toc-5-整体布局和后-mmap-的地址反而小">5. 整体布局，和"后 mmap
+的地址反而小"</a>
+<ul>
+<li><a href="#51-从低到高" id="toc-51-从低到高">5.1 从低到高</a></li>
+<li><a href="#52-为什么后-mmap-的地址反而小"
+id="toc-52-为什么后-mmap-的地址反而小">5.2 为什么后 mmap
+的地址反而小</a></li>
+</ul></li>
+<li><a href="#6-m1-的问题和实测答案" id="toc-6-m1-的问题和实测答案">6.
+M1 的问题和实测答案</a>
+<ul>
+<li><a href="#61-第-2-步实测摄像头-4-块-buffer2026-10-30"
+id="toc-61-第-2-步实测摄像头-4-块-buffer2026-10-30">6.1 第 2
+步实测：摄像头 4 块 buffer（2026-10-30）</a></li>
+</ul></li>
+<li><a href="#7-自己动手练一练可选" id="toc-7-自己动手练一练可选">7.
+自己动手练一练（可选）</a></li>
+<li><a href="#附录完整输出2026-10-29-002419去掉了时间前缀和空行"
+id="toc-附录完整输出2026-10-29-002419去掉了时间前缀和空行">附录：完整输出（2026-10-29
+00:24:19，去掉了时间前缀和空行）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="1---理解-m1-的运行结果到-procselfmaps-里查指针是谁">1 - 理解 M1
+的运行结果：到 /proc/self/maps 里查指针是谁</h1>
+<blockquote>
+<p>数据来源：2026-10-29 在 RK3588 上跑 day3_mmap 的 M1 第 1 步（malloc 4
+MB + 同一个文件 mmap 两次），完整输出见文末附录。
+另外两份实测：<code>readelf -l</code> 看库文件和程序文件的段（第 4.1
+节），一个写时复制小探针（第 4.4 节）。</p>
+<p>相关文档：<a href="../readme.html">readme.md</a>（M1～M4 的计划）、<a
+href="../具体编码day3_mmap的流程.html">具体编码day3_mmap的流程.md</a>（代码）</p>
+</blockquote>
+<hr />
+<h2 id="0-先看这里m1-的目的一张表">0. 先看这里：M1 的目的（一张表）</h2>
+<p><strong>M1 的目的：程序运行起来以后，拿每个指针到
+<code>/proc/self/maps</code> 里查一查，看它背后映射的是谁。</strong></p>
+<table>
+<thead>
+<tr>
+<th>指针从哪来</th>
+<th>maps 里那一行的路径</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malloc(4 MB)</code></td>
+<td>空 → 普通内存</td>
+<td>✅ 已验证（2026-10-29）</td>
+</tr>
+<tr>
+<td><code>mmap(文件的 fd)</code></td>
+<td><code>/tmp/day3_mmap_test.bin</code> → 那个文件</td>
+<td>✅ 已验证（2026-10-29）</td>
+</tr>
+<tr>
+<td><code>mmap(videoFd)</code></td>
+<td><code>/dev/video22</code> → 摄像头</td>
+<td>✅ 已验证（2026-10-30）</td>
+</tr>
+<tr>
+<td><code>mmap(dma_heap 分配的 dma_buf fd)</code></td>
+<td><code>/dmabuf:&lt;pid&gt;-day3_mmap</code> → 一个 dma_buf（不是
+<code>/dev/dma_heap/system</code>）</td>
+<td>✅ 已验证（2026-10-31）</td>
+</tr>
+</tbody>
+</table>
+<p>有一点要注意：<strong>malloc 也算在里面</strong>。它不是你直接调的
+mmap，但 glibc 在内部替你调了 mmap（超过 128 KB 就这样做，见第 4.3
+节），所以 maps 里同样有它的一行。</p>
+<p><strong>理解 M1
+只需要会三件事</strong>，本文其他部分当字典，用到再查：</p>
+<ol type="1">
+<li>找到指针那一行：<code>起始 ≤ 指针 &lt; 结束</code>（第 1.3 节）</li>
+<li>看路径：这个指针属于谁</li>
+<li>看权限最后一个字母：<code>s</code> 共享，<code>p</code> 私有（第 4.4
+节）</li>
+</ol>
+<hr />
+<h2 id="1-先说清楚m1-到底在干什么">1. 先说清楚：M1 到底在干什么</h2>
+<h3 id="11-一句大白话">1.1 一句大白话</h3>
+<p><strong>程序里打印出来的指针，只是一个数字。光看这个数字，不知道它指向的是什么。<code>/proc/self/maps</code>
+是一张表，能查出这个数字"属于谁"。</strong></p>
+<h3 id="12-打个比方门牌号和登记簿">1.2 打个比方：门牌号和登记簿</h3>
+<ul>
+<li>指针 <code>0x7fb75c2010</code>
+就像一个<strong>门牌号</strong>。看门牌号，你不知道里面住的是谁。</li>
+<li>物业有一本<strong>登记簿</strong>，一行一行写着："1～3
+号：张家；4～9 号：李家；10～12 号：空着……"</li>
+<li>你拿着门牌号 <strong>5</strong> 去翻登记簿，看到"4～9 号：李家"，5
+在 4～9 之间，于是知道：5 号住的是李家。</li>
+</ul>
+<p><code>/proc/self/maps</code> 就是这本登记簿：</p>
+<table>
+<thead>
+<tr>
+<th>登记簿</th>
+<th>maps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>门牌号</td>
+<td>指针的值，例如 <code>0x7fb75c2010</code></td>
+</tr>
+<tr>
+<td>一行"4～9 号：李家"</td>
+<td>一行 <code>7fb75c2000-7fb79c3000 ... （路径）</code></td>
+</tr>
+<tr>
+<td>"李家"</td>
+<td>这一行最后的<strong>路径</strong>：一个文件、一个设备（比如
+<code>/dev/video22</code>）、或者空的</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-整个-maps-原样打印用眼睛找是什么意思">1.3 "整个 maps
+原样打印，用眼睛找"是什么意思</h3>
+<p>第 1 步的程序做了两件事：</p>
+<ol type="1">
+<li>打印三个指针：<code>mallocAddr</code>、<code>sharedFileAddr</code>、<code>privateFileAddr</code></li>
+<li>把 <code>/proc/self/maps</code> 整个打印出来（31 行）</li>
+</ol>
+<p>"用眼睛找"就是：<strong>拿第 1 件事打印的指针，到第 2 件事打印的 31
+行里，一行一行比，找出它落在哪一行的范围里。</strong></p>
+<p><img src="img/m1/00_find_pointer_in_maps.svg"
+alt="到 maps 里查指针：一行一行比" /></p>
+<p>具体做法，拿 <code>mallocAddr = 0x7fb75c2010</code> 举例：</p>
+<ol type="1">
+<li>去掉 <code>0x</code>，写成 <code>7fb75c2010</code>。maps
+里的地址也是这样写的（10 位十六进制，不带 0x）。</li>
+<li>从 maps 第一行往下看，每一行开头是"起始-结束"。</li>
+<li>规则只有一条：<strong>起始 ≤ 指针 &lt;
+结束</strong>，就是这一行。</li>
+<li>比大小的方法：位数一样，就从左往右一位一位比，和比普通数字一样（十六进制里
+<code>a</code>～<code>f</code> 比 <code>9</code> 大）。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>maps 的行</th>
+<th>比较</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>556dd93000-556dd96000 ... day3_mmap</code></td>
+<td>第一位 5 &lt; 7，整段都比指针小</td>
+<td>✗</td>
+</tr>
+<tr>
+<td><code>558cb92000-558cbb3000 ... [heap]</code></td>
+<td>同上</td>
+<td>✗</td>
+</tr>
+<tr>
+<td><code>7fb75c2000-7fb79c3000 rw-p 00000000 00:00 0</code></td>
+<td><code>7fb75c2000 ≤ 7fb75c2010</code>（前 8 位一样，最后
+<code>00 &lt; 10</code>），并且
+<code>7fb75c2010 &lt; 7fb79c3000</code></td>
+<td>✓ <strong>就是这行</strong></td>
+</tr>
+<tr>
+<td><code>7fb79c3000-... libc.so.6</code></td>
+<td>起始比指针大，后面的行只会更大</td>
+<td>✗ 不用再看</td>
+</tr>
+</tbody>
+</table>
+<p>找到以后，看这一行的路径列：<strong>空的</strong>。结论：<code>mallocAddr</code>
+指向一块"不属于任何文件"的内存。</p>
+<p>再查一个，<code>sharedFileAddr = 0x7fb7d64000</code>：</p>
+<pre><code>7fb7d63000-7fb7d64000 rw-p 00000000 00:11 63   /tmp/day3_mmap_test.bin   ✗ 结束 = 指针，&quot;&lt; 结束&quot;不成立
+7fb7d64000-7fb7d65000 rw-s 00000000 00:11 63   /tmp/day3_mmap_test.bin   ✓ 起始 = 指针</code></pre>
+<p>结论：<code>sharedFileAddr</code> 指向的是文件
+<code>/tmp/day3_mmap_test.bin</code> 的内容，权限里是
+<code>s</code>（共享）。</p>
+<blockquote>
+<p><strong>小规律</strong>：mmap
+返回的地址，总是<strong>正好等于</strong>某一行的起始，因为 mmap
+是一页一页分配的。malloc
+返回的地址会在起始<strong>后面一点</strong>，因为 glibc
+在前面放了一个记账头（第 4.3 节）。</p>
+</blockquote>
+<h3 id="14-程序替你找print_maps_line_containing">1.4
+程序替你找：print_maps_line_containing()</h3>
+<p>用眼睛找很累。第 2、3 步的代码里有
+<code>print_maps_line_containing(label, address)</code>，做的就是上面这件事：一行一行读
+maps，用 <code>parse_hex</code> 把"起始""结束"变成数字，判断
+<code>起始 &lt;= address &lt; 结束</code>，找到就打印那一行。代码见 <a
+href="../具体编码day3_mmap的流程.html">具体编码day3_mmap的流程.md</a> 第
+2.4 节。</p>
+<h3 id="15-为什么要学这个">1.5 为什么要学这个</h3>
+<p>你之前问过："mmap 就是把一个 fd 变成一个能操作的指针？" M1
+就是这句话的<strong>证据</strong>：mmap 返回的指针，在登记簿里那一行写着
+fd 背后的东西。</p>
+<table>
+<thead>
+<tr>
+<th>现在（第 1 步）</th>
+<th>第 2、3 步会看到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mmap 文件 → 那一行写着 <code>/tmp/day3_mmap_test.bin</code></td>
+<td>mmap 摄像头 → 那一行写着 <code>/dev/video22</code></td>
+</tr>
+<tr>
+<td>malloc → 那一行是空的</td>
+<td>mmap dma_buf → 那一行写着什么？（等实测）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-一行的-6-列">2. 一行的 6 列</h2>
+<p><img src="img/m1/01_maps_line_columns.svg"
+alt="maps 一行的 6 列" /></p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>例子</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 地址范围</td>
+<td><code>7fb7d64000-7fb7d65000</code></td>
+<td>这一段占的虚拟地址。大小 = 结束 − 起始 = <code>0x1000</code> = 4096
+字节 = 1 页</td>
+</tr>
+<tr>
+<td>② 权限</td>
+<td><code>rw-s</code></td>
+<td>读 / 写 / 执行 / 共享或私有，见下面</td>
+</tr>
+<tr>
+<td>③ 文件偏移</td>
+<td><code>00000000</code></td>
+<td>从文件的第几个字节开始映射，就是 mmap 的最后一个参数</td>
+</tr>
+<tr>
+<td>④ 设备号</td>
+<td><code>00:11</code></td>
+<td>文件在哪个盘。<code>00:00</code> 表示不是文件</td>
+</tr>
+<tr>
+<td>⑤ inode</td>
+<td><code>63</code></td>
+<td>文件在这个盘上的编号。④⑤ 都一样 = 同一个文件</td>
+</tr>
+<tr>
+<td>⑥ 路径</td>
+<td><code>/tmp/day3_mmap_test.bin</code></td>
+<td>这一段属于谁。空 = 匿名内存；<code>[heap]</code> 这类方括号 =
+内核起的名字</td>
+</tr>
+</tbody>
+</table>
+<p>权限列 4 个字母，每个位置只有两种可能：</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>字母</th>
+<th>对应 mmap 的参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 位</td>
+<td><code>r</code> 能读 / <code>-</code> 不能</td>
+<td><code>PROT_READ</code></td>
+</tr>
+<tr>
+<td>第 2 位</td>
+<td><code>w</code> 能写 / <code>-</code> 不能</td>
+<td><code>PROT_WRITE</code></td>
+</tr>
+<tr>
+<td>第 3 位</td>
+<td><code>x</code> 能执行 / <code>-</code> 不能</td>
+<td><code>PROT_EXEC</code></td>
+</tr>
+<tr>
+<td>第 4 位</td>
+<td><code>s</code> 共享 / <code>p</code> 私有</td>
+<td><code>MAP_SHARED</code> / <code>MAP_PRIVATE</code></td>
+</tr>
+</tbody>
+</table>
+<p>你代码里写的
+<code>PROT_READ | PROT_WRITE, MAP_SHARED</code>，在这一列就变成
+<code>rw-s</code>。</p>
+<p><strong>设备号 <code>00:11</code> 是什么</strong>：在板子上查过
+<code>mount</code>：</p>
+<pre><code>tmpfs on /tmp type tmpfs (rw,relatime,size=8167340k,...)</code></pre>
+<p><code>/tmp</code> 是
+<strong>tmpfs</strong>，也就是放在内存里的文件系统，断电就没了。<code>/usr/lib</code>
+里的库在 eMMC 上，所以设备号是 <code>b3:06</code>。</p>
+<hr />
+<h2 id="3-31-行分成-9-组">3. 31 行分成 9 组</h2>
+<p>31 行看起来很乱，其实按<strong>路径</strong>分组，只有 9 组：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">组</th>
+<th>路径</th>
+<th style="text-align: center;">行数</th>
+<th>是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">①</td>
+<td><code>/tmp/CLion/run/day3_mmap</code></td>
+<td style="text-align: center;">3</td>
+<td>你的程序自己</td>
+</tr>
+<tr>
+<td style="text-align: center;">②</td>
+<td><code>[heap]</code></td>
+<td style="text-align: center;">1</td>
+<td>小块 malloc 用的堆</td>
+</tr>
+<tr>
+<td style="text-align: center;">③</td>
+<td>空，4 MB</td>
+<td style="text-align: center;">1</td>
+<td><strong>你的 malloc(4 MB)</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">④</td>
+<td><code>libc.so.6</code>、<code>libgcc_s.so.1</code>、<code>libm.so.6</code>、<code>libstdc++.so.6.0.28</code></td>
+<td style="text-align: center;">3 或 4 行一个</td>
+<td>动态库</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑤</td>
+<td>空，零碎小块</td>
+<td style="text-align: center;">4</td>
+<td>动态库的全局变量等</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑥</td>
+<td><code>/tmp/day3_mmap_test.bin</code></td>
+<td style="text-align: center;">2</td>
+<td><strong>你 mmap 的文件</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">⑦</td>
+<td><code>[vvar]</code>、<code>[vdso]</code></td>
+<td style="text-align: center;">2</td>
+<td>内核放进来的两小段</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑧</td>
+<td><code>ld-linux-aarch64.so.1</code></td>
+<td style="text-align: center;">3</td>
+<td>动态加载器</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑨</td>
+<td><code>[stack]</code></td>
+<td style="text-align: center;">1</td>
+<td>栈</td>
+</tr>
+</tbody>
+</table>
+<p>3 + 1 + 1 + (3+4+3+4) + 4 + 2 + 2 + 3 + 1 = <strong>31 行</strong>
+✓</p>
+<p>画成图，从上到下就是地址从低到高：</p>
+<p><img src="img/m1/02_address_space_layout.svg"
+alt="整个地址空间" /></p>
+<hr />
+<h2 id="4-一组一组看">4. 一组一组看</h2>
+<h3 id="41-①-程序自己④-动态库一个文件被切开映射成好几行">4.1 ①
+程序自己、④ 动态库：一个文件被"切开"映射成好几行</h3>
+<p><strong>大白话</strong>：程序文件和库文件里，有的部分是代码（只能执行），有的部分是变量（要能写）。为了安全，它们要用不同的权限。可是一行
+maps 只能有一种权限，所以一个文件被切成几段，分别
+mmap，就变成了几行。</p>
+<p>先看你的程序：</p>
+<pre><code>556dd93000-556dd96000 r-xp 00000000 00:11 73   /tmp/CLion/run/day3_mmap
+556dd96000-556dd97000 r--p 00002000 00:11 73   /tmp/CLion/run/day3_mmap
+556dd97000-556dd98000 rw-p 00003000 00:11 73   /tmp/CLion/run/day3_mmap</code></pre>
+<p>三行的路径都是程序文件，<strong>偏移列分别是
+0、0x2000、0x3000</strong>：从文件的不同位置开始映射。</p>
+<p>用 <code>readelf -l</code> 看程序文件里分了哪几段（2026-10-29
+实测）：</p>
+<pre><code>  LOAD  0x000000 ... R E 0x1000     ← 第 1 段：能读、能执行
+  LOAD  0x002c30 ... RW  0x1000     ← 第 2 段：能读、能写
+  GNU_RELRO 0x002c30 ... R          ← 第 2 段的前一部分：启动后改成只读
+
+ Section to Segment mapping:
+   02  ... .init .plt .text .fini .rodata .eh_frame_hdr .eh_frame   ← 第 1 段里有什么
+   03  .init_array .fini_array .data.rel.ro .dynamic .got .data .bss ← 第 2 段里有什么
+   08  .init_array .fini_array .data.rel.ro .dynamic .got            ← RELRO 包含什么</code></pre>
+<p>对应起来：</p>
+<table>
+<thead>
+<tr>
+<th>maps 的行</th>
+<th>里面是什么</th>
+<th>为什么是这个权限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r-xp</code> 偏移 0</td>
+<td><code>.text</code> 代码 + <code>.rodata</code> 字符串常量（比如
+<code>"mallocAddr      = %p"</code>）</td>
+<td>代码要执行；都不需要改</td>
+</tr>
+<tr>
+<td><code>r--p</code> 偏移 0x2000</td>
+<td>RELRO：<code>.got</code> 等，存放"函数在哪"的表</td>
+<td>ld-linux 启动时要填一次地址，填完改成只读，防止被人篡改</td>
+</tr>
+<tr>
+<td><code>rw-p</code> 偏移 0x3000</td>
+<td><code>.data .bss</code>：全局变量</td>
+<td>程序运行时要改</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong>更正</strong>：之前聊天里我说 <code>r--p</code>
+那行是"字符串常量"，说错了。readelf 显示
+<code>.rodata</code>（字符串常量）在第 1 段，也就是 <code>r-xp</code>
+那行里。<code>r--p</code> 那行是 RELRO。</p>
+</blockquote>
+<p>三行都是
+<code>p</code>（私有）：改全局变量只改内存里的副本，不能写回硬盘上的程序文件。</p>
+<p><strong>动态库是同一个套路，但 libgcc_s 和 libstdc++ 多了一行
+<code>---p</code></strong>：</p>
+<p><img src="img/m1/03_library_file_to_four_lines.svg"
+alt="库文件变成 4 行" /></p>
+<pre><code>7fb7b20000-7fb7b31000 r-xp 00000000 b3:06 2337  /usr/lib/libgcc_s.so.1   ← 代码
+7fb7b31000-7fb7b4f000 ---p 00011000 b3:06 2337  /usr/lib/libgcc_s.so.1   ← 空隙！
+7fb7b4f000-7fb7b50000 r--p 0001f000 b3:06 2337  /usr/lib/libgcc_s.so.1   ← RELRO
+7fb7b50000-7fb7b51000 rw-p 00020000 b3:06 2337  /usr/lib/libgcc_s.so.1   ← 全局变量</code></pre>
+<p>从板子上拉下 libgcc_s.so.1，用 <code>readelf -l</code> 看（2026-10-29
+实测）：</p>
+<pre><code>  LOAD  0x000000 0x0000000000000000 ... 0x010c68 0x010c68 R E 0x10000
+  LOAD  0x01fda8 0x000000000002fda8 ... 0x000408 0x0006c0 RW  0x10000</code></pre>
+<ul>
+<li>最后一列 <code>0x10000</code> 是对齐：<strong>64
+KB</strong>。（你的程序是 <code>0x1000</code> = 4 KB。）</li>
+<li>链接器为了让代码段和数据段不落在同一个 64 KB 块里，把第 2
+段推到了地址 <code>0x2fda8</code>。</li>
+<li>第 1 段到 <code>0x11000</code> 就结束了（<code>0x10c68</code>
+往上取整到页），第 2 段从 <code>0x2f000</code>
+开始（<code>0x2fda8</code> 往下取整到页）。中间
+<code>0x2f000 − 0x11000 = 0x1e000</code> = 120 KB，就是
+<code>---p</code> 那一行：<code>7fb7b4f000 − 7fb7b31000 = 0x1e000</code>
+✓</li>
+<li>ld-linux
+把这段空隙设成"不能读、不能写、不能执行"。万一指针跑到这里，程序立刻段错误，不会悄悄读到乱数据。</li>
+</ul>
+<p><strong>规律</strong>：能写的不能执行（<code>rw-</code>），能执行的不能写（<code>r-x</code>）。这是一条安全规则：防止有人往内存里写一段代码，再跳过去执行。</p>
+<p><strong>为什么有 libstdc++ 和 libm</strong>：你写的是 C++（用了
+<code>&lt;iostream&gt;</code>），需要 libstdc++；libstdc++ 自己又用到
+libm（数学库）。libgcc_s 是 C++ 异常等功能要用的。</p>
+<h3 id="42-②-heap小块-malloc-在这里">4.2 ② [heap]：小块 malloc
+在这里</h3>
+<pre><code>558cb92000-558cbb3000 rw-p 00000000 00:00 0    [heap]        ← 0x21000 = 132 KB</code></pre>
+<ul>
+<li>程序里的小块内存，比如 <code>fopen</code> 返回的
+<code>FILE</code>、printf 的输出缓冲区，都从这里分。</li>
+<li>不够了，glibc 会让它<strong>往高地址长</strong>（系统调用
+<code>brk</code>）。</li>
+<li><strong>你的 4 MB 不在这里</strong>，见下一节。</li>
+</ul>
+<h3 id="43-③-你的-malloc4-mb匿名映射">4.3 ③ 你的 malloc(4
+MB)：匿名映射</h3>
+<pre><code>7fb75c2000-7fb79c3000 rw-p 00000000 00:00 0                  ← 路径空，设备号 00:00
+mallocAddr = 0x7fb75c2010</code></pre>
+<p><strong>为什么不在 [heap] 里</strong>：glibc 有个规矩，<strong>超过
+128 KB 的 malloc 不走堆，直接调 mmap 单独映射一块</strong>（这个界限叫
+<code>M_MMAP_THRESHOLD</code>，默认 128 KB）。因为大块单独映射，free
+的时候可以整块还给系统；放在堆中间的话，还回去很麻烦。</p>
+<p><strong>为什么路径是空的</strong>：这块用的是
+<code>mmap(..., MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)</code>，没有
+fd，不对应任何文件，叫<strong>匿名映射</strong>。</p>
+<p><strong>为什么指针比起始多 16 字节</strong>：</p>
+<pre><code>起始       7fb75c2000  ┌──────────────────────┐
+                       │ 16 字节记账头          │ ← glibc 记&quot;这块有多大&quot;，free 时要用
+mallocAddr 7fb75c2010  ├──────────────────────┤
+                       │ 你能用的 4 MB          │
+                       │                      │
+结束       7fb79c3000  └──────────────────────┘</code></pre>
+<p><strong>为什么是 4 MB + 4 KB</strong>：4 MB + 16 字节的头，比 4 MB
+多了一点点；mmap 只能按页（4
+KB）给，所以向上取整，多了一整页。<code>0x7fb79c3000 − 0x7fb75c2000 = 0x401000</code>
+= 4 MB + 4 KB ✓</p>
+<h3 id="44-⑥-你-mmap-的文件s-和-p">4.4 ⑥ 你 mmap 的文件：s 和 p</h3>
+<pre><code>7fb7d63000-7fb7d64000 rw-p 00000000 00:11 63   /tmp/day3_mmap_test.bin   ← privateFileAddr
+7fb7d64000-7fb7d65000 rw-s 00000000 00:11 63   /tmp/day3_mmap_test.bin   ← sharedFileAddr</code></pre>
+<p>路径、偏移、设备号、inode 全一样，<strong>只有权限第 4
+个字母不同</strong>。</p>
+<p>光看 maps 看不出 <code>s</code> 和 <code>p</code>
+用起来有什么区别。为了看清楚，我在板子上跑了一个小探针（2026-10-29）：一个
+4 KB 文件，内容是 <code>AAAA…</code>，同时用 SHARED 和 PRIVATE
+各映射一次，然后往里写，每写一次就用 <code>read()</code>
+读文件开头：</p>
+<p><img src="img/m1/05_shared_vs_private_write.svg"
+alt="s 和 p 的区别" /></p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>文件开头</th>
+<th>shared 看到</th>
+<th>private 看到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚映射</td>
+<td><code>AAAA</code></td>
+<td><code>A A</code></td>
+<td><code>A A</code></td>
+</tr>
+<tr>
+<td><code>private[0] = 'B'</code></td>
+<td><code>AAAA</code></td>
+<td><code>A A</code></td>
+<td><strong><code>B A</code></strong></td>
+</tr>
+<tr>
+<td><code>shared[1] = 'C'</code></td>
+<td><strong><code>ACAA</code></strong></td>
+<td><code>A C</code></td>
+<td><code>B A</code></td>
+</tr>
+<tr>
+<td><code>shared[0] = 'D'</code></td>
+<td><strong><code>DCAA</code></strong></td>
+<td><code>D C</code></td>
+<td><code>B A</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>s</code>（MAP_SHARED）</strong>：改了就是改文件本身。别的进程映射同一个文件，也能马上看到。</li>
+<li><strong><code>p</code>（MAP_PRIVATE）</strong>：第一次写的时候，内核悄悄复制一页给你，你改的是副本，文件不变。这叫<strong>写时复制</strong>（copy-on-write）。</li>
+<li>第 3 行很有意思：private 已经有了自己的副本，所以 shared 后来写的
+<code>C</code>，private <strong>看不到</strong>（它的第 2 个字节还是
+<code>A</code>）。复制以后两边就"分家"了。</li>
+</ul>
+<p><strong>和摄像头有什么关系</strong>：摄像头 buffer、dma_buf
+要和硬件<strong>共用同一块内存</strong>，所以都必须用
+<code>MAP_SHARED</code>。如果用 <code>MAP_PRIVATE</code>，CPU
+一写就变成自己的副本，编码器硬件根本看不到。</p>
+<p>探针代码（不在工程里，只是验证用）：</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>sharedAddr  <span class="op">=</span> mmap<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">4096</span><span class="op">,</span> PROT_READ <span class="op">|</span> PROT_WRITE<span class="op">,</span> MAP_SHARED<span class="op">,</span>  fd<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>privateAddr <span class="op">=</span> mmap<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">4096</span><span class="op">,</span> PROT_READ <span class="op">|</span> PROT_WRITE<span class="op">,</span> MAP_PRIVATE<span class="op">,</span> fd<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>privateAddr<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;B&#39;</span><span class="op">;</span>   <span class="co">// 然后 read() 文件 → 还是 AAAA</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>sharedAddr<span class="op">[</span><span class="dv">1</span><span class="op">]</span>  <span class="op">=</span> <span class="ch">&#39;C&#39;</span><span class="op">;</span>   <span class="co">// 然后 read() 文件 → ACAA</span></span></code></pre></div>
+<h3 id="45-⑦-vvar-和-vdso内核送的小礼物">4.5 ⑦ [vvar] 和
+[vdso]：内核送的小礼物</h3>
+<pre><code>7fb7d67000-7fb7d69000 r--p 00000000 00:00 0    [vvar]
+7fb7d69000-7fb7d6a000 r-xp 00000000 00:00 0    [vdso]</code></pre>
+<ul>
+<li>平时调用 <code>gettimeofday</code>
+这类函数，要"进内核"一趟，比较慢。</li>
+<li>内核把一小段代码（<code>[vdso]</code>，能执行
+<code>r-x</code>）和当前时间等数据（<code>[vvar]</code>，只读
+<code>r--</code>）直接映射进每个进程。这样读时间<strong>不用进内核</strong>，很快。</li>
+<li>你的 <code>log.h</code> 每打一条日志都调一次
+<code>gettimeofday</code>（取时间戳
+<code>00:24:19.894</code>），用的就是这里的代码。</li>
+</ul>
+<h3 id="46-⑧-ld-linux-aarch64so1搬运工">4.6 ⑧
+ld-linux-aarch64.so.1：搬运工</h3>
+<p>程序一启动，先运行的不是你的
+<code>main()</code>，而是它。它读你的程序文件，看要用哪些库，然后把
+libc、libstdc++ 这些库一个一个 mmap 进来（第 4.1
+节那些行都是它映射的），全部弄好以后才跳到 <code>main()</code>。</p>
+<h3 id="47-⑨-stack栈">4.7 ⑨ [stack]：栈</h3>
+<pre><code>7fc8bc4000-7fc8be5000 rw-p 00000000 00:00 0    [stack]     ← 0x21000 = 132 KB</code></pre>
+<ul>
+<li>局部变量都在这里，比如 <code>print_whole_maps()</code> 里的
+<code>char line[512]</code>、<code>create_test_file()</code> 里的
+<code>char content[4096]</code>。</li>
+<li>不够用时<strong>往低地址长</strong>（和 heap 方向相反）。</li>
+<li>它在最高处，和 mmap 区之间隔了约 270 MB
+的空地，给它留出长大的地方。</li>
+</ul>
+<h3 id="48-⑤-零碎的匿名小块">4.8 ⑤ 零碎的匿名小块</h3>
+<p>4
+行路径为空的小块（<code>7fb7b14000</code>、<code>7fb7d54000</code>、<code>7fb7d59000</code>、<code>7fb7d65000</code>
+开头的）。一般是动态库的
+<code>.bss</code>（没有初值的全局变量，不需要从文件里读，所以是匿名的）、ld-linux
+自己用的内存等。不用记，知道"路径空 + 很小 =
+库或加载器自己用的"就行。</p>
+<hr />
+<h2 id="5-整体布局和后-mmap-的地址反而小">5. 整体布局，和"后 mmap
+的地址反而小"</h2>
+<h3 id="51-从低到高">5.1 从低到高</h3>
+<pre><code>低地址  ① 程序自己          556dd93000
+        ② [heap]          558cb92000   ↓ 往高地址长
+        ……空着约 169 GB……
+        ③～⑧ mmap 区       7fb75c2000 ～ 7fb7d8f000
+        ……空着约 270 MB……
+高地址  ⑨ [stack]          7fc8bc4000   ↑ 往低地址长</code></pre>
+<h3 id="52-为什么后-mmap-的地址反而小">5.2 为什么后 mmap
+的地址反而小</h3>
+<p>你代码里先 mmap SHARED，后 mmap PRIVATE，可是 PRIVATE
+的地址（<code>7fb7d63000</code>）比
+SHARED（<code>7fb7d64000</code>）小。</p>
+<p>规则：<strong>每次
+mmap，内核从高地址往低地址，找第一个够大的空位</strong>。</p>
+<p><img src="img/m1/04_top_down_find_gap.svg"
+alt="从高往低找空位" /></p>
+<ul>
+<li>mmap 文件之前，libstdc++ 后面有一个 8 页（32 KB）的空位
+<code>7fb7d5d000～7fb7d65000</code>，它是 mmap 区里最靠高地址、又放得下
+1 页的空位。</li>
+<li>SHARED 要 1 页 → 从这个空位的<strong>最高处</strong>拿 →
+<code>7fb7d64000</code>。</li>
+<li>PRIVATE 也要 1 页 → 还是这个空位，最高处那页已经被拿走了 →
+拿下面一页 → <code>7fb7d63000</code>。</li>
+</ul>
+<p><strong>4 MB 的 malloc 为什么在库的下面</strong>：它比文件早。它要
+1025 页，上面这些小空位都放不下，内核只好一直往低地址找，直到 libc
+下面才有足够大的空地，于是正好贴着 libc 放：</p>
+<pre><code>7fb75c2000 + 0x401000 = 7fb79c3000 = libc 的起始地址 ✓</code></pre>
+<hr />
+<h2 id="6-m1-的问题和实测答案">6. M1 的问题和实测答案</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>问题</th>
+<th>答案（2026-10-29 实测）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>malloc 那一行，路径为什么是空的？</td>
+<td>4 MB 超过 128 KB，glibc 直接用匿名 mmap 拿内存，不对应任何文件</td>
+</tr>
+<tr>
+<td>5</td>
+<td>SHARED 和 PRIVATE 两行，只有哪一列不一样？</td>
+<td>权限列第 4 个字母：<code>s</code> /
+<code>p</code>。区别要写的时候才看得出来（第 4.4 节）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>摄像头 4 块 buffer 是 4 行还是 1 行？</td>
+<td><strong>4 行</strong>，每行 0x2fd000 = 3,133,440 字节，路径
+<code>/dev/video22</code>，权限 <code>rw-s</code>（2026-10-30）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>摄像头那几行的偏移，和 mem_offset 一样吗？</td>
+<td><strong>不一样</strong>：4 行偏移列全是 0（第 6.1 节）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>dma_heap 那一行的路径是什么？</td>
+<td><strong><code>/dmabuf:&lt;pid&gt;-day3_mmap</code></strong>，不是
+<code>/dev/dma_heap/system</code>：mmap 的是 ALLOC 写回的 dma_buf
+fd，heap 只是下单的地方。设备号
+<code>00:08</code>、<code>rw-s</code>，和 M2 里摄像头 EXPBUF
+出来的那一行格式一样（2026-10-31，流程.md 3.5.5）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="61-第-2-步实测摄像头-4-块-buffer2026-10-30">6.1 第 2
+步实测：摄像头 4 块 buffer（2026-10-30）</h3>
+<pre><code>camera buf 0   0x7f905a5000 -&gt; 7f905a5000-7f908a2000 rw-s 00000000 00:05 182   /dev/video22
+    QUERYBUF: mem_offset 0x00000000, length 3133440
+camera buf 1   0x7f902a8000 -&gt; 7f902a8000-7f905a5000 rw-s 00000000 00:05 182   /dev/video22
+    QUERYBUF: mem_offset 0x002fd000, length 3133440
+camera buf 2   0x7f8ffab000 -&gt; 7f8ffab000-7f902a8000 rw-s 00000000 00:05 182   /dev/video22
+    QUERYBUF: mem_offset 0x005fa000, length 3133440
+camera buf 3   0x7f8fcae000 -&gt; 7f8fcae000-7f8ffab000 rw-s 00000000 00:05 182   /dev/video22
+    QUERYBUF: mem_offset 0x008f7000, length 3133440</code></pre>
+<table>
+<thead>
+<tr>
+<th>看什么</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>路径</td>
+<td><code>/dev/video22</code></td>
+<td><strong>mmap(videoFd) 拿到的指针，背后就是摄像头</strong>。M1
+最想证明的就是这一条</td>
+</tr>
+<tr>
+<td>几行</td>
+<td>4 行</td>
+<td>调了 4 次 mmap，就有 4 段映射</td>
+</tr>
+<tr>
+<td>每行多大</td>
+<td><code>7f908a2000 − 7f905a5000 = 0x2fd000</code> = 3,133,440</td>
+<td>等于 QUERYBUF 的 length（比一帧 3,110,400 大，见
+4-理解v4l2_requestbuffers.md 第 3.2 节）</td>
+</tr>
+<tr>
+<td>权限</td>
+<td><code>rw-s</code></td>
+<td>能读写、共享。摄像头和 CPU 用同一块内存，必须是 s</td>
+</tr>
+<tr>
+<td>设备号、inode</td>
+<td><code>00:05 182</code></td>
+<td>4 行一样 = 同一个文件 /dev/video22。<code>00:05</code> 是 /dev
+所在的 devtmpfs</td>
+</tr>
+<tr>
+<td>地址排列</td>
+<td>buf 0 最高，buf 3 最低，一块紧挨一块</td>
+<td>和第 5.2 节一样：内核从高往低找空位，后 mmap 的地址更小</td>
+</tr>
+<tr>
+<td><strong>偏移列</strong></td>
+<td><strong>4 行全是 <code>00000000</code></strong></td>
+<td><strong>猜错了</strong>。我原来以为会是
+mem_offset（0、2fd000、5fa000、8f7000）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么偏移列是 0</strong>：<code>mem_offset</code>
+只是一个"取件号"。mmap 时内核先拿它去找"你要的是第几块"（videobuf2 的
+<code>__find_plane_by_offset</code>），找到以后，要映射的是"这一块从头开始的全部内容"，所以内核把这段映射的偏移改成
+0。maps 显示的是改过以后的值。</p>
+<p>参考：Linux 4.4 的
+<code>drivers/media/v4l2-core/videobuf2-dma-contig.c</code> 里
+<code>vb2_dc_mmap()</code> 有这样一段（本机
+<code>/Users/dev/Documents/AV/hai_si_work/hai_si_all_zip/jz/kernel-4.4.94/</code>，第
+183～186 行附近）：</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">/*</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * dma_mmap_* uses vm_pgoff as in-buffer offset, but we want to</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co"> * map whole buffer</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>vma<span class="op">-&gt;</span>vm_pgoff <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<p>板子是 5.10 内核，用的分配器是 Rockchip 自己的
+<code>videobuf2_cma_sg</code>，手上没有它的源码。<strong>按实测结果推断是同样的处理</strong>，没有逐行核对。</p>
+<p><strong>和普通文件对比</strong>：文件 mmap 时，偏移列就是你传的
+offset（第 1 步里都是 0，因为传的就是 0）。摄像头这里传的不是
+0，显示的却是 0，说明对设备来说，最后一个参数的意思由驱动自己决定。</p>
+<hr />
+<h2 id="7-自己动手练一练可选">7. 自己动手练一练（可选）</h2>
+<p>在 <code>run_m1_maps()</code> 里加几行，打印下面这些地址，再到 maps
+里找它们在哪一组。先猜，再看：</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="dt">int</span> <span class="va">g_globalCounter</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>          <span class="co">// 放在函数外面</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> localValue <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">char</span><span class="op">*</span> messageText <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;&amp;g_globalCounter = </span><span class="sc">%p</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">void</span><span class="op">*&gt;(&amp;</span><span class="va">g_globalCounter</span><span class="op">));</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;&amp;localValue      = </span><span class="sc">%p</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">void</span><span class="op">*&gt;(&amp;</span>localValue<span class="op">));</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;messageText      = </span><span class="sc">%p</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="at">const</span> <span class="dt">void</span><span class="op">*&gt;(</span>messageText<span class="op">));</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;run_m1_maps      = </span><span class="sc">%p</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">reinterpret_cast</span><span class="op">&lt;</span><span class="dt">void</span><span class="op">*&gt;(&amp;</span>run_m1_maps<span class="op">));</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span><span class="op">*</span> smallAddr <span class="op">=</span> malloc<span class="op">(</span><span class="dv">100</span><span class="op">);</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;malloc(100)      = </span><span class="sc">%p</span><span class="st">&quot;</span><span class="op">,</span> smallAddr<span class="op">);</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>地址</th>
+<th>你猜在哪一组、哪一行？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;g_globalCounter</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>&amp;localValue</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>messageText</code>（字符串常量）</td>
+<td></td>
+</tr>
+<tr>
+<td><code>run_m1_maps</code>（函数本身）</td>
+<td></td>
+</tr>
+<tr>
+<td><code>malloc(100)</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>答案（先猜再点开）</summary>
+
+<ul>
+<li><code>&amp;g_globalCounter</code>：① 程序自己的 <code>rw-p</code>
+那行（<code>.bss</code>）</li>
+<li><code>&amp;localValue</code>：⑨ <code>[stack]</code></li>
+<li><code>messageText</code>：① 程序自己的 <code>r-xp</code>
+那行（<code>.rodata</code>，和代码在一起）</li>
+<li><code>run_m1_maps</code>：① 程序自己的 <code>r-xp</code>
+那行（<code>.text</code>）</li>
+<li><code>malloc(100)</code>：② <code>[heap]</code>（100 字节远小于 128
+KB）</li>
+</ul>
+</details>
+
+<hr />
+<h2
+id="附录完整输出2026-10-29-002419去掉了时间前缀和空行">附录：完整输出（2026-10-29
+00:24:19，去掉了时间前缀和空行）</h2>
+<pre><code>mallocAddr      = 0x7fb75c2010
+sharedFileAddr  = 0x7fb7d64000
+privateFileAddr = 0x7fb7d63000
+
+556dd93000-556dd96000 r-xp 00000000 00:11 73      /tmp/CLion/run/day3_mmap
+556dd96000-556dd97000 r--p 00002000 00:11 73      /tmp/CLion/run/day3_mmap
+556dd97000-556dd98000 rw-p 00003000 00:11 73      /tmp/CLion/run/day3_mmap
+558cb92000-558cbb3000 rw-p 00000000 00:00 0       [heap]
+7fb75c2000-7fb79c3000 rw-p 00000000 00:00 0
+7fb79c3000-7fb7b0e000 r-xp 00000000 b3:06 2236    /usr/lib/libc.so.6
+7fb7b0e000-7fb7b12000 r--p 0014a000 b3:06 2236    /usr/lib/libc.so.6
+7fb7b12000-7fb7b14000 rw-p 0014e000 b3:06 2236    /usr/lib/libc.so.6
+7fb7b14000-7fb7b20000 rw-p 00000000 00:00 0
+7fb7b20000-7fb7b31000 r-xp 00000000 b3:06 2337    /usr/lib/libgcc_s.so.1
+7fb7b31000-7fb7b4f000 ---p 00011000 b3:06 2337    /usr/lib/libgcc_s.so.1
+7fb7b4f000-7fb7b50000 r--p 0001f000 b3:06 2337    /usr/lib/libgcc_s.so.1
+7fb7b50000-7fb7b51000 rw-p 00020000 b3:06 2337    /usr/lib/libgcc_s.so.1
+7fb7b5a000-7fb7bce000 r-xp 00000000 b3:06 2524    /usr/lib/libm.so.6
+7fb7bce000-7fb7bcf000 r--p 00073000 b3:06 2524    /usr/lib/libm.so.6
+7fb7bcf000-7fb7bd0000 rw-p 00074000 b3:06 2524    /usr/lib/libm.so.6
+7fb7bd0000-7fb7d3e000 r-xp 00000000 b3:06 2846    /usr/lib/libstdc++.so.6.0.28
+7fb7d3e000-7fb7d45000 ---p 0016e000 b3:06 2846    /usr/lib/libstdc++.so.6.0.28
+7fb7d45000-7fb7d50000 r--p 00175000 b3:06 2846    /usr/lib/libstdc++.so.6.0.28
+7fb7d50000-7fb7d54000 rw-p 00180000 b3:06 2846    /usr/lib/libstdc++.so.6.0.28
+7fb7d54000-7fb7d57000 rw-p 00000000 00:00 0
+7fb7d59000-7fb7d5d000 rw-p 00000000 00:00 0
+7fb7d63000-7fb7d64000 rw-p 00000000 00:11 63      /tmp/day3_mmap_test.bin
+7fb7d64000-7fb7d65000 rw-s 00000000 00:11 63      /tmp/day3_mmap_test.bin
+7fb7d65000-7fb7d67000 rw-p 00000000 00:00 0
+7fb7d67000-7fb7d69000 r--p 00000000 00:00 0       [vvar]
+7fb7d69000-7fb7d6a000 r-xp 00000000 00:00 0       [vdso]
+7fb7d6a000-7fb7d8b000 r-xp 00000000 b3:06 1890    /usr/lib/ld-linux-aarch64.so.1
+7fb7d8b000-7fb7d8d000 r--p 00020000 b3:06 1890    /usr/lib/ld-linux-aarch64.so.1
+7fb7d8d000-7fb7d8f000 rw-p 00022000 b3:06 1890    /usr/lib/ld-linux-aarch64.so.1
+7fc8bc4000-7fc8be5000 rw-p 00000000 00:00 0       [stack]</code></pre>
+<p>每次运行地址都会变（ASLR：地址空间随机化，防止被攻击时猜到地址），但<strong>各组的相对顺序、大小、权限、路径都一样</strong>。对比
+2026-10-29 的第一次运行：mallocAddr 是
+<code>0x7f8d162010</code>，末尾同样是 <code>010</code>，所在那一行同样是
+<code>0x401000</code> 大。</p>
+</body>
+</html>

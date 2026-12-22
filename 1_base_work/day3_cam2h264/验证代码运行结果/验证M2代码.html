@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>验证M2代码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#验证-m2-代码v4l2-采集一帧存成-nv12"
+id="toc-验证-m2-代码v4l2-采集一帧存成-nv12">验证 M2 代码：V4L2
+采集一帧存成 NV12</a>
+<ul>
+<li><a href="#测试记录" id="toc-测试记录">测试记录</a></li>
+<li><a href="#一正常流程每次改完代码都跑一遍"
+id="toc-一正常流程每次改完代码都跑一遍">一、正常流程（每次改完代码都跑一遍）</a>
+<ul>
+<li><a href="#①-运行看日志" id="toc-①-运行看日志">①
+运行，看日志</a></li>
+<li><a href="#②-看退出码" id="toc-②-看退出码">② 看退出码</a></li>
+<li><a href="#③-看文件大小" id="toc-③-看文件大小">③ 看文件大小</a></li>
+<li><a href="#④-拉回-mac-看画面" id="toc-④-拉回-mac-看画面">④ 拉回 Mac
+看画面</a></li>
+<li><a href="#⑤-和标准答案-v4l2-ctl-对比"
+id="toc-⑤-和标准答案-v4l2-ctl-对比">⑤ 和"标准答案" v4l2-ctl
+对比</a></li>
+<li><a href="#⑥-动起来再测" id="toc-⑥-动起来再测">⑥ 动起来再测</a></li>
+</ul></li>
+<li><a href="#二出错时的处理故意制造错误"
+id="toc-二出错时的处理故意制造错误">二、出错时的处理（故意制造错误）</a></li>
+<li><a href="#三资源有没有泄漏"
+id="toc-三资源有没有泄漏">三、资源有没有泄漏</a></li>
+<li><a href="#想看中间过程单步调试"
+id="toc-想看中间过程单步调试">想看中间过程：单步调试</a></li>
+<li><a href="#2026-10-18-review-时修掉的-bug回归测试时重点看"
+id="toc-2026-10-18-review-时修掉的-bug回归测试时重点看">2026-10-18
+review 时修掉的 bug（回归测试时重点看）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="验证-m2-代码v4l2-采集一帧存成-nv12">验证 M2 代码：V4L2
+采集一帧存成 NV12</h1>
+<blockquote>
+<p>M2 做的事：open → QUERYCAP → S_FMT / G_FMT → REQBUFS(4) → QUERYBUF +
+mmap → QBUF × 4 → STREAMON → 跳过 30 帧 → DQBUF → 存文件 → QBUF。
+代码：<code>src/main.cpp</code>；写法见 <a
+href="../具体编码day3_cam2h264的流程.html">具体编码day3_cam2h264的流程.md</a>
+第 3 节。
+测三类：<strong>正常流程对不对</strong>、<strong>出错时处理得对不对</strong>、<strong>资源有没有泄漏</strong>。</p>
+</blockquote>
+<p>所有命令都在 Mac 的 day3 目录下执行：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day3_cam2h264</span></code></pre></div>
+<p>⚠️ 摄像头装在 <strong>MIPI CSI3</strong> 时，节点是
+<strong><code>/dev/video22</code></strong>（怎么查见 <a
+href="../doc/v4l2-ctl和media-ctl用法.html">doc/v4l2-ctl和media-ctl用法.md</a>
+第 3 节）。</p>
+<hr />
+<h2 id="测试记录">测试记录</h2>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>测了哪些</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-10-18</td>
+<td>一、①～④</td>
+<td>✅ 全部通过（buffer 2、3,110,400 字节、退出码 0、画面正常）</td>
+</tr>
+<tr>
+<td></td>
+<td>一、⑤⑥；二；三</td>
+<td>⬜ 还没测</td>
+</tr>
+</tbody>
+</table>
+<p>每次测完在这里加一行。</p>
+<hr />
+<h2
+id="一正常流程每次改完代码都跑一遍">一、正常流程（每次改完代码都跑一遍）</h2>
+<h3 id="①-运行看日志">① 运行，看日志</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span></span></code></pre></div>
+<p>应该依次看到（有一行不一样就是有问题）：</p>
+<pre><code>I ... device /dev/video22: driver rkisp_v6, card rkisp_mainpath
+I ... format: 1920x1080 NV12, planes 1, bytesperline 1920, sizeimage 3110400
+I ... request 4 block buffer in success
+I ... buffer 0: length 3133440        （0～3 四行）
+I ... frame: buffer N, 3110400 bytes -&gt; /userdata/av/cam_m2.nv12      ← N 是 0～3 中的一个</code></pre>
+<p>跳过 30 帧大约 1 秒（30 帧 ÷ 30fps），所以最后一行会晚 1
+秒左右出来，正常。</p>
+<p>2026-10-18 实测：</p>
+<pre><code>20:40:49.193 I day3_main:     device /dev/video22: driver rkisp_v6, card rkisp_mainpath
+20:40:49.193 I day3_main:     format: 1920x1080 NV12, planes 1, bytesperline 1920, sizeimage 3110400
+20:40:49.196 I day3_main:     request 4 block buffer in success
+20:40:49.196 I day3_main:       buffer 0: length 3133440
+...
+20:40:50.368 I day3_main:       frame: buffer 2, 3110400 bytes -&gt; /userdata/av/cam_m2.nv12</code></pre>
+<h3 id="②-看退出码">② 看退出码</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;/tmp/CLion/run/day3_cam2h264 &gt; /dev/null; echo &quot;exit code: $?&quot;&#39;</span></span></code></pre></div>
+<p>应该是 <code>exit code: 0</code>。出错时 <code>run()</code> 返回
+-1，<code>main</code> 把它当退出码返回；退出码只保留低 8 位，<strong>-1
+变成 255</strong>（2026-10-18 在 M3 上实测）。</p>
+<h3 id="③-看文件大小">③ 看文件大小</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;ls -l /userdata/av/cam_m2.nv12&#39;</span></span></code></pre></div>
+<p>应该<strong>正好 3110400</strong>（= 1920 × 1080 × 3/2）。如果是
+3133440，说明写文件时错用了缓冲区长度 <code>length</code>，应该用
+<code>bytesUsed</code>。</p>
+<h3 id="④-拉回-mac-看画面">④ 拉回 Mac 看画面</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">KEEP</span><span class="op">=</span>1 <span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/cam_m2.nv12</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 result_from_board/cam_m2.nv12</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>看到的</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>画面清楚，颜色、亮度正常</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>发绿 / 发紫 / 很暗</td>
+<td>3A
+服务没在运行（<code>adb shell pidof rkaiq_3A_server</code>），或者跳过的帧太少</td>
+</tr>
+<tr>
+<td>画面错位，一直往上滚</td>
+<td>文件大小不对（见 ③）</td>
+</tr>
+<tr>
+<td>上半张和下半张不是同一时刻（撕裂）</td>
+<td>写的不是刚 DQBUF 拿到的那块缓冲区（比如写成了
+<code>g_bufs-&gt;start</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="⑤-和标准答案-v4l2-ctl-对比">⑤ 和"标准答案" v4l2-ctl 对比</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;v4l2-ctl -d 22 --set-fmt-video=width=1920,height=1080,pixelformat=NV12 --stream-mmap=4 --stream-skip=30 --stream-count=1 --stream-to=/userdata/av/ref.nv12&#39;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="va">KEEP</span><span class="op">=</span>1 <span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/ref.nv12</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 result_from_board/ref.nv12</span></code></pre></div>
+<p>两张拍的时刻不同，md5
+肯定不一样，但<strong>大小、颜色、清晰度应该一样</strong>。</p>
+<h3 id="⑥-动起来再测">⑥ 动起来再测</h3>
+<p>一边用手在镜头前晃，一边连续跑 3～5 次 ① +
+④。每张都应该是完整的一帧，没有上下错位。
+（拍静止的桌面时，就算写错了缓冲区也看不出来——2026-10-18 的
+<code>g_bufs-&gt;start</code> bug 就是这样。）</p>
+<hr />
+<h2
+id="二出错时的处理故意制造错误">二、出错时的处理（故意制造错误）</h2>
+<p><strong>临时</strong>改一下代码或环境，看程序能不能报出正确的错误、正常退出（不崩溃、不卡住），<strong>退出码不是
+0</strong>（实测是 255，原因见一、②）。测完改回来。</p>
+<table>
+<thead>
+<tr>
+<th>怎么制造错误</th>
+<th>应该看到（红色 E 日志）</th>
+<th>测的是哪段代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kDevice</code> 改成 <code>"/dev/video99"</code></td>
+<td><code>open /dev/video99 ...: No such file or directory</code></td>
+<td>open 失败的判断（必须是 <code>&lt; 0</code>，不能是
+<code>if (fd)</code>）</td>
+</tr>
+<tr>
+<td><code>kDevice</code> 改成没接摄像头的
+<code>"/dev/video31"</code></td>
+<td><code>VIDIOC_STREAMON: Operation not permitted</code></td>
+<td><code>V4L2_CHECK</code>、cleanup</td>
+</tr>
+<tr>
+<td>先在板子屏幕上打开相机 App，再运行</td>
+<td><code>VIDIOC_S_FMT</code> 或
+<code>VIDIOC_REQBUFS</code>：<code>Device or resource busy</code></td>
+<td>设备被别的程序占用</td>
+</tr>
+<tr>
+<td><code>kOutputFilePath</code> 改成
+<code>"/proc/cam_m2.nv12"</code>（不能写的目录）</td>
+<td><code>fopen /proc/cam_m2.nv12: ...</code></td>
+<td>fopen 失败时也把缓冲区 QBUF 还回去</td>
+</tr>
+</tbody>
+</table>
+<p>出现下面任何一种，就是那段错误处理有问题：</p>
+<ul>
+<li>打印了 success（判断写反了）</li>
+<li>程序卡住不动（缓冲区没还回去，DQBUF 永远等不到）</li>
+<li>崩溃</li>
+</ul>
+<p>查是谁占用了设备：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;for p in /proc/[0-9]*; do ls -l $p/fd 2&gt;/dev/null | grep -q /dev/video22 &amp;&amp; cat $p/cmdline; echo; done&#39;</span></span></code></pre></div>
+<hr />
+<h2 id="三资源有没有泄漏">三、资源有没有泄漏</h2>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> <span class="kw">&amp;&amp;</span> <span class="ex">./run_on_board_with_mac.sh</span></span></code></pre></div>
+<p><strong>第二次也必须成功</strong>。第一次如果没有 STREAMOFF / munmap
+/ close，第二次可能报 <code>Device or resource busy</code>。</p>
+<p>做完"二"里的错误测试后，也再正常跑一次，确认出错退出时也释放干净了。</p>
+<hr />
+<h2 id="想看中间过程单步调试">想看中间过程：单步调试</h2>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_debug_on_board_via_usb.sh</span></span></code></pre></div>
+<p>看到 <code>Listening on port 1234</code> 后，在 CLion 里启动 Remote
+Debug（<code>localhost:1234</code>，GDB profile 选
+RK3588-GDB）。断点下在 <code>dequeue_buffer</code> 之后，可以直接看
+<code>index</code>、<code>bytesUsed</code>、<code>g_bufs[index].start</code>。</p>
+<hr />
+<h2 id="2026-10-18-review-时修掉的-bug回归测试时重点看">2026-10-18
+review 时修掉的 bug（回归测试时重点看）</h2>
+<table>
+<thead>
+<tr>
+<th>bug</th>
+<th>怎么测出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fwrite(g_bufs-&gt;start, ...)</code>：永远写 buffer 0</td>
+<td>① 的日志里 <code>frame: buffer 2</code>，但写的是 0；⑥
+画面动起来可能撕裂</td>
+</tr>
+<tr>
+<td><code>if (g_bufs-&gt;start == MAP_FAILED)</code>：只检查第 0 块</td>
+<td>代码 review（mmap 一般不会失败，很难用测试触发）</td>
+</tr>
+<tr>
+<td>mmap 第 3 个参数里混了 <code>MAP_SHARED</code></td>
+<td>代码 review（<code>MAP_SHARED</code> 和 <code>PROT_READ</code>
+值碰巧都是 1，测试测不出来）</td>
+</tr>
+<tr>
+<td><code>cap.capabilities &amp; V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE</code></td>
+<td>① 会打印"不支持 Multiplanar"然后退出</td>
+</tr>
+<tr>
+<td><code>if (g_videoFd)</code> 判断 open</td>
+<td>二、<code>/dev/video99</code> 那一项会打印 success</td>
+</tr>
+</tbody>
+</table>
+<p>细节见 <a
+href="../doc/C++小坑和常见写法.html">doc/C++小坑和常见写法.md</a>。</p>
+</body>
+</html>

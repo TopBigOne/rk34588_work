@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>fread和fwrite 的详细用法</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#fread-和-fwrite-的详细用法"
+id="toc-fread-和-fwrite-的详细用法">fread 和 fwrite 的详细用法</a>
+<ul>
+<li><a href="#1-函数原型" id="toc-1-函数原型">1. 函数原型</a></li>
+<li><a href="#2-size-和-nmemb-怎么填" id="toc-2-size-和-nmemb-怎么填">2.
+size 和 nmemb 怎么填</a></li>
+<li><a href="#3-打开文件fopen-的模式" id="toc-3-打开文件fopen-的模式">3.
+打开文件：fopen 的模式</a></li>
+<li><a href="#4-文件位置fread--fwrite-会自动往后走"
+id="toc-4-文件位置fread--fwrite-会自动往后走">4. 文件位置：fread /
+fwrite 会自动往后走</a>
+<ul>
+<li><a href="#手动移动位置fseek--ftell--rewind"
+id="toc-手动移动位置fseek--ftell--rewind">手动移动位置：fseek / ftell /
+rewind</a></li>
+</ul></li>
+<li><a href="#5-返回值不够数时feof-和-ferror"
+id="toc-5-返回值不够数时feof-和-ferror">5. 返回值不够数时：feof 和
+ferror</a>
+<ul>
+<li><a href="#warning-经典错误while-feoffp"
+id="toc-warning-经典错误while-feoffp">⚠️
+经典错误：<code>while (!feof(fp))</code></a></li>
+</ul></li>
+<li><a href="#6-缓冲为什么逐行-fread-不慢"
+id="toc-6-缓冲为什么逐行-fread-不慢">6. 缓冲：为什么逐行 fread 不慢</a>
+<ul>
+<li><a href="#调整缓冲区大小setvbuf可选"
+id="toc-调整缓冲区大小setvbuf可选">调整缓冲区大小：setvbuf（可选）</a></li>
+</ul></li>
+<li><a href="#7-在-day1_yuv2h264-里的用法"
+id="toc-7-在-day1_yuv2h264-里的用法">7. 在 day1_yuv2h264 里的用法</a>
+<ul>
+<li><a href="#71-fopen--fseek--ftell打开-nv12-并检查文件大小readyuvopen"
+id="toc-71-fopen--fseek--ftell打开-nv12-并检查文件大小readyuvopen">7.1
+fopen + fseek / ftell：打开 NV12
+并检查文件大小（<code>ReadYUV::open</code>）</a></li>
+<li><a href="#72-fread逐行读-nv12-到硬件缓冲区readyuvread_nv12_rows"
+id="toc-72-fread逐行读-nv12-到硬件缓冲区readyuvread_nv12_rows">7.2
+fread：逐行读 NV12
+到硬件缓冲区（<code>ReadYUV::read_nv12_rows</code>）</a></li>
+<li><a href="#73-fwrite把码流写到文件writestreamwrite"
+id="toc-73-fwrite把码流写到文件writestreamwrite">7.3
+fwrite：把码流写到文件（<code>WriteStream::write</code>）</a></li>
+</ul></li>
+<li><a href="#8-两个完整小例子在-mac-上就能编译运行"
+id="toc-8-两个完整小例子在-mac-上就能编译运行">8. 两个完整小例子（在 Mac
+上就能编译运行）</a>
+<ul>
+<li><a href="#81-统计-nv12-文件帧数并把第-n-帧单独存出来"
+id="toc-81-统计-nv12-文件帧数并把第-n-帧单独存出来">8.1 统计 NV12
+文件帧数，并把第 n 帧单独存出来</a></li>
+<li><a href="#82-用固定大小的缓冲区复制一个大文件"
+id="toc-82-用固定大小的缓冲区复制一个大文件">8.2
+用固定大小的缓冲区复制一个大文件</a></li>
+</ul></li>
+<li><a href="#9-常见错误汇总" id="toc-9-常见错误汇总">9.
+常见错误汇总</a></li>
+<li><a href="#10-和-open--read--write-的区别了解即可"
+id="toc-10-和-open--read--write-的区别了解即可">10. 和 open / read /
+write 的区别（了解即可）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="fread-和-fwrite-的详细用法">fread 和 fwrite 的详细用法</h1>
+<blockquote>
+<p>结合 day1_yuv2h264 里用到的地方来讲：<code>ReadYUV</code>（<a
+href="../src/source/read_yuv.cpp">src/source/read_yuv.cpp</a>）用
+<code>fread</code> 逐行读 NV12、用 <code>fseek</code> /
+<code>ftell</code> 检查文件大小；<code>WriteStream</code>（<a
+href="../src/sink/write_stream.cpp">src/sink/write_stream.cpp</a>）用
+<code>fwrite</code> 写 SPS/PPS 和码流。 和系统调用 <code>write</code>
+的区别见 <a
+href="fwrite和write的区别.html">fwrite和write的区别.md</a>。</p>
+</blockquote>
+<hr />
+<h2 id="1-函数原型">1. 函数原型</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstdio&gt;</span><span class="pp">   </span><span class="co">// C 里是 &lt;stdio.h&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> fread <span class="op">(</span><span class="dt">void</span><span class="op">*</span>       ptr<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">,</span> <span class="dt">size_t</span> nmemb<span class="op">,</span> <span class="dt">FILE</span><span class="op">*</span> stream<span class="op">);</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> fwrite<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span><span class="op">*</span> ptr<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">,</span> <span class="dt">size_t</span> nmemb<span class="op">,</span> <span class="dt">FILE</span><span class="op">*</span> stream<span class="op">);</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>fread</th>
+<th>fwrite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ptr</code></td>
+<td>读出来的数据<strong>放到哪里</strong>（目标内存）</td>
+<td>要写的数据<strong>从哪里来</strong>（源内存）</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>每个"元素"多少字节</td>
+<td>同左</td>
+</tr>
+<tr>
+<td><code>nmemb</code></td>
+<td>想读多少个元素</td>
+<td>想写多少个元素</td>
+</tr>
+<tr>
+<td><code>stream</code></td>
+<td>从哪个文件读</td>
+<td>写到哪个文件</td>
+</tr>
+<tr>
+<td><strong>返回值</strong></td>
+<td><strong>实际读到的元素个数</strong></td>
+<td><strong>实际写入的元素个数</strong></td>
+</tr>
+</tbody>
+</table>
+<p>一句话：<strong>从 <code>stream</code> 搬 <code>size × nmemb</code>
+个字节到
+<code>ptr</code>（fread），或者反过来（fwrite）</strong>，返回搬成功了几个元素。</p>
+<hr />
+<h2 id="2-size-和-nmemb-怎么填">2. size 和 nmemb 怎么填</h2>
+<p>读的总字节数都是
+<code>size × nmemb</code>，区别在于<strong>返回值按什么单位算</strong>。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">uint8_t</span> buf<span class="op">[</span><span class="dv">1920</span><span class="op">];</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fread<span class="op">(</span>buf<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1920</span><span class="op">,</span> fp<span class="op">);</span>    <span class="co">// ① 1920 个 1 字节的元素 → 返回值 0～1920，按字节数</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>fread<span class="op">(</span>buf<span class="op">,</span> <span class="dv">1920</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> fp<span class="op">);</span>    <span class="co">// ② 1 个 1920 字节的元素 → 返回值 0 或 1</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>文件只剩 1000 字节时</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① <code>size=1, nmemb=N</code></td>
+<td>返回 <strong>1000</strong>，能知道读到了多少</td>
+<td><strong>读字节流（推荐）</strong>，项目里都用这种</td>
+</tr>
+<tr>
+<td>② <code>size=N, nmemb=1</code></td>
+<td>返回
+<strong>0</strong>，不知道读了多少（数据其实读进去了一部分）</td>
+<td>只关心"整块读成功没有"</td>
+</tr>
+</tbody>
+</table>
+<p>读结构体数组时按元素来填，很自然：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Point <span class="op">{</span> <span class="dt">int</span> x<span class="op">,</span> y<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>Point pts<span class="op">[</span><span class="dv">100</span><span class="op">];</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> n <span class="op">=</span> fread<span class="op">(</span>pts<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>Point<span class="op">),</span> <span class="dv">100</span><span class="op">,</span> fp<span class="op">);</span>   <span class="co">// 返回读到了几个 Point</span></span></code></pre></div>
+<hr />
+<h2 id="3-打开文件fopen-的模式">3. 打开文件：fopen 的模式</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">FILE</span><span class="op">*</span> fp <span class="op">=</span> fopen<span class="op">(</span>path<span class="op">,</span> mode<span class="op">);</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>fp<span class="op">)</span> <span class="op">{</span> perror<span class="op">(</span><span class="st">&quot;fopen&quot;</span><span class="op">);</span> <span class="co">/* 处理错误 */</span> <span class="op">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>mode</th>
+<th>意思</th>
+<th>文件不存在</th>
+<th>文件已存在</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"rb"</code></td>
+<td>只读</td>
+<td>返回 <code>NULL</code></td>
+<td>从头读</td>
+</tr>
+<tr>
+<td><code>"wb"</code></td>
+<td>只写</td>
+<td><strong>新建</strong></td>
+<td><strong>清空</strong>后从头写</td>
+</tr>
+<tr>
+<td><code>"ab"</code></td>
+<td>追加写</td>
+<td>新建</td>
+<td>保留内容，写到末尾</td>
+</tr>
+<tr>
+<td><code>"r+b"</code></td>
+<td>读写</td>
+<td>返回 <code>NULL</code></td>
+<td>保留内容，从头开始</td>
+</tr>
+<tr>
+<td><code>"w+b"</code></td>
+<td>读写</td>
+<td>新建</td>
+<td><strong>清空</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>b</code> = 二进制模式</strong>。Linux / macOS 上有没有
+<code>b</code> 都一样；但 <strong>Windows 上文本模式会把 <code>\n</code>
+转成
+<code>\r\n</code></strong>，音视频数据会被改坏。所以读写二进制文件<strong>养成习惯加
+<code>b</code></strong>。</li>
+<li>项目里：输入 <code>fopen(in_path, "rb")</code>，输出
+<code>fopen(out_path, "wb")</code>。所以 <code>out.h264</code>
+每次运行都会被清空重写，不用提前创建，但<strong>所在目录必须存在</strong>。</li>
+<li><code>perror("fopen")</code> 会打印出系统给的原因，比如
+<code>fopen: No such file or directory</code>、<code>fopen: Permission denied</code>，比自己写
+"open failed" 更好查问题。</li>
+</ul>
+<hr />
+<h2 id="4-文件位置fread--fwrite-会自动往后走">4. 文件位置：fread /
+fwrite 会自动往后走</h2>
+<p>每个 <code>FILE*</code>
+内部有一个<strong>文件位置</strong>（当前读写到第几个字节）。
+<strong>每次 fread / fwrite 成功 N 个字节，位置自动 +N。</strong></p>
+<pre><code>文件：  [ Y第0行 | Y第1行 | ... | Y第1079行 | UV第0行 | ... | UV第539行 | 下一帧Y第0行 | ...
+         ↑
+       初始位置 0
+
+fread(..., 1920, fp)  → 读 Y第0行，位置 = 1920
+fread(..., 1920, fp)  → 读 Y第1行，位置 = 3840
+...
+读完 1080 行 Y        → 位置 = 2,073,600，正好是 UV 第 0 行
+读完 540 行 UV        → 位置 = 3,110,400，正好是下一帧的开头</code></pre>
+<p>这就是 <code>ReadYUV::read_nv12_rows()</code>
+读每一帧时<strong>不需要 fseek</strong>
+的原因：文件是紧密排列的，顺序读下去，位置自然就对了。</p>
+<h3 id="手动移动位置fseek--ftell--rewind">手动移动位置：fseek / ftell /
+rewind</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fseek<span class="op">(</span>fp<span class="op">,</span> offset<span class="op">,</span> SEEK_SET<span class="op">);</span>   <span class="co">// 移到 offset（从文件头算）</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fseek<span class="op">(</span>fp<span class="op">,</span> offset<span class="op">,</span> SEEK_CUR<span class="op">);</span>   <span class="co">// 从当前位置往后/往前移 offset</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fseek<span class="op">(</span>fp<span class="op">,</span> <span class="dv">0</span><span class="op">,</span>      SEEK_END<span class="op">);</span>   <span class="co">// 移到文件末尾</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> pos <span class="op">=</span> ftell<span class="op">(</span>fp<span class="op">);</span>          <span class="co">// 当前位置</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>rewind<span class="op">(</span>fp<span class="op">);</span>                    <span class="co">// 回到开头，同时清除 EOF 和错误标志</span></span></code></pre></div>
+<p>常见用法：</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 求文件大小（ReadYUV::open 里就是这么检查 -w / -h 写没写对的，见 7.1）</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fseek<span class="op">(</span>fp<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> SEEK_END<span class="op">);</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> file_size <span class="op">=</span> ftell<span class="op">(</span>fp<span class="op">);</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>rewind<span class="op">(</span>fp<span class="op">);</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">// 算 NV12 文件有几帧</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> frame_bytes <span class="op">=</span> <span class="dv">1920</span> <span class="op">*</span> <span class="dv">1080</span> <span class="op">*</span> <span class="dv">3</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span>          <span class="co">// 3,110,400</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> frames <span class="op">=</span> file_size <span class="op">/</span> frame_bytes<span class="op">;</span>           <span class="co">// 186,624,000 / 3,110,400 = 60</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">// 直接跳到第 n 帧</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>fseek<span class="op">(</span>fp<span class="op">,</span> n <span class="op">*</span> frame_bytes<span class="op">,</span> SEEK_SET<span class="op">);</span></span></code></pre></div>
+<blockquote>
+<p><code>fseek</code> / <code>ftell</code> 用的是
+<code>long</code>。RK3588 上是 64 位 Linux，<code>long</code> 是 64
+位，几个 GB 的文件也没问题。如果在 32 位系统上处理超过 2GB
+的文件，要改用 <code>fseeko</code> / <code>ftello</code>（参数是
+<code>off_t</code>）并定义 <code>_FILE_OFFSET_BITS=64</code>。</p>
+</blockquote>
+<hr />
+<h2 id="5-返回值不够数时feof-和-ferror">5. 返回值不够数时：feof 和
+ferror</h2>
+<p>fread 返回值 &lt; 想要的个数，只有两种可能：</p>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>怎么判断</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>读到文件末尾了</strong></td>
+<td><code>feof(fp)</code> 返回非 0</td>
+<td>60 帧读完了，第 61 帧读不到</td>
+</tr>
+<tr>
+<td><strong>出错了</strong></td>
+<td><code>ferror(fp)</code> 返回非 0</td>
+<td>磁盘错误、U 盘被拔了</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> n <span class="op">=</span> fread<span class="op">(</span>buf<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> want<span class="op">,</span> fp<span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>n <span class="op">&lt;</span> want<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>feof<span class="op">(</span>fp<span class="op">))</span>        printf<span class="op">(</span><span class="st">&quot;文件读完了，只读到 </span><span class="sc">%zu</span><span class="st"> 字节</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">);</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>ferror<span class="op">(</span>fp<span class="op">))</span> perror<span class="op">(</span><span class="st">&quot;fread&quot;</span><span class="op">);</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>ReadYUV::read_nv12_rows()</code>
+里没有区分这两种，统一当作"没有下一帧了"返回
+<code>false</code>，对练习程序来说够用。</p>
+<p>fwrite 返回值 &lt;
+想要的个数，一般就是出错了：<strong>磁盘满了</strong>、文件系统只读、没有权限等。</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>fwrite<span class="op">(</span>ptr<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> len<span class="op">,</span> fp<span class="op">)</span> <span class="op">!=</span> len<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    perror<span class="op">(</span><span class="st">&quot;fwrite&quot;</span><span class="op">);</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="warning-经典错误while-feoffp">⚠️
+经典错误：<code>while (!feof(fp))</code></h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// ❌ 错误：最后会多处理一次</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(!</span>feof<span class="op">(</span>fp<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    fread<span class="op">(</span>buf<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> N<span class="op">,</span> fp<span class="op">);</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    process<span class="op">(</span>buf<span class="op">);</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>feof</code> 只有在<strong>某次 fread
+已经读不到东西之后</strong>才会变成真。所以读完最后一帧时它还是假，循环会再跑一次：这一次
+fread 读到 0 字节，<code>buf</code>
+里还是上一帧的旧数据，被<strong>重复处理了一遍</strong>。</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// ✅ 正确：用 fread 的返回值判断</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>fread<span class="op">(</span>buf<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> N<span class="op">,</span> fp<span class="op">)</span> <span class="op">==</span> N<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    process<span class="op">(</span>buf<span class="op">);</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>mpi_enc_test.c</code> 里的写法是
+<code>if (ret == MPP_NOK || feof(p-&gt;fp_input))</code>：先看
+<code>read_image</code> 的返回值，再看
+<code>feof</code>，也是"读过之后再判断"，所以没问题。</p>
+<hr />
+<h2 id="6-缓冲为什么逐行-fread-不慢">6. 缓冲：为什么逐行 fread 不慢</h2>
+<p><code>FILE*</code> 自带一块用户态缓冲区（glibc 默认一般是 4KB
+左右，具体由实现决定）。</p>
+<pre><code>fread(1920 字节)
+   │
+   ├─ 缓冲区里有数据 → 直接从缓冲区拷贝（很快，不进内核）
+   └─ 缓冲区空了    → 调一次 read() 系统调用，一次填满一整块缓冲区</code></pre>
+<p>所以 <code>ReadYUV::read_nv12_rows()</code> 虽然一帧调了 1620 次
+fread（1080 + 540），但真正进内核的 <code>read()</code>
+次数要少得多。读一帧 3MB
+数据，主要的开销是内存拷贝，不是函数调用次数。</p>
+<p>fwrite 也一样：先写进缓冲区，<strong>缓冲区满了、调用
+<code>fflush(fp)</code>、或者 <code>fclose(fp)</code>
+时</strong>，才真正写到磁盘（准确说是交给内核）。板子实测：逐字节写 100
+万次，<code>fwrite</code> 0.048 s，不带缓冲的 <code>write</code> 1.05
+s（详见 <a href="fwrite和write的区别.html">fwrite和write的区别.md</a> 第
+4 节）。</p>
+<p>这带来一个坑：</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fwrite<span class="op">(</span>sps_pps<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">40</span><span class="op">,</span> fp<span class="op">);</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// 程序在这里崩溃了 → 这 40 字节可能还在缓冲区里，out.h264 是 0 字节！</span></span></code></pre></div>
+<ul>
+<li>正常结束一定要 <code>fclose(fp)</code>。本项目不手写
+<code>fclose</code>：文件指针放在
+<code>FilePtr</code>（<code>std::unique_ptr</code> + <code>fclose</code>
+删除器，见 <a
+href="../src/common/mpp_utils.h">src/common/mpp_utils.h</a>）里，<code>ReadYUV</code>
+/ <code>WriteStream</code> 析构时自动关闭，中途 <code>return</code>
+也不会漏。</li>
+<li>想马上落盘（比如边编码边让别人读文件），写完调用
+<code>fflush(fp)</code>。</li>
+</ul>
+<h3 id="调整缓冲区大小setvbuf可选">调整缓冲区大小：setvbuf（可选）</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 必须在 fopen 之后、第一次读写之前调用</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">char</span> big_buf<span class="op">[</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">20</span><span class="op">];</span>                       <span class="co">// 1MB</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>setvbuf<span class="op">(</span>fp<span class="op">,</span> big_buf<span class="op">,</span> _IOFBF<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>big_buf<span class="op">));</span>      <span class="co">// 全缓冲</span></span></code></pre></div>
+<p>读大文件时把缓冲区调大，可以减少系统调用次数。今天的程序不需要。</p>
+<hr />
+<h2 id="7-在-day1_yuv2h264-里的用法">7. 在 day1_yuv2h264 里的用法</h2>
+<p>文件读写都封装在两个类里，<code>fopen</code> / <code>fclose</code> 由
+RAII 管理：</p>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>文件</th>
+<th>用到的函数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReadYUV</code></td>
+<td><a
+href="../src/source/read_yuv.cpp">src/source/read_yuv.cpp</a></td>
+<td><code>fopen("rb")</code>、<code>fseek</code> / <code>ftell</code> /
+<code>rewind</code>、<code>fread</code></td>
+</tr>
+<tr>
+<td><code>WriteStream</code></td>
+<td><a
+href="../src/sink/write_stream.cpp">src/sink/write_stream.cpp</a></td>
+<td><code>fopen("wb")</code>、<code>fwrite</code></td>
+</tr>
+</tbody>
+</table>
+<p>两个类的成员都是
+<code>FilePtr</code>（<code>std::unique_ptr&lt;FILE, FileCloser&gt;</code>），对象析构时自动
+<code>fclose</code>。</p>
+<h3 id="71-fopen--fseek--ftell打开-nv12-并检查文件大小readyuvopen">7.1
+fopen + fseek / ftell：打开 NV12
+并检查文件大小（<code>ReadYUV::open</code>）</h3>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> ReadYUV<span class="op">::</span>open<span class="op">(</span><span class="at">const</span> <span class="dt">char</span><span class="op">*</span> path<span class="op">,</span> RK_S32 width<span class="op">,</span> RK_S32 height<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">nv12InputFile_</span><span class="op">.</span>reset<span class="op">(</span>fopen<span class="op">(</span>path<span class="op">,</span> <span class="st">&quot;rb&quot;</span><span class="op">));</span>         <span class="co">// 交给 FilePtr，析构时自动 fclose</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span><span class="va">nv12InputFile_</span><span class="op">)</span> <span class="op">{</span>                            <span class="co">// 一定要检查：文件不存在时是 NULL</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;open </span><span class="sc">%s</span><span class="st"> failed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> path<span class="op">);</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">long</span> nv12FileFrameSize <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">long</span><span class="op">&gt;(</span>width<span class="op">)</span> <span class="op">*</span> height <span class="op">*</span> <span class="dv">3</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    fseek<span class="op">(</span><span class="va">nv12InputFile_</span><span class="op">.</span>get<span class="op">(),</span> <span class="dv">0</span><span class="op">,</span> SEEK_END<span class="op">);</span>         <span class="co">// 移到末尾</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">long</span> nv12FileSize <span class="op">=</span> ftell<span class="op">(</span><span class="va">nv12InputFile_</span><span class="op">.</span>get<span class="op">());</span>   <span class="co">// 末尾的位置 = 文件大小</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    rewind<span class="op">(</span><span class="va">nv12InputFile_</span><span class="op">.</span>get<span class="op">());</span>                     <span class="co">// 回到开头，后面从第 0 帧开始读</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>nv12FileSize <span class="op">%</span> nv12FileFrameSize <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>      <span class="co">// 不是整数帧，-w / -h 可能写错了</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;warning: ...&quot;</span><span class="op">);</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li>NV12 文件里没有记录宽高，<code>-w</code> / <code>-h</code>
+写错了程序照样能跑完，结果却是错的。所以用第 4
+节"求文件大小"的方法提醒一下。</li>
+<li><code>rewind</code> 一定不能忘：<code>fseek</code>
+到末尾之后不回来，第一次 <code>fread</code> 就直接读到文件尾了。</li>
+<li><code>nv12InputFile_.get()</code>：<code>FilePtr</code> 是
+<code>unique_ptr</code>，<code>.get()</code> 取出里面的
+<code>FILE*</code> 交给 C 函数。</li>
+</ul>
+<h3 id="72-fread逐行读-nv12-到硬件缓冲区readyuvread_nv12_rows">7.2
+fread：逐行读 NV12
+到硬件缓冲区（<code>ReadYUV::read_nv12_rows</code>）</h3>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> ReadYUV<span class="op">::</span>read_nv12_rows<span class="op">(</span><span class="dt">uint8_t</span><span class="op">*</span> dst<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span><span class="op">*</span> fp                <span class="op">=</span> <span class="va">nv12InputFile_</span><span class="op">.</span>get<span class="op">();</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> RK_S32 hor_stride <span class="op">=</span> <span class="va">horStride_</span><span class="op">;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> RK_S32 ver_stride <span class="op">=</span> <span class="va">verStride_</span><span class="op">;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> <span class="va">height_</span><span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="co">//                     目标：缓冲区第 row 行   1 字节一个  读 width 个</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="at">const</span> <span class="dt">size_t</span> readSize <span class="op">=</span> fread<span class="op">(</span>dst <span class="op">+</span> row <span class="op">*</span> hor_stride<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="va">width_</span><span class="op">,</span> fp<span class="op">);</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>            readSize <span class="op">!=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">size_t</span><span class="op">&gt;(</span><span class="va">width_</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint8_t</span><span class="op">*</span> dst_uv <span class="op">=</span> dst <span class="op">+</span> hor_stride <span class="op">*</span> ver_stride<span class="op">;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> <span class="va">height_</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="at">const</span> <span class="dt">size_t</span> readSize <span class="op">=</span> fread<span class="op">(</span>dst_uv <span class="op">+</span> row <span class="op">*</span> hor_stride<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="va">width_</span><span class="op">,</span> fp<span class="op">);</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>            readSize <span class="op">!=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">size_t</span><span class="op">&gt;(</span><span class="va">width_</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><code>size = 1</code>：按字节读，返回值就是读到的字节数，好判断。</li>
+<li><code>static_cast&lt;size_t&gt;(width_)</code>：fread 返回
+<code>size_t</code>（无符号），<code>width_</code> 是
+<code>RK_S32</code>（有符号）。直接比较编译器会给出有符号和无符号比较的警告，所以转一下。</li>
+<li><code>if (const size_t readSize = fread(...); readSize != ...)</code>：C++17
+的"if 带初始化"写法，<code>readSize</code> 只在这个 if 里有效。</li>
+<li><strong>目标地址每行跳 <code>hor_stride</code>，但只读
+<code>width</code>
+个字节</strong>：行尾的填充留空。这里必须循环，因为目标内存不连续，详见
+<a
+href="../nv12中yuv分布效果图和读取方式.html">nv12中yuv分布效果图和读取方式.md</a>。</li>
+<li>外面的 <code>ReadYUV::read_frame</code> 用
+<code>mpp_buffer_sync_begin</code> / <code>sync_end</code>
+包住这次读取，把 CPU 缓存刷到内存，硬件才看得到。</li>
+</ul>
+<h3 id="73-fwrite把码流写到文件writestreamwrite">7.3
+fwrite：把码流写到文件（<code>WriteStream::write</code>）</h3>
+<p>码流在 <code>MppEncoder::encode</code> 里已经从 MppPacket 拷进了
+<code>std::vector&lt;uint8_t&gt;</code>（见 <a
+href="%20void*%20能转成任何对象指针.html">void*
+能转成任何对象指针.md</a> 第 6 节），写文件只要一行：</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> WriteStream<span class="op">::</span>write<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;&amp;</span> data<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">//            源：第 0 个字节    1 字节一个  写多少个        写到哪</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fwrite<span class="op">(</span>data<span class="op">.</span>data<span class="op">(),</span>    <span class="dv">1</span><span class="op">,</span>          data<span class="op">.</span>size<span class="op">(),</span>   <span class="va">streamOutputFile_</span><span class="op">.</span>get<span class="op">())</span> <span class="op">==</span> data<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><strong>不需要 for 循环</strong>：fwrite
+本来就是"从一个地址开始，连续写一大块内存"；<code>std::vector</code>
+的元素是连续存放的，一次调用就把整帧写完。</li>
+<li><strong>检查返回值</strong>：返回写成功的元素个数，不等于
+<code>data.size()</code> 说明出错了（比如板子 <code>/userdata</code>
+满了）。调用方（<code>EncodePipeline</code>）据此
+<code>perror("fwrite header")</code> /
+<code>perror("fwrite frame")</code>。</li>
+<li><strong>H.264 文件就是把每个 packet 原样首尾相接</strong>：先写
+SPS/PPS，再一帧一帧写码流。不需要额外的文件头，这种格式叫
+<strong>Annex-B 裸流</strong>（每个 NAL 前面是 <code>00 00 00 01</code>
+起始码），所以 <code>.h264</code> 文件可以直接用 VLC / ffplay
+播放。</li>
+</ul>
+<hr />
+<h2 id="8-两个完整小例子在-mac-上就能编译运行">8. 两个完整小例子（在 Mac
+上就能编译运行）</h2>
+<h3 id="81-统计-nv12-文件帧数并把第-n-帧单独存出来">8.1 统计 NV12
+文件帧数，并把第 n 帧单独存出来</h3>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// nv12_extract.cpp</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// 编译：clang++ -std=c++17 nv12_extract.cpp -o nv12_extract</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 运行：./nv12_extract in_1080p_60f.nv12 1920 1080 10 frame10.nv12</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstdio&gt;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstdlib&gt;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">**</span> argv<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">!=</span> <span class="dv">6</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;usage: </span><span class="sc">%s</span><span class="st"> in.nv12 width height frame_index out.nv12</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> in_path  <span class="op">=</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">];</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> width            <span class="op">=</span> atoi<span class="op">(</span>argv<span class="op">[</span><span class="dv">2</span><span class="op">]);</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> height           <span class="op">=</span> atoi<span class="op">(</span>argv<span class="op">[</span><span class="dv">3</span><span class="op">]);</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> index           <span class="op">=</span> atol<span class="op">(</span>argv<span class="op">[</span><span class="dv">4</span><span class="op">]);</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> out_path <span class="op">=</span> argv<span class="op">[</span><span class="dv">5</span><span class="op">];</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> frame_bytes     <span class="op">=</span> <span class="op">(</span><span class="dt">long</span><span class="op">)</span>width <span class="op">*</span> height <span class="op">*</span> <span class="dv">3</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span><span class="op">*</span> fin <span class="op">=</span> fopen<span class="op">(</span>in_path<span class="op">,</span> <span class="st">&quot;rb&quot;</span><span class="op">);</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>fin<span class="op">)</span> <span class="op">{</span> perror<span class="op">(</span><span class="st">&quot;fopen in&quot;</span><span class="op">);</span> <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 1. 求文件大小，算帧数</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    fseek<span class="op">(</span>fin<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> SEEK_END<span class="op">);</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> file_size <span class="op">=</span> ftell<span class="op">(</span>fin<span class="op">);</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> frames    <span class="op">=</span> file_size <span class="op">/</span> frame_bytes<span class="op">;</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;file </span><span class="sc">%ld</span><span class="st"> bytes, frame </span><span class="sc">%ld</span><span class="st"> bytes, </span><span class="sc">%ld</span><span class="st"> frames</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> file_size<span class="op">,</span> frame_bytes<span class="op">,</span> frames<span class="op">);</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>file_size <span class="op">%</span> frame_bytes <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;warning: 文件大小不是整帧的倍数，宽高写对了吗？</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>index <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> index <span class="op">&gt;=</span> frames<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;frame_index 要在 [0, </span><span class="sc">%ld</span><span class="st">) 之间</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> frames<span class="op">);</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>fin<span class="op">);</span></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 2. 跳到第 index 帧，整帧读出来（文件里是紧密排列，这里不涉及 stride，可以一次读）</span></span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">unsigned</span> <span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">(</span>frame_bytes<span class="op">);</span></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a>    fseek<span class="op">(</span>fin<span class="op">,</span> index <span class="op">*</span> frame_bytes<span class="op">,</span> SEEK_SET<span class="op">);</span></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> n <span class="op">=</span> fread<span class="op">(</span>buf<span class="op">.</span>data<span class="op">(),</span> <span class="dv">1</span><span class="op">,</span> frame_bytes<span class="op">,</span> fin<span class="op">);</span></span>
+<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a>    fclose<span class="op">(</span>fin<span class="op">);</span></span>
+<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>n <span class="op">!=</span> <span class="op">(</span><span class="dt">size_t</span><span class="op">)</span>frame_bytes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-42"><a href="#cb18-42" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;只读到 </span><span class="sc">%zu</span><span class="st"> 字节</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">);</span></span>
+<span id="cb18-43"><a href="#cb18-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-44"><a href="#cb18-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-45"><a href="#cb18-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-46"><a href="#cb18-46" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 3. 写到新文件</span></span>
+<span id="cb18-47"><a href="#cb18-47" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span><span class="op">*</span> fout <span class="op">=</span> fopen<span class="op">(</span>out_path<span class="op">,</span> <span class="st">&quot;wb&quot;</span><span class="op">);</span></span>
+<span id="cb18-48"><a href="#cb18-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>fout<span class="op">)</span> <span class="op">{</span> perror<span class="op">(</span><span class="st">&quot;fopen out&quot;</span><span class="op">);</span> <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb18-49"><a href="#cb18-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fwrite<span class="op">(</span>buf<span class="op">.</span>data<span class="op">(),</span> <span class="dv">1</span><span class="op">,</span> frame_bytes<span class="op">,</span> fout<span class="op">)</span> <span class="op">!=</span> <span class="op">(</span><span class="dt">size_t</span><span class="op">)</span>frame_bytes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-50"><a href="#cb18-50" aria-hidden="true" tabindex="-1"></a>        perror<span class="op">(</span><span class="st">&quot;fwrite&quot;</span><span class="op">);</span></span>
+<span id="cb18-51"><a href="#cb18-51" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>fout<span class="op">);</span></span>
+<span id="cb18-52"><a href="#cb18-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-53"><a href="#cb18-53" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-54"><a href="#cb18-54" aria-hidden="true" tabindex="-1"></a>    fclose<span class="op">(</span>fout<span class="op">);</span></span>
+<span id="cb18-55"><a href="#cb18-55" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;frame </span><span class="sc">%ld</span><span class="st"> -&gt; </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> index<span class="op">,</span> out_path<span class="op">);</span></span>
+<span id="cb18-56"><a href="#cb18-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-57"><a href="#cb18-57" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>查看结果：</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/local/ffmpeg/4.4/bin/ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 frame10.nv12</span></code></pre></div>
+<blockquote>
+<p>注意这里<strong>整帧一次 fread
+是对的</strong>：因为是从文件读到普通内存再写回文件，两边都是紧密排列。只有读进
+<strong>MPP 硬件缓冲区</strong>（带 stride）时才必须逐行读。</p>
+</blockquote>
+<h3 id="82-用固定大小的缓冲区复制一个大文件">8.2
+用固定大小的缓冲区复制一个大文件</h3>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// copy_file.cpp</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">// 编译：clang++ -std=c++17 copy_file.cpp -o copy_file</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 运行：./copy_file in_1080p_60f.nv12 copy.nv12 &amp;&amp; cmp in_1080p_60f.nv12 copy.nv12 &amp;&amp; echo same</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstdio&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">**</span> argv<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">!=</span> <span class="dv">3</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;usage: </span><span class="sc">%s</span><span class="st"> src dst</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span><span class="op">*</span> src <span class="op">=</span> fopen<span class="op">(</span>argv<span class="op">[</span><span class="dv">1</span><span class="op">],</span> <span class="st">&quot;rb&quot;</span><span class="op">);</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>src<span class="op">)</span> <span class="op">{</span> perror<span class="op">(</span><span class="st">&quot;fopen src&quot;</span><span class="op">);</span> <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span><span class="op">*</span> dst <span class="op">=</span> fopen<span class="op">(</span>argv<span class="op">[</span><span class="dv">2</span><span class="op">],</span> <span class="st">&quot;wb&quot;</span><span class="op">);</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>dst<span class="op">)</span> <span class="op">{</span> perror<span class="op">(</span><span class="st">&quot;fopen dst&quot;</span><span class="op">);</span> fclose<span class="op">(</span>src<span class="op">);</span> <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="dt">unsigned</span> <span class="dt">char</span> buf<span class="op">[</span><span class="dv">64</span> <span class="op">*</span> <span class="dv">1024</span><span class="op">];</span>   <span class="co">// 每次搬 64KB，不用把 178MB 全读进内存</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> n<span class="op">;</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> ret <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 用返回值判断：读到多少就写多少，最后一次可能不满 64KB</span></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">((</span>n <span class="op">=</span> fread<span class="op">(</span>buf<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>buf<span class="op">),</span> src<span class="op">))</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fwrite<span class="op">(</span>buf<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> n<span class="op">,</span> dst<span class="op">)</span> <span class="op">!=</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>            perror<span class="op">(</span><span class="st">&quot;fwrite&quot;</span><span class="op">);</span></span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>            ret <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> n<span class="op">;</span></span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ferror<span class="op">(</span>src<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a>        perror<span class="op">(</span><span class="st">&quot;fread&quot;</span><span class="op">);</span></span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a>        ret <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a>    fclose<span class="op">(</span>src<span class="op">);</span></span>
+<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>    fclose<span class="op">(</span>dst<span class="op">);</span></span>
+<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;copied </span><span class="sc">%ld</span><span class="st"> bytes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ret<span class="op">;</span></span>
+<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>要点：<strong>最后一次 fread 可能不满</strong>，所以 fwrite 写的是
+<code>n</code>，不是 <code>sizeof(buf)</code>。</p>
+<hr />
+<h2 id="9-常见错误汇总">9. 常见错误汇总</h2>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不检查 <code>fopen</code> 返回值</td>
+<td>文件不存在时传 <code>NULL</code> 给 fread → 段错误</td>
+<td><code>if (!fp) { perror(...); ... }</code></td>
+</tr>
+<tr>
+<td>不检查 fread 返回值</td>
+<td>文件读完了还在用旧数据</td>
+<td>比较返回值和想要的个数</td>
+</tr>
+<tr>
+<td><code>while (!feof(fp))</code></td>
+<td>最后一次重复处理</td>
+<td>用 fread 返回值控制循环</td>
+</tr>
+<tr>
+<td><code>fread(buf, sizeof(buf), 1, fp)</code>，而 <code>buf</code>
+是<strong>指针</strong></td>
+<td><code>sizeof(指针)</code> = 8，只读 8 字节</td>
+<td>用真实长度；<code>sizeof</code> 只对数组有效</td>
+</tr>
+<tr>
+<td>最后一次写 <code>sizeof(buf)</code> 而不是 <code>n</code></td>
+<td>文件末尾多出垃圾数据</td>
+<td>读到多少写多少</td>
+</tr>
+<tr>
+<td>忘了 <code>fclose</code></td>
+<td>缓冲区里最后一段没写进文件；文件句柄泄漏</td>
+<td>每个 <code>fopen</code> 对应一个 <code>fclose</code>；C++ 里交给
+RAII（本项目的 <code>FilePtr</code>）最省心</td>
+</tr>
+<tr>
+<td>读写模式（<code>r+b</code>）下读完直接写，或者写完直接读</td>
+<td>C 标准规定这是未定义行为，结果可能错乱</td>
+<td>读写切换之间调用一次 <code>fseek</code> 或 <code>fflush</code></td>
+</tr>
+<tr>
+<td>二进制文件用 <code>"r"</code> / <code>"w"</code> 打开</td>
+<td>Windows 上数据被改坏</td>
+<td>加 <code>b</code>：<code>"rb"</code> / <code>"wb"</code></td>
+</tr>
+<tr>
+<td>往 MPP 缓冲区整帧 fread</td>
+<td>画面错位、底部发绿</td>
+<td>按 stride 逐行读</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-和-open--read--write-的区别了解即可">10. 和 open / read /
+write 的区别（了解即可）</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>fopen</code> / <code>fread</code> / <code>fwrite</code></th>
+<th><code>open</code> / <code>read</code> / <code>write</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>层次</td>
+<td>C 标准库，跨平台</td>
+<td>Linux 系统调用（POSIX）</td>
+</tr>
+<tr>
+<td>句柄</td>
+<td><code>FILE*</code></td>
+<td><code>int fd</code>（文件描述符）</td>
+</tr>
+<tr>
+<td>缓冲</td>
+<td>有用户态缓冲区</td>
+<td>没有，每次调用都进内核</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>普通文件读写，小块多次读写</td>
+<td>设备文件（<code>/dev/video0</code>、<code>/dev/mpp_service</code>）、需要
+fd 的场合</td>
+</tr>
+</tbody>
+</table>
+<p>后面 Day 3 接摄像头时，<code>/dev/video0</code> 要用
+<code>open</code> / <code>ioctl</code> /
+<code>mmap</code>，到时候用的就是右边这一套；摄像头缓冲区还会以
+<strong>DMA-BUF fd</strong> 的形式直接交给 MPP，中间不用 fread
+拷贝。</p>
+<p>更完整的对比（缓冲层次图、板子实测、短写、落盘、不能混用）见 <a
+href="fwrite和write的区别.html">fwrite和write的区别.md</a>。</p>
+</body>
+</html>

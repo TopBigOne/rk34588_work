@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>0_架构设计</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#day-8-qt-播放器架构设计"
+id="toc-day-8-qt-播放器架构设计">Day 8 Qt 播放器：架构设计</a>
+<ul>
+<li><a href="#1-要做什么" id="toc-1-要做什么">1. 要做什么</a></li>
+<li><a href="#2-数据流" id="toc-2-数据流">2. 数据流</a></li>
+<li><a href="#3-目录和分层" id="toc-3-目录和分层">3. 目录和分层</a></li>
+<li><a href="#4-每个类管什么谁拥有谁" id="toc-4-每个类管什么谁拥有谁">4.
+每个类管什么、谁拥有谁</a></li>
+<li><a href="#5-几个关键设计" id="toc-5-几个关键设计">5.
+几个关键设计</a>
+<ul>
+<li><a href="#51-时间统一用微秒" id="toc-51-时间统一用微秒">5.1
+时间统一用微秒</a></li>
+<li><a href="#52-一个包就是一帧不用内部分帧"
+id="toc-52-一个包就是一帧不用内部分帧">5.2
+一个包就是一帧，不用内部分帧</a></li>
+<li><a href="#53-音频时钟" id="toc-53-音频时钟">5.3 音频时钟</a></li>
+<li><a href="#54-画面直接缩放到窗口大小"
+id="toc-54-画面直接缩放到窗口大小">5.4 画面直接缩放到窗口大小</a></li>
+<li><a href="#55-seek拖进度条" id="toc-55-seek拖进度条">5.5
+seek（拖进度条）</a></li>
+<li><a href="#56-暂停" id="toc-56-暂停">5.6 暂停</a></li>
+</ul></li>
+<li><a href="#6-里程碑" id="toc-6-里程碑">6. 里程碑</a></li>
+<li><a href="#7-新知识点的够用线" id="toc-7-新知识点的够用线">7.
+新知识点的够用线</a></li>
+<li><a href="#8-估算" id="toc-8-估算">8. 估算</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="day-8-qt-播放器架构设计">Day 8 Qt 播放器：架构设计</h1>
+<blockquote>
+<p>状态：2026-11-18 代码已按本设计写完并编译通过，还没上板验证。
+代码全部由 Claude 写，每个里程碑上板验证通过后交给你读。</p>
+</blockquote>
+<h2 id="1-要做什么">1. 要做什么</h2>
+<p>在 RK3588 板子的屏幕上播放一个 mp4
+文件，有画面也有声音，可以暂停、拖进度条。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>选择</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视频解码</td>
+<td><strong>MPP 硬解</strong>（H.264 / H.265）</td>
+<td>主线</td>
+</tr>
+<tr>
+<td>拆封装</td>
+<td>ffmpeg 的 libavformat（只拆封装，不解码）</td>
+<td>板子的 ffmpeg 4.4.1 没有 rkmpp，但拆封装用不到解码器</td>
+</tr>
+<tr>
+<td>码流格式转换</td>
+<td>ffmpeg 的 bitstream filter <code>h264_mp4toannexb</code> /
+<code>hevc_mp4toannexb</code></td>
+<td>mp4 里存的是 AVCC（长度头），MPP 要 Annex B（起始码）</td>
+</tr>
+<tr>
+<td>颜色转换和缩放</td>
+<td><strong>RGA</strong>：NV12 → RGBX，同时缩放到窗口大小</td>
+<td>不用 CPU 做这两件最费时的事</td>
+</tr>
+<tr>
+<td>显示</td>
+<td>Qt 5.15.8 Widgets，<code>paintEvent</code> 里画
+<code>QImage</code></td>
+<td>板子自带 Qt 5.15.8，开发环境 day7_qt_env 已搭好</td>
+</tr>
+<tr>
+<td>音频解码</td>
+<td>ffmpeg 的 aac 解码器（软解）</td>
+<td>RK3588 没有音频解码硬件，MPP 只管视频；AAC 软解只占很少的 CPU</td>
+</tr>
+<tr>
+<td>音频格式转换</td>
+<td>libswresample：float planar → S16 交错</td>
+<td>ALSA 一般只收交错的整数采样</td>
+</tr>
+<tr>
+<td>音频输出</td>
+<td><strong>ALSA</strong>（<code>snd_pcm_writei</code>）</td>
+<td>Linux 上最底层的声卡接口，相当于 Android 的 AAudio</td>
+</tr>
+<tr>
+<td>音视频同步</td>
+<td><strong>以音频时钟为准</strong></td>
+<td>人耳对声音卡顿比眼睛对掉帧敏感，所以让声音匀速播，画面去追声音</td>
+</tr>
+</tbody>
+</table>
+<p>板子上已经确认有：ffmpeg 4.4.1（<code>mov,mp4</code>
+拆封装器、<code>h264_mp4toannexb</code>、<code>hevc_mp4toannexb</code>），Qt
+5.15.8（Widgets、wayland 插件），sysroot 里有 libavformat / libavcodec /
+libswresample / libasound 的头文件和 <code>.pc</code> 文件。</p>
+<p><strong>还没确认</strong>（板子插上后第一件事）：板子 ffmpeg 有没有
+<code>aac</code> 解码器、<code>aplay -l</code>
+有几张声卡、喇叭或耳机插哪里。</p>
+<h2 id="2-数据流">2. 数据流</h2>
+<pre><code>                      ┌─────────────── 解封装线程 ───────────────┐
+ movie.mp4 ──────────▶│ av_read_frame → 按 stream_index 分到两个队列 │
+                      └──────────┬─────────────────────┬───────────┘
+                                 │视频包（AVCC）          │音频包（AAC）
+                                 ▼                       ▼
+                       [视频包队列，容量 64]       [音频包队列，容量 64]
+                                 │                       │
+         ┌───────────── 视频线程 ┴──────────┐   ┌──── 音频线程 ┴──────────────┐
+         │ mp4toannexb → MPP 硬解 → NV12     │   │ aac 软解 → float planar PCM  │
+         │ → RGA 转 RGBX 并缩放到窗口大小     │   │ → swresample → S16 交错 PCM   │
+         │ → 等到&quot;音频时钟 ≥ 这帧的 pts&quot;     │   │ → snd_pcm_writei（写满就阻塞）│
+         │ → 发信号把 QImage 交给 UI 线程    │   │ → 更新音频时钟                │
+         └─────────────┬────────────────────┘   └─────────────┬────────────────┘
+                       │ Qt 信号（跨线程，排队连接）               │
+                       ▼                                       ▼
+              UI 线程：VideoWidget::paintEvent 画出来        声卡 → 喇叭 / 耳机</code></pre>
+<p>一共 4 个线程：</p>
+<table>
+<thead>
+<tr>
+<th>线程</th>
+<th>干什么</th>
+<th>在哪里等</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UI 线程（主线程）</td>
+<td>Qt 事件循环：按钮、进度条、重画画面</td>
+<td>没事时睡在事件循环里</td>
+</tr>
+<tr>
+<td>解封装线程</td>
+<td>读 mp4，把包分给两个队列</td>
+<td>队列满了就等（背压）</td>
+</tr>
+<tr>
+<td>视频线程</td>
+<td>解码、转格式、按时间把画面交给 UI</td>
+<td>包队列空了等；画面早了等音频时钟追上来</td>
+</tr>
+<tr>
+<td>音频线程</td>
+<td>解码、写声卡</td>
+<td>包队列空了等；声卡缓冲区满了 <code>snd_pcm_writei</code> 阻塞</td>
+</tr>
+</tbody>
+</table>
+<p><strong>节奏由声卡定</strong>：声卡按 48000
+采样/秒匀速消耗数据，写满了 <code>snd_pcm_writei</code>
+就阻塞，所以音频线程自己就是匀速的。视频线程看音频时钟，画面早了就等，晚太多（超过
+100 ms）就丢掉这帧，不显示。</p>
+<h2 id="3-目录和分层">3. 目录和分层</h2>
+<pre><code>day8_qt_player/
+├── CMakeLists.txt
+├── run_on_board_with_mac.sh        编译 → adb push → 在板子的 weston 上运行
+├── make_test_media.sh               在 Mac 上用 ffmpeg 生成测试用的 mp4
+├── doc/                             架构设计、各里程碑的流程文档
+└── src/
+    ├── main.cpp                     按参数选：播放器窗口 / m1 / m3
+    ├── app/
+    │   ├── m1_decode_video_to_nv12  M1：只解视频存 NV12，比 md5
+    │   └── m3_play_audio_only       M3：只播声音（可存 PCM），比 md5
+    ├── common/                      谁都可以用的小工具
+    │   ├── log.h                    带颜色的日志（从 Day 6 复制）
+    │   ├── mpp_utils.h              MPP 句柄的 unique_ptr 删除器（从 Day 6 复制）
+    │   ├── ffmpeg_utils.h           ffmpeg 对象的 unique_ptr 删除器、时间换算
+    │   └── time_utils.h             steady_clock 取时间、sleep
+    ├── demux/
+    │   └── mp4_demuxer              打开 mp4、读包、seek、给出流信息
+    ├── video/
+    │   ├── annexb_converter         包一层 bitstream filter：AVCC → Annex B
+    │   ├── mpp_video_decoder        MPP 硬解（在 Day 6 的 MppDecoder 上改）
+    │   ├── rgbx_picture.h           转好的一帧 RGBX（不依赖 Qt）
+    │   └── rga_color_converter      NV12 → RGBX + 缩放
+    ├── audio/
+    │   ├── audio_output_format.h    输出格式：48000 Hz、双声道、缓冲 100 ms；ALSA 设备名
+    │   ├── software_audio_decoder   ffmpeg 软解音频（AAC 等）
+    │   ├── audio_resampler          libswresample 转成 S16 交错
+    │   └── alsa_audio_output        打开声卡、写 PCM、暂停、清空、查延迟
+    ├── sync/
+    │   └── media_clock              音频时钟（没有音轨时退回系统时钟）
+    ├── pipeline/
+    │   ├── packet_queue             线程之间传 AVPacket 的有界队列（在 Day 6 的 FrameQueue 上改）
+    │   ├── demux_worker             解封装线程要做的事
+    │   ├── video_worker             视频线程要做的事
+    │   ├── audio_worker             音频线程要做的事
+    │   └── playback_state.h         几个线程共用的状态：停止、暂停、seek 请求、serial
+    ├── player/
+    │   └── player_controller        拥有上面所有对象和线程；对外提供 open / play / pause / seek / stop
+    └── ui/
+        ├── player_window            窗口：画面 + 播放/暂停按钮 + 进度条 + 时间
+        └── video_widget             把 QImage 画出来，保持宽高比、两边留黑边</code></pre>
+<p><strong>依赖只能往下</strong>：</p>
+<pre><code>ui  →  player  →  pipeline  →  demux / video / audio / sync  →  common</code></pre>
+<ul>
+<li><code>demux</code>、<code>video</code>、<code>audio</code>、<code>sync</code>
+之间互相不 include</li>
+<li>只有 <code>ui</code> 和 <code>player</code> 用到
+Qt。<code>player_controller</code> 是
+<code>QObject</code>，用信号把画面和播放进度交给
+UI；<code>pipeline</code> 以下全是普通 C++，不依赖
+Qt（视频线程交出画面用的是一个回调函数，由
+<code>player_controller</code> 把它接到 Qt 信号上）</li>
+<li>只有一种实现的地方不写虚接口</li>
+</ul>
+<h2 id="4-每个类管什么谁拥有谁">4. 每个类管什么、谁拥有谁</h2>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>管什么</th>
+<th>谁拥有它</th>
+<th>什么时候释放</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PlayerWindow</code></td>
+<td>窗口、按钮、进度条</td>
+<td><code>main()</code> 里的局部变量</td>
+<td>程序退出</td>
+</tr>
+<tr>
+<td><code>VideoWidget</code></td>
+<td>保存最新一帧 <code>QImage</code>，<code>paintEvent</code>
+画出来</td>
+<td><code>PlayerWindow</code>（Qt 父子关系）</td>
+<td>窗口销毁时</td>
+</tr>
+<tr>
+<td><code>PlayerController</code></td>
+<td>打开文件、建线程、处理暂停和 seek</td>
+<td><code>PlayerWindow</code></td>
+<td>窗口销毁时，先停所有线程</td>
+</tr>
+<tr>
+<td><code>Mp4Demuxer</code></td>
+<td><code>AVFormatContext</code></td>
+<td><code>PlayerController</code></td>
+<td>关闭文件或析构</td>
+</tr>
+<tr>
+<td><code>PacketQueue</code> ×2</td>
+<td>排队的 <code>AVPacket</code></td>
+<td><code>PlayerController</code></td>
+<td>析构时释放剩下的包</td>
+</tr>
+<tr>
+<td><code>AnnexbConverter</code>、<code>MppVideoDecoder</code>（RGA
+转换是一个函数 <code>convertNv12FrameToRgbxByRga</code>）</td>
+<td>视频的处理</td>
+<td><code>VideoWorker</code></td>
+<td>线程结束</td>
+</tr>
+<tr>
+<td><code>SoftwareAudioDecoder</code>、<code>AudioResampler</code>、<code>AlsaAudioOutput</code></td>
+<td>音频的三步处理</td>
+<td><code>AudioWorker</code></td>
+<td>线程结束</td>
+</tr>
+<tr>
+<td><code>MediaClock</code></td>
+<td>当前播放到哪里（微秒）</td>
+<td><code>PlayerController</code>，两个线程都拿它的引用</td>
+<td>析构</td>
+</tr>
+</tbody>
+</table>
+<p>所有 C
+库的对象（<code>AVFormatContext</code>、<code>AVPacket</code>、<code>AVFrame</code>、<code>MppFrame</code>、<code>snd_pcm_t</code>……）都包进
+<code>unique_ptr</code> 加删除器，变量名以 <code>Ptr</code>
+结尾，和以前一样。</p>
+<h2 id="5-几个关键设计">5. 几个关键设计</h2>
+<h3 id="51-时间统一用微秒">5.1 时间统一用微秒</h3>
+<p>mp4 里每个流有自己的时间单位（<code>time_base</code>，比如视频
+1/15360 秒、音频 1/48000
+秒）。包一读出来就换算成微秒（<code>av_rescale_q(pts, stream-&gt;time_base, {1, 1000000})</code>），后面所有模块只认微秒，变量名带
+<code>Us</code>
+结尾（<code>ptsUs</code>、<code>positionUs</code>）。</p>
+<p>送进 MPP 时用 <code>mpp_packet_set_pts</code> 带上 pts，解出来的帧用
+<code>mpp_frame_get_pts</code> 取回。MPP
+只是原样搬运这个数，不关心单位。</p>
+<h3 id="52-一个包就是一帧不用内部分帧">5.2
+一个包就是一帧，不用内部分帧</h3>
+<p>Day 2～6 是从裸 <code>.h264</code> 文件按 64 KB 一块读，要打开
+<code>split_parse</code> 让 MPP 自己找帧边界。mp4
+拆出来的每个包本来就是完整的一帧，所以<strong>关掉
+split_parse</strong>，一个包送一次。</p>
+<h3 id="53-音频时钟">5.3 音频时钟</h3>
+<pre><code>音频时钟（现在喇叭里正在响的是哪个时刻的声音）
+  = 最后写进声卡的那个采样的 pts  −  声卡里还没播出去的采样数 ÷ 采样率</code></pre>
+<p>"还没播出去的采样数"用 <code>snd_pcm_delay</code>
+查。音频线程每写一次就更新一次，视频线程随时读（用
+<code>std::atomic</code> 或加锁，不会读到半个数）。</p>
+<p>没有音轨的
+mp4：退回用系统时钟（<code>std::chrono::steady_clock</code>）。</p>
+<h3 id="54-画面直接缩放到窗口大小">5.4 画面直接缩放到窗口大小</h3>
+<p>屏幕是竖屏 1080×1920，1080p 横屏视频要缩小到 1080×608
+左右才放得下。如果把 1920×1080 的 <code>QImage</code> 交给 Qt，让
+<code>QPainter</code> 缩放，每一帧都是 CPU 在算。所以视频线程从
+<code>VideoWidget</code> 拿到"现在要显示多大"，<strong>RGA
+一步做完颜色转换加缩放</strong>，Qt 只负责原样贴上去。</p>
+<p>RGBX 格式（第 4 个字节不用）对应
+<code>QImage::Format_RGBX8888</code>，画的时候不用算透明度混合。</p>
+<h3 id="55-seek拖进度条">5.5 seek（拖进度条）</h3>
+<p>拖进度条最容易出问题：队列里还有旧位置的包，解码器里还有旧的参考帧，声卡里还有旧的声音。做法是给每个包带一个"第几次
+seek"的编号（serial）：</p>
+<ol type="1">
+<li>UI 发起 seek → 解封装线程调用
+<code>av_seek_frame</code>（跳到目标位置前面最近的关键帧），serial 加
+1，清空两个包队列</li>
+<li>视频线程拿到 serial 变了的包：调用 MPP 的 <code>reset</code>
+清掉解码器里的旧帧，丢掉 pts 比目标时间早的画面</li>
+<li>音频线程拿到 serial 变了的包：<code>avcodec_flush_buffers</code>
+清解码器，<code>snd_pcm_drop</code>
+扔掉声卡里没播的旧声音，重设音频时钟</li>
+</ol>
+<h3 id="56-暂停">5.6 暂停</h3>
+<ul>
+<li>音频线程停止写数据，调用 <code>snd_pcm_pause</code>（声卡不支持时用
+<code>snd_pcm_drop</code>，恢复时重新
+<code>snd_pcm_prepare</code>）</li>
+<li>音频时钟停住，视频线程在"等时钟追上来"那一步自然就停了</li>
+<li>解封装线程不用管，队列满了它自己会停</li>
+</ul>
+<h2 id="6-里程碑">6. 里程碑</h2>
+<p>每个里程碑都能单独跑、单独验证。前一个跑通、验证过，再做下一个。</p>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>做什么</th>
+<th>怎么运行</th>
+<th>怎么验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M0 环境</strong></td>
+<td>CMake 链上 Qt、MPP、RGA、ffmpeg、ALSA；生成测试
+mp4；确认板子的声卡</td>
+<td><code>day8_qt_player m0</code> 打印各个库的版本</td>
+<td>编译通过；<code>aplay -l</code> 和 <code>speaker-test</code>
+能出声</td>
+</tr>
+<tr>
+<td><strong>M1 拆封装 + MPP 硬解</strong></td>
+<td>mp4 → 视频包 → Annex B → MPP → NV12，去掉 stride 后存文件</td>
+<td><code>day8_qt_player m1 test.mp4 out.nv12</code></td>
+<td>和 Mac 上 <code>ffmpeg -i test.mp4 -pix_fmt nv12 -f rawvideo</code>
+的输出 <strong>md5 一样</strong>（H.264
+解码结果按标准应该逐位一致）</td>
+</tr>
+<tr>
+<td><strong>M2 显示画面</strong></td>
+<td>M1 的帧 → RGA 转 RGBX 并缩放 → Qt 窗口显示；按 pts
+用系统时钟控制速度；没有声音</td>
+<td><code>day8_qt_player m2 test.mp4</code></td>
+<td>屏幕上画面正常、颜色对、宽高比对；测试视频里的秒数和真实时间对得上</td>
+</tr>
+<tr>
+<td><strong>M3 播放声音</strong></td>
+<td>音频包 → aac 软解 → swresample → ALSA；没有画面</td>
+<td><code>day8_qt_player m3 test.mp4</code></td>
+<td>听到每秒一声"嘀"；另存一份 PCM，和 Mac 上 ffmpeg 解出的 PCM
+<strong>md5 一样</strong></td>
+</tr>
+<tr>
+<td><strong>M4 音画同步</strong></td>
+<td>4 个线程合起来，视频按音频时钟显示</td>
+<td><code>day8_qt_player test.mp4</code></td>
+<td>测试视频的画面闪一下时正好"嘀"一声；日志里统计音画差距（目标 ±40 ms
+以内）和丢帧数</td>
+</tr>
+<tr>
+<td><strong>M5 播放控制</strong></td>
+<td>暂停/继续、拖进度条、播放结束、打开失败的提示</td>
+<td>同上，用按钮和进度条</td>
+<td>连续拖 20 次不花屏、不卡死，声音和画面拖完后还是同步的</td>
+</tr>
+</tbody>
+</table>
+<p><strong>测试视频</strong>：在 Mac 上用 ffmpeg 生成，1920×1080、30
+fps、60 秒、H.264 High + AAC 48 kHz
+双声道。画面上显示当前秒数和帧号，每到整秒画面闪一下，声音同时"嘀"一声，方便用眼睛和耳朵看同步。你也可以把自己的
+mp4 push 到板子上播。</p>
+<p>每个里程碑交付：代码 + <code>doc/mN_xxx.md</code>
+流程文档（按"干了什么 / 输入 / 输出 / 技术点 / 业务场景 /
+怎么运行"的结构）+ 上板实测结果。</p>
+<h2 id="7-新知识点的够用线">7. 新知识点的够用线</h2>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>够用线</th>
+<th>先不学</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qt</td>
+<td><code>QWidget</code> 窗口和布局，<code>paintEvent</code> 画
+<code>QImage</code>，信号和槽（跨线程时自动排队），CMake 交叉编译 Qt
+程序</td>
+<td>QML、Qt Multimedia、Qt 的事件循环内部</td>
+</tr>
+<tr>
+<td>libavformat</td>
+<td><code>avformat_open_input</code> →
+<code>avformat_find_stream_info</code> → <code>av_read_frame</code> 循环
+→ <code>av_seek_frame</code>；<code>time_base</code> 和 pts
+怎么换算</td>
+<td>各种容器格式的内部结构</td>
+</tr>
+<tr>
+<td>bitstream filter</td>
+<td>知道 AVCC 和 Annex B 的区别，会用 <code>av_bsf_send_packet</code> /
+<code>av_bsf_receive_packet</code></td>
+<td>filter 的内部实现</td>
+</tr>
+<tr>
+<td>libavcodec（音频）</td>
+<td><code>avcodec_send_packet</code> /
+<code>avcodec_receive_frame</code> 循环；<code>AVFrame</code> 里 planar
+和交错的区别</td>
+<td>AAC 编码原理</td>
+</tr>
+<tr>
+<td>ALSA</td>
+<td><code>snd_pcm_open</code> → 设置格式、采样率、声道、缓冲区大小 →
+<code>snd_pcm_writei</code> 循环；<code>snd_pcm_delay</code>；遇到
+underrun（-EPIPE）用 <code>snd_pcm_prepare</code> 恢复</td>
+<td>ALSA 插件、dmix、asoundrc 配置、驱动</td>
+</tr>
+<tr>
+<td>音视频同步</td>
+<td>以音频时钟为准，视频早了等、晚了丢</td>
+<td>以视频为主时钟、外部时钟、变速播放</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-估算">8. 估算</h2>
+<ul>
+<li>C++ 有效代码约 1800～2000 行，带注释约 3500 行</li>
+<li>最难的是 5.5 节的 seek 和 5.3
+节的音频时钟，上板调试可能占一半时间</li>
+</ul>
+</body>
+</html>

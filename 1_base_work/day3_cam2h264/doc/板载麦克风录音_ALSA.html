@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>板载麦克风录音_ALSA</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#板载麦克风录音alsaarecordamixer"
+id="toc-板载麦克风录音alsaarecordamixer">板载麦克风录音：ALSA、arecord、amixer</a>
+<ul>
+<li><a href="#1-硬件麦克风接在哪" id="toc-1-硬件麦克风接在哪">1.
+硬件：麦克风接在哪</a></li>
+<li><a href="#2-alsalinux-的声音接口" id="toc-2-alsalinux-的声音接口">2.
+ALSA：Linux 的声音接口</a></li>
+<li><a href="#3-板子上有哪些声卡实测" id="toc-3-板子上有哪些声卡实测">3.
+板子上有哪些声卡（实测）</a></li>
+<li><a href="#4-录音和放音" id="toc-4-录音和放音">4. 录音和放音</a>
+<ul>
+<li><a href="#41-录音arecord" id="toc-41-录音arecord">4.1
+录音：arecord</a></li>
+<li><a href="#42-放音aplay" id="toc-42-放音aplay">4.2
+放音：aplay</a></li>
+<li><a href="#43-在-mac-上听看音量" id="toc-43-在-mac-上听看音量">4.3 在
+Mac 上听、看音量</a></li>
+</ul></li>
+<li><a href="#5-怎么证明麦克风真的在收声实测"
+id="toc-5-怎么证明麦克风真的在收声实测">5.
+怎么证明麦克风真的在收声（实测）</a></li>
+<li><a href="#6-录音相关的设置amixer" id="toc-6-录音相关的设置amixer">6.
+录音相关的设置：amixer</a></li>
+<li><a href="#7-和视频的关系以后用得到"
+id="toc-7-和视频的关系以后用得到">7. 和视频的关系（以后用得到）</a></li>
+<li><a href="#8-自测" id="toc-8-自测">8. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="板载麦克风录音alsaarecordamixer">板载麦克风录音：ALSA、arecord、amixer</h1>
+<blockquote>
+<p>板子能不能采集声音？<strong>能</strong>。板载一个麦克风（咪头），接在
+ES8388 音频芯片上，用 Linux 的 ALSA 接口录音。 本文的输出都是 2026-10-18
+在板子上实测的。</p>
+</blockquote>
+<hr />
+<h2 id="1-硬件麦克风接在哪">1. 硬件：麦克风接在哪</h2>
+<p>《ATK-DLRK3588 硬件参考手册》（A 盘
+<code>10、用户手册/硬件参考手册/</code>）第 3.22 节：</p>
+<table>
+<thead>
+<tr>
+<th>部件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ES8388</strong>（顺芯）</td>
+<td>音频编解码芯片（codec）：内部有 ADC（声音 →
+数字，录音用）、DAC（数字 → 声音，放音用）、麦克风放大器</td>
+</tr>
+<tr>
+<td><strong>MIC（咪头）</strong></td>
+<td>板载驻极体麦克风，接到 ES8388 的麦克风输入</td>
+</tr>
+<tr>
+<td>耳机接口</td>
+<td>3.5mm 4 段式，能放音，也能用耳机上的麦克风录音</td>
+</tr>
+<tr>
+<td>喇叭</td>
+<td>板载一个 8Ω 1W 小喇叭（经过 HT6872 功放），另有 SPKR / SPKL
+两个外接端子</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-alsalinux-的声音接口">2. ALSA：Linux 的声音接口</h2>
+<p>和摄像头用 V4L2 一样，Linux 的声音设备统一用
+<strong>ALSA</strong>（Advanced Linux Sound Architecture）。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>视频（摄像头）</th>
+<th>声音</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内核接口</td>
+<td>V4L2</td>
+<td><strong>ALSA</strong></td>
+</tr>
+<tr>
+<td>设备文件</td>
+<td><code>/dev/video22</code></td>
+<td><code>/dev/snd/pcmC3D0c</code>（第 3 号声卡、0 号设备、c = capture
+录音）</td>
+</tr>
+<tr>
+<td>命令行工具</td>
+<td><code>v4l2-ctl</code>、<code>media-ctl</code></td>
+<td><strong><code>arecord</code>（录）、<code>aplay</code>（放）、<code>amixer</code>（调设置）</strong></td>
+</tr>
+<tr>
+<td>写程序用</td>
+<td><code>ioctl</code> + <code>&lt;linux/videodev2.h&gt;</code></td>
+<td><strong><code>alsa-lib</code>
+库</strong>（<code>&lt;alsa/asoundlib.h&gt;</code>），一般不直接
+ioctl</td>
+</tr>
+<tr>
+<td>编码</td>
+<td>MPP（H.264 / H.265）</td>
+<td>MPP <strong>不管音频</strong>，要另外编（AAC 等）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-板子上有哪些声卡实测">3. 板子上有哪些声卡（实测）</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;cat /proc/asound/cards&#39;</span></span></code></pre></div>
+<pre><code> 0 [rockchipdp0    ]: rockchip-dp0          ← DP 显示接口的声音
+ 1 [rockchipdp1    ]: rockchip-dp1
+ 2 [rockchiphdmiin ]: rockchip_hdmiin       ← HDMI 输入的声音
+ 3 [rockchipes8388 ]: rockchip-es8388       ← ⭐ 板载音频芯片：麦克风、耳机、喇叭
+ 4 [rockchiphdmi0  ]: rockchip-hdmi0        ← HDMI 输出的声音
+ 5 [rockchiphdmi1  ]: rockchip-hdmi1</code></pre>
+<p><strong>能录音的</strong>（<code>arecord -l</code>，实测）：</p>
+<pre><code>card 2: rockchiphdmiin  ..., device 0   ← HDMI 输入进来的声音
+card 3: rockchipes8388 ..., device 0    ← ⭐ 麦克风</code></pre>
+<hr />
+<h2 id="4-录音和放音">4. 录音和放音</h2>
+<h3 id="41-录音arecord">4.1 录音：arecord</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;arecord -D plughw:3,0 -f S16_LE -r 44100 -c 2 -d 5 /userdata/av/mic_test.wav&#39;</span> <span class="op">&lt;</span> /dev/null</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-D plughw:3,0</code></td>
+<td>用第 <strong>3</strong> 号声卡的第 <strong>0</strong>
+号设备。<code>plug</code> =
+参数（采样率、声道）不匹配时自动转换；<code>hw:3,0</code>
+是直接用硬件，参数不支持就报错</td>
+</tr>
+<tr>
+<td><code>-f S16_LE</code></td>
+<td>每个采样 16 位有符号整数，小端（CD 音质就是这个）</td>
+</tr>
+<tr>
+<td><code>-r 44100</code></td>
+<td>采样率：每秒 44100 次</td>
+</tr>
+<tr>
+<td><code>-c 2</code></td>
+<td>双声道</td>
+</tr>
+<tr>
+<td><code>-d 5</code></td>
+<td>录 5 秒</td>
+</tr>
+</tbody>
+</table>
+<p>实测：<code>Recording WAVE ... Signed 16 bit Little Endian, Rate 44100 Hz, Stereo</code>，文件
+882,124 字节。</p>
+<blockquote>
+<p>算一下：44100 次/秒 × 2 声道 × 2 字节 × 5 秒 = <strong>882,000
+字节</strong>，再加 wav 文件头，对得上。 对比视频：1080p NV12 一帧就
+3MB，30fps 每秒 90MB；声音 CD 音质每秒才 176KB。</p>
+</blockquote>
+<h3 id="42-放音aplay">4.2 放音：aplay</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;aplay -D plughw:3,0 /userdata/av/mic_test.wav&#39;</span> <span class="op">&lt;</span> /dev/null      <span class="co"># 从板载喇叭放出来</span></span></code></pre></div>
+<h3 id="43-在-mac-上听看音量">4.3 在 Mac 上听、看音量</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day3_cam2h264</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="va">KEEP</span><span class="op">=</span>1 <span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/mic_test.wav</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-autoexit</span> result_from_board/mic_test.wav                                      <span class="co"># 听</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ffmpeg</span> <span class="at">-i</span> result_from_board/mic_test.wav <span class="at">-af</span> volumedetect <span class="at">-f</span> null <span class="at">-</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> volume   <span class="co"># 看平均 / 最大音量</span></span></code></pre></div>
+<p>音量是 dB，0 dB 是最大（满幅），越负越小。<strong>数字静音大约 -91
+dB</strong>（16 位的极限）。</p>
+<hr />
+<h2 id="5-怎么证明麦克风真的在收声实测">5.
+怎么证明麦克风真的在收声（实测）</h2>
+<p>房间安静时录 5 秒，平均 -75.8 dB、最大 -61.1
+dB——不是完全静音（-91），但很低，分不清是"没收到"还是"本来就安静"。</p>
+<p><strong>自己放、自己录</strong>：录音的同时，用板载喇叭放 2 秒 1kHz
+的"嘀"（-20dB，不刺耳），再分段测音量：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mac 上生成一个 2 秒 1kHz 的嘀声，推到板子</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffmpeg</span> <span class="at">-f</span> lavfi <span class="at">-i</span> <span class="st">&quot;sine=frequency=1000:duration=2&quot;</span> <span class="at">-af</span> <span class="st">&quot;volume=-20dB&quot;</span> <span class="at">-ar</span> 44100 <span class="at">-ac</span> 2 <span class="at">-sample_fmt</span> s16 beep_1k.wav</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> push beep_1k.wav /userdata/av/</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 板子上：后台录 4 秒，1 秒后开始放嘀声</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;cd /userdata/av; arecord -D plughw:3,0 -f S16_LE -r 44100 -c 2 -d 4 mic_beep.wav &amp; sleep 1; aplay -D plughw:3,0 beep_1k.wav; wait&#39;</span> <span class="op">&lt;</span> /dev/null</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>时间段</th>
+<th>平均音量（实测）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0～1 秒（还没放）</td>
+<td>-78.5 dB</td>
+</tr>
+<tr>
+<td><strong>1.2～2.8 秒（喇叭在响）</strong></td>
+<td><strong>-35.8 dB</strong>（高了 43 dB）</td>
+</tr>
+<tr>
+<td>3.3～3.9 秒（放完了）</td>
+<td>-78.8 dB</td>
+</tr>
+</tbody>
+</table>
+<p>响的时候音量明显升高，停了又回到底噪 →
+<strong>麦克风在收声</strong>。</p>
+<blockquote>
+<p>同一张声卡可以一边录一边放（全双工），所以这个测试能做。</p>
+</blockquote>
+<hr />
+<h2 id="6-录音相关的设置amixer">6. 录音相关的设置：amixer</h2>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;amixer -c 3 scontrols&#39;</span>           <span class="co"># 列出所有控制项</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;amixer -c 3 sget &quot;Main Mic&quot;&#39;</span>     <span class="co"># 看某一项</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;amixer -c 3 sset &quot;Left Channel&quot; 5&#39;</span>   <span class="co"># 改某一项（未实测）</span></span></code></pre></div>
+<p>当前设置（实测，出厂就配好了，录板载麦克风不用改）：</p>
+<table>
+<thead>
+<tr>
+<th>控制项</th>
+<th>值</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Main Mic</code></td>
+<td>on</td>
+<td>用板载麦克风</td>
+</tr>
+<tr>
+<td><code>Headset Mic</code></td>
+<td>off</td>
+<td>不用耳机上的麦克风</td>
+</tr>
+<tr>
+<td><code>Left/Right PGA Mux</code></td>
+<td>DifferentialL / DifferentialR</td>
+<td>输入用差分方式</td>
+</tr>
+<tr>
+<td><code>Differential Mux</code></td>
+<td>Line 2</td>
+<td>差分输入选第 2 路（板载麦克风接的那一路）</td>
+</tr>
+<tr>
+<td><code>Left/Right Channel</code>（Capture）</td>
+<td>3（9 dB）</td>
+<td>麦克风前级放大，0～8 档，每档 3 dB</td>
+</tr>
+<tr>
+<td><code>ALC Capture Function</code></td>
+<td>Stereo</td>
+<td>自动增益（ALC）开：声音小自动放大</td>
+</tr>
+<tr>
+<td><code>Capture Digital</code></td>
+<td>192（0 dB，最大）</td>
+<td>数字音量</td>
+</tr>
+<tr>
+<td><code>Capture Mute</code></td>
+<td>off</td>
+<td>没静音</td>
+</tr>
+</tbody>
+</table>
+<p>声音太小可以先调
+<code>Left/Right Channel</code>（前级放大）；太大会削顶失真。</p>
+<hr />
+<h2 id="7-和视频的关系以后用得到">7. 和视频的关系（以后用得到）</h2>
+<ul>
+<li>录"带声音的视频"：视频 V4L2 → MPP 编 H.264，声音 ALSA → 编
+AAC（软件编码，比如 ffmpeg / fdk-aac），再一起封装成 mp4，或者一起推
+RTSP</li>
+<li>音视频要<strong>同步</strong>：两边的时间戳要对齐（V4L2 的
+<code>timestamp</code>、ALSA 的时间戳）</li>
+<li>这些在 Day 5（推流）或者以后做录像机时会用到</li>
+</ul>
+<hr />
+<h2 id="8-自测">8. 自测</h2>
+<ul class="task-list">
+<li><label><input
+type="checkbox" />板子的麦克风接在哪个芯片上？系统里是第几号声卡？</label></li>
+<li><label><input type="checkbox" /><code>plughw:3,0</code> 和
+<code>hw:3,0</code> 有什么区别？</label></li>
+<li><label><input type="checkbox" />44.1kHz、双声道、16 位录 5
+秒，文件大约多大？</label></li>
+<li><label><input type="checkbox" />录到的音量 -75 dB
+是不是说明麦克风坏了？怎么证明它在收声？</label></li>
+<li><label><input type="checkbox" />MPP
+能编码声音吗？带声音的视频要怎么做？</label></li>
+</ul>
+</body>
+</html>

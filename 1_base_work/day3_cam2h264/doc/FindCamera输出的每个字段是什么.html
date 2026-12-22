@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>FindCamera输出的每个字段是什么</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#findcamera-输出的每个字段是什么"
+id="toc-findcamera-输出的每个字段是什么">FindCamera
+输出的每个字段是什么</a>
+<ul>
+<li><a href="#0-总表" id="toc-0-总表">0. 总表</a></li>
+<li><a href="#1-devv4l-subdev2摄像头本人"
+id="toc-1-devv4l-subdev2摄像头本人">1.
+<code>/dev/v4l-subdev2</code>：摄像头"本人"</a>
+<ul>
+<li><a href="#11-是什么" id="toc-11-是什么">1.1 是什么</a></li>
+<li><a href="#12-上面有哪些旋钮实测" id="toc-12-上面有哪些旋钮实测">1.2
+上面有哪些旋钮（实测）</a></li>
+<li><a href="#13-解决了什么问题画面以外的事都通过它做"
+id="toc-13-解决了什么问题画面以外的事都通过它做">1.3
+解决了什么问题：画面以外的事，都通过它做</a></li>
+</ul></li>
+<li><a href="#2-devmedia1--devmedia2画面走哪条路"
+id="toc-2-devmedia1--devmedia2画面走哪条路">2.
+<code>/dev/media1 → /dev/media2</code>：画面走哪条路</a>
+<ul>
+<li><a href="#21-是什么" id="toc-21-是什么">2.1 是什么</a></li>
+<li><a href="#22-解决了什么问题" id="toc-22-解决了什么问题">2.2
+解决了什么问题</a></li>
+</ul></li>
+<li><a href="#3-devvideo22-和-devvideo23一个摄像头同时出两路"
+id="toc-3-devvideo22-和-devvideo23一个摄像头同时出两路">3.
+<code>/dev/video22</code> 和
+<code>/dev/video23</code>：一个摄像头同时出两路</a>
+<ul>
+<li><a href="#31-能不能同时用实测" id="toc-31-能不能同时用实测">3.1
+能不能同时用（实测）</a></li>
+<li><a href="#32-两路一样吗" id="toc-32-两路一样吗">3.2
+两路"一样"吗？</a></li>
+<li><a href="#33-有什么用双码流" id="toc-33-有什么用双码流">3.3
+有什么用：双码流</a></li>
+<li><a href="#34-程序里怎么同时取两路"
+id="toc-34-程序里怎么同时取两路">3.4 程序里怎么同时取两路</a></li>
+</ul></li>
+<li><a href="#4-自测" id="toc-4-自测">4. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="findcamera-输出的每个字段是什么">FindCamera
+输出的每个字段是什么</h1>
+<blockquote>
+<p><code>CameraFinder::print_all_camera_info()</code>（2026-10-22 以前叫
+<code>FindCamera::printAllCameraInfo()</code>）在板子上打印出来的这几行，每一行是什么意思、解决了什么问题、怎么用。
+本文的数据都是 2026-10-17 在板子上实测的（IMX415 装在 MIPI CSI3）。
+相关：<a
+href="程序里怎么找到摄像头节点.html">程序里怎么找到摄像头节点.md</a>（FindCamera
+是怎么找的）、<a
+href="v4l2-ctl和media-ctl用法.html">v4l2-ctl和media-ctl用法.md</a>（命令用法）</p>
+</blockquote>
+<pre><code>找到 1 个摄像头：
+  摄像头      : m00_b_imx415 3-001a（子设备 /dev/v4l-subdev2）
+  链路        : /dev/media1 → /dev/media2
+  main path  : /dev/video22   ← 录像用这个
+  self path  : /dev/video23</code></pre>
+<hr />
+<h2 id="0-总表">0. 总表</h2>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>一句话</th>
+<th>谁会用到</th>
+<th>怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m00_b_imx415 3-001a</code></td>
+<td>摄像头在链路图里的名字</td>
+<td>看日志、用 media-ctl 查它的时候</td>
+<td><code>3-001a</code> = I2C 总线 3、地址 0x1a，就是插在 MIPI CSI3
+上的那个（底板原理图：CSI3 走
+I2C3）<br><code>dmesg | grep "imx415 3-001a"</code> 看它的驱动日志</td>
+</tr>
+<tr>
+<td><code>/dev/v4l-subdev2</code></td>
+<td>摄像头芯片本身的"旋钮"，不出画面，用来调曝光、翻转</td>
+<td>3A 服务（一直开着它）；你想翻转画面的时候</td>
+<td>看有哪些旋钮：<code>v4l2-ctl -d /dev/v4l-subdev2 --list-ctrls</code><br>读当前曝光、增益：<code>v4l2-ctl -d /dev/v4l-subdev2 -C exposure,analogue_gain</code>（实测
+2025 /
+77）<br>画面倒了，让摄像头翻转：<code>-c vertical_flip=1</code>（未实测）<br>⚠️
+曝光、增益不要改，3A 会改回去</td>
+</tr>
+<tr>
+<td><code>/dev/media1 → /dev/media2</code></td>
+<td>数据从哪张图进来、被哪张图里的 ISP 处理</td>
+<td>判断该用哪个 video 节点；出问题时排查</td>
+<td>摄像头的数据从 <strong>media1</strong>（CIF，负责接收）进来，送到
+<strong>media2</strong>（ISP0）处理。所以：<br>出图节点去 media2
+里找：<code>media-ctl -d /dev/media2 -e rkisp_mainpath</code> →
+<code>/dev/video22</code><br>查摄像头和 CSI
+那一段：<code>media-ctl -d /dev/media1 -p</code><br>查 ISP
+输出的格式：<code>media-ctl -d /dev/media2 --get-v4l2 '"rkisp-isp-subdev":2'</code></td>
+</tr>
+<tr>
+<td><code>/dev/video22</code></td>
+<td>ISP0 的<strong>主出口</strong>，真正拿画面的地方（大图）</td>
+<td>你的录像程序</td>
+<td>摄像头的数据被送到
+ISP0（media2）处理后，从这里出来：<br>代码：<code>open("/dev/video22")</code>
+→ S_FMT 1920×1080 NV12 → REQBUFS → QBUF/DQBUF（M2 的
+<code>kDevice</code>
+写它）<br>命令行抓一帧：<code>v4l2-ctl -d 22 --set-fmt-video=width=1920,height=1080,pixelformat=NV12 --stream-mmap=4 --stream-count=1 --stream-to=a.nv12</code></td>
+</tr>
+<tr>
+<td><code>/dev/video23</code></td>
+<td>同一个 ISP0 的<strong>副出口</strong>（小图，最宽 1920）</td>
+<td>预览、子码流、AI 小图</td>
+<td>和 video22 <strong>同时用</strong>，各设各的分辨率（实测两路都是 30
+fps）：<br><code>v4l2-ctl -d 23 --set-fmt-video=width=640,height=480,pixelformat=NV12 --stream-mmap=4 --stream-count=1 --stream-to=b.nv12</code><br>代码里再
+<code>open</code> 一次，单独 REQBUFS / DQBUF</td>
+</tr>
+</tbody>
+</table>
+<p>下面每一节展开讲一个字段。</p>
+<hr />
+<h2 id="1-devv4l-subdev2摄像头本人">1.
+<code>/dev/v4l-subdev2</code>：摄像头"本人"</h2>
+<h3 id="11-是什么">1.1 是什么</h3>
+<p>设备文件有两种（guide/04 第 2、3 节）：</p>
+<table>
+<thead>
+<tr>
+<th>设备文件</th>
+<th>干什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/dev/videoN</code></td>
+<td><strong>取画面</strong>：程序从这里 DQBUF 拿一帧帧图像</td>
+<td>video22</td>
+</tr>
+<tr>
+<td><code>/dev/v4l-subdevN</code></td>
+<td><strong>控制链路中间的某个部件本身</strong>，不出画面（subdev =
+sub-device，子设备）</td>
+<td>v4l-subdev2 = IMX415 芯片</td>
+</tr>
+</tbody>
+</table>
+<p>对 <code>/dev/v4l-subdev2</code> 发 ioctl，驱动就通过
+<strong>I2C</strong> 去改摄像头芯片里的寄存器。打个比方：<strong>video22
+是相机的"取片口"，v4l-subdev2 是相机机身上的"旋钮"</strong>。</p>
+<h3 id="12-上面有哪些旋钮实测">1.2 上面有哪些旋钮（实测）</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">v4l2-ctl</span> <span class="at">-d</span> /dev/v4l-subdev2 <span class="at">--list-ctrls</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>旋钮</th>
+<th>实测当前值</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exposure</code></td>
+<td>2025（范围 4～2242）</td>
+<td>曝光时间：越大越亮，运动时越容易拖影</td>
+</tr>
+<tr>
+<td><code>analogue_gain</code></td>
+<td>77（范围 0～240）</td>
+<td>模拟增益：放大信号，越大越亮，噪点越多</td>
+</tr>
+<tr>
+<td><code>horizontal_flip</code> / <code>vertical_flip</code></td>
+<td>0 / 0</td>
+<td>水平 / 垂直翻转</td>
+</tr>
+<tr>
+<td><code>vertical_blanking</code></td>
+<td>58</td>
+<td>每帧之间的空白行数，改它能改帧率</td>
+</tr>
+<tr>
+<td><code>link_frequency</code>、<code>pixel_rate</code></td>
+<td>—</td>
+<td>MIPI 传输速率，只读或者别动</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-解决了什么问题画面以外的事都通过它做">1.3
+解决了什么问题：画面以外的事，都通过它做</h3>
+<ol type="1">
+<li><strong>3A 靠它调曝光</strong>。实测：3A 服务（pid 809）一直打开着
+<code>/dev/v4l-subdev2</code>（<code>ls -l /proc/809/fd</code>
+能看到），同时还开着 <code>video29</code>（ISP 统计）和
+<code>video30</code>（ISP 参数）。它每一帧读统计、算参数，再通过 subdev2
+改曝光和增益 —— <code>dmesg</code> 里一长串
+<code>set exposure</code>、<code>set analog gain</code>
+就是这么来的</li>
+<li><strong>你可以直接控制摄像头</strong>：画面装反了，让摄像头翻转输出（<code>-c vertical_flip=1</code>，未实测），不用编码器去转</li>
+<li><strong>查摄像头的状态</strong>：画面太暗、噪点太多时，看看曝光和增益是多少</li>
+</ol>
+<p>⚠️ 曝光、增益不要手动改：3A 每一帧都在调，改了马上被改回去。</p>
+<hr />
+<h2 id="2-devmedia1--devmedia2画面走哪条路">2.
+<code>/dev/media1 → /dev/media2</code>：画面走哪条路</h2>
+<h3 id="21-是什么">2.1 是什么</h3>
+<p>摄像头的数据<strong>先进哪张接线图、再被哪张图里的 ISP
+处理</strong>：</p>
+<pre><code>/dev/media1（CIF 那张图：负责&quot;接收&quot;）                    /dev/media2（ISP0 那张图：负责&quot;处理&quot;）
+IMX415 → MIPI 物理层 → CSI-2 接收 → CIF（rkcif-mipi-lvds2） ──→ ISP0 → mainpath（video22）
+  RAW10 3864×2192                                                RAW → YUV  └→ selfpath（video23）</code></pre>
+<p>板子上 4 张图（实测）：</p>
+<table>
+<thead>
+<tr>
+<th>图</th>
+<th>是什么</th>
+<th>和这个摄像头有没有关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/dev/media0</code></td>
+<td>另一组 CIF</td>
+<td>❌ 没接摄像头</td>
+</tr>
+<tr>
+<td><strong><code>/dev/media1</code></strong></td>
+<td>CIF（<code>rkcif-mipi-lvds2</code>），摄像头插在 CSI3
+上就进这里</td>
+<td>✅ 接收</td>
+</tr>
+<tr>
+<td><strong><code>/dev/media2</code></strong></td>
+<td>ISP0</td>
+<td>✅ 处理，出图</td>
+</tr>
+<tr>
+<td><code>/dev/media3</code></td>
+<td>ISP1</td>
+<td>❌ 收不到数据</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-解决了什么问题">2.2 解决了什么问题</h3>
+<ol type="1">
+<li><strong>说明了为什么用 video22，不用 video31</strong>：数据被送到
+ISP0（media2），ISP1（media3）收不到，所以 ISP1 的 video31 一 STREAMON
+就报
+<code>Operation not permitted</code>（实测）。<strong>链路决定了哪些
+video 节点能出图</strong></li>
+<li><strong>出问题时只查这两张图</strong>：没画面先看 media1 里摄像头和
+CSI 是否接通，再看 media2 里 ISP 是否接通，不用把 4 张都翻一遍</li>
+<li><strong>知道每一站的格式去哪查</strong>：摄像头输出（RAW10
+3864×2192）在 media1 里查，ISP 输出（YUV 3840×2160）在 media2 里查</li>
+</ol>
+<hr />
+<h2 id="3-devvideo22-和-devvideo23一个摄像头同时出两路">3.
+<code>/dev/video22</code> 和
+<code>/dev/video23</code>：一个摄像头同时出两路</h2>
+<h3 id="31-能不能同时用实测">3.1 能不能同时用（实测）</h3>
+<p>video22（主出口）设 1920×1080、video23（副出口）设 640×480，两个
+<code>v4l2-ctl</code> 同时跑：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>/dev/video22</code>（mainpath）</th>
+<th><code>/dev/video23</code>（selfpath）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设的格式</td>
+<td>1920×1080 NV12</td>
+<td>640×480 NV12</td>
+</tr>
+<tr>
+<td>一帧多大</td>
+<td>3,110,400 字节</td>
+<td>460,800 字节</td>
+</tr>
+<tr>
+<td>同时跑的帧率</td>
+<td>30.00 fps</td>
+<td>30.00 fps</td>
+</tr>
+<tr>
+<td>画面</td>
+<td>同一个场景、同一时刻</td>
+<td>同一个场景、同一时刻</td>
+</tr>
+</tbody>
+</table>
+<p><strong>两路可以同时出图，互不影响，都是满帧 30fps。</strong></p>
+<p><img src="../img/v4l2/07_dual_stream_main_vs_self.png"
+alt="两路同时出图：左边是主出口 video22（1920×1080，缩小显示），右边是副出口 video23（640×480）" /></p>
+<blockquote>
+<p>2026-10-17 实测拍的同一时刻的两帧：<strong>左</strong>是主出口
+video22（1920×1080，16:9，为了并排缩小成
+640×360，上下白边是补的），<strong>右</strong>是副出口
+video23（640×480，4:3）。
+内容、亮度、颜色都一样；右边左右两侧少了一截（4:3 比 16:9
+窄）。生成这张图的命令见 3.4 节。</p>
+</blockquote>
+<h3 id="32-两路一样吗">3.2 两路"一样"吗？</h3>
+<p><strong>同源，但不是一模一样的两份数据</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: center;">一样吗</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拍的内容、时刻</td>
+<td style="text-align: center;">✅</td>
+<td>同一个摄像头的同一帧，经过同一个 ISP</td>
+</tr>
+<tr>
+<td>亮度、颜色</td>
+<td style="text-align: center;">✅</td>
+<td>3A 只有一套</td>
+</tr>
+<tr>
+<td>分辨率</td>
+<td style="text-align: center;">❌ 各设各的</td>
+<td>主出口最宽 3840，副出口最宽 1920（实测）</td>
+</tr>
+<tr>
+<td>像素格式</td>
+<td style="text-align: center;">❌ 各设各的</td>
+<td>副出口还支持 RGB565、灰度</td>
+</tr>
+<tr>
+<td>画面比例 / 视野</td>
+<td style="text-align: center;">❌ 可能不同</td>
+<td>副出口设成 640×480（4:3），主出口是
+16:9；对比两张图，副出口左右少了一截，看起来是裁掉而不是压扁（肉眼判断，没逐像素核对）</td>
+</tr>
+<tr>
+<td>缓冲区</td>
+<td style="text-align: center;">❌ 各有各的</td>
+<td>每一路自己 open、REQBUFS、QBUF/DQBUF</td>
+</tr>
+</tbody>
+</table>
+<p>就像一台复印机，同一张原稿同时印一份 A3、一份 A5。</p>
+<h3 id="33-有什么用双码流">3.3 有什么用：双码流</h3>
+<ul>
+<li><strong>主出口</strong>：1920×1080（或 4K）→ 编码录像</li>
+<li><strong>副出口</strong>：640×480 → 预览、网络传输的低码率子码流、给
+AI 检测的小图</li>
+</ul>
+<p>总计划 Day 4 打算用 RGA 把 1080p 缩成 720p
+做子码流。实测证明副出口本身就能同时直接出小图（ISP 硬件缩放），Day 4
+可以两种做法都试试，比较 CPU 占用和延迟。</p>
+<h3 id="34-程序里怎么同时取两路">3.4 程序里怎么同时取两路</h3>
+<p>两个节点是两个独立的设备：</p>
+<ul>
+<li>开<strong>两个程序</strong>，一个开 video22、一个开
+video23（就像两个 v4l2-ctl 同时跑）</li>
+<li>或者<strong>一个程序开两个 fd</strong>，各自
+REQBUFS、STREAMON；用两个线程分别 DQBUF，或者用 <code>poll</code>
+同时等两个 fd</li>
+</ul>
+<p>自己验证的命令（实测跑过）：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;cd /userdata/av</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">v4l2-ctl -d 22 --set-fmt-video=width=1920,height=1080,pixelformat=NV12 --stream-mmap=4 --stream-skip=60 --stream-count=1 --stream-to=dual_main.nv12 &amp;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="st">v4l2-ctl -d 23 --set-fmt-video=width=640,height=480,pixelformat=NV12   --stream-mmap=4 --stream-skip=60 --stream-count=1 --stream-to=dual_self.nv12 &amp;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="st">wait&#39;</span></span></code></pre></div>
+<p>拉回 Mac 拼成一张图对比（左：主出口缩小，右：副出口）：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> day3_cam2h264</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="va">KEEP</span><span class="op">=</span>1 <span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/dual_main.nv12</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="va">KEEP</span><span class="op">=</span>1 <span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/dual_self.nv12</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ffmpeg</span> <span class="at">-y</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 <span class="at">-i</span> result_from_board/dual_main.nv12 <span class="dt">\</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 640x480   <span class="at">-i</span> result_from_board/dual_self.nv12 <span class="dt">\</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>          <span class="at">-filter_complex</span> <span class="st">&quot;[0:v]scale=640:360,pad=640:480:0:60:white[a];[a][1:v]hstack&quot;</span> dual.png</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> dual.png</span></code></pre></div>
+<hr />
+<h2 id="4-自测">4. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><code>/dev/videoN</code> 和
+<code>/dev/v4l-subdevN</code> 有什么区别？</label></li>
+<li><label><input type="checkbox" /><code>/dev/v4l-subdev2</code>
+是谁？上面有哪些旋钮？谁一直开着它？</label></li>
+<li><label><input
+type="checkbox" />为什么不要手动改曝光和增益？</label></li>
+<li><label><input
+type="checkbox" /><code>/dev/media1 → /dev/media2</code>
+是什么意思？它说明了为什么要用 video22 而不是 video31 吗？</label></li>
+<li><label><input type="checkbox" />video22 和 video23
+能同时用吗？两路数据哪些一样、哪些不一样？</label></li>
+<li><label><input type="checkbox" />副出口能用来做什么？和 Day 4 的 RGA
+子码流有什么关系？</label></li>
+</ul>
+</body>
+</html>

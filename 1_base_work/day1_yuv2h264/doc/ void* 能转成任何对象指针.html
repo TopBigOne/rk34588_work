@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title> void* 能转成任何对象指针</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#void-能转成任何对象指针为什么-mpp_packet_get_pos-的返回值能转成-uint8_t"
+id="toc-void-能转成任何对象指针为什么-mpp_packet_get_pos-的返回值能转成-uint8_t">void*
+能转成任何对象指针：为什么 <code>mpp_packet_get_pos</code>
+的返回值能转成 <code>uint8_t*</code></a>
+<ul>
+<li><a href="#1-问题从哪来" id="toc-1-问题从哪来">1. 问题从哪来</a></li>
+<li><a href="#2-第一层语法上任何-void-都能转成任何对象指针"
+id="toc-2-第一层语法上任何-void-都能转成任何对象指针">2.
+第一层：语法上，任何 <code>void*</code> 都能转成任何对象指针</a>
+<ul>
+<li><a href="#为什么会有这条规则"
+id="toc-为什么会有这条规则">为什么会有这条规则</a></li>
+<li><a href="#void-是专门开放的转换通道"
+id="toc-void-是专门开放的转换通道"><code>void*</code>
+是专门开放的转换通道</a></li>
+</ul></li>
+<li><a href="#3-第二层能编译--用起来正确正确性靠两点保证"
+id="toc-3-第二层能编译--用起来正确正确性靠两点保证">3. 第二层：能编译 ≠
+用起来正确，正确性靠两点保证</a>
+<ul>
+<li><a href="#依据-1mpp-的接口约定--pos-指向的就是码流字节"
+id="toc-依据-1mpp-的接口约定--pos-指向的就是码流字节">依据 1：MPP
+的接口约定 —— <code>pos</code> 指向的就是码流字节</a></li>
+<li><a href="#依据-2c-对字节类型的特殊豁免--这是-uint8_t-特殊的地方"
+id="toc-依据-2c-对字节类型的特殊豁免--这是-uint8_t-特殊的地方">依据
+2：C++ 对"字节类型"的特殊豁免 —— 这是 <code>uint8_t</code>
+特殊的地方</a></li>
+</ul></li>
+<li><a href="#4-为什么非转不可void-不能做两件事"
+id="toc-4-为什么非转不可void-不能做两件事">4.
+为什么非转不可：<code>void*</code> 不能做两件事</a></li>
+<li><a href="#5-这一行里的两个-const" id="toc-5-这一行里的两个-const">5.
+这一行里的两个 const</a></li>
+<li><a href="#6-下一行assign-就是内存拷贝"
+id="toc-6-下一行assign-就是内存拷贝">6. 下一行：<code>assign</code>
+就是内存拷贝</a>
+<ul>
+<li><a href="#61-assign-执行完encodedpacketdata-里是什么"
+id="toc-61-assign-执行完encodedpacketdata-里是什么">6.1
+<code>assign</code> 执行完，<code>encodedPacket.data</code>
+里是什么</a></li>
+<li><a href="#62-写文件fwrite-一次写完整个-vector不需要-for-循环"
+id="toc-62-写文件fwrite-一次写完整个-vector不需要-for-循环">6.2
+写文件：<code>fwrite</code> 一次写完整个 vector，不需要 for
+循环</a></li>
+</ul></li>
+<li><a href="#7-对比mpp-里另一种-void--句柄我们不要去转"
+id="toc-7-对比mpp-里另一种-void--句柄我们不要去转">7. 对比：MPP 里另一种
+<code>void*</code> —— 句柄，我们不要去转</a></li>
+<li><a href="#8-一句话总结" id="toc-8-一句话总结">8. 一句话总结</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="void-能转成任何对象指针为什么-mpp_packet_get_pos-的返回值能转成-uint8_t">void*
+能转成任何对象指针：为什么 <code>mpp_packet_get_pos</code>
+的返回值能转成 <code>uint8_t*</code></h1>
+<blockquote>
+<p>出处：<a
+href="../src/encoder/mpp_encoder.cpp">src/encoder/mpp_encoder.cpp</a> 里
+<code>MppEncoder::encode()</code> 的最后几行。 相关文档：<a
+href="unique_ptr自定义删除器_RAII句柄.html">unique_ptr自定义删除器_RAII句柄.md</a>、<a
+href="../MppPacket和MppFrame的用法和区别.html">MppPacket和MppFrame的用法和区别.md</a></p>
+</blockquote>
+<hr />
+<h2 id="1-问题从哪来">1. 问题从哪来</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">size_t</span> packetLength <span class="op">=</span> mpp_packet_get_length<span class="op">(</span>outputPacket<span class="op">);</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 把码流拷出来：outputPacketPtr 在函数返回时就释放了，调用方拿到的是一份独立的副本</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="kw">auto</span><span class="op">*</span> pos <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="at">const</span> <span class="dt">uint8_t</span><span class="op">*&gt;(</span>mpp_packet_get_pos<span class="op">(</span>outputPacket<span class="op">));</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>encodedPacket<span class="op">.</span>data<span class="op">.</span>assign<span class="op">(</span>pos<span class="op">,</span> pos <span class="op">+</span> packetLength<span class="op">);</span></span></code></pre></div>
+<p><code>mpp_packet_get_pos</code> 的原型是：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span><span class="op">*</span> mpp_packet_get_pos<span class="op">(</span><span class="dt">const</span> MppPacket packet<span class="op">);</span>   <span class="co">// 返回 void*</span></span></code></pre></div>
+<p>疑问：</p>
+<ol type="1">
+<li>返回的是 <code>void*</code>，为什么能转成
+<code>uint8_t*</code>？</li>
+<li>是不是只要是 <code>void*</code>，就都能转成
+<code>uint8_t*</code>？</li>
+<li>这个转换的依据是什么？</li>
+</ol>
+<p>答案分两层：<strong>编译器为什么允许</strong>（语法），和<strong>转完之后为什么能放心用</strong>（正确性）。</p>
+<blockquote>
+<p>⭐ <strong>先记住转换的目的</strong>：<code>void*</code>
+只是一个地址，<strong>不能做指针运算</strong>，也不能解引用； 转成
+<code>uint8_t*</code>
+之后，<strong>可以做指针运算</strong>（<code>pos + packetLength</code> =
+往后 packetLength 个字节），也能按字节读。 下一行
+<code>assign(pos, pos + packetLength)</code>
+要算码流结尾地址，所以必须先转。详见第 4 节。</p>
+</blockquote>
+<hr />
+<h2 id="2-第一层语法上任何-void-都能转成任何对象指针">2.
+第一层：语法上，任何 <code>void*</code> 都能转成任何对象指针</h2>
+<p>C++ 标准规定：<strong><code>void*</code> 可以用
+<code>static_cast</code> 转成指向任意对象类型的指针
+<code>T*</code>。</strong></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span><span class="op">*</span> p <span class="op">=</span> <span class="op">...;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">*&gt;(</span>p<span class="op">);</span>    <span class="co">// ✅</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">*&gt;(</span>p<span class="op">);</span>        <span class="co">// ✅</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">static_cast</span><span class="op">&lt;</span>MyStruct<span class="op">*&gt;(</span>p<span class="op">);</span>   <span class="co">// ✅ 全都能编译通过</span></span></code></pre></div>
+<p><strong>编译器只检查语法，不检查内存里实际放的是什么。</strong>
+<code>void*</code>
+本来就是"只有地址、没有类型"的指针，编译器也无从知道那里是什么 ——
+转成什么类型，由写代码的人负责。</p>
+<h3 id="为什么会有这条规则">为什么会有这条规则</h3>
+<p><code>void*</code> 是 C
+语言的"通用指针"：<code>malloc</code>、<code>memcpy</code>、<code>fread</code>，以及
+MPP 这种 C
+接口，都用它传"一块我不关心类型的内存"，由使用者自己转回具体类型。</p>
+<table>
+<thead>
+<tr>
+<th>语言</th>
+<th><code>void*</code> → <code>T*</code> 的写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td>自动转换，不用写 cast：<code>uint8_t* p = malloc(100);</code></td>
+</tr>
+<tr>
+<td>C++</td>
+<td>必须显式写出来：<code>auto* p = static_cast&lt;uint8_t*&gt;(malloc(100));</code>（C++
+更严格，要你明确表态）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="void-是专门开放的转换通道"><code>void*</code>
+是专门开放的转换通道</h3>
+<table>
+<thead>
+<tr>
+<th>转换</th>
+<th><code>static_cast</code> 能不能编译</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>void*</code> → <code>uint8_t*</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>uint8_t*</code> → <code>void*</code></td>
+<td>✅（任何对象指针都能隐式转成 <code>void*</code>，不写 cast
+也行）</td>
+</tr>
+<tr>
+<td><code>int*</code> →
+<code>uint8_t*</code>（两种具体类型之间直接转）</td>
+<td>❌ 编译报错，必须用 <code>reinterpret_cast</code></td>
+</tr>
+<tr>
+<td><code>const void*</code> → <code>uint8_t*</code>（去掉 const）</td>
+<td>❌ 编译报错，<code>static_cast</code> 不能去掉 const</td>
+</tr>
+</tbody>
+</table>
+<p>还有一条配套规则：<strong><code>T*</code> → <code>void*</code> →
+<code>T*</code>
+转一圈，得到的还是原来那个地址</strong>（往返保证）。</p>
+<hr />
+<h2 id="3-第二层能编译--用起来正确正确性靠两点保证">3. 第二层：能编译 ≠
+用起来正确，正确性靠两点保证</h2>
+<h3 id="依据-1mpp-的接口约定--pos-指向的就是码流字节">依据 1：MPP
+的接口约定 —— <code>pos</code> 指向的就是码流字节</h3>
+<p><code>mpp_packet_get_pos</code>
+返回的是<strong>有效码流的起始地址</strong>（<code>pos</code>，见
+<code>mpp_packet.h</code> 里四个属性的说明），而 H.264 / H.265
+码流本来就是一串字节（<code>00 00 00 01 67 64 ...</code>）。</p>
+<p>MPP 内部（<code>mpp/base/inc/mpp_packet_impl.h</code> 58 行）也只是用
+<code>void *pos;</code> 存了这个地址，没有类型 ——
+它就是一块字节内存。所以<strong>按字节去看，和实际内容一致</strong>。</p>
+<p>反过来，如果转成 <code>int*</code>
+去读，照样能编译，但含义就错了：码流不是一串 int。</p>
+<h3 id="依据-2c-对字节类型的特殊豁免--这是-uint8_t-特殊的地方">依据
+2：C++ 对"字节类型"的特殊豁免 —— 这是 <code>uint8_t</code>
+特殊的地方</h3>
+<p>一般情况下，<strong>用错误的类型去读一块内存是未定义行为</strong>（比如把一块
+<code>float</code> 当成 <code>int</code> 读，这叫违反"严格别名规则
+strict aliasing"）。</p>
+<p>但标准对
+<code>char</code>、<code>unsigned char</code>、<code>std::byte</code>
+开了特例：<strong>它们可以用来读取任何对象的底层字节</strong> ——
+因为任何对象在内存里最终都是一串字节。</p>
+<p>而 <code>uint8_t</code> 在这个工具链里就是
+<code>unsigned char</code>：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// sysroot/usr/include/bits/types.h 38 行</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">unsigned</span> <span class="dt">char</span> __uint8_t<span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// sysroot/usr/include/bits/stdint-uintn.h 24 行</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> __uint8_t <span class="dt">uint8_t</span><span class="op">;</span></span></code></pre></div>
+<p>所以：</p>
+<table>
+<thead>
+<tr>
+<th>转成</th>
+<th>编译</th>
+<th>读取是否保证合法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uint8_t*</code>（字节）</td>
+<td>✅</td>
+<td>✅ <strong>永远可以</strong>：任何内存都能按字节看</td>
+</tr>
+<tr>
+<td><code>int*</code>、<code>float*</code>、结构体指针</td>
+<td>✅</td>
+<td>⚠️
+只有那里<strong>真的放着这个类型的对象</strong>才行，还要满足<strong>对齐</strong>要求（比如
+<code>int</code> 地址要是 4 的倍数），否则是未定义行为</td>
+</tr>
+</tbody>
+</table>
+<p>这就是为什么处理原始数据（码流、图像、文件内容、网络包）时，大家都用
+<code>uint8_t*</code>。</p>
+<hr />
+<h2 id="4-为什么非转不可void-不能做两件事">4.
+为什么非转不可：<code>void*</code> 不能做两件事</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span><span class="op">*</span> p <span class="op">=</span> mpp_packet_get_pos<span class="op">(</span>outputPacket<span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>p <span class="op">+</span> packetLength<span class="op">;</span>   <span class="co">// ❌ 编译错误：不知道每个元素多大，没法&quot;往后数 packetLength 个&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>p<span class="op">;</span>                 <span class="co">// ❌ 编译错误：不知道该按什么类型读</span></span></code></pre></div>
+<p>后面一句要算
+<strong><code>pos + packetLength</code>（码流结尾的地址）</strong>，必须先告诉编译器"这里是一个一个字节"。转成
+<code>uint8_t*</code> 之后，这两件事就都能做了：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="kw">auto</span><span class="op">*</span> pos <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="at">const</span> <span class="dt">uint8_t</span><span class="op">*&gt;(</span>mpp_packet_get_pos<span class="op">(</span>outputPacket<span class="op">));</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>pos <span class="op">+</span> packetLength<span class="op">;</span>   <span class="co">// ✅ 指针运算：uint8_t 是 1 字节，往后数 74674 个元素 = 往后 74674 个字节 → 码流结尾</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>pos<span class="op">[</span><span class="dv">0</span><span class="op">];</span>               <span class="co">// ✅ 解引用：读出第 0 个字节（H.264 码流开头是 0x00）</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>pos<span class="op">[</span><span class="dv">4</span><span class="op">];</span>               <span class="co">// ✅ 读出第 4 个字节（起始码 00 00 00 01 后面的 NAL 头：文件头里是 0x67 = SPS，实测第 0 帧是 0x06 = SEI，见 6.1 节）</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>指针类型</th>
+<th>指针运算 <code>p + n</code></th>
+<th>解引用 <code>*p</code> / <code>p[i]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>void*</code></td>
+<td>❌ 不知道元素多大</td>
+<td>❌ 不知道按什么类型读</td>
+</tr>
+<tr>
+<td><code>uint8_t*</code></td>
+<td>✅ 地址 + n 字节</td>
+<td>✅ 读 1 个字节</td>
+</tr>
+</tbody>
+</table>
+<p>所以这一行转换的目的，就是把"只有地址"的 <code>void*</code>
+变成"能按字节运算、能按字节读"的 <code>uint8_t*</code>。</p>
+<blockquote>
+<p>注意：指针加法的单位是"元素个数"，不是字节：
+<code>uint8_t* p; p + 1</code> → 地址 +1；<code>int* q; q + 1</code> →
+地址 +4。 这也是要转成 <code>uint8_t*</code> 的原因 —— 只有它的"1 个元素
+= 1 字节"。</p>
+</blockquote>
+<hr />
+<h2 id="5-这一行里的两个-const">5. 这一行里的两个 const</h2>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="kw">auto</span><span class="op">*</span> pos <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="at">const</span> <span class="dt">uint8_t</span><span class="op">*&gt;(</span>mpp_packet_get_pos<span class="op">(</span>outputPacket<span class="op">));</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>static_cast&lt;const uint8_t*&gt;</code></td>
+<td>转成"指向只读字节"的指针：我们只是把码流读出来，加 const 防止误写
+MPP 的内存。<code>void*</code> → <code>const uint8_t*</code>
+是合法的（加 const 可以，去掉 const 不行）</td>
+</tr>
+<tr>
+<td><code>const auto* pos</code></td>
+<td><code>auto</code> 自动推导成 <code>uint8_t</code>，等于
+<code>const uint8_t* pos</code>，省得把类型名写两遍</td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ 不要和 <code>const MppPacket</code> 混淆：<code>MppPacket</code>
+本身是 <code>void*</code> 的 typedef，<code>const MppPacket</code> 等于
+<code>void* const</code>（锁住的是<strong>指针本身</strong>），不是
+<code>const void*</code>（锁住的是<strong>指向的内容</strong>）。所以
+<code>mpp_packet_get_pos(const MppPacket packet)</code> 参数里的 const
+并不代表 packet 内容只读。</p>
+<hr />
+<h2 id="6-下一行assign-就是内存拷贝">6. 下一行：<code>assign</code>
+就是内存拷贝</h2>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>encodedPacket<span class="op">.</span>data<span class="op">.</span>assign<span class="op">(</span>pos<span class="op">,</span> pos <span class="op">+</span> packetLength<span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">//                        起点  终点（不含）</span></span></code></pre></div>
+<p><code>std::vector::assign(first, last)</code>：清掉 vector
+原来的内容，把 <code>[first, last)</code>
+这段内存里的每个元素复制进来。指针可以当迭代器用，所以传两个地址就行。效果等价于：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>encodedPacket<span class="op">.</span>data<span class="op">.</span>resize<span class="op">(</span>packetLength<span class="op">);</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>memcpy<span class="op">(</span>encodedPacket<span class="op">.</span>data<span class="op">.</span>data<span class="op">(),</span> pos<span class="op">,</span> packetLength<span class="op">);</span></span></code></pre></div>
+<p>对 <code>uint8_t</code> 这种简单类型，标准库内部会用
+<code>memcpy</code> / <code>memmove</code> 一次性拷完。</p>
+<pre><code>MPP 的内存（outputPacket 里）              我们的 vector（encodedPacket.data）
+┌─────┬──────────────────┬─────┐          ┌──────────────────┐
+│     │  码流 74674 字节  │     │  ──拷贝──→ │  码流 74674 字节  │
+└─────┴──────────────────┴─────┘          └──────────────────┘
+      ↑pos               ↑pos + packetLength</code></pre>
+<p><strong>为什么必须拷</strong>：<code>outputPacketPtr</code> 是 RAII
+句柄，<code>encode()</code> 一返回就
+<code>mpp_packet_deinit</code>，<code>pos</code>
+指向的内存随之失效。只把 <code>pos</code>
+交出去，调用方拿到的是野指针；拷进
+vector，数据就归调用方自己所有。代价是每帧多拷贝约
+75KB，和硬件编码一帧的耗时比可以忽略。</p>
+<h3 id="61-assign-执行完encodedpacketdata-里是什么">6.1
+<code>assign</code> 执行完，<code>encodedPacket.data</code>
+里是什么</h3>
+<p><strong>是一串 <code>uint8_t</code>，个数正好是
+<code>packetLength</code></strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>data</code> 是
+<code>std::vector&lt;uint8_t&gt;</code>，每个元素是 1 个
+<code>uint8_t</code>（1 字节）</td>
+</tr>
+<tr>
+<td>个数</td>
+<td><code>data.size() == packetLength</code>。这一行在
+<code>if (packetLength &gt; 0)</code> 里，所以至少 1
+个；实际一帧是几千到几万个（实测 1080p：第 0 帧 74674、第 1 帧 27520、第
+2 帧 16253）</td>
+</tr>
+<tr>
+<td>空的情况</td>
+<td><code>packetLength == 0</code>（EOS
+时的空包）不会走到这一行；<code>data</code> 在 <code>encode()</code>
+开头已经 <code>clear()</code>，保持 <code>size() == 0</code></td>
+</tr>
+<tr>
+<td>内容</td>
+<td>这一帧的 H.264 码流字节，和 MPP
+内存里的一模一样，只是换了个地方存</td>
+</tr>
+</tbody>
+</table>
+<p>实测第 0 帧的开头（板子上
+<code>hexdump -C -s 40 out.h264</code>，跳过文件开头 40 字节的
+SPS/PPS）：</p>
+<pre><code>data[0] data[1] data[2] data[3] data[4] data[5] ...                         data[74673]
+ 0x00    0x00    0x00    0x01    0x06    0x05   ...                         （最后一个字节）
+└──────── 起始码 ────────┘        ↑ NAL 头：0x06 = SEI（MPP 在这里写了自己的版本信息，
+                                    hexdump 里能看到 &quot;unknown mpp version for ...&quot; 字样），
+                                    后面才是真正的 I 帧图像数据</code></pre>
+<p><strong>内存布局</strong>：<code>std::vector</code>
+保证所有元素在内存里<strong>连续存放</strong>（<code>data[0]</code>、<code>data[1]</code>……一个挨一个，中间没有空隙），<code>data.data()</code>
+返回指向第 0 个元素的 <code>uint8_t*</code>。这一点是下一节
+<code>fwrite</code> 能一次写完的前提。</p>
+<h3 id="62-写文件fwrite-一次写完整个-vector不需要-for-循环">6.2
+写文件：<code>fwrite</code> 一次写完整个 vector，不需要 for 循环</h3>
+<p><a href="../src/sink/write_stream.cpp">src/sink/write_stream.cpp</a>
+里只有一行：</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> WriteStream<span class="op">::</span>write<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;&amp;</span> data<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fwrite<span class="op">(</span>data<span class="op">.</span>data<span class="op">(),</span> <span class="dv">1</span><span class="op">,</span> data<span class="op">.</span>size<span class="op">(),</span> <span class="va">streamOutputFile_</span><span class="op">.</span>get<span class="op">())</span> <span class="op">==</span> data<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>可能的疑问</strong>：不是应该用 for 循环遍历
+<code>data</code>，在循环里一个字节一个字节地 <code>fwrite</code>
+吗？</p>
+<p><strong>答案</strong>：不需要。<code>fwrite</code>
+本来就是"从一个地址开始，连续写一大块内存"的函数，循环已经在它内部做了。</p>
+<h4 id="fwrite-的四个参数"><code>fwrite</code> 的四个参数</h4>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> fwrite<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span><span class="op">*</span> ptr<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">,</span> <span class="dt">size_t</span> nmemb<span class="op">,</span> <span class="dt">FILE</span><span class="op">*</span> fp<span class="op">);</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">//            从哪开始写      每个元素多大  写多少个元素   写到哪个文件</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>本项目传的</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ptr</code></td>
+<td><code>data.data()</code></td>
+<td>第 0 个字节的地址（<code>uint8_t*</code> 自动转成
+<code>const void*</code>，不用写 cast）</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td><code>1</code></td>
+<td>每个元素 1 字节（<code>uint8_t</code>）</td>
+</tr>
+<tr>
+<td><code>nmemb</code></td>
+<td><code>data.size()</code></td>
+<td>一共写多少个元素，比如 74674</td>
+</tr>
+<tr>
+<td><code>fp</code></td>
+<td><code>streamOutputFile_.get()</code></td>
+<td>输出文件</td>
+</tr>
+</tbody>
+</table>
+<p><code>fwrite</code> 会从 <code>ptr</code> 开始，连续写
+<code>size × nmemb = 1 × 74674 = 74674</code> 个字节。因为 vector
+的元素是<strong>连续存放</strong>的（6.1 节），这 74674
+个字节正好就是整个 vector 的内容。</p>
+<pre><code>data.data()                                      data.data() + data.size()
+    ↓                                                   ↓
+    ┌────┬────┬────┬────┬────┬─────────────────────────┐
+    │0x00│0x00│0x00│0x01│0x06│  ……  共 74674 个字节    │  ──fwrite 一次──→  文件末尾追加 74674 字节
+    └────┴────┴────┴────┴────┴─────────────────────────┘</code></pre>
+<h4 id="返回值写成功了多少个元素">返回值：写成功了多少个元素</h4>
+<p><code>fwrite</code>
+返回实际写成功的<strong>元素个数</strong>（不是字节数，只是这里
+<code>size = 1</code>，两者正好相等）。和 <code>data.size()</code>
+比较：相等说明全部写完；不相等说明出错了（比如板子磁盘满了），调用方用
+<code>perror</code> 打印原因。</p>
+<h4 id="两种写法对比">两种写法对比</h4>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// ✅ 本项目的写法：一次调用写完</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fwrite<span class="op">(</span>data<span class="op">.</span>data<span class="op">(),</span> <span class="dv">1</span><span class="op">,</span> data<span class="op">.</span>size<span class="op">(),</span> fp<span class="op">);</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">// ❌ for 循环一个字节一个字节写：结果一样，但没必要</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">uint8_t</span> byte <span class="op">:</span> data<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    fwrite<span class="op">(&amp;</span>byte<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> fp<span class="op">);</span>       <span class="co">// 每个字节调用一次 fwrite，一帧要调 74674 次</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>一次 <code>fwrite</code></th>
+<th>for 循环逐字节 <code>fwrite</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结果</td>
+<td>一样</td>
+<td>一样</td>
+</tr>
+<tr>
+<td>函数调用次数</td>
+<td>1 次</td>
+<td>74674 次（每次都要加锁、检查、拷贝）</td>
+</tr>
+<tr>
+<td>错误检查</td>
+<td>比较一次返回值</td>
+<td>每次都要检查，写到一半出错还要处理"写了一部分"的情况</td>
+</tr>
+<tr>
+<td>速度</td>
+<td>快</td>
+<td>慢很多（虽然 stdio
+有缓冲，不会每个字节都进内核，但几万次函数调用本身的开销就很可观）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>什么时候才需要循环</strong>：内存<strong>不连续</strong>的时候。比如
+<code>read_nv12_rows</code> 读 NV12：缓冲区每行末尾有 stride
+填充，文件里一行的数据要放到缓冲区里不连续的位置，才需要一行一行地
+<code>fread</code>（见 <a
+href="../nv12中yuv分布效果图和读取方式.html">nv12中yuv分布效果图和读取方式.md</a>）。码流在
+vector 里是连续的，所以一次就够了。</p>
+<blockquote>
+<p>更多 <code>fread</code> / <code>fwrite</code>
+的细节（返回值、缓冲、常见错误）见 <a
+href="fread和fwrite%20的详细用法.html">fread和fwrite
+的详细用法.md</a>。</p>
+</blockquote>
+<hr />
+<h2 id="7-对比mpp-里另一种-void--句柄我们不要去转">7. 对比：MPP 里另一种
+<code>void*</code> —— 句柄，我们不要去转</h2>
+<p>MPP 里有两种 <code>void*</code>，用法完全不同：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>例子</th>
+<th>指向什么</th>
+<th>我们能不能自己 cast</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>数据指针</strong></td>
+<td><code>mpp_packet_get_pos</code>、<code>mpp_buffer_get_ptr</code>
+的返回值</td>
+<td>一块字节内存（码流、图像）</td>
+<td>✅ 转成 <code>uint8_t*</code> 按字节读写</td>
+</tr>
+<tr>
+<td><strong>不透明句柄</strong></td>
+<td><code>MppCtx</code>、<code>MppPacket</code>、<code>MppFrame</code>、<code>MppBuffer</code></td>
+<td>MPP 内部的结构体（<code>MppPacketImpl</code> 等），故意不公开</td>
+<td>❌ 不要转，只能原样传回给 <code>mpp_xxx</code> 函数</td>
+</tr>
+</tbody>
+</table>
+<p>句柄做成 <code>void*</code> 是为了<strong>隐藏内部结构</strong>：MPP
+升级时内部字段随便改，我们的代码不用重新编译。我们手里的
+<code>MppPacket</code> 只是一张"取件凭证"，所有操作都要交给
+<code>mpp_packet_get_xxx</code> 去做。</p>
+<hr />
+<h2 id="8-一句话总结">8. 一句话总结</h2>
+<ul>
+<li><strong>为什么要转</strong>：<code>void*</code>
+不能做指针运算；<strong><code>uint8_t*</code>
+可以做指针运算</strong>，而且 1 个元素 = 1 个字节，<code>pos + n</code>
+就是往后 n 个字节 —— 算码流结尾 <code>pos + packetLength</code>
+全靠它。</li>
+<li><strong>语法依据</strong>：C++ 规定 <code>void*</code> 可以
+<code>static_cast</code> 成任何对象指针，编译器不检查内存里实际是什么 ——
+所以<strong>任何 <code>void*</code> 都能转成
+<code>uint8_t*</code></strong>。</li>
+<li><strong>正确性依据</strong>：① MPP 约定 <code>pos</code>
+指向码流字节；② C++ 允许用 <code>unsigned char</code>（=
+<code>uint8_t</code>）读取任何内存的字节。两者都满足，读出来的结果才正确。</li>
+<li><strong>打个比方</strong>：<code>void*</code>
+是一个没贴标签的箱子，<code>static_cast</code>
+是你给它贴上标签。编译器相信你贴的标签；贴得对不对，要看箱子里实际装的是什么。</li>
+</ul>
+</body>
+</html>

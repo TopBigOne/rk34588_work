@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>01_环境准备</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#01--环境准备" id="toc-01--环境准备">01 · 环境准备</a>
+<ul>
+<li><a href="#1-clion新建-rk3588-debug-profile"
+id="toc-1-clion新建-rk3588-debug-profile">1. CLion：新建 RK3588-Debug
+profile</a></li>
+<li><a href="#2-clion调试用的-gdbrk3588-gdb"
+id="toc-2-clion调试用的-gdbrk3588-gdb">2. CLion：调试用的
+GDB（<code>RK3588-GDB</code>）</a>
+<ul>
+<li><a href="#21-工具链-rk3588-gdbsettings--toolchains"
+id="toc-21-工具链-rk3588-gdbsettings--toolchains">2.1 工具链
+<code>RK3588-GDB</code>（Settings → Toolchains）</a></li>
+<li><a
+href="#22-debug-profile-rk3588-gdbsettings--debugger--debug-profiles"
+id="toc-22-debug-profile-rk3588-gdbsettings--debugger--debug-profiles">2.2
+Debug Profile <code>RK3588-GDB</code>（Settings → Debugger → Debug
+Profiles）</a></li>
+<li><a href="#23-star-在主工具栏选中-rk3588-gdb最容易漏的一步"
+id="toc-23-star-在主工具栏选中-rk3588-gdb最容易漏的一步">2.3 ⭐
+在主工具栏选中 <code>RK3588-GDB</code>（最容易漏的一步）</a></li>
+<li><a href="#24-day-2-的-remote-debug-配置-remote_debug_board"
+id="toc-24-day-2-的-remote-debug-配置-remote_debug_board">2.4 Day 2 的
+Remote Debug 配置 <code>remote_debug_board</code></a></li>
+<li><a href="#25-调试的顺序" id="toc-25-调试的顺序">2.5
+调试的顺序</a></li>
+</ul></li>
+<li><a href="#3-脚本已经从-day-1-复制好改了程序名"
+id="toc-3-脚本已经从-day-1-复制好改了程序名">3. 脚本（已经从 Day 1
+复制好，改了程序名）</a></li>
+<li><a href="#4-测试素材aaa264" id="toc-4-测试素材aaa264">4.
+测试素材：aaa.264</a></li>
+<li><a href="#5-板子上的-mpp-库" id="toc-5-板子上的-mpp-库">5. 板子上的
+MPP 库</a></li>
+<li><a href="#6-mac-上看结果" id="toc-6-mac-上看结果">6. Mac
+上看结果</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="01--环境准备">01 · 环境准备</h1>
+<blockquote>
+<p>和 Day 1 基本一样，这里只列 Day 2 要做的事。Day 1 的详细说明见 <a
+href="../../day1_yuv2h264/guide/01_环境准备.html">../../day1_yuv2h264/guide/01_环境准备.md</a>。
+板子连接一律走 USB（adb），不用 IP。</p>
+</blockquote>
+<hr />
+<h2 id="1-clion新建-rk3588-debug-profile">1. CLion：新建 RK3588-Debug
+profile</h2>
+<p>工程是 CLion 新建的，默认只有一个 <code>Debug</code> profile（Mac
+本地编译，找不到 <code>rockchip/rk_mpi.h</code>）。要新建交叉编译的
+profile：</p>
+<p><code>Settings → Build, Execution, Deployment → CMake → +</code></p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>填什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>RK3588-Debug</code></td>
+</tr>
+<tr>
+<td>Build type</td>
+<td><code>Debug</code></td>
+</tr>
+<tr>
+<td>CMake options</td>
+<td><code>-DCMAKE_TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code></td>
+</tr>
+<tr>
+<td>Build directory</td>
+<td><code>cmake-build-rk3588-debug</code>（脚本从这里找程序，名字不能错）</td>
+</tr>
+</tbody>
+</table>
+<img src="../img/debug/CMake_profile_RK3588-Debug.png" alt="CMake profile：RK3588-Debug" width="1024">
+
+<p>然后主工具栏把 profile 切到 <code>RK3588-Debug</code>。编出来的程序在
+<code>cmake-build-rk3588-debug/day2_h2642yuv</code>。</p>
+<blockquote>
+<p>原来的 <code>Debug</code> profile
+可以删掉，也可以留着（编不过是正常的）。</p>
+</blockquote>
+<hr />
+<h2 id="2-clion调试用的-gdbrk3588-gdb">2. CLion：调试用的
+GDB（<code>RK3588-GDB</code>）</h2>
+<p>板子上的程序是 aarch64 Linux 程序，要用 <strong>GDB</strong>
+调试。CLion 在 Mac 上默认用 Xcode 的
+<strong>LLDB</strong>，所以要额外配置。这里有<strong>两处</strong>都叫
+<code>RK3588-GDB</code>，作用不一样：</p>
+<table>
+<thead>
+<tr>
+<th>在哪</th>
+<th>是什么</th>
+<th>起不起作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Settings → Build, Execution, Deployment →
+<strong>Toolchains</strong></td>
+<td>工具链 <code>RK3588-GDB</code></td>
+<td>只是给 Remote Debug 配置的 Toolchain 字段选用；它里面的 Debugger
+设置<strong>已经不起作用</strong></td>
+</tr>
+<tr>
+<td>Settings → Build, Execution, Deployment → <strong>Debugger → Debug
+Profiles</strong></td>
+<td>Debug Profile <code>RK3588-GDB</code></td>
+<td><strong>真正决定用 GDB 还是
+LLDB</strong>，并且<strong>还要在主工具栏选中它</strong>（2.3）</td>
+</tr>
+</tbody>
+</table>
+<p>一共 4 步：2.1 工具链 → 2.2 Debug Profile → 2.3 主工具栏选中 → 2.4
+Remote Debug 配置。最容易漏的是 <strong>2.3</strong>。</p>
+<h3 id="21-工具链-rk3588-gdbsettings--toolchains">2.1 工具链
+<code>RK3588-GDB</code>（Settings → Toolchains）</h3>
+<img src="../img/debug/Toolchain_RK3588-GDB.png" alt="Toolchains：RK3588-GDB" width="1024">
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>RK3588-GDB</code></td>
+<td></td>
+</tr>
+<tr>
+<td>CMake</td>
+<td><code>Bundled</code>（4.3.1）</td>
+<td>CLion 自带的 CMake</td>
+</tr>
+<tr>
+<td>Build Tool</td>
+<td><code>Detected: ninja</code></td>
+<td></td>
+</tr>
+<tr>
+<td>C / C++ Compiler</td>
+<td><code>Detected: cc</code> / <code>Detected: c++</code></td>
+<td>这里是 Mac 本机的编译器，<strong>不用改</strong>。交叉编译器是 CMake
+profile 里的 <code>CMAKE_TOOLCHAIN_FILE</code> 指定的（见第 1 节）</td>
+</tr>
+<tr>
+<td>Debugger</td>
+<td><code>/Applications/CLion.app/Contents/bin/gdb/mac/aarch64/bin/gdb</code>（17.1）</td>
+<td>CLion 自带的 GDB，支持 aarch64</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ Debugger 下面有一行黄字："The toolchain Debugger is deprecated.
+Use Debug Profiles instead."意思是：<strong>这里设成 GDB
+已经没用了</strong>，实际调试时用哪个调试器由 2.2 + 2.3 决定。</p>
+</blockquote>
+<p>工具链是 CLion 的全局设置，Day 1 建过，Day 2 能直接看到。</p>
+<p><strong>CMake profile 的 Toolchain 字段</strong>（第 1 节）保持
+<code>Use Default</code> 就行：编译只靠
+<code>CMAKE_TOOLCHAIN_FILE</code>，和这个工具链无关。如果 Toolchains
+列表里只剩 <code>RK3588-GDB</code>（<code>Default</code>
+被删了），<code>Use Default</code> 就会用它，也没影响，因为编译器一样是
+<code>cc</code>/<code>c++</code>。</p>
+<h3
+id="22-debug-profile-rk3588-gdbsettings--debugger--debug-profiles">2.2
+Debug Profile <code>RK3588-GDB</code>（Settings → Debugger → Debug
+Profiles）</h3>
+<img src="../img/debug/DebugProfile_RK3588-GDB.png" alt="Debug Profiles：RK3588-GDB" width="1024">
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td>GDB（点 <code>+</code> 时选）</td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>RK3588-GDB</code></td>
+</tr>
+<tr>
+<td>Available for all projects</td>
+<td><strong>勾上</strong>，Day 3、4、5 就不用再建了</td>
+</tr>
+<tr>
+<td>Executable</td>
+<td><code>/Applications/CLion.app/Contents/bin/gdb/mac/aarch64/bin/gdb</code></td>
+</tr>
+<tr>
+<td>Advanced</td>
+<td>都留空</td>
+</tr>
+</tbody>
+</table>
+<p>列表里另一个 <code>Xcode.app (LLDB)</code> 是 CLion
+原来默认的，<strong>不要删</strong>，Mac 上调试本机程序还要用它。</p>
+<h3 id="23-star-在主工具栏选中-rk3588-gdb最容易漏的一步">2.3 ⭐
+在主工具栏选中 <code>RK3588-GDB</code>（最容易漏的一步）</h3>
+<p><strong>只建了 Debug Profile 还不够</strong>。CLion
+是<strong>按运行配置</strong>分别记住用哪个 Debug Profile
+的，新建的运行配置默认用 <code>Xcode.app (LLDB)</code>。</p>
+<p>CLion 顶部：</p>
+<ol type="1">
+<li>先在运行配置下拉框里选中 Remote Debug 配置
+<strong><code>remote_debug_board</code></strong></li>
+<li>再在它<strong>左边</strong>的 Debug Profile 下拉框里选
+<strong><code>RK3588-GDB</code></strong></li>
+</ol>
+<p>选对以后是这样：</p>
+<img src="../img/debug/主工具栏_选中RK3588-GDB.png" alt="主工具栏：RK3588-GDB + remote_debug_board" width="560">
+
+<blockquote>
+<p>这两个下拉框挨在一起，看起来像一个控件，所以容易漏。Day 2
+第一次调试就是漏了这一步：2.2 的 Profile 已经建好了，但主工具栏还是
+<code>Xcode.app</code>，结果用的是 LLDB，报错：</p>
+<img src="../img/debug/报错_unsupported_connection_URL.png" alt="报错：unsupported connection URL" width="560">
+
+<p><code>unsupported connection URL: ''</code> 是 <strong>LLDB</strong>
+的报错（LLDB 不认 <code>localhost:1234</code> 这种 GDB 的
+<code>target remote</code> 写法），看到它就说明用的不是
+GDB，回来检查这一步。</p>
+</blockquote>
+<h3 id="24-day-2-的-remote-debug-配置-remote_debug_board">2.4 Day 2 的
+Remote Debug 配置 <code>remote_debug_board</code></h3>
+<p><strong>Run → Edit Configurations… → <code>+</code> → Remote
+Debug</strong>（和 Day 1 一样，详细说明见 <a
+href="../../day1_yuv2h264/doc/用usb连接并调试板子.html">Day 1 的 USB
+调试文档</a> 4.3 节），只有 <strong>Symbol file</strong> 要换成 Day 2
+的程序：</p>
+<img src="../img/debug/remote_debug_board.png" alt="Remote Debug：remote_debug_board" width="1024">
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>remote_debug_board</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Toolchain</td>
+<td><code>RK3588-GDB</code></td>
+<td>2.1 的工具链</td>
+</tr>
+<tr>
+<td>Connection</td>
+<td><code>localhost:1234</code></td>
+<td>不是板子 IP：adb 把本机 1234 转发到板子的 gdbserver</td>
+</tr>
+<tr>
+<td>Symbol file</td>
+<td><code>/Users/dev/Documents/AV/rk_work/day2_h2642yuv/cmake-build-rk3588-debug/day2_h2642yuv</code></td>
+<td>Mac 上那份带调试信息的程序</td>
+</tr>
+<tr>
+<td>Sysroot</td>
+<td><code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Path mappings</td>
+<td>留空</td>
+<td></td>
+</tr>
+<tr>
+<td>Before launch</td>
+<td><strong>留空</strong></td>
+<td>gdbserver 脚本要一直在前台运行，放这里 CLion
+会一直等它结束，卡住</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25-调试的顺序">2.5 调试的顺序</h3>
+<ol type="1">
+<li>在代码里打断点</li>
+<li>运行 <code>../run_debug_on_board_via_usb.sh</code>（Shell Script
+配置），等终端出现
+<strong><code>Listening on port 1234</code></strong></li>
+<li>确认主工具栏是 <strong><code>RK3588-GDB</code> +
+<code>remote_debug_board</code></strong>（2.3）</li>
+<li>点 Debug 按钮，停在断点上</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>怎么办</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unsupported connection URL: ''</code>，然后
+<code>Debugger detached</code></td>
+<td>主工具栏的 Debug Profile 还是 <code>Xcode.app</code>，用的是
+LLDB</td>
+<td>按 2.3 选成 <code>RK3588-GDB</code></td>
+</tr>
+<tr>
+<td>连不上 / <code>Connection refused</code></td>
+<td>gdbserver 还没起来，或者已经退出了</td>
+<td>先运行第 2 步的脚本，看到 <code>Listening on port 1234</code> 再点
+Debug</td>
+</tr>
+<tr>
+<td>断点不停</td>
+<td>Symbol file 指到了别的程序，或者没用 Debug 模式编译</td>
+<td>检查 2.4 的 Symbol file；CMake profile 的 Build type 是
+<code>Debug</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-脚本已经从-day-1-复制好改了程序名">3. 脚本（已经从 Day 1
+复制好，改了程序名）</h2>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_on_board_with_mac.sh [参数...]</code></td>
+<td>编译 → <code>adb push</code> 到板子 <code>/tmp/CLion/run</code> →
+运行，输出显示在当前终端</td>
+</tr>
+<tr>
+<td><code>debug_on_board_via_usb.sh [参数...]</code></td>
+<td>编译 → push 到 <code>/tmp/CLion/debug</code> → 板子上启动
+gdbserver，等 CLion 连上来调试（见 <a
+href="../../day1_yuv2h264/doc/用usb连接并调试板子.html">Day 1 的 USB
+调试文档</a>）</td>
+</tr>
+<tr>
+<td><code>run_move_file_to_board_via_usb.sh [文件]</code></td>
+<td>把测试素材传到板子 <code>/userdata/av/</code>，默认传
+<code>aaa.264</code></td>
+</tr>
+</tbody>
+</table>
+<p>CLion 里照 Day 1 新建两个运行配置（Shell
+Script）指向前两个脚本，参数填在 <strong>Script options</strong>
+里。</p>
+<hr />
+<h2 id="4-测试素材aaa264">4. 测试素材：aaa.264</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mac 上的位置</td>
+<td><code>/Users/dev/Documents/AV/rk_test_data/aaa.264</code></td>
+</tr>
+<tr>
+<td>格式</td>
+<td>H.264 <strong>Constrained Baseline</strong>，Level 4.0</td>
+</tr>
+<tr>
+<td>分辨率 / 帧率</td>
+<td>1920×1080，29.97fps</td>
+</tr>
+<tr>
+<td>帧数</td>
+<td><strong>1803 帧</strong>（39 个 I 帧 + 1764 个 P 帧，没有 B 帧），约
+60 秒</td>
+</tr>
+<tr>
+<td>大小</td>
+<td>55.7MB</td>
+</tr>
+</tbody>
+</table>
+<p>（帧数和帧类型是用 <code>ffprobe -count_frames</code> /
+<code>-show_frames</code> 在 Mac 上实测的。）</p>
+<p>传到板子：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_move_file_to_board_via_usb.sh</span>          <span class="co"># → /userdata/av/aaa.264</span></span></code></pre></div>
+<p>先看看板子空间够不够（解码输出很大）：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&quot;df -h /userdata&quot;</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>输出</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 帧 NV12</td>
+<td>3,110,400 字节 ≈ 3MB</td>
+</tr>
+<tr>
+<td><code>-n 60</code></td>
+<td>≈ 187MB</td>
+</tr>
+<tr>
+<td><code>-n 300</code></td>
+<td>≈ 933MB</td>
+</tr>
+<tr>
+<td>全部 1803 帧</td>
+<td>≈ <strong>5.6GB</strong> —— 别这么干</td>
+</tr>
+</tbody>
+</table>
+<p>Day 1 编出来的 <code>out.h264</code> / <code>out.h265</code>（60
+帧）也可以拿来解码，晚上的实验会用到。</p>
+<hr />
+<h2 id="5-板子上的-mpp-库">5. 板子上的 MPP 库</h2>
+<p>和 Day 1 一样：出厂的 <code>/usr/lib/librockchip_mpp</code>
+太旧，要用 <code>/userdata/mpp_build/lib</code>
+里自己编译的那份。<code>CMakeLists.txt</code> 里已经加了
+rpath，<code>run_on_board_with_mac.sh</code> 也设了
+<code>LD_LIBRARY_PATH</code>，不用额外处理。</p>
+<p>官方的解码测试程序也在那里，可以拿来对比：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&quot;ls /userdata/mpp_build/bin&quot;</span>      <span class="co"># 看看有没有 mpi_dec_test</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&quot;cd /userdata/av &amp;&amp; LD_LIBRARY_PATH=/userdata/mpp_build/lib /userdata/mpp_build/bin/mpi_dec_test -t 7 -i aaa.264 -n 300&quot;</span></span></code></pre></div>
+<p><code>-t 7</code> 是
+<code>MPP_VIDEO_CodingAVC</code>（H.264）的枚举值，H.265 是
+<code>-t 16777220</code>（<code>MPP_VIDEO_CodingHEVC</code>）。</p>
+<hr />
+<h2 id="6-mac-上看结果">6. Mac 上看结果</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">FF</span><span class="op">=</span>/usr/local/ffmpeg/4.4/bin</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/av/out.nv12 .</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 out.nv12        <span class="co"># 播放</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 <span class="at">-vf</span> <span class="st">&quot;select=eq(n\,0)&quot;</span> out.nv12   <span class="co"># 只看第 0 帧</span></span></code></pre></div>
+<p><code>-video_size</code> 必须写对（NV12 文件里没有宽高信息）。写成
+<code>1920x1088</code> 去播放按 <code>width × height</code>
+写出的文件，画面会斜着错位。</p>
+</body>
+</html>

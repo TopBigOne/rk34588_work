@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_在板子上用起来</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-1-步在板子上把-mpp-的-gstreamer-插件用起来"
+id="toc-第-1-步在板子上把-mpp-的-gstreamer-插件用起来">第 1
+步：在板子上把 MPP 的 GStreamer 插件用起来</a>
+<ul>
+<li><a href="#1-这一步干了什么" id="toc-1-这一步干了什么">1.
+这一步干了什么</a></li>
+<li><a href="#2-先认识-gstreamer-的一行命令"
+id="toc-2-先认识-gstreamer-的一行命令">2. 先认识 GStreamer
+的一行命令</a></li>
+<li><a href="#3-输入" id="toc-3-输入">3. 输入</a></li>
+<li><a href="#4-四条命令逐个看" id="toc-4-四条命令逐个看">4.
+四条命令逐个看</a>
+<ul>
+<li><a href="#41-check板子上有没有-gstreamer有没有-mpp-插件"
+id="toc-41-check板子上有没有-gstreamer有没有-mpp-插件">4.1
+check：板子上有没有 GStreamer、有没有 mpp 插件</a></li>
+<li><a href="#42-inspect元素能接什么能调什么"
+id="toc-42-inspect元素能接什么能调什么">4.2
+inspect：元素能接什么、能调什么</a></li>
+<li><a href="#43-decodempp-硬解" id="toc-43-decodempp-硬解">4.3
+decode：MPP 硬解</a></li>
+<li><a href="#44-encodempp-硬编" id="toc-44-encodempp-硬编">4.4
+encode：MPP 硬编</a></li>
+</ul></li>
+<li><a href="#5-输出待上板实测" id="toc-5-输出待上板实测">5.
+输出（待上板实测）</a></li>
+<li><a href="#6-用到的技术点" id="toc-6-用到的技术点">6.
+用到的技术点</a></li>
+<li><a href="#7-实际业务场景" id="toc-7-实际业务场景">7.
+实际业务场景</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-1-步在板子上把-mpp-的-gstreamer-插件用起来">第 1
+步：在板子上把 MPP 的 GStreamer 插件用起来</h1>
+<blockquote>
+<p>状态：2026-12-02 <code>check</code> 已上板，结果填进了第 5
+节；<code>inspect</code>、<code>decode</code>、<code>encode</code>
+还没单独跑，第 4 节里"会看到什么"仍是按源码推断的。</p>
+</blockquote>
+<h2 id="1-这一步干了什么">1. 这一步干了什么</h2>
+<p>不写一行 C 代码，只用 GStreamer
+自带的两个命令行工具，在板子上完成两件事：</p>
+<ol type="1">
+<li><strong>硬解</strong>：mp4 文件 → 解封装 →
+<code>mppvideodec</code>（MPP 硬件解码）→ 丢弃画面，看帧率</li>
+<li><strong>硬编</strong>：测试图案 → <code>mpph264enc</code>（MPP
+硬件编码）→ 写成 <code>.h264</code> 文件</li>
+</ol>
+<p>一键运行：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> 1_base_work/day10_mpp_GStreamer</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_gst_pipelines_on_board.sh</span> check     <span class="co"># 先确认板子上有 GStreamer</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_gst_pipelines_on_board.sh</span> all       <span class="co"># 依次跑 check、inspect、decode、encode</span></span></code></pre></div>
+<h2 id="2-先认识-gstreamer-的一行命令">2. 先认识 GStreamer
+的一行命令</h2>
+<p>GStreamer
+把一段音视频处理拆成一个个<strong>元素（element）</strong>，每个元素只做一件事，元素之间用
+<code>!</code> 连起来，整条链路叫
+<strong>pipeline</strong>。数据从左往右流。</p>
+<pre class="text"><code>filesrc location=a.mp4 ! qtdemux ! h264parse ! mppvideodec ! fakesink
+└─ 读文件 ──────────┘   └解封装┘   └整理码流┘   └─ MPP 硬解 ┘   └丢掉┘</code></pre>
+<ul>
+<li>元素后面的 <code>名字=值</code>
+是这个元素的<strong>属性</strong>（property），比如
+<code>location=a.mp4</code>、<code>bps=4000000</code></li>
+<li>两个元素之间如果写的是
+<code>video/x-raw,format=NV12,width=1280,height=720</code>，它不是元素，叫
+<strong>caps</strong>（capabilities，能力描述）：规定这一段流过的数据必须是这种格式。上游元素就会按这个格式输出</li>
+<li><code>gst-launch-1.0</code>：把一行文字解析成 pipeline
+并运行，适合试验</li>
+<li><code>gst-inspect-1.0 元素名</code>：打印这个元素能接收、能输出什么格式（pad
+模板），有哪些属性可调</li>
+</ul>
+<h2 id="3-输入">3. 输入</h2>
+<table>
+<thead>
+<tr>
+<th>用在哪</th>
+<th>输入</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>decode</td>
+<td><code>/userdata/day8_media/yequ_640x480.mp4</code></td>
+<td>默认测试片源，H.264 640x480。不在板子上时，到
+<code>day8_qt_player</code> 目录运行 <code>make_test_media.sh</code>
+再推上去</td>
+</tr>
+<tr>
+<td>encode</td>
+<td><code>videotestsrc</code> 生成的测试图案</td>
+<td>不需要文件，元素自己画彩条，300 帧</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-四条命令逐个看">4. 四条命令逐个看</h2>
+<h3 id="41-check板子上有没有-gstreamer有没有-mpp-插件">4.1
+check：板子上有没有 GStreamer、有没有 mpp 插件</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gst-launch-1.0</span> <span class="at">--version</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gst-inspect-1.0</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-i</span> <span class="at">-E</span> <span class="st">&#39;mpp|rkximage|kmssrc&#39;</span></span></code></pre></div>
+<p>SDK 的 buildroot 配置里开了
+GStreamer（<code>buildroot/configs/rockchip/multimedia/gst/*.config</code>），但板子上实际装的系统镜像不一定带，所以先查一下。</p>
+<p><strong>按源码推断会看到</strong>：<code>rockchipmpp</code> 插件下有
+<code>mppvideodec</code>、<code>mppjpegdec</code>、<code>mpph264enc</code>、<code>mpph265enc</code>、<code>mppjpegenc</code>、<code>mppvp8enc</code>
+这些元素（<code>gst/rockchipmpp/</code> 下每个 <code>gstmppXXX.c</code>
+注册一个）。</p>
+<h3 id="42-inspect元素能接什么能调什么">4.2
+inspect：元素能接什么、能调什么</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gst-inspect-1.0</span> mppvideodec</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gst-inspect-1.0</span> mpph264enc</span></code></pre></div>
+<p>输出里重点看两块：</p>
+<ul>
+<li><strong>Pad Templates</strong>：<code>sink</code>
+是输入端能接收的格式，<code>src</code>
+是输出端能产生的格式。<code>mppvideodec</code> 的 sink 应该是
+<code>video/x-h264</code>、<code>video/x-h265</code> 等压缩格式，src 是
+<code>video/x-raw</code>（NV12 等）</li>
+<li><strong>Element Properties</strong>：能调的参数，和源码里的
+<code>g_param_spec_xxx</code> 一一对应。下面这几个和你学过的 MPP
+参数直接对应：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>属性</th>
+<th>源码位置</th>
+<th>对应的 MPP 概念</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mppvideodec</td>
+<td><code>fast-mode</code></td>
+<td>gstmppdec.c:1250</td>
+<td><code>MPP_DEC_SET_PARSER_FAST_MODE</code>（gstmppdec.c:373
+设进去）</td>
+</tr>
+<tr>
+<td>mppvideodec</td>
+<td><code>ignore-error</code></td>
+<td>gstmppdec.c:1241</td>
+<td><code>MPP_DEC_SET_DISABLE_ERROR</code>（gstmppdec.c:383）</td>
+</tr>
+<tr>
+<td>mppvideodec</td>
+<td><code>format</code></td>
+<td>gstmppvideodec.c:390</td>
+<td><code>MPP_DEC_SET_OUTPUT_FORMAT</code>（gstmppvideodec.c:218）</td>
+</tr>
+<tr>
+<td>mpph264enc</td>
+<td><code>rc-mode</code>（取值 <code>vbr</code> / <code>cbr</code> /
+<code>fixqp</code>，gstmppenc.c:1262～1264）</td>
+<td>gstmppenc.c:1338</td>
+<td><code>mpp_enc_cfg</code> 的 <code>rc:mode</code>（gstmppenc.c:362
+设进去）</td>
+</tr>
+<tr>
+<td>mpph264enc</td>
+<td><code>bps</code>、<code>bps-min</code>、<code>bps-max</code></td>
+<td>gstmppenc.c:1381～1393</td>
+<td><code>rc:bps_target</code> / <code>rc:bps_min</code> /
+<code>rc:bps_max</code>（gstmppenc.c:372～383）</td>
+</tr>
+<tr>
+<td>mpph264enc</td>
+<td><code>gop</code></td>
+<td>gstmppenc.c:1369</td>
+<td><code>rc:gop</code>，多少帧一个 I 帧（gstmppenc.c:359）</td>
+</tr>
+<tr>
+<td>mpph264enc</td>
+<td><code>profile</code>、<code>level</code></td>
+<td>gstmpph264enc.c:416、422</td>
+<td><code>h264:profile</code>、<code>h264:level</code>（gstmpph264enc.c:340、341）</td>
+</tr>
+<tr>
+<td>mpph264enc</td>
+<td><code>qp-init</code>、<code>qp-min</code>、<code>qp-max</code></td>
+<td>gstmpph264enc.c:428～439</td>
+<td><code>rc:qp_init</code> / <code>rc:qp_min</code> /
+<code>rc:qp_max</code>（gstmpph264enc.c:318～336）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-decodempp-硬解">4.3 decode：MPP 硬解</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gst-launch-1.0</span> <span class="at">-v</span> filesrc location=/userdata/day8_media/yequ_640x480.mp4 <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  ! qtdemux ! h264parse ! mppvideodec <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  ! fpsdisplaysink video-sink=fakesink text-overlay=false sync=false</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filesrc</code></td>
+<td>从文件读字节</td>
+</tr>
+<tr>
+<td><code>qtdemux</code></td>
+<td>解封装 mp4（mp4 的格式来自 QuickTime，所以叫 qt），把视频轨的 H.264
+码流拿出来</td>
+</tr>
+<tr>
+<td><code>h264parse</code></td>
+<td>把码流整理成一帧一帧的完整数据，并补上 SPS/PPS，交给解码器</td>
+</tr>
+<tr>
+<td><code>mppvideodec</code></td>
+<td>MPP 硬件解码，输出 NV12 图像</td>
+</tr>
+<tr>
+<td><code>fpsdisplaysink</code></td>
+<td>统计并打印帧率；<code>video-sink=fakesink</code>
+表示画面直接丢弃，不显示</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>sync=false</code>：不按时间戳等待，能解多快就解多快，所以打印出来的帧率是解码速度，不是播放速度</li>
+<li><code>-v</code>：打印每两个元素之间协商出来的 caps，能看到
+<code>mppvideodec</code> 输出的
+<code>format=NV12, width=640, height=480</code></li>
+</ul>
+<p><strong>和你手写的 MPP 代码对照</strong>：<code>mppvideodec</code>
+里面做的就是 <code>mpp_create</code> → <code>mpp_init</code> → 循环
+<code>decode_put_packet</code> / <code>decode_get_frame</code>，详见第 3
+步。</p>
+<h3 id="44-encodempp-硬编">4.4 encode：MPP 硬编</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gst-launch-1.0</span> <span class="at">-e</span> videotestsrc num-buffers=300 <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  ! video/x-raw,format=NV12,width=1280,height=720,framerate=30/1 <span class="dt">\</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  ! mpph264enc bps=4000000 gop=30 ! h264parse <span class="dt">\</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  ! filesink location=/tmp/day10_gst/videotestsrc_1280x720.h264</span></code></pre></div>
+<ul>
+<li><code>num-buffers=300</code>：<code>videotestsrc</code> 只产生 300
+帧，然后发出 <strong>EOS</strong>（End Of Stream，流结束信号），pipeline
+自己结束</li>
+<li><code>-e</code>：按 Ctrl+C 时也先发 EOS
+再退出，保证编码器里剩下的帧都被取出来、文件写完整</li>
+<li>中间那段 <code>video/x-raw,...</code> 是 caps，规定
+<code>videotestsrc</code> 输出 NV12 1280x720 30fps，正好是 MPP
+编码器能直接吃的格式</li>
+<li>脚本最后用 <code>adb pull</code> 把文件拉回 Mac 的
+<code>output/</code> 目录，可以用
+<code>ffplay output/videotestsrc_1280x720.h264</code> 看</li>
+</ul>
+<h2 id="5-输出待上板实测">5. 输出（待上板实测）</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子上的 GStreamer 版本</td>
+<td><strong>1.22.2</strong>（2026-12-02 实测；SDK 源码和 sysroot 里是
+1.22.9）</td>
+</tr>
+<tr>
+<td><code>gst-inspect-1.0</code> 列出的 Rockchip 元素</td>
+<td>2026-12-02 实测：<code>rockchipmpp</code> 插件下有
+<code>mpph264enc</code>、<code>mpph265enc</code>、<code>mppjpegdec</code>、<code>mppjpegenc</code>、<code>mppvideodec</code>、<code>mppvp8enc</code>、<code>mppvpxalphadecodebin</code>；另有
+<code>kmssrc</code>。<strong>没有 <code>rkximage</code></strong></td>
+</tr>
+<tr>
+<td>decode：yequ_640x480.mp4 的解码帧率</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>encode：300 帧 1280x720 的文件大小</td>
+<td>待测（按 4 Mbps × 10 秒推算约 5 MB，videotestsrc
+画面简单，实际可能小很多）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-用到的技术点">6. 用到的技术点</h2>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>技术点</th>
+<th>在这里做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GStreamer</td>
+<td>element、<code>!</code>、属性、caps</td>
+<td>搭 pipeline</td>
+</tr>
+<tr>
+<td>GStreamer</td>
+<td><code>gst-inspect-1.0</code></td>
+<td>查元素的输入输出格式和属性</td>
+</tr>
+<tr>
+<td>GStreamer</td>
+<td>EOS、<code>-e</code></td>
+<td>让编码器把剩下的帧吐完再退出</td>
+</tr>
+<tr>
+<td>GStreamer</td>
+<td><code>GST_DEBUG=mpp*:5</code></td>
+<td>打开 mpp 插件的日志，能看到插件内部调 MPP 的过程（脚本里设环境变量
+<code>GST_LOG_LEVEL=5</code>）</td>
+</tr>
+<tr>
+<td>MPP</td>
+<td>解码、编码、码率控制参数</td>
+<td>被包在 <code>mppvideodec</code>、<code>mpph264enc</code>
+里，通过属性来设</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-实际业务场景">7. 实际业务场景</h2>
+<ul>
+<li><strong>快速验证</strong>：拿到一块新板子或一个新码流，一行
+<code>gst-launch-1.0</code> 就能确认硬解、硬编是否正常，不用写程序</li>
+<li><strong>产品原型</strong>：摄像头采集 → 硬编 → RTSP 推流、多路拉流 →
+硬解 → 拼接显示，这些都能先用 pipeline 搭出来，Rockchip 的很多 demo
+和客户方案就是这样做的</li>
+<li><strong>排查问题</strong>：怀疑自己写的 MPP 代码有问题时，用
+GStreamer 跑同一个码流对比，能快速区分"码流的问题"还是"代码的问题"</li>
+</ul>
+</body>
+</html>

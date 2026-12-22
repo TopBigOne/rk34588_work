@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>03_写代码_M1到M6</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#03--写代码m1--m6" id="toc-03--写代码m1--m6">03 ·
+写代码：M1 ～ M6</a>
+<ul>
+<li><a href="#1-里程碑和验证方法" id="toc-1-里程碑和验证方法">1.
+里程碑和验证方法</a></li>
+<li><a href="#2-每一步的思路不是完整代码自己写"
+id="toc-2-每一步的思路不是完整代码自己写">2.
+每一步的思路（不是完整代码，自己写）</a>
+<ul>
+<li><a href="#m2v4l2-采集一帧" id="toc-m2v4l2-采集一帧">M2：V4L2
+采集一帧</a></li>
+<li><a href="#m3零拷贝导入--编码-1-帧"
+id="toc-m3零拷贝导入--编码-1-帧">M3：零拷贝导入 + 编码 1 帧</a></li>
+<li><a href="#m4循环-300-帧" id="toc-m4循环-300-帧">M4：循环 300
+帧</a></li>
+<li><a href="#m5参数统计旋转"
+id="toc-m5参数统计旋转">M5：参数、统计、旋转</a></li>
+<li><a href="#m6拷贝版本对比用"
+id="toc-m6拷贝版本对比用">M6：拷贝版本（对比用）</a></li>
+</ul></li>
+<li><a href="#3-star-最大的坑stride-要跟着摄像头走"
+id="toc-3-star-最大的坑stride-要跟着摄像头走">3. ⭐ 最大的坑：stride
+要跟着摄像头走</a>
+<ul>
+<li><a href="#31-实测摄像头缓冲区的-uv-从第-1080-行开始"
+id="toc-31-实测摄像头缓冲区的-uv-从第-1080-行开始">3.1
+实测：摄像头缓冲区的 UV 从第 1080 行开始</a></li>
+<li><a href="#32-怎么改-day-1-的编码器"
+id="toc-32-怎么改-day-1-的编码器">3.2 怎么改 Day 1 的编码器</a></li>
+</ul></li>
+<li><a href="#4-在板子上运行" id="toc-4-在板子上运行">4.
+在板子上运行</a></li>
+<li><a href="#5-容易踩的坑写代码时对照"
+id="toc-5-容易踩的坑写代码时对照">5. 容易踩的坑（写代码时对照）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="03--写代码m1--m6">03 · 写代码：M1 ～ M6</h1>
+<blockquote>
+<p>分 6 个小里程碑，每一步都能单独验证。约 4 小时。<strong>M1
+之后都需要摄像头</strong>，先过 <a
+href="01_环境准备.html">01_环境准备.md</a> 的 3 条检查。 返回总览：<a
+href="../readme.html">../readme.md</a> 和前两天一样：先在
+<code>src/main.cpp</code> 里写面条代码跑通
+M1～M6，再整理成类。<strong>V4L2 的那几步和 import
+是这一天的核心，自己写</strong>；参数解析、统计这类样板代码可以抄 Day
+1。</p>
+</blockquote>
+<hr />
+<h2 id="1-里程碑和验证方法">1. 里程碑和验证方法</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>里程碑</th>
+<th>怎么验证</th>
+<th style="text-align: center;">状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>M0</strong></td>
+<td>装摄像头；官方 <code>mpi_enc_test -i /dev/video22</code> 录 300
+帧</td>
+<td>01 篇第 2、3 节：3 条检查都对；<code>cam_official.h264</code> 在 Mac
+上能播放</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M1</strong></td>
+<td>不写代码：<code>v4l2-ctl</code> 抓一帧 NV12</td>
+<td>01 篇第 4 节：文件正好 3,110,400 字节；ffplay
+看到正常画面（亮度、颜色正常说明 3A 在工作）</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M2</strong></td>
+<td>V4L2 采集：open → QUERYCAP → S_FMT/G_FMT → REQBUFS(4) → QUERYBUF +
+mmap → QBUF × 4 → STREAMON → 跳过 30 帧 → DQBUF 1 帧存文件 → QBUF</td>
+<td>打印出 G_FMT 读回的
+<code>width / height / bytesperline / sizeimage</code>；存的帧和 M1
+一样能用 ffplay 正常播放</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M3</strong></td>
+<td>EXPBUF → <code>mpp_buffer_import</code> → 用<strong>摄像头的
+stride</strong> 初始化编码器 → 编码 1 帧</td>
+<td><code>xxd out.h264 | head -2</code> 开头是
+SPS（<code>00 00 00 01 67</code>）；<code>ffprobe -show_frames</code>
+看到 1 帧 <code>pict_type=I</code>；解出来的画面和 M2
+那一帧一样，<strong>没有绿条、颜色没错位</strong></td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M4</strong></td>
+<td>循环 DQBUF → encode → fwrite → QBUF，跳过前 30 帧，编 300 帧，最后送
+EOS</td>
+<td><code>ffprobe</code> 看到 300 帧；30fps 下播放约 10
+秒，<strong>画面不撕裂、不卡顿</strong></td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M5</strong></td>
+<td>命令行参数（<code>-d -w -h -n -o -t -r</code>）；统计：实际帧率、每帧编码耗时、DQBUF
+等待时间；<code>prep:rotation</code> 把画面转正</td>
+<td>结束时打印一行汇总，实际帧率 ≈ 30fps；<code>-r 1</code> /
+<code>-r 3</code> 录出来方向是正的</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M6</strong></td>
+<td>拷贝版本：mmap 出来的数据 memcpy 到 <code>mpp_buffer_get</code>
+申请的 CACHABLE buffer，<code>sync_end</code> 后再编码</td>
+<td>两个版本各跑一次，<code>top</code> 看 CPU
+占用，零拷贝版本明显更低</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-每一步的思路不是完整代码自己写">2.
+每一步的思路（不是完整代码，自己写）</h2>
+<h3 id="m2v4l2-采集一帧">M2：V4L2 采集一帧</h3>
+<pre><code>fd = open(&quot;/dev/video22&quot;, O_RDWR | O_CLOEXEC)
+ioctl(QUERYCAP)            → 检查 V4L2_CAP_VIDEO_CAPTURE_MPLANE 和 V4L2_CAP_STREAMING
+v4l2_format fmt{}          → fmt.type = V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE
+                             fmt.fmt.pix_mp.width / height / pixelformat = V4L2_PIX_FMT_NV12
+ioctl(S_FMT) → ioctl(G_FMT) → ⭐ 打印 fmt.fmt.pix_mp.plane_fmt[0].bytesperline 和 sizeimage，后面 M3 要用
+ioctl(REQBUFS)             → count = 4, memory = V4L2_MEMORY_MMAP；检查驱动实际给了几块
+for i in 0..3:
+    v4l2_buffer buf{} + v4l2_plane planes[1]{}   → buf.m.planes = planes; buf.length = 1（MPLANE 必须）
+    ioctl(QUERYBUF)        → planes[0].length、planes[0].m.mem_offset
+    start[i] = mmap(nullptr, length, PROT_READ | PROT_WRITE, MAP_SHARED, fd, mem_offset)
+for i in 0..3: ioctl(QBUF, i)
+ioctl(STREAMON)
+跳过 30 帧：DQBUF → QBUF
+DQBUF → idx；fwrite(start[idx], 1, planes[0].bytesused, fp) → QBUF(idx)
+STREAMOFF → munmap × 4 → close(fd)</code></pre>
+<p>MPLANE 类型要注意的三个地方（readme 里也提了）：</p>
+<ol type="1">
+<li>buffer 类型是 <code>V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE</code>，不是
+<code>..._CAPTURE</code></li>
+<li>格式读写 <code>fmt.pix_mp</code>，每行字节数在
+<code>fmt.pix_mp.plane_fmt[0].bytesperline</code></li>
+<li>每次 QUERYBUF / QBUF / DQBUF 都要给 <code>v4l2_buffer</code> 挂上
+<code>planes</code> 数组，并设置 <code>buf.length = 1</code>（plane
+个数），否则 ioctl 返回 <code>EINVAL</code></li>
+</ol>
+<h3 id="m3零拷贝导入--编码-1-帧">M3：零拷贝导入 + 编码 1 帧</h3>
+<pre><code>for i in 0..3:
+    v4l2_exportbuffer exp{}  → exp.type = MPLANE, exp.index = i, exp.plane = 0, exp.flags = O_CLOEXEC
+    ioctl(EXPBUF)            → exp.fd
+    MppBufferInfo info{}     → info.type = MPP_BUFFER_TYPE_EXT_DMA, info.fd = exp.fd, info.size = planes[0].length
+    mpp_buffer_import(&amp;mppBuf[i], &amp;info)
+encoder.init(cfg)            → ⭐ stride 用 G_FMT 读回来的，见第 3 节
+encoder.get_header → fwrite
+DQBUF → idx → encoder.encode(mppBuf[idx], false, pkt) → fwrite → QBUF(idx)
+encoder.encode(nullptr, true, pkt) 直到 pkt.eos
+释放：mpp_buffer_put × 4 → close(exp.fd) × 4 → STREAMOFF → munmap → close(fd)</code></pre>
+<blockquote>
+<p>对照 <code>camera_source.c</code> 第 266～284 行。注意
+<code>info.size</code> 直接用 plane 的 length 就行，不用学它第 280～281
+行的位运算（02 篇 2.3 节）。</p>
+</blockquote>
+<h3 id="m4循环-300-帧">M4：循环 300 帧</h3>
+<p>把 M3 的"DQBUF → encode → fwrite → QBUF"放进循环。<strong>QBUF 必须在
+<code>encode()</code> 返回之后</strong>（02 篇 3.2 节）。Day 1 的
+<code>encode()</code> 是阻塞的，一帧编完才返回，所以顺序写就是对的。</p>
+<h3 id="m5参数统计旋转">M5：参数、统计、旋转</h3>
+<ul>
+<li>参数：抄 Day 1 的 <code>src/app/args.*</code>，改成
+<code>-d /dev/video22 -w 1920 -h 1080 -n 300 -o out.h264 -t h264|h265 -r 0|1|2|3</code></li>
+<li>统计：用 <code>std::chrono::steady_clock</code> 分别记 DQBUF
+等了多久、<code>encode()</code> 花了多久、整个循环花了多久。实际帧率 =
+编码帧数 ÷ 循环总时间。<strong>摄像头是 30fps 时，实际帧率不会超过
+30</strong>，这和 Day 1 读文件时几百 fps 不一样，瓶颈在摄像头</li>
+<li>旋转：<code>mpp_enc_cfg_set_s32(cfg, "prep:rotation", N)</code>，N =
+0 / 1（逆时针 90°）/ 2（180°）/ 3（逆时针 270°）。MPP 开发参考第 658
+行。转 90° 以后输出变成竖屏，宽高怎么设置、要不要交换，做实验确认</li>
+</ul>
+<h3 id="m6拷贝版本对比用">M6：拷贝版本（对比用）</h3>
+<pre><code>mpp_buffer_group_get_internal(&amp;grp, MPP_BUFFER_TYPE_DRM | MPP_BUFFER_FLAGS_CACHABLE)   // 和 Day 1 一样
+mpp_buffer_get(grp, &amp;copyBuf, sizeimage)
+循环里：DQBUF → mpp_buffer_sync_begin → memcpy(get_ptr(copyBuf), start[idx], sizeimage)
+       → mpp_buffer_sync_end → QBUF（拷完就能还，比零拷贝版本还得早）→ encode(copyBuf)</code></pre>
+<p>两个版本用同样的参数各跑一次，另开一个终端
+<code>adb shell top -d 1</code>，记下 <code>day3_cam2h264</code> 的 CPU
+占用。1080p30 每秒要拷 3MB × 30 = 约 90MB。</p>
+<hr />
+<h2 id="3-star-最大的坑stride-要跟着摄像头走">3. ⭐ 最大的坑：stride
+要跟着摄像头走</h2>
+<h3 id="31-实测摄像头缓冲区的-uv-从第-1080-行开始">3.1
+实测：摄像头缓冲区的 UV 从第 1080 行开始</h3>
+<p>不接摄像头也能问驱动排布（<code>--try-fmt-video</code>，2026-10-15
+板子实测，见 01 篇第 4 节）：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">摄像头缓冲区（驱动给的）</th>
+<th style="text-align: right;">Day 1 <code>MppEncoder</code>
+默认（<code>mpp_encoder.cpp</code> 第 35～36 行）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hor_stride（每行字节数）</td>
+<td style="text-align: right;">1920（<code>bytesperline</code>）</td>
+<td style="text-align: right;"><code>ALIGN(1920, 16)</code> = 1920</td>
+</tr>
+<tr>
+<td>ver_stride（UV 从第几行开始）</td>
+<td
+style="text-align: right;"><strong>1080</strong>（<code>sizeimage</code>
+3,110,400 = 1920 × 1080 × 3/2）</td>
+<td style="text-align: right;"><code>ALIGN(1080, 16)</code> =
+<strong>1088</strong></td>
+</tr>
+<tr>
+<td>一帧占多少字节</td>
+<td style="text-align: right;">3,110,400</td>
+<td style="text-align: right;">1920 × 1088 × 3/2 = 3,133,440</td>
+</tr>
+</tbody>
+</table>
+<p><strong>如果直接复用 Day 1
+的编码器</strong>（按源码推断，未实测）：编码器会从第 1088 行开始读
+UV，比实际位置晚 8 行，画面颜色会错位。</p>
+<blockquote>
+<p>2026-10-16 补充实测：真正 <code>S_FMT</code> 以后 G_FMT
+读回来的值和上表一样，但 <code>VIDIOC_QUERYBUF</code> 给的缓冲区长度是
+<strong>3,133,440</strong>（= 1920 × 1088 ×
+3/2）。驱动分配内存时把高度对齐到了 16，图像本身还是按 1080 行排（UV
+从第 1080 行开始，多出来的 8 行没用），所以按 1088
+读<strong>不会越界</strong>，但颜色还是会错位。详见 <a
+href="../具体编码day3_cam2h264的流程.html">具体编码day3_cam2h264的流程.md</a>
+第 3.1 节。</p>
+</blockquote>
+<blockquote>
+<p>装好摄像头以后，用 M2 打印的 G_FMT 实际值再确认一次。驱动在 S_FMT
+时可能会调整宽高或者 bytesperline，<strong>永远以 G_FMT
+读回来的为准</strong>，不要自己算。</p>
+</blockquote>
+<h3 id="32-怎么改-day-1-的编码器">3.2 怎么改 Day 1 的编码器</h3>
+<p><code>MppEncoder::init</code> 里 stride
+是写死的（<code>mpp_encoder.cpp</code> 第 35～36
+行），要让调用方能传进来。建议改法：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EncoderConfig <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> horStride <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>   <span class="co">// 0 = 自己按 16 对齐算（Day 1 读文件时的行为不变）</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> verStride <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>   <span class="co">// Day 3：horStride = bytesperline，verStride = sizeimage / bytesperline * 2 / 3</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><code>init</code>
+里：<code>horStride = cfg.horStride ? cfg.horStride : ALIGN(cfg.width, 16);</code>，<code>verStride</code>
+同理。默认值是 0，所以 Day 1 的行为完全不变。</p>
+<blockquote>
+<p>✅ 已完成（2026-10-15，选了下表的做法
+①）：<code>src/encoder/mpp_encoder.*</code> 和
+<code>src/common/mpp_utils.h</code> 从 Day 1
+复制过来，<code>EncoderConfig</code> 加了 <code>horStride</code> /
+<code>verStride</code>（默认 0，行为和 Day 1 一样），已加进
+CMakeLists.txt，交叉编译 <code>-Wall -Wextra</code> 0 warning。M3
+时这样用：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>EncoderConfig cfg<span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>width     <span class="op">=</span> fmt<span class="op">.</span>fmt<span class="op">.</span>pix_mp<span class="op">.</span>width<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>height    <span class="op">=</span> fmt<span class="op">.</span>fmt<span class="op">.</span>pix_mp<span class="op">.</span>height<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>horStride <span class="op">=</span> fmt<span class="op">.</span>fmt<span class="op">.</span>pix_mp<span class="op">.</span>plane_fmt<span class="op">[</span><span class="dv">0</span><span class="op">].</span>bytesperline<span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>cfg<span class="op">.</span>verStride <span class="op">=</span> fmt<span class="op">.</span>fmt<span class="op">.</span>pix_mp<span class="op">.</span>plane_fmt<span class="op">[</span><span class="dv">0</span><span class="op">].</span>sizeimage <span class="op">/</span> cfg<span class="op">.</span>horStride <span class="op">*</span> <span class="dv">2</span> <span class="op">/</span> <span class="dv">3</span><span class="op">;</span></span></code></pre></div>
+</blockquote>
+<p><strong>怎么把 Day 1 的编码器拿过来</strong>，两种做法：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①（建议）把 <code>mpp_encoder.*</code> 和
+<code>common/mpp_utils.h</code> <strong>复制</strong>到
+<code>day3_cam2h264/src/</code> 下，在副本里改</td>
+<td>每一天的工程自成一体，改 Day 3 不会影响 Day 1</td>
+<td>两份代码，Day 1 以后改了不会自动同步</td>
+</tr>
+<tr>
+<td>② CMakeLists.txt 直接引用
+<code>../day1_yuv2h264/src/encoder/mpp_encoder.cpp</code>，改 Day 1
+的源文件</td>
+<td>只有一份代码</td>
+<td>Day 1 和 Day 3 绑在一起，改一边要两边都重新验证</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-在板子上运行">4. 在板子上运行</h2>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day3_cam2h264</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span>                                    <span class="co"># M2～M4：路径写死在代码里，不用带参数</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> <span class="at">-d</span> /dev/video22 <span class="at">-n</span> 300 <span class="at">-o</span> /userdata/av/out.h264   <span class="co"># M5 加了参数以后</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/out.h264  <span class="co"># 拉回 result_from_board/</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-v</span> error <span class="at">-count_frames</span> <span class="at">-show_entries</span> stream=nb_read_frames,width,height result_from_board/out.h264</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> result_from_board/out.h264</span></code></pre></div>
+<p>调试：<code>./run_debug_on_board_via_usb.sh [参数]</code>，看到
+<code>Listening on port 1234</code> 后在 CLion 里启动 Remote
+Debug（<code>localhost:1234</code>，GDB profile 选 RK3588-GDB）。</p>
+<hr />
+<h2 id="5-容易踩的坑写代码时对照">5. 容易踩的坑（写代码时对照）</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>怎么办</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open</code> 成功但 <code>STREAMON</code> 失败、或者 DQBUF
+一直等不到帧</td>
+<td>摄像头没检测到（sensor 不在链路里）</td>
+<td>01 篇第 2 节的 3 条检查</td>
+</tr>
+<tr>
+<td>QUERYBUF / QBUF 返回 <code>EINVAL</code></td>
+<td>Multiplanar 类型没挂 <code>planes</code> 数组，或者
+<code>buf.length</code> 没设</td>
+<td>第 2 节 M2 的三个注意点</td>
+</tr>
+<tr>
+<td>画面很暗、发绿或者发紫</td>
+<td><code>rkaiq_3A_server</code> 没在运行，或者前几帧曝光还没稳定</td>
+<td>01 篇 2.4 节；跳过前 30 帧（官方跳了 50 帧）</td>
+</tr>
+<tr>
+<td>颜色错位、底部有绿条</td>
+<td>编码器的 stride 和摄像头缓冲区不一致</td>
+<td>第 3 节：stride 用 G_FMT 读回来的</td>
+</tr>
+<tr>
+<td>画面撕裂（上下两半不是同一时刻）</td>
+<td>编码器还在读就 QBUF 了</td>
+<td><code>encode()</code> 返回以后再 QBUF</td>
+</tr>
+<tr>
+<td>用错节点，打开的是别的 ISP</td>
+<td>摄像头插的接口对应的是 <code>video22</code> 不是
+<code>video31</code></td>
+<td>01 篇 2.3 节，用 media-ctl 查</td>
+</tr>
+<tr>
+<td>程序退出后再运行报 <code>EBUSY</code></td>
+<td>上次没有 STREAMOFF / close 就被杀掉了，或者 <code>v4l2-ctl</code>
+还在占用</td>
+<td>确认没有别的进程在用这个节点；重新插拔不了的话重启板子</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

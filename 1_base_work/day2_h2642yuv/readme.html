@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>readme</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#day-2--mpp-硬件解码day2_h2642yuv"
+id="toc-day-2--mpp-硬件解码day2_h2642yuv">Day 2 · MPP
+硬件解码：<code>day2_h2642yuv</code></a>
+<ul>
+<li><a href="#1-这个程序在做什么" id="toc-1-这个程序在做什么">1.
+这个程序在做什么</a>
+<ul>
+<li><a href="#和-day-1-对照" id="toc-和-day-1-对照">和 Day 1
+对照</a></li>
+</ul></li>
+<li><a href="#2-maincpp-只做了-6-件事"
+id="toc-2-maincpp-只做了-6-件事">2. <code>main.cpp</code> 只做了 6
+件事</a></li>
+<li><a href="#3-进度" id="toc-3-进度">3. 进度</a></li>
+<li><a href="#4-文档导航" id="toc-4-文档导航">4. 文档导航</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="day-2--mpp-硬件解码day2_h2642yuv">Day 2 · MPP
+硬件解码：<code>day2_h2642yuv</code></h1>
+<blockquote>
+<p><strong>一句话目标</strong>：读一个 H.264 文件 → 用 RK3588 的 MPP
+硬件解码成 NV12 → 在 Mac 上用 ffplay 能正常播放，并测出解码速度
+<strong>总时间</strong>：约 8 小时（准备 0.5h + 读代码 3h + 写代码 4h +
+实验 1h） <strong>和 Day 1 的关系</strong>：Day 1 是 NV12 → H.264，Day 2
+反过来。MppCtx / control / MppPacket / MppFrame / MppBuffer / EOS
+全部复用，新东西只有 <strong>info change</strong>
+和<strong>怎么给解码器提供内存</strong></p>
+</blockquote>
+<hr />
+<h2 id="1-这个程序在做什么">1. 这个程序在做什么</h2>
+<pre><code> Mac                              RK3588 开发板
+ ─────────────────────            ─────────────────────────────────────────────────────────
+ aaa.264（55.7MB，1803 帧）
+   │ adb push
+   ▼
+                                  /userdata/av/aaa.264                  （H.264 裸流）
+                                           │ ① 每次读 64KB（不管帧边界），包成 MppPacket
+                                           ▼
+                                   ┌──────────────────┐
+                                   │ MPP 硬件解码器      │ ② MPP 内部自己切帧（split_parse），
+                                   │ （RK3588 的 VPU）   │    解码成 NV12，放进我们给的内存池
+                                   └──────────────────┘
+                                           │ ③ 每拿到一帧 MppFrame，按 width × height 逐行写出（去掉 stride 填充）
+                                           ▼
+ ffplay 播放 ←──────adb pull──────  /userdata/av/out.nv12                （原始 NV12，每帧 3,110,400 字节）</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>输入</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文件</td>
+<td><code>aaa.264</code></td>
+<td><code>out.nv12</code></td>
+</tr>
+<tr>
+<td>内容</td>
+<td>压缩后的 H.264 码流</td>
+<td>没压缩的 YUV 像素（NV12）</td>
+</tr>
+<tr>
+<td>大小</td>
+<td>平均每帧约 31KB</td>
+<td>每帧固定 1920 × 1080 × 3/2 = 3,110,400 字节</td>
+</tr>
+<tr>
+<td>MPP 里叫</td>
+<td><code>MppPacket</code></td>
+<td><code>MppFrame</code>（装在 <code>MppBuffer</code> 里）</td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ <strong>全部 1803 帧解码出来是 5.6GB</strong>，板子
+<code>/userdata</code> 和 adb pull 都吃不消。写文件时用 <code>-n</code>
+限制帧数（比如 <code>-n 60</code>，约 187MB）；测速度时不写文件。</p>
+<h3 id="和-day-1-对照">和 Day 1 对照</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Day 1 编码</th>
+<th>Day 2 解码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方向</td>
+<td><code>MppFrame</code> → <code>MppPacket</code></td>
+<td><code>MppPacket</code> → <code>MppFrame</code></td>
+</tr>
+<tr>
+<td>送 / 取</td>
+<td><code>encode_put_frame</code> / <code>encode_get_packet</code></td>
+<td><code>decode_put_packet</code> / <code>decode_get_frame</code></td>
+</tr>
+<tr>
+<td>参数配置</td>
+<td><code>MppEncCfg</code>：宽高、码率、GOP…… 一大堆</td>
+<td><code>MppDecCfg</code>：基本只设 <code>base:split_parse</code> ——
+宽高从码流里读</td>
+</tr>
+<tr>
+<td>内存谁申请</td>
+<td>我们申请输入帧缓冲（1 块）</td>
+<td>解码器告诉我们要多大（<strong>info
+change</strong>），我们建内存池，解码器自己从池里拿（24 块）</td>
+</tr>
+<tr>
+<td>默认阻塞方式</td>
+<td>我们设了 <code>MPP_POLL_BLOCK</code></td>
+<td>默认<strong>非阻塞</strong>：送不进去返回
+<code>MPP_ERR_BUFFER_FULL</code>，取不到返回空</td>
+</tr>
+<tr>
+<td>stride</td>
+<td>我们算好告诉编码器</td>
+<td>解码器告诉我们（<code>1920×1088</code>）</td>
+</tr>
+<tr>
+<td>写文件</td>
+<td>码流连续，一次 <code>fwrite</code></td>
+<td>图像有 stride 填充，<strong>逐行</strong> <code>fwrite</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-maincpp-只做了-6-件事">2. <code>main.cpp</code> 只做了 6
+件事</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>在干什么</th>
+<th>比喻</th>
+<th>关键调用</th>
+<th style="text-align: center;">里程碑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">①</td>
+<td><strong>开一台解码机</strong></td>
+<td>找一家冲印店</td>
+<td><code>mpp_create</code> → <code>mpp_init(MPP_CTX_DEC)</code></td>
+<td style="text-align: center;">M1</td>
+</tr>
+<tr>
+<td style="text-align: center;">②</td>
+<td><strong>告诉它码流怎么来</strong></td>
+<td>"我按固定长度给你，你自己切"</td>
+<td><code>MPP_DEC_GET_CFG</code> → <code>base:split_parse = 1</code> →
+<code>MPP_DEC_SET_CFG</code></td>
+<td style="text-align: center;">M1</td>
+</tr>
+<tr>
+<td style="text-align: center;">③</td>
+<td><strong>送码流</strong></td>
+<td>把胶卷一段一段递过去</td>
+<td><code>fread</code> 64KB → <code>mpp_packet_init</code> →
+<code>decode_put_packet</code>（满了等一下再送同一包）</td>
+<td style="text-align: center;">M2</td>
+</tr>
+<tr>
+<td style="text-align: center;">④</td>
+<td><strong>第一次取：它说要多大的相纸</strong></td>
+<td>店员："你的照片是 1920×1080，给我 24 张这么大的纸"</td>
+<td><code>decode_get_frame</code> → <code>info_change</code> → 建内存池
+→ <code>SET_EXT_BUF_GROUP</code> →
+<code>SET_INFO_CHANGE_READY</code></td>
+<td style="text-align: center;">M2</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑤</td>
+<td><strong>取图像，写文件</strong></td>
+<td>一张张取回冲好的照片</td>
+<td><code>decode_get_frame</code> → 跳过 errinfo/discard → 逐行
+<code>fwrite</code> → <code>mpp_frame_deinit</code></td>
+<td style="text-align: center;">M3 / M4</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑥</td>
+<td><strong>收尾</strong></td>
+<td>最后一段胶卷标上"完"，等最后一张照片</td>
+<td>最后一包 <code>mpp_packet_set_eos</code> → 一直取到
+<code>mpp_frame_get_eos</code> 为真 → 释放</td>
+<td style="text-align: center;">M4</td>
+</tr>
+</tbody>
+</table>
+<p>几个看着很怪的东西，各自解决什么问题：</p>
+<table>
+<thead>
+<tr>
+<th>东西</th>
+<th>为什么非要它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>split_parse = 1</code></td>
+<td>我们按 64KB 读文件，一包里可能有半帧、也可能有好几帧；让 MPP
+内部重新切成一帧一帧</td>
+</tr>
+<tr>
+<td>info change</td>
+<td>解码器要先解析 SPS 才知道图像多大、要多少内存；第一次
+<code>get_frame</code> 拿到的是这个"通知"，不是图像</td>
+</tr>
+<tr>
+<td>内存池 <code>limit_config(buf_size, 24)</code></td>
+<td>H.264 有很多参考帧，解码器同时要占用 20
+多块内存；池子给少了解码器会卡住</td>
+</tr>
+<tr>
+<td><code>MPP_ERR_BUFFER_FULL</code> 后重送<strong>同一包</strong></td>
+<td>输入队列只能放 4 包；满了说明解码器忙，丢掉这包就漏帧了</td>
+</tr>
+<tr>
+<td><code>mpp_frame_deinit</code></td>
+<td>每一帧都占着池子里的一块内存，不还回去解码器就没内存用了，会卡死</td>
+</tr>
+<tr>
+<td>逐行写 <code>width</code> 字节</td>
+<td>解码出来的缓冲区是 <code>1920×1088</code>，直接整块写的话，ffplay
+播放时每帧底部多出 8 行垃圾，画面会滚动错位</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-进度">3. 进度</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">里程碑</th>
+<th>内容</th>
+<th style="text-align: center;">状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">M1</td>
+<td>解码器初始化（split_parse）</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M2</td>
+<td>送码流，拿到 info change，配置内存池</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M3</td>
+<td>拿到第 1 帧图像，写成 NV12</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M4</td>
+<td>解完整个文件（或前 N 帧），处理 EOS</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M5</td>
+<td>命令行参数（<code>-i -o -t -n</code>）</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M6</td>
+<td>统计汇总（帧数、fps、错误帧）</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">—</td>
+<td>整理成 <code>MppDecoder</code> 类（RAII、分模块）</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">—</td>
+<td>实验</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-文档导航">4. 文档导航</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">顺序</th>
+<th>文档</th>
+<th>什么时候看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">01</td>
+<td><a href="guide/01_环境准备.html">环境准备</a></td>
+<td>第一次：CLion profile、脚本、把 <code>aaa.264</code> 传到板子</td>
+</tr>
+<tr>
+<td style="text-align: center;">02</td>
+<td><a href="guide/02_读源码.html">读源码</a></td>
+<td>写代码前：按顺序读
+<code>src/mpi_dec_light.cpp</code>、<code>src/mpi_dec_utils.c</code>，答完
+4 个问题</td>
+</tr>
+<tr>
+<td style="text-align: center;">03</td>
+<td><a href="具体写day2_h2642yuv的流程.html">具体写 day2_h2642yuv
+的流程</a></td>
+<td>写代码时：M1～M6 每一步的调用、完整代码、怎么验证、易错点</td>
+</tr>
+</tbody>
+</table>
+<p>Day 1 里已经学过、这里直接复用的知识（不再重复）：</p>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPP
+核心类型（MppCtx、MppApi、MppPacket、MppFrame、MppBuffer……）</td>
+<td><a
+href="../day1_yuv2h264/guide/07_MPP核心数据类型.html">../day1_yuv2h264/guide/07_MPP核心数据类型.md</a></td>
+</tr>
+<tr>
+<td>MppPacket 的 <code>data / size / pos / length</code></td>
+<td><a
+href="../day1_yuv2h264/MppPacket和MppFrame的用法和区别.html">../day1_yuv2h264/MppPacket和MppFrame的用法和区别.md</a></td>
+</tr>
+<tr>
+<td>stride、NV12 布局、逐行读写</td>
+<td><a
+href="../day1_yuv2h264/doc/stride.html">../day1_yuv2h264/doc/stride.md</a>、<a
+href="../day1_yuv2h264/nv12中yuv分布效果图和读取方式.html">nv12
+文档</a></td>
+</tr>
+<tr>
+<td>SPS / PPS、GOP</td>
+<td><a href="../day1_yuv2h264/doc/sps_pps.html">sps_pps.md</a>、<a
+href="../day1_yuv2h264/doc/gop.html">gop.md</a></td>
+</tr>
+<tr>
+<td>DRM / DMA 缓冲区</td>
+<td><a href="../day1_yuv2h264/doc/DRM缓冲区.html">DRM缓冲区.md</a></td>
+</tr>
+<tr>
+<td>fread / fwrite</td>
+<td><a
+href="../day1_yuv2h264/doc/fread和fwrite 的详细用法.html">fread和fwrite
+的详细用法.md</a></td>
+</tr>
+<tr>
+<td>全部技术点总览</td>
+<td><a
+href="../day1_yuv2h264/doc/技术点地图.html">技术点地图.md</a></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

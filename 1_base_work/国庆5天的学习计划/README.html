@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#国庆-5-天--rk3588-编解码学习计划"
+id="toc-国庆-5-天--rk3588-编解码学习计划">国庆 5 天 · RK3588
+编解码学习计划</a>
+<ul>
+<li><a href="#总览" id="toc-总览">总览</a></li>
+<li><a href="#开始之前公共准备day-1-早上约-30-分钟"
+id="toc-开始之前公共准备day-1-早上约-30-分钟">开始之前：公共准备（Day 1
+早上，约 30 分钟）</a>
+<ul>
+<li><a href="#1-新工程模板" id="toc-1-新工程模板">1. 新工程模板</a></li>
+<li><a href="#2-板子上的工作目录" id="toc-2-板子上的工作目录">2.
+板子上的工作目录</a></li>
+<li><a href="#3-测试素材" id="toc-3-测试素材">3. 测试素材</a></li>
+<li><a href="#4-mac-上查看结果用的命令"
+id="toc-4-mac-上查看结果用的命令">4. Mac 上查看结果用的命令</a></li>
+</ul></li>
+<li><a href="#day-1--mpp-硬件编码day1_yuv2h264"
+id="toc-day-1--mpp-硬件编码day1_yuv2h264">Day 1 · MPP
+硬件编码：<code>day1_yuv2h264</code></a>
+<ul>
+<li><a href="#dart-目标" id="toc-dart-目标">🎯 目标</a></li>
+<li><a href="#book-上午读源码和文档约-3-小时"
+id="toc-book-上午读源码和文档约-3-小时">📖 上午：读源码和文档（约 3
+小时）</a></li>
+<li><a href="#computer-下午写代码约-4-小时"
+id="toc-computer-下午写代码约-4-小时">💻 下午：写代码（约 4
+小时）</a></li>
+<li><a href="#test_tube-晚上实验约-15-小时"
+id="toc-test_tube-晚上实验约-15-小时">🧪 晚上：实验（约 1.5
+小时）</a></li>
+<li><a href="#white_check_mark-验收" id="toc-white_check_mark-验收">✅
+验收</a></li>
+<li><a href="#warning-容易踩的坑" id="toc-warning-容易踩的坑">⚠️
+容易踩的坑</a></li>
+</ul></li>
+<li><a href="#day-2--mpp-硬件解码day2_h2642yuv"
+id="toc-day-2--mpp-硬件解码day2_h2642yuv">Day 2 · MPP
+硬件解码：<code>day2_h2642yuv</code></a>
+<ul>
+<li><a href="#dart-目标-1" id="toc-dart-目标-1">🎯 目标</a></li>
+<li><a href="#book-上午读源码和文档约-3-小时-1"
+id="toc-book-上午读源码和文档约-3-小时-1">📖 上午：读源码和文档（约 3
+小时）</a></li>
+<li><a href="#computer-下午写代码约-4-小时-1"
+id="toc-computer-下午写代码约-4-小时-1">💻 下午：写代码（约 4
+小时）</a></li>
+<li><a href="#test_tube-晚上实验" id="toc-test_tube-晚上实验">🧪
+晚上：实验</a></li>
+<li><a href="#white_check_mark-验收-1"
+id="toc-white_check_mark-验收-1">✅ 验收</a></li>
+<li><a href="#warning-容易踩的坑-1" id="toc-warning-容易踩的坑-1">⚠️
+容易踩的坑</a></li>
+</ul></li>
+<li><a href="#day-3--摄像头实时编码day3_cam2h264"
+id="toc-day-3--摄像头实时编码day3_cam2h264">Day 3 ·
+摄像头实时编码：<code>day3_cam2h264</code></a>
+<ul>
+<li><a href="#dart-目标-2" id="toc-dart-目标-2">🎯 目标</a></li>
+<li><a href="#book-上午读源码和文档约-3-小时-2"
+id="toc-book-上午读源码和文档约-3-小时-2">📖 上午：读源码和文档（约 3
+小时）</a></li>
+<li><a href="#computer-下午写代码约-4-小时-2"
+id="toc-computer-下午写代码约-4-小时-2">💻 下午：写代码（约 4
+小时）</a></li>
+<li><a href="#test_tube-晚上实验-1" id="toc-test_tube-晚上实验-1">🧪
+晚上：实验</a></li>
+<li><a href="#white_check_mark-验收-2"
+id="toc-white_check_mark-验收-2">✅ 验收</a></li>
+<li><a href="#warning-容易踩的坑-2" id="toc-warning-容易踩的坑-2">⚠️
+容易踩的坑</a></li>
+</ul></li>
+<li><a href="#day-4--rga-图像处理day4_rga"
+id="toc-day-4--rga-图像处理day4_rga">Day 4 · RGA
+图像处理：<code>day4_rga</code></a>
+<ul>
+<li><a href="#dart-目标-3" id="toc-dart-目标-3">🎯 目标</a></li>
+<li><a href="#book-上午读源码和文档约-3-小时-3"
+id="toc-book-上午读源码和文档约-3-小时-3">📖 上午：读源码和文档（约 3
+小时）</a></li>
+<li><a href="#computer-下午写代码约-4-小时-3"
+id="toc-computer-下午写代码约-4-小时-3">💻 下午：写代码（约 4
+小时）</a></li>
+<li><a href="#test_tube-晚上实验-2" id="toc-test_tube-晚上实验-2">🧪
+晚上：实验</a></li>
+<li><a href="#white_check_mark-验收-3"
+id="toc-white_check_mark-验收-3">✅ 验收</a></li>
+<li><a href="#warning-容易踩的坑-3" id="toc-warning-容易踩的坑-3">⚠️
+容易踩的坑</a></li>
+</ul></li>
+<li><a href="#day-5--转码器--rtsp-播放day5_transcoder"
+id="toc-day-5--转码器--rtsp-播放day5_transcoder">Day 5 · 转码器 + RTSP
+播放：<code>day5_transcoder</code></a>
+<ul>
+<li><a href="#dart-目标-4" id="toc-dart-目标-4">🎯 目标</a></li>
+<li><a href="#book-上午设计--读源码约-2-小时"
+id="toc-book-上午设计--读源码约-2-小时">📖 上午：设计 + 读源码（约 2
+小时）</a></li>
+<li><a href="#computer-下午写代码约-4-小时-4"
+id="toc-computer-下午写代码约-4-小时-4">💻 下午：写代码（约 4
+小时）</a></li>
+<li><a href="#globe_with_meridians-晚上用-rtsp-观看约-15-小时"
+id="toc-globe_with_meridians-晚上用-rtsp-观看约-15-小时">🌐 晚上：用
+RTSP 观看（约 1.5 小时）</a></li>
+<li><a href="#white_check_mark-验收-4"
+id="toc-white_check_mark-验收-4">✅ 验收</a></li>
+</ul></li>
+<li><a href="#每天的笔记写在-tone_rk358doc-或各天的工程里"
+id="toc-每天的笔记写在-tone_rk358doc-或各天的工程里">每天的笔记（写在
+<code>Tone_rk358/doc/</code> 或各天的工程里）</a></li>
+<li><a href="#5-天后能掌握的东西" id="toc-5-天后能掌握的东西">5
+天后能掌握的东西</a></li>
+<li><a href="#时间不够时的取舍"
+id="toc-时间不够时的取舍">时间不够时的取舍</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="国庆-5-天--rk3588-编解码学习计划">国庆 5 天 · RK3588
+编解码学习计划</h1>
+<blockquote>
+<p><strong>目标</strong>：5 天内用 MPP + V4L2 +
+RGA，从"编一个文件"做到"摄像头实时采集、编码、转码"
+<strong>开发方式</strong>：Mac 上用 CLion 写代码 → 交叉编译 →
+一键上传到板子运行或调试（参考
+<code>1_base_work/day_01/rk_test_env</code>）
+<strong>参考源码</strong>：<code>ATK-DLRK3588开发板网盘A盘_基础资料/11、AV_demo_源码/</code>（以下简称
+<code>demo/</code>）
+<strong>参考笔记</strong>：<code>Tone_rk358/doc/MPP开发指南_学习笔记.md</code>（以下简称"MPP
+笔记"）</p>
+</blockquote>
+<hr />
+<h2 id="总览">总览</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">天</th>
+<th>主题</th>
+<th>工程名</th>
+<th>输入 → 输出</th>
+<th>用到的模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>Day 1</strong></td>
+<td>MPP 硬件编码</td>
+<td><code>day1_yuv2h264</code></td>
+<td>NV12 文件 → <code>.h264</code> / <code>.h265</code> 文件</td>
+<td>MPP 编码</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Day 2</strong></td>
+<td>MPP 硬件解码</td>
+<td><code>day2_h2642yuv</code></td>
+<td><code>.h264</code> 文件 → NV12 文件</td>
+<td>MPP 解码</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Day 3</strong></td>
+<td>摄像头实时编码</td>
+<td><code>day3_cam2h264</code></td>
+<td>IMX415 摄像头 → <code>.h264</code> 文件（零拷贝）</td>
+<td>V4L2 + DMA-BUF + MPP 编码</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Day 4</strong></td>
+<td>RGA 图像处理</td>
+<td><code>day4_rga</code></td>
+<td>缩放、格式转换、旋转；摄像头双码流</td>
+<td>RGA + V4L2 + MPP</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Day 5</strong></td>
+<td>转码器 + RTSP 播放</td>
+<td><code>day5_transcoder</code></td>
+<td>1080p H.264 → 720p H.265；用 VLC 拉流观看</td>
+<td>MPP 解码 + RGA + MPP 编码 + 多线程</td>
+</tr>
+</tbody>
+</table>
+<p>每一天都是"<strong>上午读 demo 源码 + 文档 → 下午写自己的 C++ 程序 →
+晚上做实验、写笔记</strong>"。</p>
+<hr />
+<h2 id="开始之前公共准备day-1-早上约-30-分钟">开始之前：公共准备（Day 1
+早上，约 30 分钟）</h2>
+<h3 id="1-新工程模板">1. 新工程模板</h3>
+<p>每天的工程都从 <code>1_base_work/day_01/rk_test_env</code>
+复制一份改名：</p>
+<ul>
+<li>复制
+<code>CMakeLists.txt</code>、<code>main.cpp</code>、<code>run_on_board_with_mac.sh</code></li>
+<li>CLion 打开新工程 → 新建 <code>RK3588-Debug</code> CMake
+配置（工具链文件）→ 新建 Remote GDB Server 配置和 Shell Script
+运行配置（步骤见
+<code>1_base_work/day_01/rk_test_env/doc/1_在mac上搭建调试环境.md</code>）</li>
+<li>改脚本里的 <code>BIN_NAME</code> 和路径</li>
+<li><strong>板子 IP
+不用改</strong>：<code>run_on_board_with_mac.sh</code> 会调用
+<code>common_shell/get_board_ip.sh</code>，通过 adb 自动获取（OTG
+线要插着）</li>
+<li>⚠️ 但 CLion 的 Remote GDB Server 配置里 IP 是写死的：板子 IP
+变了，要手动改 <strong>Credentials 的 Host</strong> 和 <strong>'target
+remote' args</strong>（先运行 <code>run_get_board_ip.sh</code> 看当前
+IP）</li>
+</ul>
+<h3 id="2-板子上的工作目录">2. 板子上的工作目录</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@<span class="op">&lt;</span>板子IP<span class="op">&gt;</span> <span class="st">&#39;mkdir -p /userdata/av &amp;&amp; df -h /userdata&#39;</span></span></code></pre></div>
+<ul>
+<li>测试文件、输出文件都放在
+<strong><code>/userdata/av/</code></strong>（eMMC 上，重启不会丢）</li>
+<li><strong>不要放在 <code>/tmp</code></strong>：<code>/tmp</code>
+在内存里，重启就清空了，而且大文件会占用内存</li>
+</ul>
+<h3 id="3-测试素材">3. 测试素材</h3>
+<table>
+<thead>
+<tr>
+<th>素材</th>
+<th>来源</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>aaa.264</code></strong></td>
+<td>A 盘 <code>01、程序源码/03、live555测试文件/aaa.264</code></td>
+<td>H.264 Constrained
+Baseline，<strong>1920×1080，29.97fps</strong>，55.7MB</td>
+</tr>
+<tr>
+<td><code>in_1080p.nv12</code></td>
+<td>在 Mac 上用 ffmpeg 从 <code>aaa.264</code> 解码生成（见 Day 1）</td>
+<td>原始 NV12 画面，用来测试编码</td>
+</tr>
+<tr>
+<td>摄像头画面</td>
+<td>板子上的 <code>/dev/video31</code>（IMX415 → rkisp1 mainpath）</td>
+<td>NV12，1920×1080@30fps，<strong>画面旋转了 90°</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="4-mac-上查看结果用的命令">4. Mac 上查看结果用的命令</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">FF</span><span class="op">=</span>/usr/local/ffmpeg/4.4/bin</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffprobe</span> <span class="at">-v</span> error <span class="at">-show_streams</span> out.h264                       <span class="co"># 码流信息</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffprobe</span> <span class="at">-v</span> error <span class="at">-show_frames</span> out.h264 <span class="kw">|</span> <span class="fu">grep</span> pict_type <span class="kw">|</span> <span class="fu">head</span> <span class="at">-70</span> <span class="kw">|</span> <span class="fu">sort</span> <span class="kw">|</span> <span class="fu">uniq</span> <span class="at">-c</span>   <span class="co"># I/P 帧统计</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 out.nv12                  <span class="co"># 播放 YUV</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> <span class="at">-a</span> VLC out.h264                                               <span class="co"># 播放码流</span></span></code></pre></div>
+<hr />
+<h2 id="day-1--mpp-硬件编码day1_yuv2h264">Day 1 · MPP
+硬件编码：<code>day1_yuv2h264</code></h2>
+<h3 id="dart-目标">🎯 目标</h3>
+<p>读一个 NV12 文件，用 MPP 硬件编码成 H.264（再改一个参数就能出
+H.265），在 Mac 上用 VLC 能正常播放。</p>
+<h3 id="book-上午读源码和文档约-3-小时">📖 上午：读源码和文档（约 3
+小时）</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPP 笔记 <strong>第 3、4、6 节</strong></td>
+<td>数据结构、MppApi、<strong>编码主循环伪代码</strong></td>
+</tr>
+<tr>
+<td><code>demo/mpp/test/mpi_enc_test.c</code>（1095 行）</td>
+<td>按这个顺序读：<code>main</code>（第 1077 行）→
+<code>enc_test_multi</code>（第 1020 行）→ <code>enc_test</code>（第 869
+行）→ <code>test_ctx_init</code>（第 146 行，stride、frame_size
+怎么算）→ <code>test_mpp_enc_cfg_setup</code>（第 290 行，所有
+<code>mpp_enc_cfg_set_s32</code> 调用）→ <code>test_mpp_run</code>（第
+547 行，循环里的 <code>encode_put_frame</code> /
+<code>encode_get_packet</code>）</td>
+</tr>
+<tr>
+<td><code>demo/mpp/utils/utils.c</code></td>
+<td><code>read_image()</code>（第 480 行）：<strong>怎么按 stride 逐行读
+YUV</strong></td>
+</tr>
+<tr>
+<td><code>demo/mpp/utils/mpi_enc_utils.c</code></td>
+<td>命令行参数的解析（<code>-w</code>、<code>-h</code>、<code>-t</code>、<code>-rc</code>
+等），浏览一下就行</td>
+</tr>
+<tr>
+<td>可以跳过</td>
+<td>OSD、ROI、SEI、user data、多实例相关的代码</td>
+</tr>
+</tbody>
+</table>
+<p>带着问题读：</p>
+<ul class="task-list">
+<li><label><input
+type="checkbox" /><code>hor_stride</code>、<code>ver_stride</code>
+是怎么算出来的？为什么 1080 要变成 1088？</label></li>
+<li><label><input type="checkbox" /><code>frame_size</code> 为什么按 64
+对齐？</label></li>
+<li><label><input type="checkbox" />SPS/PPS
+是怎么拿到的？<code>MPP_ENC_HEADER_MODE_EACH_IDR</code>
+是做什么的？</label></li>
+<li><label><input type="checkbox" /><code>encode_get_packet</code>
+会不会取不到数据？<code>MPP_SET_OUTPUT_TIMEOUT</code>
+起什么作用？</label></li>
+</ul>
+<h3 id="computer-下午写代码约-4-小时">💻 下午：写代码（约 4 小时）</h3>
+<p><strong>准备输入文件</strong>（在 Mac 上执行）：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">FF</span><span class="op">=</span>/usr/local/ffmpeg/4.4/bin</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffmpeg</span> <span class="at">-i</span> aaa.264 <span class="at">-frames:v</span> 60 <span class="at">-pix_fmt</span> nv12 <span class="at">-f</span> rawvideo in_1080p_60f.nv12   <span class="co"># 60 帧（2 秒），约 180MB</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> in_1080p_60f.nv12 root@<span class="op">&lt;</span>板子IP<span class="op">&gt;</span>:/userdata/av/</span></code></pre></div>
+<blockquote>
+<p>先用 <strong>60 帧</strong>把功能调通：板子走
+Wi-Fi，大文件传起来很慢。等编码结果正确了，晚上测性能时再生成 300 帧（约
+890MB）的文件，传之前先用 <code>df -h /userdata</code>
+确认空间够用。</p>
+<p>一帧 1920×1080 NV12 = 1920 × 1080 × 1.5 = 3,110,400
+字节，用来检查文件大小对不对。</p>
+</blockquote>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 晚上测性能时再执行：</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffmpeg</span> <span class="at">-i</span> aaa.264 <span class="at">-frames:v</span> 300 <span class="at">-pix_fmt</span> nv12 <span class="at">-f</span> rawvideo in_1080p.nv12      <span class="co"># 300 帧，约 890MB</span></span></code></pre></div>
+<blockquote>
+<p>注意：ffmpeg 输出的 NV12 是<strong>紧凑排列</strong>的（高度
+1080，没有填充行），而 MPP 要求 ver_stride =
+1088，所以读文件时要<strong>逐行拷贝到对齐后的缓冲区里</strong>。这正是今天要掌握的
+stride 处理。</p>
+</blockquote>
+<p><strong>程序结构</strong>（C++，用 RAII 管理资源）：</p>
+<pre><code>class MppEncoder {
+public:
+    bool init(int w, int h, MppCodingType type, int bps, int fps, int gop);
+    bool encode(MppBuffer frame_buf, bool eos, std::vector&lt;uint8_t&gt;&amp; out);   // 送一帧，取码流
+    bool get_header(std::vector&lt;uint8_t&gt;&amp; sps_pps);
+    ~MppEncoder();   // mpp_destroy、释放 cfg
+};
+
+main:
+    解析参数：-i 输入 -o 输出 -w 1920 -h 1080 -t h264|h265 -bps 4000000 -rc cbr|vbr|avbr
+    申请 MppBufferGroup（DRM）+ 一块 frame_size 大小的 MppBuffer
+    循环：从文件读一帧（按 stride 逐行拷贝）→ encode → 写入输出文件
+    打印：总帧数、总用时、平均 fps、实际码率</code></pre>
+<h3 id="test_tube-晚上实验约-15-小时">🧪 晚上：实验（约 1.5 小时）</h3>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>方法</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>码率控制模式</td>
+<td>同一个输入，分别用 CBR / VBR / AVBR 编码 4Mbps</td>
+<td>文件大小、ffprobe 看到的实际码率</td>
+</tr>
+<tr>
+<td>GOP</td>
+<td>gop = 30 / 60 / 300</td>
+<td>用 ffprobe 统计 I 帧数量，对比文件大小</td>
+</tr>
+<tr>
+<td>H.264 和 H.265</td>
+<td><code>-t h265</code></td>
+<td>同样码率下画质和文件大小的差别</td>
+</tr>
+<tr>
+<td>速度</td>
+<td>板子上执行 <code>top</code>，同时编码</td>
+<td>CPU 占用（应该很低）、编码 fps</td>
+</tr>
+<tr>
+<td>和官方工具对比</td>
+<td><code>mpi_enc_test -w 1920 -h 1080 -t 7 -i in_1080p.nv12 -o ref.h264 -n 300</code></td>
+<td>和你的程序比较 fps</td>
+</tr>
+</tbody>
+</table>
+<h3 id="white_check_mark-验收">✅ 验收</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><code>out.h264</code> 在 Mac 上用
+VLC 能流畅播放，画面没有花屏、没有绿边</label></li>
+<li><label><input type="checkbox" />ffprobe 能看到正确的分辨率、帧率和
+GOP</label></li>
+<li><label><input type="checkbox" />换成 <code>-t h265</code>
+也能正常播放</label></li>
+<li><label><input type="checkbox" />能讲清楚
+stride、SPS/PPS、GOP、CBR/VBR 分别是什么</label></li>
+</ul>
+<h3 id="warning-容易踩的坑">⚠️ 容易踩的坑</h3>
+<ul>
+<li>用 <code>malloc</code> 的内存直接送给编码器 → 失败。<strong>必须用
+MppBuffer</strong></li>
+<li>整块 <code>fread</code> 进缓冲区，不按 stride 逐行拷贝 →
+画面斜着错位，底部出现绿条</li>
+<li>忘记写 SPS/PPS → VLC 打不开文件</li>
+<li><code>mpp_packet_deinit</code> 忘了调用 → 内存一直涨</li>
+</ul>
+<hr />
+<h2 id="day-2--mpp-硬件解码day2_h2642yuv">Day 2 · MPP
+硬件解码：<code>day2_h2642yuv</code></h2>
+<h3 id="dart-目标-1">🎯 目标</h3>
+<p>把 <code>aaa.264</code> 硬件解码成 NV12 文件，在 Mac 上用 ffplay
+能正常播放，并测出解码速度。</p>
+<h3 id="book-上午读源码和文档约-3-小时-1">📖 上午：读源码和文档（约 3
+小时）</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPP 笔记 <strong>第 5 节</strong></td>
+<td>解码主循环、<strong>info
+change</strong>、三种内存模式、两种输入方式（内部分帧和外部分帧）</td>
+</tr>
+<tr>
+<td><code>demo/mpp/test/mpi_dec_test.c</code>（695 行）</td>
+<td><code>dec_simple()</code>：<code>decode_put_packet</code> →
+<code>decode_get_frame</code> 的循环，<strong>info change 的处理（第
+137～165 行左右）</strong>，<code>dec_buf_mgr_setup</code>
+分配缓存，<code>base:split_parse</code> 的设置</td>
+</tr>
+<tr>
+<td><code>demo/mpp/utils/mpi_dec_utils.c</code></td>
+<td>读文件的方式；<code>dump_mpp_frame_to_file()</code>：<strong>怎么按
+stride 把图像写出去</strong></td>
+</tr>
+<tr>
+<td>了解一下</td>
+<td><code>demo/mpp/test/mpi_dec_mt_test.c</code>：多线程写法，一个线程送数据、一个线程取结果</td>
+</tr>
+</tbody>
+</table>
+<p>带着问题读：</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />为什么第一次
+<code>decode_get_frame</code> 拿到的不是图像？</label></li>
+<li><label><input type="checkbox" /><code>buf_size</code>
+是从哪里来的？要分配多少块缓存？</label></li>
+<li><label><input type="checkbox" /><code>errinfo</code> 和
+<code>discard</code> 的帧应该怎么处理？</label></li>
+<li><label><input
+type="checkbox" />内部分帧（<code>split_parse=1</code>）和外部分帧有什么区别？<code>aaa.264</code>
+是裸码流文件，应该用哪种？</label></li>
+</ul>
+<h3 id="computer-下午写代码约-4-小时-1">💻 下午：写代码（约 4
+小时）</h3>
+<pre><code>class MppDecoder {
+public:
+    bool init(MppCodingType type);                                   // 打开 split_parse
+    bool feed(const uint8_t* data, size_t len, bool eos);             // decode_put_packet（队列满时等待重试）
+    bool get_frame(MppFrame&amp; frame);                                  // decode_get_frame，内部处理 info change
+    ~MppDecoder();
+};
+
+main:
+    按固定大小（比如 64KB）读 aaa.264 → feed
+    get_frame 拿到图像后：
+        跳过 errinfo / discard 的帧
+        按 width × height（不是 stride！）逐行写出 Y 和 UV，这样 ffplay 能直接播放
+        mpp_frame_deinit
+    打印：解码帧数、用时、fps、第一次 info change 时的宽、高、stride、buf_size</code></pre>
+<h3 id="test_tube-晚上实验">🧪 晚上：实验</h3>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>解码 300 帧的 fps（不写文件，只解码）</td>
+<td>和 <code>mpi_dec_test -t 7 -i aaa.264 -n 300</code> 对比</td>
+</tr>
+<tr>
+<td>写文件和不写文件的 fps 差别</td>
+<td>体会 I/O 成为瓶颈的情况</td>
+</tr>
+<tr>
+<td>解码 Day 1 编出来的 <code>.h265</code></td>
+<td><code>-t</code> 换成 HEVC</td>
+</tr>
+<tr>
+<td>打印每一帧的
+<code>pts</code>、<code>width</code>、<code>hor_stride</code>、<code>ver_stride</code></td>
+<td>理解 1920×1080 和 1920×1088 的关系</td>
+</tr>
+<tr>
+<td><strong>编解码串起来</strong>：Day 1 编出来的文件 → Day 2 解码 →
+和原始 NV12 逐字节比较</td>
+<td>理解有损压缩（数据不会完全一样）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="white_check_mark-验收-1">✅ 验收</h3>
+<ul class="task-list">
+<li><label><input
+type="checkbox" /><code>ffplay -f rawvideo -pixel_format nv12 -video_size 1920x1080 out.nv12</code>
+画面正常</label></li>
+<li><label><input type="checkbox" />正确处理了 info change（日志里打印出
+<code>1920x1080 stride 1920x1088</code>）</label></li>
+<li><label><input type="checkbox" />解码 fps 明显高于 30（RK3588 解码
+1080p 应该能达到几百 fps）</label></li>
+<li><label><input type="checkbox" />文件解码完能正常退出（正确处理了
+EOS）</label></li>
+</ul>
+<h3 id="warning-容易踩的坑-1">⚠️ 容易踩的坑</h3>
+<ul>
+<li>不处理 info change → 一直拿不到图像，程序卡住</li>
+<li><code>mpp_frame_deinit</code> 忘了调用 →
+缓存池被占满，解码器卡死</li>
+<li>按 <code>hor_stride × ver_stride</code> 写文件 → ffplay
+播放时画面底部有 8 行垃圾数据</li>
+<li><code>decode_put_packet</code> 返回失败就直接丢掉这包数据 →
+漏帧。<strong>正确做法是等一下再送同一包</strong></li>
+</ul>
+<hr />
+<h2 id="day-3--摄像头实时编码day3_cam2h264">Day 3 ·
+摄像头实时编码：<code>day3_cam2h264</code></h2>
+<h3 id="dart-目标-2">🎯 目标</h3>
+<p>IMX415 摄像头实时采集，<strong>零拷贝</strong>交给 MPP 编码，录 10 秒
+H.264，在 Mac 上播放。</p>
+<h3 id="book-上午读源码和文档约-3-小时-2">📖 上午：读源码和文档（约 3
+小时）</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⭐ <code>demo/mpp/utils/camera_source.c</code>（441 行）</td>
+<td>V4L2 采集的完整流程：<code>open</code> → <code>VIDIOC_S_FMT</code> →
+<code>VIDIOC_REQBUFS</code>（MMAP 方式）→ <code>VIDIOC_QUERYBUF</code> +
+<code>mmap</code> → <strong><code>VIDIOC_EXPBUF</code> 导出 DMA-BUF
+fd（第 266～284 行）</strong> → <code>VIDIOC_QBUF</code> /
+<code>VIDIOC_STREAMON</code> → <code>VIDIOC_DQBUF</code> 取一帧 /
+<code>QBUF</code> 还回去</td>
+</tr>
+<tr>
+<td>⭐ <code>camera_frame_to_buf()</code></td>
+<td><strong>把 DMA-BUF fd 包装成
+MppBuffer</strong>，这就是零拷贝的关键</td>
+</tr>
+<tr>
+<td><code>demo/mpp/test/mpi_enc_test.c</code> 第 595～660 行</td>
+<td>摄像头作为输入时的编码循环：<code>camera_source_get_frame</code> →
+<code>camera_frame_to_buf</code> → <code>mpp_frame_set_buffer</code> →
+编码 → <code>camera_source_put_frame</code></td>
+</tr>
+<tr>
+<td>A 盘《Camera应用开发手册》第 1、5 章</td>
+<td><code>v4l2-ctl</code> 的用法，mainpath/selfpath</td>
+</tr>
+<tr>
+<td>SDK 文档
+<code>docs/cn/Common/ISP/ISP30/Rockchip_Driver_Guide_VI_CN_v1.1.3.pdf</code></td>
+<td>浏览一下采集链路那部分：sensor → CSI → ISP → video 节点</td>
+</tr>
+</tbody>
+</table>
+<p>带着问题读：</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />MMAP 和 DMA-BUF 有什么区别？为什么
+<code>EXPBUF</code> 能做到零拷贝？</label></li>
+<li><label><input type="checkbox" />为什么要申请多个缓冲区（比如 4
+个）轮流使用？</label></li>
+<li><label><input
+type="checkbox" />一帧编码完之前，能不能把缓冲区还给摄像头（QBUF）？</label></li>
+<li><label><input type="checkbox" />这个过程和 Android Camera2 +
+MediaCodec 的 Surface 输入有什么相似之处？</label></li>
+</ul>
+<h3 id="computer-下午写代码约-4-小时-2">💻 下午：写代码（约 4
+小时）</h3>
+<pre><code>class V4l2Camera {           // 可以直接参考 camera_source.c 用 C++ 重写，或者直接链接它
+public:
+    bool open(const char* dev, int w, int h, uint32_t fourcc, int buf_cnt);   // /dev/video31, 1920x1080, NV12, 4
+    int  dequeue();          // 返回 buffer 序号
+    int  dmabuf_fd(int idx);
+    void enqueue(int idx);
+};
+
+main:
+    camera.open → encoder.init（Day 1 的 MppEncoder 直接复用）
+    用 mpp_buffer_import 把每个 dmabuf fd 导入成 MppBuffer（只在启动时做一次）
+    循环 300 帧（10 秒）：
+        idx = dequeue()
+        encode(mppbuf[idx])       ← 零拷贝
+        enqueue(idx)
+        写入 .h264
+    打印：实际帧率、每帧编码耗时</code></pre>
+<h3 id="test_tube-晚上实验-1">🧪 晚上：实验</h3>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零拷贝和拷贝的对比</td>
+<td>另写一个版本：把 mmap 出来的数据 memcpy 到 MppBuffer 再编码，对比
+CPU 占用（<code>top</code>）</td>
+</tr>
+<tr>
+<td>画面旋转</td>
+<td>编码参数里设置 <code>prep:rotation = 1</code>（逆时针 90°）或
+3，把画面转正</td>
+</tr>
+<tr>
+<td>分辨率</td>
+<td>1280×720 / 3840×2160（IMX415 原生是 4K），观察帧率</td>
+</tr>
+<tr>
+<td>端到端延迟（选做）</td>
+<td>对着秒表拍，录下来以后比较时间差</td>
+</tr>
+</tbody>
+</table>
+<h3 id="white_check_mark-验收-2">✅ 验收</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />录下来的 10 秒视频在 Mac
+上能正常播放，画面清晰，<strong>方向是正的</strong></label></li>
+<li><label><input type="checkbox" />帧率稳定在 30fps 左右</label></li>
+<li><label><input type="checkbox" />零拷贝版本的 CPU
+占用明显比拷贝版本低</label></li>
+<li><label><input type="checkbox" />能讲清楚 V4L2 的 buffer 轮转流程和
+DMA-BUF 零拷贝的原理</label></li>
+</ul>
+<h3 id="warning-容易踩的坑-2">⚠️ 容易踩的坑</h3>
+<ul>
+<li>用错节点：IMX415 一般是 <code>/dev/video31</code>（rkisp1 的
+mainpath），不是手册里写的
+<code>video62</code>；插在另一个摄像头接口上时是
+<code>/dev/video22</code>（rkisp0）。设备节点编号是开机时按顺序分配的，插拔摄像头、更新系统后可能会变。⚠️
+<strong><code>v4l2-ctl --list-devices</code> 只能看到 ISP
+的节点，没接摄像头这些节点也在</strong>，判断摄像头在不在要看
+<code>dmesg | grep imx415</code> 没有
+<code>Unexpected sensor id</code>、<code>media-ctl -p</code> 里有 imx415
+实体（2026-10-15 实测，见
+<code>1_base_work/day3_cam2h264/guide/01_环境准备.md</code>）</li>
+<li><code>rkaiq_3A_server</code> 没有运行 →
+画面很暗或颜色不对（出厂系统开机时会自动启动它，但<strong>找不到摄像头时它会自己退出</strong>，日志里是
+<code>Bad media topology</code>）</li>
+<li>前几帧曝光还没稳定 → 跳过前 30 帧</li>
+<li>摄像头的 <code>bytesperline</code> 不一定等于 width，<strong>要按
+V4L2 返回的实际值设置 stride</strong>。还有 ver_stride：1080p NV12 的 UV
+从第 1080 行开始（<code>sizeimage</code> = 3,110,400，2026-10-15 用
+<code>--try-fmt-video</code> 实测），Day 1 的编码器默认按 1088
+算，直接复用会颜色错位</li>
+<li>编码器还在读这块缓冲区时就把它还给了摄像头 →
+画面撕裂。<code>encode_put_frame</code> 返回以后再 QBUF</li>
+</ul>
+<hr />
+<h2 id="day-4--rga-图像处理day4_rga">Day 4 · RGA
+图像处理：<code>day4_rga</code></h2>
+<h3 id="dart-目标-3">🎯 目标</h3>
+<p>掌握 RGA
+的缩放、格式转换、旋转，并接到摄像头流水线里，做出<strong>主码流 1080p +
+子码流 720p</strong> 的双码流。</p>
+<h3 id="book-上午读源码和文档约-3-小时-3">📖 上午：读源码和文档（约 3
+小时）</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDK 文档
+<code>docs/cn/Common/RGA/Rockchip_Developer_Guide_RGA_CN.pdf</code>（64
+页）</td>
+<td>im2d API 的使用方法、支持的格式、对齐要求</td>
+</tr>
+<tr>
+<td>⭐
+<code>demo/linux-rga/samples/resize_demo/src/rga_resize_demo.cpp</code></td>
+<td><code>importbuffer_virtualaddr</code> / <code>importbuffer_fd</code>
+→ <code>wrapbuffer_handle</code> → <code>imcheck</code> →
+<strong><code>imresize</code></strong> →
+<code>releasebuffer_handle</code></td>
+</tr>
+<tr>
+<td>⭐
+<code>demo/linux-rga/samples/cvtcolor_demo/src/rga_cvtcolor_demo.cpp</code></td>
+<td><strong><code>imcvtcolor</code></strong>：NV12 ↔︎ RGB</td>
+</tr>
+<tr>
+<td><code>demo/linux-rga/samples/transform_demo/</code></td>
+<td><code>imrotate</code>、<code>imflip</code></td>
+</tr>
+<tr>
+<td><code>demo/linux-rga/samples/allocator_demo/</code></td>
+<td>用 DMA-BUF 分配内存（零拷贝要用）</td>
+</tr>
+<tr>
+<td><code>demo/linux-rga/docs/</code></td>
+<td>RGA 自带的文档（可选）</td>
+</tr>
+<tr>
+<td>可选</td>
+<td><code>demo/linux-rga/samples/alpha_demo/</code>（OSD
+叠加）、<code>mosaic_demo/</code>（马赛克）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="computer-下午写代码约-4-小时-3">💻 下午：写代码（约 4
+小时）</h3>
+<p><strong>第一部分：单独测试（读文件 → 处理 → 写文件）</strong> | 测试
+| 输入 | 输出 | 在 Mac 上怎么验证 | |---|---|---|---| | 缩放 | 1920×1080
+NV12 | 1280×720 NV12 | ffplay | | 格式转换 | 1920×1080 NV12 | 1920×1080
+RGB888 |
+<code>ffmpeg -f rawvideo -pixel_format rgb24 -video_size 1920x1080 -i out.rgb out.png</code>
+| | 旋转 | 1920×1080 NV12（摄像头画面） | 1080×1920 NV12（转正后） |
+ffplay |</p>
+<p><strong>第二部分：双码流</strong></p>
+<pre><code>摄像头 /dev/video31（1920x1080 NV12，dmabuf）
+   ├──────────────────────────► MppEncoder #1（1080p H.264，主码流）→ main.h264
+   └─► RGA imresize（dmabuf → dmabuf）→ 1280x720 ─► MppEncoder #2（720p H.264，子码流）→ sub.h264</code></pre>
+<ul>
+<li>用 <code>importbuffer_fd</code> 导入摄像头的 dmabuf 和 RGA 输出的
+dmabuf，<strong>整个过程不经过 CPU 拷贝</strong></li>
+<li>两个编码器各自独立运行，可以同时工作（RK3588 有两个编码核）</li>
+</ul>
+<h3 id="test_tube-晚上实验-2">🧪 晚上：实验</h3>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RGA 和 CPU 缩放的速度对比</td>
+<td>用 CPU 写一个最简单的缩放（或者用 OpenCV）对比耗时</td>
+</tr>
+<tr>
+<td><code>importbuffer_virtualaddr</code> 和
+<code>importbuffer_fd</code> 的对比</td>
+<td>耗时差别，理解为什么要用 fd</td>
+</tr>
+<tr>
+<td>双码流时的 CPU 占用</td>
+<td><code>top</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="white_check_mark-验收-3">✅ 验收</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />缩放、格式转换、旋转三个测试的输出在
+Mac 上查看都正常</label></li>
+<li><label><input type="checkbox" /><code>main.h264</code>（1080p）和
+<code>sub.h264</code>（720p）都能播放，内容一致</label></li>
+<li><label><input type="checkbox" />能讲清楚 RGA 的 handle、im2d API
+的使用流程，以及 RGA 有哪些对齐要求</label></li>
+</ul>
+<h3 id="warning-容易踩的坑-3">⚠️ 容易踩的坑</h3>
+<ul>
+<li>RGA 对宽高、stride 有<strong>对齐要求</strong>（一般是 16 或者 4
+的倍数，具体看文档），不满足就会报错，或者输出错位</li>
+<li>用完没有调用 <code>releasebuffer_handle</code> → handle 泄漏</li>
+<li>NV12 的 UV 分量也要正确处理，宽高要是偶数</li>
+</ul>
+<hr />
+<h2 id="day-5--转码器--rtsp-播放day5_transcoder">Day 5 · 转码器 + RTSP
+播放：<code>day5_transcoder</code></h2>
+<h3 id="dart-目标-4">🎯 目标</h3>
+<p>做出一个完整的<strong>转码器</strong>：1080p H.264 → 解码 → RGA 缩放
+→ 编码 720p H.265。用多线程流水线实现，最后用 RTSP 在 Mac 上用 VLC
+观看。</p>
+<h3 id="book-上午设计--读源码约-2-小时">📖 上午：设计 + 读源码（约 2
+小时）</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>demo/mpp/test/mpi_dec_mt_test.c</code></td>
+<td>多线程解码：送数据线程和取结果线程是怎么配合的</td>
+</tr>
+<tr>
+<td><code>demo/mpp/test/mpi_dec_multi_test.c</code></td>
+<td>多个解码实例同时运行（为以后做多路 NVR 打基础）</td>
+</tr>
+<tr>
+<td>回顾 Day 1、2、4 的代码</td>
+<td>把 <code>MppEncoder</code>、<code>MppDecoder</code>、RGA
+处理整理成可以复用的类</td>
+</tr>
+</tbody>
+</table>
+<p><strong>流水线设计</strong>：</p>
+<pre><code>线程 1：读文件 → MppDecoder ──► 帧队列（最多 N 帧）──► 线程 2：RGA 缩放 → MppEncoder(H.265) → 写文件
+                         decoded MppFrame            （生产者-消费者，std::mutex + std::condition_variable）</code></pre>
+<p>要想清楚的问题：</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />解码出来的 MppFrame 什么时候
+deinit？（编码完成以后才能还给解码器）</label></li>
+<li><label><input
+type="checkbox" />队列满了怎么办？（解码线程等待，这叫背压）</label></li>
+<li><label><input type="checkbox" />怎么优雅地结束？（EOS
+从解码器一路传到编码器）</label></li>
+</ul>
+<h3 id="computer-下午写代码约-4-小时-4">💻 下午：写代码（约 4
+小时）</h3>
+<pre><code>transcoder -i aaa.264 -o out_720p.h265 -W 1280 -H 720 -t h265 -bps 2000000</code></pre>
+<ol type="1">
+<li>先写单线程版本：解码一帧 → 缩放 → 编码一帧，确认结果正确</li>
+<li>再改成双线程流水线，对比 fps</li>
+<li>打印：总帧数、总用时、fps、输入和输出的文件大小</li>
+</ol>
+<h3 id="globe_with_meridians-晚上用-rtsp-观看约-15-小时">🌐 晚上：用
+RTSP 观看（约 1.5 小时）</h3>
+<p>用 A 盘里现成的 live555 服务器，把转码结果通过 RTSP 发出去：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. 用 Day 1 的编码器（或者转码器）输出一个 H.264 文件，放到 live555 所在的目录</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="st">&quot;A盘/01、程序源码/03、live555测试文件/live555MediaServer&quot;</span> root@<span class="op">&lt;</span>板子IP<span class="op">&gt;</span>:/userdata/av/</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@<span class="op">&lt;</span>板子IP<span class="op">&gt;</span> <span class="st">&#39;cd /userdata/av &amp;&amp; chmod +x live555MediaServer &amp;&amp; ./live555MediaServer&#39;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Mac 上用 VLC 打开（菜单：文件 → 打开网络）</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="ex">rtsp://</span><span class="op">&lt;</span>板子IP<span class="op">&gt;</span>:8554/out.h264</span></code></pre></div>
+<blockquote>
+<p>live555MediaServer 会把它所在目录下的文件当作点播源。它默认用 554
+端口，没有权限时会改用
+8554，<strong>以启动时打印的地址为准</strong>。</p>
+</blockquote>
+<p>再用 Wireshark 在 Mac 上抓包，看一下 RTSP 的 OPTIONS / DESCRIBE /
+SETUP / PLAY 信令，以及 RTP 包。这就是阶段 2 <code>cam_rtsp</code>
+的预习。</p>
+<h3 id="white_check_mark-验收-4">✅ 验收</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><code>out_720p.h265</code>
+能播放，分辨率是 1280×720，文件明显变小</label></li>
+<li><label><input type="checkbox" />双线程版本比单线程版本 fps
+更高</label></li>
+<li><label><input type="checkbox" />Mac 上的 VLC 能通过 RTSP
+看到画面</label></li>
+<li><label><input type="checkbox" />在 Wireshark 里找到了 RTSP
+的四个信令</label></li>
+</ul>
+<hr />
+<h2 id="每天的笔记写在-tone_rk358doc-或各天的工程里">每天的笔记（写在
+<code>Tone_rk358/doc/</code> 或各天的工程里）</h2>
+<p>每天结束时花 20 分钟，写下：</p>
+<ol type="1">
+<li><strong>今天学会了什么</strong>（用自己的话写，比如"stride
+就是……"）</li>
+<li><strong>踩了哪些坑，怎么解决的</strong></li>
+<li><strong>测出来的数据</strong>（fps、CPU 占用、文件大小）</li>
+<li><strong>明天要带着的问题</strong></li>
+</ol>
+<hr />
+<h2 id="5-天后能掌握的东西">5 天后能掌握的东西</h2>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>对应学习路线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPP 编码和解码，熟练处理 stride、info change、码率控制</td>
+<td>阶段 1 ✅</td>
+</tr>
+<tr>
+<td>V4L2 采集 + DMA-BUF 零拷贝</td>
+<td>阶段 2 的一半</td>
+</tr>
+<tr>
+<td>RGA 缩放、转换、旋转，双码流</td>
+<td>阶段 2 的进阶部分</td>
+</tr>
+<tr>
+<td>转码流水线、多线程、背压</td>
+<td>阶段 3 ✅</td>
+</tr>
+<tr>
+<td>RTSP 的基本概念</td>
+<td>阶段 2 的预习</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下一步</strong>（国庆以后）：阶段 2 <code>cam_rtsp</code>，把
+Day 3 的摄像头编码接上 RTSP 服务器（live555 库或
+gst-rtsp-server），做出一个真正的<strong>网络摄像头</strong>。</p>
+<hr />
+<h2 id="时间不够时的取舍">时间不够时的取舍</h2>
+<ul>
+<li><strong>必须完成</strong>：Day 1、Day 2、Day 3。这三天是基础</li>
+<li><strong>可以压缩</strong>：Day 4
+只做缩放和格式转换，双码流放到以后再做</li>
+<li><strong>可以推迟</strong>：Day 5 晚上的 RTSP 部分</li>
+<li>每天卡住超过 1 小时：先跑官方的 <code>mpi_enc_test</code> /
+<code>mpi_dec_test</code>，确认硬件和环境没有问题，再对照 demo
+源码一行一行找差别</li>
+</ul>
+</body>
+</html>

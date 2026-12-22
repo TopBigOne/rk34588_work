@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>01_环境准备</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#01--环境准备" id="toc-01--环境准备">01 · 环境准备</a>
+<ul>
+<li><a href="#1-软链接只读参考源码" id="toc-1-软链接只读参考源码">1.
+软链接（只读参考源码）</a></li>
+<li><a
+href="#2-clion-配置参考-day_01rk_test_envdoc1_在mac上搭建调试环境md"
+id="toc-2-clion-配置参考-day_01rk_test_envdoc1_在mac上搭建调试环境md">2.
+CLion 配置（参考
+<code>day_01/rk_test_env/doc/1_在mac上搭建调试环境.md</code>）</a></li>
+<li><a href="#3-测试素材" id="toc-3-测试素材">3. 测试素材</a>
+<ul>
+<li><a href="#31-在-mac-上生成-nv12" id="toc-31-在-mac-上生成-nv12">3.1
+在 Mac 上生成 NV12</a></li>
+<li><a href="#32-传到板子上走-usb推荐"
+id="toc-32-传到板子上走-usb推荐">3.2 传到板子上（走 USB，推荐）</a></li>
+</ul></li>
+<li><a href="#4-板子上的-mpp-库重要" id="toc-4-板子上的-mpp-库重要">4.
+板子上的 MPP 库（重要）</a></li>
+<li><a href="#5-运行脚本一览" id="toc-5-运行脚本一览">5.
+运行脚本一览</a></li>
+<li><a href="#附录走网络scp--ssh的方式"
+id="toc-附录走网络scp--ssh的方式">附录：走网络（scp / ssh）的方式</a>
+<ul>
+<li><a href="#a1-第-1-行拿到板子-ip存进变量-ip"
+id="toc-a1-第-1-行拿到板子-ip存进变量-ip">A.1 第 1 行：拿到板子
+IP，存进变量 <code>IP</code></a></li>
+<li><a href="#a2-第-2-行远程在板子上建目录看空间"
+id="toc-a2-第-2-行远程在板子上建目录看空间">A.2 第 2
+行：远程在板子上建目录、看空间</a></li>
+<li><a href="#a3-第-3-行把素材从-mac-拷到板子上"
+id="toc-a3-第-3-行把素材从-mac-拷到板子上">A.3 第 3 行：把素材从 Mac
+拷到板子上</a></li>
+<li><a href="#a4-常见问题" id="toc-a4-常见问题">A.4 常见问题</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="01--环境准备">01 · 环境准备</h1>
+<blockquote>
+<p>写代码之前一次性做好的事：软链接、CLion
+配置、测试素材、板子上的目录和 MPP 库。 返回总览：<a
+href="../readme.html">../readme.md</a></p>
+</blockquote>
+<hr />
+<h2 id="1-软链接只读参考源码">1. 软链接（只读参考源码）</h2>
+<pre class="shell"><code>cd /Users/dev/Documents/AV/rk_work/day1_yuv2h264
+
+# 正点原子 A 盘里的 demo 源码
+ln -s &quot;/Users/dev/Documents/AV/openedv/ATK-DLRK3588开发板网盘A盘_基础资料/11、AV_demo_源码&quot; demo_code
+
+# MPP 官方源码（git 子模块 rk_code/external/mpp）—— 读源码以它为准
+ln -s &quot;/Users/dev/Documents/AV/rk_work/rk_code/external/mpp&quot; demo_code_mmp
+
+# 文档
+ln -s &quot;/Users/dev/Documents/AV/openedv/Tone_rk358/doc&quot; rk3588_doc</code></pre>
+<blockquote>
+<p>两个软链接指向本机的绝对路径，<strong>不要提交到
+git</strong>（换台机器就是坏链接）。</p>
+</blockquote>
+<hr />
+<h2 id="2-clion-配置参考-day_01rk_test_envdoc1_在mac上搭建调试环境md">2.
+CLion 配置（参考
+<code>day_01/rk_test_env/doc/1_在mac上搭建调试环境.md</code>）</h2>
+<ul class="task-list">
+<li><label><input
+type="checkbox" /><strong>CMake</strong>：<code>RK3588-Debug</code> 的
+CMake options 填
+<code>-DCMAKE_TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code></label>
+<ul>
+<li>没填的话编译器是 Mac 自带的 <code>/usr/bin/c++</code>，会报
+<code>'rockchip/rk_mpi.h' file not found</code></li>
+<li>填完 Reload；报编译器变了就 <strong>Reset Cache and Reload
+Project</strong></li>
+<li>检查：<code>grep CMAKE_TOOLCHAIN_FILE cmake-build-rk3588-debug/CMakeCache.txt</code>
+能看到工具链路径</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong><code>demo_code</code> /
+<code>demo_code_mmp</code></strong>：右键 → <strong>Mark Directory as →
+Excluded</strong>（不参与编译）</label></li>
+<li><label><input type="checkbox" /><strong>Shell
+Script（一键运行）</strong>：Script path 填
+<code>.../day1_yuv2h264/run_on_board_with_mac.sh</code>，程序参数填在
+<strong>Script options</strong></label></li>
+<li><label><input type="checkbox" /><strong>Remote GDB
+Server（调试）</strong>：GDB Server args 填
+<code>:1234 /tmp/CLion/debug/day1_yuv2h264 &lt;程序参数&gt;</code></label>
+<ul>
+<li>⚠️ 板子上启动 gdbserver 时也要加
+<code>LD_LIBRARY_PATH=/userdata/mpp_build/lib</code>（原因见第 4
+节）</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="3-测试素材">3. 测试素材</h2>
+<h3 id="31-在-mac-上生成-nv12">3.1 在 Mac 上生成 NV12</h3>
+<p>测试文件比较大，<strong>放在 git
+仓库外面</strong>：<code>/Users/dev/Documents/AV/rk_test_data/</code></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /Users/dev/Documents/AV/rk_test_data <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> /Users/dev/Documents/AV/rk_test_data</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">&quot;/Users/dev/Documents/AV/openedv/ATK-DLRK3588开发板网盘A盘_基础资料/01、程序源码/03、live555测试文件/aaa.264&quot;</span> .</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="va">FF</span><span class="op">=</span>/usr/local/ffmpeg/4.4/bin</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffmpeg</span> <span class="at">-i</span> aaa.264 <span class="at">-frames:v</span> 60 <span class="at">-pix_fmt</span> nv12 <span class="at">-f</span> rawvideo in_1080p_60f.nv12</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> in_1080p_60f.nv12          <span class="co"># 应该是 60 × 3,110,400 = 186,624,000 字节</span></span></code></pre></div>
+<p><code>aaa.264</code> 是 1920×1080，正好能用。</p>
+<h3 id="32-传到板子上走-usb推荐">3.2 传到板子上（走 USB，推荐）</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day1_yuv2h264</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_move_file_to_board_via_usb.sh</span>          <span class="co"># adb push 到 /userdata/av/</span></span></code></pre></div>
+<p>确认：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;ls -l /userdata/av/&#39;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -rw-rw-rw- 1 root root 186624000 ... in_1080p_60f.nv12   ← 字节数和 Mac 上一样才算传完整</span></span></code></pre></div>
+<p>为什么放
+<code>/userdata</code>？它是板子上专门存用户数据的大分区（类比 Android
+的 <code>/data</code>），空间大、重启不丢；<code>/tmp</code>
+一般是内存盘，重启就清空，也放不下几百 MB 的视频。</p>
+<blockquote>
+<p>输出文件 <code>out.h264</code> 不用提前建：程序里
+<code>fopen(path, "wb")</code> 会自动新建，但<strong>所在目录
+<code>/userdata/av/</code> 必须存在</strong>。</p>
+</blockquote>
+<hr />
+<h2 id="4-板子上的-mpp-库重要">4. 板子上的 MPP 库（重要）</h2>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>来源</th>
+<th>有没有 <code>mpp_buffer_sync_begin_f</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工具链 sysroot（编译时用）</td>
+<td>正点原子 SDK，较新</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>板子 <code>/usr/lib/librockchip_mpp.so</code>（默认运行时用）</td>
+<td>2025 年 1 月出厂，较旧</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>板子 <code>/userdata/mpp_build/lib/</code>（自己编译的）</td>
+<td>由 <code>rk_code/external/mpp</code> 编出</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>编译和运行用的库版本不一样，用到 <code>mpp_buffer_sync_begin</code> /
+<code>sync_end</code> 的程序（M3 起）在板子上直接跑会报：</p>
+<pre><code>symbol lookup error: undefined symbol: mpp_buffer_sync_begin_f</code></pre>
+<p><strong>解决</strong>：运行时用 <code>LD_LIBRARY_PATH</code>
+优先加载自己编译的库，不改动系统库。</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">LD_LIBRARY_PATH</span><span class="op">=</span>/userdata/mpp_build/lib <span class="ex">/tmp/CLion/run/day1_yuv2h264</span></span></code></pre></div>
+<p><code>run_on_board_with_mac.sh</code> /
+<code>run_on_board_with_ubuntu.sh</code>
+已经加好了。板子重刷系统后，要把自己编译的库重新放到
+<code>/userdata/mpp_build/lib/</code>。</p>
+<hr />
+<h2 id="5-运行脚本一览">5. 运行脚本一览</h2>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_on_board_with_mac.sh [参数]</code></td>
+<td>Mac 上编译 → adb push → 板子上运行（带
+<code>LD_LIBRARY_PATH</code>）</td>
+</tr>
+<tr>
+<td><code>run_on_board_with_ubuntu.sh [参数]</code></td>
+<td>同上，Ubuntu 版；<code>USE_USB=1</code> 走
+USB（默认），<code>USE_USB=0</code> 走 scp</td>
+</tr>
+<tr>
+<td><code>run_move_file_to_board_via_usb.sh</code></td>
+<td>把 <code>in_1080p_60f.nv12</code> 推到板子
+<code>/userdata/av/</code></td>
+</tr>
+<tr>
+<td><code>run_get_board_ip.sh</code></td>
+<td>通过 adb 查板子 IP（走 scp/ssh 时才需要）</td>
+</tr>
+<tr>
+<td><code>run_get_board_user_data.sh</code></td>
+<td>查看板子 <code>/userdata</code></td>
+</tr>
+</tbody>
+</table>
+<p>把板子上的输出拉回 Mac：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/av/out.h264 /Users/dev/Documents/AV/rk_test_data/</span></code></pre></div>
+<hr />
+<h2 id="附录走网络scp--ssh的方式">附录：走网络（scp / ssh）的方式</h2>
+<p>USB 不方便时可以走网络，下面三行在 <strong>Mac
+终端</strong>里执行：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">IP</span><span class="op">=</span><span class="va">$(</span><span class="fu">sh</span> /Users/dev/Documents/AV/rk_work/day1_yuv2h264/run_get_board_ip.sh <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;/板子 IP/{print $NF}&#39;</span><span class="va">)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@<span class="va">$IP</span> <span class="st">&#39;mkdir -p /userdata/av &amp;&amp; df -h /userdata&#39;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> /Users/dev/Documents/AV/rk_test_data/in_1080p_60f.nv12 root@<span class="va">$IP</span>:/userdata/av/</span></code></pre></div>
+<p>做了 3 件事：① 查到板子的 IP 存进变量 <code>IP</code>；②
+远程登录板子，建好工作目录 <code>/userdata/av</code> 并看看剩余空间；③
+把测试素材拷到板子上。</p>
+<h3 id="a1-第-1-行拿到板子-ip存进变量-ip">A.1 第 1 行：拿到板子
+IP，存进变量 <code>IP</code></h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="va">IP</span><span class="op">=</span><span class="va">$(</span><span class="fu">sh</span> .../run_get_board_ip.sh <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;/板子 IP/{print $NF}&#39;</span><span class="va">)</span></span></code></pre></div>
+<p>从里往外拆成 4 块来看：</p>
+<table>
+<thead>
+<tr>
+<th>片段</th>
+<th>含义</th>
+<th>类比 Android / Kotlin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sh .../run_get_board_ip.sh</code></td>
+<td>运行脚本。脚本内部用
+<code>adb shell ip -4 addr show wlan0</code>（再试 eth0/eth1）在板子上查
+IP，然后打印两行文字</td>
+<td>调用一个函数，它往 stdout 打印结果</td>
+</tr>
+<tr>
+<td><code>|</code>（管道）</td>
+<td>把左边命令<strong>打印的内容</strong>，当作右边命令的<strong>输入</strong></td>
+<td><code>result.let { 下一步(it) }</code></td>
+</tr>
+<tr>
+<td><code>awk '/板子 IP/{print $NF}'</code></td>
+<td>逐行处理输入：只挑<strong>包含"板子
+IP"的那一行</strong>，打印它的<strong>最后一个字段</strong>（<code>$NF</code>：NF
+= 字段数，<code>$NF</code> = 最后一个字段，字段默认按空格切分）</td>
+<td><code>lines.filter { "板子 IP" in it }.map { it.split(" ").last() }</code></td>
+</tr>
+<tr>
+<td><code>IP=$( ... )</code></td>
+<td><code>$( )</code>
+叫"命令替换"：执行括号里的命令，把它打印的内容变成一个字符串，赋值给变量
+<code>IP</code>。<strong>注意 <code>=</code>
+两边不能有空格</strong></td>
+<td><code>val IP = runCommand(...)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>demo：一步一步看效果</strong></p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) 只运行脚本，看它打印了什么</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> sh /Users/dev/Documents/AV/rk_work/day1_yuv2h264/run_get_board_ip.sh</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">板子</span> IP  ： 192.168.1.105</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">登录板子</span> ： ssh root@192.168.1.105</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) 加上 awk 过滤：只剩包含&quot;板子 IP&quot;那一行的最后一个字段</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> sh .../run_get_board_ip.sh <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;/板子 IP/{print $NF}&#39;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="ex">192.168.1.105</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3) 存进变量，再用 $IP 取出来</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> IP=<span class="va">$(</span><span class="fu">sh</span> .../run_get_board_ip.sh <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;/板子 IP/{print $NF}&#39;</span><span class="va">)</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="va">$IP</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="ex">192.168.1.105</span></span></code></pre></div>
+<p><strong>awk 小练习</strong>（不需要板子，直接在 Mac 上就能跑）：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">&quot;板子 IP  ： 192.168.1.105&quot;</span> <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;{print $1}&#39;</span>      <span class="co"># 第 1 个字段</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">板子</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">&quot;板子 IP  ： 192.168.1.105&quot;</span> <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;{print NF}&#39;</span>      <span class="co"># 一共几个字段</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">4</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">&quot;板子 IP  ： 192.168.1.105&quot;</span> <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;{print $NF}&#39;</span>     <span class="co"># 最后一个字段</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="ex">192.168.1.105</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> printf <span class="st">&quot;苹果 3\n香蕉 5\n&quot;</span> <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;/香蕉/{print $2}&#39;</span>        <span class="co"># 只处理匹配&quot;香蕉&quot;的行</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="ex">5</span></span></code></pre></div>
+<blockquote>
+<p>⚠️
+变量只在<strong>当前终端窗口</strong>里有效。新开一个终端、或者板子重启后
+IP 变了，都要重新执行第 1 行。如果 <code>echo $IP</code>
+输出是空的，说明脚本没找到板子（看脚本打印的报错：adb 没连上 / 板子没连
+Wi-Fi）。</p>
+<p>不想用变量的话，也可以直接运行 <code>./run_get_board_ip.sh</code>
+看到 IP，然后手动把后面命令里的 <code>$IP</code> 换成真实 IP。</p>
+</blockquote>
+<h3 id="a2-第-2-行远程在板子上建目录看空间">A.2 第 2
+行：远程在板子上建目录、看空间</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@<span class="va">$IP</span> <span class="st">&#39;mkdir -p /userdata/av &amp;&amp; df -h /userdata&#39;</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>片段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ssh root@$IP</code></td>
+<td>用 root 用户登录板子（<code>$IP</code> 会被替换成
+<code>192.168.1.105</code>）</td>
+</tr>
+<tr>
+<td><code>'...'</code></td>
+<td>ssh 后面跟一个命令时：<strong>登录 → 在板子上执行这个命令 →
+自动退出</strong>，不会停在板子的 shell
+里。单引号保证整段命令原样发到板子上执行</td>
+</tr>
+<tr>
+<td><code>mkdir -p /userdata/av</code></td>
+<td>在板子上建目录。<code>-p</code>：父目录不存在就一起建；目录已经存在也<strong>不报错</strong>（所以这行可以反复执行）</td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>前一个命令成功了，才执行后一个</td>
+</tr>
+<tr>
+<td><code>df -h /userdata</code></td>
+<td>查看 <code>/userdata</code> 所在分区的空间。<code>-h</code> = human
+readable，用 G/M 显示，而不是一长串字节数</td>
+</tr>
+</tbody>
+</table>
+<p><strong>demo：</strong></p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh root@<span class="va">$IP</span> <span class="st">&#39;mkdir -p /userdata/av &amp;&amp; df -h /userdata&#39;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Filesystem</span>      Size  Used Avail Use% Mounted on</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/dev/mmcblk0p8</span>   99G   15M   98G   1% /userdata</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">#                               ↑ 看 Avail（可用空间）：60 帧素材 178MB，晚上的 300 帧素材约 890MB，要够放</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 对比：不带命令的 ssh 会进入板子的交互 shell，要手动 exit 退出</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh root@<span class="va">$IP</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ex">root@ATK-DLRK3588:~#</span> ls /userdata/av</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="ex">root@ATK-DLRK3588:~#</span> exit</span></code></pre></div>
+<h3 id="a3-第-3-行把素材从-mac-拷到板子上">A.3 第 3 行：把素材从 Mac
+拷到板子上</h3>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> /Users/dev/Documents/AV/rk_test_data/in_1080p_60f.nv12 root@<span class="va">$IP</span>:/userdata/av/</span></code></pre></div>
+<p><code>scp</code> = 基于 ssh 的文件拷贝，用法和
+<code>cp 源 目标</code> 一样，只是远程的一端写成
+<code>用户@IP:路径</code>：</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mac → 板子（上传）</td>
+<td><code>scp 本地文件 root@$IP:/userdata/av/</code></td>
+</tr>
+<tr>
+<td>板子 → Mac（下载）</td>
+<td><code>scp root@$IP:/userdata/av/out.h264 /Users/dev/Documents/AV/rk_test_data/</code></td>
+</tr>
+<tr>
+<td>拷贝整个目录</td>
+<td>加
+<code>-r</code>：<code>scp -r 本地目录 root@$IP:/userdata/av/</code></td>
+</tr>
+</tbody>
+</table>
+<p>类比 Android：相当于 <code>adb push</code> /
+<code>adb pull</code>，只是走的是网络（ssh），不是 USB。</p>
+<h3 id="a4-常见问题">A.4 常见问题</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 / 解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ssh: Could not resolve hostname root@:</code> 之类</td>
+<td><code>$IP</code> 是空的，第 1 行没成功。先 <code>echo $IP</code>
+检查</td>
+</tr>
+<tr>
+<td>第一次 ssh 提示
+<code>Are you sure you want to continue connecting (yes/no)?</code></td>
+<td>第一次连这台机器的正常提示，输入 <code>yes</code></td>
+</tr>
+<tr>
+<td><code>WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!</code></td>
+<td>板子重刷了系统，指纹变了。执行 <code>ssh-keygen -R $IP</code>
+删掉旧记录再连</td>
+</tr>
+<tr>
+<td>每次都要输密码</td>
+<td>可以配置免密登录：<code>ssh-copy-id root@$IP</code>（只需做一次）</td>
+</tr>
+<tr>
+<td><code>No space left on device</code></td>
+<td>板子空间不够，<code>df -h /userdata</code>
+看一下，删掉旧的输出文件</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

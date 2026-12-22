@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#todo" id="toc-todo">todo</a></li>
+<li><a href="#mppplayer" id="toc-mppplayer">MppPlayer</a>
+<ul>
+<li><a href="#和-simpleffplay60-的区别"
+id="toc-和-simpleffplay60-的区别">和 SimpleFFPlay6.0 的区别</a></li>
+<li><a href="#mpp-解码怎么接进-ffplay"
+id="toc-mpp-解码怎么接进-ffplay">MPP 解码怎么接进 ffplay</a></li>
+<li><a href="#控制栏" id="toc-控制栏">控制栏</a></li>
+<li><a href="#怎么用" id="toc-怎么用">怎么用</a></li>
+<li><a href="#文件" id="toc-文件">文件</a></li>
+<li><a href="#上板结果2026-11-19板子-adb-序列号-3a6aff9a20ba7de4"
+id="toc-上板结果2026-11-19板子-adb-序列号-3a6aff9a20ba7de4">上板结果（2026-11-19，板子
+adb 序列号 3a6aff9a20ba7de4）</a></li>
+<li><a href="#还没验证" id="toc-还没验证">还没验证</a></li>
+</ul></li>
+</ul>
+</nav>
+<h3 id="todo">todo</h3>
+<ul>
+<li><ol type="1">
+<li>把/Users/dev/Documents/AV/W_3/SimpleFFPlay6.0 项目移植到当前项目中
+—— ✅ 代码已移植，交叉编译通过</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li>解码用mpp的硬解； —— ✅ H.264 / H.265 走
+MPP，其他格式照旧软解；2026-11-19 上板播 1080p
+测试视频通过（不出声）</li>
+</ol></li>
+<li><ol start="3" type="1">
+<li>在开发板上可以播放视频，像day8_qt_player 一样， —— ✅ run
+脚本上板通过（画面 + 声音）；✅ 桌面图标用户试过 OK（2026-11-19）</li>
+</ol></li>
+<li><ol start="4" type="1">
+<li>播放器名称叫：MppPlayer —— ✅</li>
+</ol></li>
+</ul>
+<hr />
+<h1 id="mppplayer">MppPlayer</h1>
+<p>SimpleFFPlay6.0（FFmpeg 6.0 的 ffplay 拆分版）移植到 RK3588
+板子，视频改用 MPP 硬解。 界面仍是 ffplay 原来的 SDL2 窗口（板子上走
+Wayland，显示在 weston 上）。</p>
+<h2 id="和-simpleffplay60-的区别">和 SimpleFFPlay6.0 的区别</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SimpleFFPlay6.0（Mac）</th>
+<th>MppPlayer（RK3588）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FFmpeg</td>
+<td>本机编的 6.0</td>
+<td>交叉编译的 6.0，见 <a
+href="doc/交叉编译FFmpeg6.0.html">doc/交叉编译FFmpeg6.0.md</a></td>
+</tr>
+<tr>
+<td>视频解码</td>
+<td>avcodec 软解</td>
+<td><strong>H.264 / H.265 用 MPP
+硬解</strong>，其他格式照旧软解；<code>-nomppdec</code> 强制软解</td>
+</tr>
+<tr>
+<td>显示格式</td>
+<td>YUV420P</td>
+<td>NV12 直接上传 SDL 纹理（GPU 做颜色转换），不经过 swscale</td>
+</tr>
+<tr>
+<td>操作</td>
+<td>键盘、鼠标</td>
+<td>另加底部控制栏：进度条（拖动跳转）、播放时间 / 总时间、播放 /
+暂停按钮、退出按钮；触摸和鼠标左键都能用</td>
+</tr>
+<tr>
+<td>窗口标题 / 程序名</td>
+<td>ffplay</td>
+<td>MppPlayer</td>
+</tr>
+</tbody>
+</table>
+<p>ffplay 原版的代码只改了下面这几处，每处都标了
+<code>MppPlayer</code>（<code>grep -rn MppPlayer src</code>
+能全部找出来）：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a
+href="src/video/mpp_video_decoder.h">src/video/mpp_video_decoder.h/.c</a></td>
+<td><strong>新增</strong>：MPP 硬解，接口仿照 avcodec 的 send / receive
+/ flush</td>
+</tr>
+<tr>
+<td><a href="src/pipeline/decoder.c">src/pipeline/decoder.h/.c</a></td>
+<td><code>Decoder</code> 加 <code>mppDecoder</code>；视频的 receive /
+send / flush 换成 MPP 的</td>
+</tr>
+<tr>
+<td><a href="src/demux/stream.c">src/demux/stream.c</a></td>
+<td>打开视频流时创建 MPP 解码器，不再 <code>avcodec_open2</code></td>
+</tr>
+<tr>
+<td><a
+href="src/video/sdl_texture_format.h">src/video/sdl_texture_format.h</a>、<a
+href="src/video/video_render.c">video_render.c</a></td>
+<td>支持 NV12 纹理，用 <code>SDL_UpdateNVTexture</code> 上传</td>
+</tr>
+<tr>
+<td><a href="src/ui/control_bar.h">src/ui/control_bar.h/.c</a>、<a
+href="src/ui/event_loop.c">event_loop.c</a>、<a
+href="src/video/video_render.c">video_render.c</a></td>
+<td><strong>新增</strong>控制栏（用 SDL 矩形 + 内置 5×7
+点阵字画，不依赖字体文件）；触摸和鼠标左键先交给控制栏；<code>video_display</code>
+上屏前画控制栏；<code>MPPPLAYER_SCREENSHOT_PATH</code> 调试截图</td>
+</tr>
+<tr>
+<td><a
+href="src/common/player_options.h">src/common/player_options.*</a>、<a
+href="src/app/ffplay_options.c">src/app/ffplay_options.c</a></td>
+<td>新增 <code>-nomppdec</code> 选项；默认音量改成 10%（原版
+100%，板载喇叭太响），<code>-volume N</code> 仍可改</td>
+</tr>
+<tr>
+<td><a href="src/app/main.c">src/app/main.c</a></td>
+<td><code>program_name</code> 改成 <code>MppPlayer</code></td>
+</tr>
+<tr>
+<td><a href="src/filter/av_filters.c">src/filter/av_filters.c</a></td>
+<td>像素格式列表去重：板子的 GLES2 渲染器把 IYUV、YV12、NV12、NV21
+各报两次，原版会报
+<code>Duplicated pixel format</code>，播放器直接退出</td>
+</tr>
+<tr>
+<td><a
+href="src/fftools/config.h">src/fftools/config.h</a>、<code>config_components.h</code></td>
+<td>换成 aarch64 交叉编译时生成的那份</td>
+</tr>
+</tbody>
+</table>
+<p><code>origin/ffplay.c</code> 是 FFmpeg 6.0
+原版，不参与编译，对照用。</p>
+<h2 id="mpp-解码怎么接进-ffplay">MPP 解码怎么接进 ffplay</h2>
+<pre><code>read_thread ──AVPacket（avcC）──▶ videoq ──▶ video_thread
+                                              │ decoder_decode_frame（pipeline/decoder.c）
+                                              ▼
+                      mppVideoDecoderSendPacket：h264_mp4toannexb → decode_put_packet
+                      mppVideoDecoderReceiveFrame：decode_get_frame → MppFrame（NV12）
+                                              │ 包成 AVFrame（不复制像素，buf[0] 引用 MppFrame）
+                                              ▼
+                      滤镜（NV12 原样通过）→ pictq → video_refresh → SDL_UpdateNVTexture → 屏幕</code></pre>
+<p>要点：</p>
+<ul>
+<li><strong>帧的生命周期</strong>：解出来的帧会在 pictq 里留一会儿，而
+ffplay
+关闭流时是先销毁解码器、后清帧队列。所以解码器带引用计数，每个没释放的
+AVFrame 都持有它的一份引用，最后一帧释放时才真正
+<code>mpp_destroy</code></li>
+<li><strong>MPP
+输入队列满了</strong>（<code>MPP_ERR_BUFFER_FULL</code>）：包先留着，<code>decoder_decode_frame</code>
+每 1 ms 再取一次帧，直到包送进去；期间照常检查退出和 seek</li>
+<li><strong>seek / 播完</strong>：<code>mppVideoDecoderFlush</code> →
+<code>MppApi::reset</code></li>
+<li><strong>cache</strong>：内存池用
+<code>MPP_BUFFER_TYPE_DRM | MPP_BUFFER_FLAGS_CACHABLE</code>，CPU 读之前
+<code>mpp_buffer_sync_ro_begin</code>，读完
+<code>sync_ro_end</code></li>
+<li>只支持 8 bit 4:2:0（NV12）；10 bit 片源 MPP 输出 NV15，SDL
+不认，会报错</li>
+</ul>
+<h2 id="控制栏">控制栏</h2>
+<pre><code>  ━━━━━━━━━━━━━━━●─────────────────────────   进度条：按住拖动，松手跳过去
+  [▶/❚❚]  01:23 / 04:56                [✕]   播放/暂停、播放时间/总时间、退出</code></pre>
+<ul>
+<li>启动时显示；播放中 4 秒没操作自动隐藏；暂停时一直显示</li>
+<li>点画面：显示 /
+隐藏控制栏。隐藏时第一下点击只把它叫出来，不会误触按钮</li>
+<li>按钮要在同一个按钮上按下、抬起才算点击（按下后滑走就当没点）</li>
+<li>尺寸按屏幕短边缩放（竖屏 1080×1920 时按钮约 130 像素）</li>
+</ul>
+<p>调试截图：<code>MPPPLAYER_SCREENSHOT_PATH=/tmp/shot.bmp ./MppPlayer ...</code>，第一次显示画面
+3 秒后把整个画面（视频 + 控制栏）存成 BMP，<code>adb pull</code>
+回来看。</p>
+<h2 id="怎么用">怎么用</h2>
+<p>第一次先编 FFmpeg 6.0（约 5 分钟，只要编一次）：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./build_ffmpeg6_for_board.sh</span></span></code></pre></div>
+<p>板子用 OTG 线连 TypeC0 口，<code>adb devices</code>
+能看到板子后：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span>                                  <span class="co"># 编译 → 推 FFmpeg 库和程序 → 播 yequ_640x480.mp4</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> <span class="at">-an</span> /userdata/day8_media/yequ_640x480.mp4   <span class="co"># 不出声</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> <span class="at">-nomppdec</span> <span class="at">-an</span> /userdata/day8_media/yequ_640x480.mp4   <span class="co"># 软解，对比用</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./install_app_on_board_with_mac.sh</span>                          <span class="co"># 装成桌面第 2 页的 MppPlayer 图标</span></span></code></pre></div>
+<p>同时连着手机等别的 adb 设备时，用
+<code>ADB_SERIAL=板子序列号 ./run_on_board_with_mac.sh</code>。</p>
+<p>参数和 ffplay 一样（<code>-fs</code> 全屏、<code>-x/-y</code>
+窗口大小、<code>-an/-vn</code>、<code>-ss</code>
+起始时间、<code>-autoexit</code>、<code>-loop</code>……）。</p>
+<p>从桌面图标启动时：全屏播
+<code>/userdata/day8_media/yequ_640x480.mp4</code>，播完自动退出。播放期间会先停掉
+systemui（SDL 程序没法像 day8 的 Qt 程序那样跟 systemui
+通信，不停的话桌面会把播放器盖住），退出后再启动它。日志：<code>adb shell cat /userdata/apps/mppplayer/mppplayer.log</code>。</p>
+<h2 id="文件">文件</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a
+href="build_ffmpeg6_for_board.sh">build_ffmpeg6_for_board.sh</a></td>
+<td>交叉编译 FFmpeg 6.0</td>
+</tr>
+<tr>
+<td><a href="push_ffmpeg6_to_board.sh">push_ffmpeg6_to_board.sh</a></td>
+<td>把 FFmpeg 6.0 的库推到板子
+<code>/userdata/ffmpeg6/lib</code>（一样就跳过）</td>
+</tr>
+<tr>
+<td><a href="run_on_board_with_mac.sh">run_on_board_with_mac.sh</a></td>
+<td>编译、推送、在板子上运行</td>
+</tr>
+<tr>
+<td><a
+href="install_app_on_board_with_mac.sh">install_app_on_board_with_mac.sh</a></td>
+<td>装成桌面图标</td>
+</tr>
+<tr>
+<td><a href="board/start_mppplayer.sh">board/start_mppplayer.sh</a></td>
+<td>板子上点图标时执行的启动脚本</td>
+</tr>
+<tr>
+<td><a
+href="assets/mppplayer_icon.png">assets/mppplayer_icon.png</a></td>
+<td>桌面图标</td>
+</tr>
+<tr>
+<td><a
+href="doc/交叉编译FFmpeg6.0.html">doc/交叉编译FFmpeg6.0.md</a></td>
+<td>交叉编译 FFmpeg 6.0 的完整说明</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="上板结果2026-11-19板子-adb-序列号-3a6aff9a20ba7de4">上板结果（2026-11-19，板子
+adb 序列号 3a6aff9a20ba7de4）</h2>
+<p><code>-an -autoexit sync_test_1080p.mp4</code>（H.264 High 1920×1080
+30 fps，60 秒）：</p>
+<ul>
+<li>日志：<code>使用 MPP 硬解 h264</code>；info change
+<code>1920x1080，stride 1920x1088，buf_size 4177920</code></li>
+<li>显示路径：滤镜输出
+<code>pixfmt:nv12</code>，<code>Created 1920x1080 texture with SDL_PIXELFORMAT_NV12</code>（没经过
+swscale）</li>
+<li>播到 59.94 秒，退出码 0；退出时打印
+<code>[MppVideoDecoder] 已销毁</code>（帧比解码器晚释放的路径没崩）</li>
+<li>丢帧 <code>fd=5</code>，都在开头 0.3 秒内，之后不再丢；结束时
+<code>M-V -0.016</code></li>
+<li>板子的 SDL 是 2.0.22（sysroot 是 2.28.5，soname 一样）；MppPlayer
+用到的 55 个 SDL 函数板子上都有</li>
+</ul>
+<p>带声音（<code>-volume 20 -autoexit</code>，同一个视频）：声音正常（用户听过）；音频
+AAC 软解 → aresample（fltp → s16，48 kHz）→ SDL → ALSA；
+<code>A-V</code> 全程 -0.034～-0.038 秒（画面比声音早约 35 ms），丢帧 4
+帧都在开头 0.3 秒内；退出码 0</p>
+<p>上板踩的坑：</p>
+<ol type="1">
+<li>FFmpeg 库报 <code>GLIBC_2.38 not found</code> → 见 <a
+href="doc/交叉编译FFmpeg6.0.html">doc/交叉编译FFmpeg6.0.md</a> 第 9
+节</li>
+<li><code>Duplicated pixel format</code>，播放器一启动就退出 →
+av_filters.c 去重（上表）</li>
+</ol>
+<p>桌面图标（2026-11-19 用户在板子上点开试过，说“可以了”）：日志
+<code>参数=[-fs -autoexit .../yequ_640x480.mp4]</code>， MPP 硬解
+640x480（stride 640x480），片长 3:53.97，23:23:48 开始 → 23:25:26
+结束，退出码 0。 那次（旧版：底部触摸条跳转）用户跳转了 7
+次（83%、77%、85%、79%、81%、84%、0%），每次都接着播 → seek + MPP reset
+路径上板通过</p>
+<p>控制栏截图（2026-11-19，<code>-an -fs -t 6</code>，1080×1920
+竖屏）：进度条、<code>00:03 / 01:00</code>（和测试视频画面里的数字 3
+对得上）、暂停 / 退出按钮位置都对；
+测试图彩条顺序（青、品红、蓝、黄、绿、红）正常 → NV12 的 UV
+平面位置对，颜色没问题</p>
+<h2 id="还没验证">还没验证</h2>
+<ol type="1">
+<li>控制栏的触摸交互：拖进度条、播放 / 暂停、退出、点画面显示 / 隐藏、4
+秒自动隐藏。 用户 2026-11-19
+说“可以了”，但桌面日志里装控制栏版之后没有新的启动记录，以日志为准算“没验”</li>
+</ol>
+</body>
+</html>

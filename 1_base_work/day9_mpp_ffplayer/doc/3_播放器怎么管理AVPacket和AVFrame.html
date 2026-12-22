@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>3_播放器怎么管理AVPacket和AVFrame</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#播放器是怎么管理-avpacket-和-avframe-的"
+id="toc-播放器是怎么管理-avpacket-和-avframe-的">播放器是怎么管理
+AVPacket 和 AVFrame 的</a>
+<ul>
+<li><a href="#1-一句话说清楚" id="toc-1-一句话说清楚">1.
+一句话说清楚</a></li>
+<li><a href="#2-整条流水线" id="toc-2-整条流水线">2. 整条流水线</a></li>
+<li><a href="#3-myavpacketlist-和-packetqueue一个元素和整个队列"
+id="toc-3-myavpacketlist-和-packetqueue一个元素和整个队列">3.
+MyAVPacketList 和 PacketQueue：一个元素和整个队列</a></li>
+<li><a href="#4-一个-avpacket-怎么转手只移动引用不拷贝数据"
+id="toc-4-一个-avpacket-怎么转手只移动引用不拷贝数据">4. 一个 AVPacket
+怎么转手：只移动引用，不拷贝数据</a></li>
+<li><a href="#5-一个-avframe-怎么转手固定格数的环形数组"
+id="toc-5-一个-avframe-怎么转手固定格数的环形数组">5. 一个 AVFrame
+怎么转手：固定格数的环形数组</a></li>
+<li><a href="#6-两种队列对比" id="toc-6-两种队列对比">6.
+两种队列对比</a></li>
+<li><a href="#7-接上-mpp-以后释放-avframe--把-buffer-还给-mpp"
+id="toc-7-接上-mpp-以后释放-avframe--把-buffer-还给-mpp">7. 接上 MPP
+以后：释放 AVFrame = 把 buffer 还给 MPP</a></li>
+<li><a href="#8-seek-时用-serial-认出旧数据"
+id="toc-8-seek-时用-serial-认出旧数据">8. seek 时：用 serial
+认出旧数据</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="播放器是怎么管理-avpacket-和-avframe-的">播放器是怎么管理
+AVPacket 和 AVFrame 的</h1>
+<blockquote>
+<p>2026-11-25 · day9_mpp_ffplayer 代码：<a
+href="../src/pipeline/packet_queue.h">src/pipeline/packet_queue.h</a>（包队列）、<a
+href="../src/pipeline/frame_queue.h">src/pipeline/frame_queue.h</a>（帧队列）、<a
+href="../src/pipeline/decoder.c">src/pipeline/decoder.c</a>（解码线程取包、送包、取帧）、<a
+href="../src/demux/read_thread.c">src/demux/read_thread.c</a>（读线程）
+相关文档：<a
+href="2_使用mpp硬件解流程.html">2_使用mpp硬件解流程.md</a>（MPP
+硬解那一段的细节）、<a href="我不理解的代码.html">我不理解的代码.md</a>
+第 1 条（<code>MppVideoDecoder</code> 的引用计数） 行号是 2026-11-25
+工作区的样子（clang-format 格式化改动还没提交，提交后可能偏一两行）</p>
+</blockquote>
+<h2 id="1-一句话说清楚">1. 一句话说清楚</h2>
+<p>先分清两样东西：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>是什么</th>
+<th>从哪来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AVPacket</strong></td>
+<td><strong>压缩数据</strong>（H.264 码流、AAC 码流），一个通常几 KB
+到几十 KB</td>
+<td>读线程用 <code>av_read_frame</code>
+从文件里<strong>读</strong>出来的，不是解码出来的</td>
+</tr>
+<tr>
+<td><strong>AVFrame</strong></td>
+<td><strong>解码后的数据</strong>（YUV 画面、PCM 采样）</td>
+<td>解码线程<strong>解码</strong>出来的</td>
+</tr>
+</tbody>
+</table>
+<p>播放器用两种队列分别装它们：<strong>PacketQueue 装压缩包，FrameQueue
+装解码后的帧</strong>。读线程、解码线程、显示 /
+声卡三方通过这两种队列接力。东西在队列之间转手时只移动引用，数据本身不拷贝。</p>
+<h2 id="2-整条流水线">2. 整条流水线</h2>
+<p><img src="img/player_pipeline/player_pipeline.svg"
+alt="MppPlayer 播放流水线" /></p>
+<p>图从左到右分 5 列，每一列是一个环节；从上到下是音频、视频、字幕 3
+条泳道，每种流各走各的，互不等待。</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>谁在跑</th>
+<th>干什么</th>
+<th>代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读包</td>
+<td>读线程 <code>read_thread</code></td>
+<td><code>av_read_frame</code> 读出一个压缩包，按
+<code>stream_index</code> 放进对应的包队列</td>
+<td><a href="../src/demux/read_thread.c#L306">read_thread.c:306</a>、<a
+href="../src/demux/read_thread.c#L339-L344">:339-344</a></td>
+</tr>
+<tr>
+<td>包队列</td>
+<td>—（数据结构）</td>
+<td><code>audioq</code> / <code>videoq</code> /
+<code>subtitleq</code>，线程安全的 FIFO</td>
+<td><a href="../src/player/video_state.h#L66">video_state.h:66</a>、<a
+href="../src/player/video_state.h#L107">:107</a></td>
+</tr>
+<tr>
+<td>解码</td>
+<td>3 个解码线程 <code>audio_thread</code> / <code>video_thread</code> /
+<code>subtitle_thread</code></td>
+<td>都调用 <code>decoder_decode_frame</code>：从包队列取包 → 解码 →
+把帧放进帧队列。<strong>视频走 MPP 硬解</strong>，音频和字幕还是 FFmpeg
+软解</td>
+<td><a href="../src/pipeline/decoder.c#L24">decoder.c:24</a></td>
+</tr>
+<tr>
+<td>帧队列</td>
+<td>—（数据结构）</td>
+<td><code>sampq</code>（音频 9 格）/ <code>pictq</code>（视频 3 格）/
+<code>subpq</code>（字幕 16 格），固定格数的环形数组</td>
+<td><a
+href="../src/pipeline/frame_queue.h#L13-L15">frame_queue.h:13-15</a>、<a
+href="../src/demux/stream.c#L302-L306">stream.c:302-306</a></td>
+</tr>
+<tr>
+<td>消费</td>
+<td>主线程 <code>video_refresh</code>；SDL 的音频线程
+<code>sdl_audio_callback</code></td>
+<td>到时间了取帧显示 / 声卡要数据时取帧，用完释放</td>
+<td><a href="../src/video/video_refresh.c">video_refresh.c</a>、<a
+href="../src/audio/audio_output.c#L129">audio_output.c:129</a></td>
+</tr>
+</tbody>
+</table>
+<p>图里的两条红色虚线：</p>
+<ul>
+<li><strong>包队列取空 → 叫醒读线程</strong>：解码线程发现包队列空了，就
+<code>SDL_CondSignal(d-&gt;empty_queue_cond)</code>（<a
+href="../src/pipeline/decoder.c#L88">decoder.c:88</a>），叫醒正在等待的读线程，不用等满
+10 ms 再读。</li>
+<li><strong>显示完 → buffer 还给 MPP 内存池</strong>：见第 7 节。</li>
+</ul>
+<h2 id="3-myavpacketlist-和-packetqueue一个元素和整个队列">3.
+MyAVPacketList 和 PacketQueue：一个元素和整个队列</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// packet_queue.h:12 —— 一个元素：一个包 + 它入队时的“代号”</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> MyAVPacketList <span class="op">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    AVPacket <span class="op">*</span>pkt<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> serial<span class="op">;</span>           <span class="co">// 入队时队列的 serial</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> MyAVPacketList<span class="op">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">// packet_queue.h:17 —— 整个队列</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> PacketQueue <span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    AVFifo <span class="op">*</span>pkt_list<span class="op">;</span>     <span class="co">// 先进先出的容器，一个个存的是 MyAVPacketList</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> nb_packets<span class="op">;</span>       <span class="co">// 包个数</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> size<span class="op">;</span>             <span class="co">// 总字节数（含 MyAVPacketList 自身）</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> duration<span class="op">;</span>     <span class="co">// 总时长（流的 time_base）</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> abort_request<span class="op">;</span>    <span class="co">// 1 = 要退出了，所有阻塞的 get 立即返回 -1</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> serial<span class="op">;</span>           <span class="co">// 当前代号，seek（flush）一次 +1</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    SDL_mutex <span class="op">*</span>mutex<span class="op">;</span>     <span class="co">// 读线程和解码线程同时访问，要加锁</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    SDL_cond <span class="op">*</span>cond<span class="op">;</span>       <span class="co">// 队列空时，取包的线程在这里睡着等</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> PacketQueue<span class="op">;</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MyAVPacketList</th>
+<th>PacketQueue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是什么</td>
+<td>队列里的<strong>一个元素</strong></td>
+<td><strong>整个队列</strong></td>
+</tr>
+<tr>
+<td>有几个</td>
+<td>队列里有几个包就有几个</td>
+<td>每种流一个：<code>audioq</code>、<code>videoq</code>、<code>subtitleq</code></td>
+</tr>
+<tr>
+<td>管什么</td>
+<td>包本身，加上这个包是哪一“代”的</td>
+<td>先进先出的顺序、线程安全、统计（个数 / 字节 / 时长）、退出、seek
+换代</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么包外面要再包一层</strong>：为了记下
+<code>serial</code>，也就是这个包<strong>入队时</strong>队列的代号。seek
+之后队列的代号加 1，解码线程拿包时一比较，就知道这个包是 seek
+之前读进来的旧包（见第 8 节）。</p>
+<p><strong>名字里为什么有 <code>List</code></strong>（推断，没有核对
+FFmpeg 的提交记录）：旧版 ffplay 用链表存包，结构体里有一个
+<code>next</code> 指针；后来改成了
+<code>AVFifo</code>，名字没跟着改。现在它就是“一个元素”的意思，和链表没有关系。</p>
+<h2 id="4-一个-avpacket-怎么转手只移动引用不拷贝数据">4. 一个 AVPacket
+怎么转手：只移动引用，不拷贝数据</h2>
+<p><code>av_packet_move_ref(dst, src)</code>：把 src
+持有的数据引用<strong>交给</strong> dst，src
+被清空（变成一个空包）。压缩数据本身一个字节都不复制。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>位置</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 读</td>
+<td><a href="../src/demux/read_thread.c#L306">read_thread.c:306</a></td>
+<td><code>av_read_frame(ic, pkt)</code> 把数据装进读线程自己的
+<code>pkt</code>。这个 <code>pkt</code> 每轮循环都重复用</td>
+</tr>
+<tr>
+<td>2. 入队</td>
+<td><a href="../src/pipeline/packet_queue.c#L30">packet_queue.c:30</a>
+<code>packet_queue_put</code></td>
+<td><code>av_packet_alloc</code> 新建一个空包
+<code>pkt1</code>；<code>av_packet_move_ref(pkt1, pkt)</code>
+把数据交给它；<code>{ pkt1, serial }</code> 作为一个
+<code>MyAVPacketList</code> 写进 FIFO，然后 <code>SDL_CondSignal</code>
+叫醒等包的解码线程。读线程的 <code>pkt</code> 变空，下一轮接着用</td>
+</tr>
+<tr>
+<td>3. 出队</td>
+<td><a href="../src/pipeline/packet_queue.c#L121">packet_queue.c:121</a>
+<code>packet_queue_get</code></td>
+<td>队列空时在 <code>SDL_CondWait</code> 里睡着等。取到后
+<code>av_packet_move_ref(pkt, pkt1.pkt)</code> 把数据交给解码器的
+<code>d-&gt;pkt</code>，再 <code>av_packet_free</code>
+释放队列里那个空壳</td>
+</tr>
+<tr>
+<td>4. 送解码器</td>
+<td><a href="../src/pipeline/decoder.c">decoder.c</a> 的 MPP 分支</td>
+<td><code>mppVideoDecoderSendPacket(d-&gt;mppDecoder, d-&gt;pkt)</code>，送完
+<code>av_packet_unref(d-&gt;pkt)</code> 放掉引用。MPP 输入队列满时返回
+<code>EAGAIN</code>，设
+<code>packet_pending = 1</code>，下一轮重送同一个包</td>
+</tr>
+</tbody>
+</table>
+<p>读到文件尾时，读线程给每个包队列放一个<strong>空包</strong>（<code>packet_queue_put_nullpacket</code>，<a
+href="../src/demux/read_thread.c#L310-L314">read_thread.c:310-314</a>），告诉解码器“后面没有包了，把缓存里剩下的帧都吐出来”。</p>
+<h2 id="5-一个-avframe-怎么转手固定格数的环形数组">5. 一个 AVFrame
+怎么转手：固定格数的环形数组</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// frame_queue.h —— 一格</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> Frame <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    AVFrame <span class="op">*</span>frame<span class="op">;</span>       <span class="co">// 解码后的帧（音视频）</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    AVSubtitle sub<span class="op">;</span>       <span class="co">// 字幕（字幕队列才用）</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> serial<span class="op">;</span>           <span class="co">// 解码这一帧用的包是哪一代的</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> pts<span class="op">;</span>           <span class="co">// 显示时间（秒）</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> duration<span class="op">;</span>      <span class="co">// 估计的显示时长（秒）</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int64_t</span> pos<span class="op">;</span>          <span class="co">// 在文件里的字节位置</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> width<span class="op">,</span> height<span class="op">,</span> format<span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> Frame<span class="op">;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co">// frame_queue.h —— 整个队列</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> FrameQueue <span class="op">{</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    Frame queue<span class="op">[</span>FRAME_QUEUE_SIZE<span class="op">];</span>  <span class="co">// 固定大小的数组</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> rindex<span class="op">;</span>           <span class="co">// 读位置</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> windex<span class="op">;</span>           <span class="co">// 写位置</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> size<span class="op">;</span>             <span class="co">// 当前有几格有帧</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> max_size<span class="op">;</span>         <span class="co">// 容量：视频 3、音频 9、字幕 16</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> keep_last<span class="op">;</span>        <span class="co">// 1 = 显示过的最后一帧先不释放</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> rindex_shown<span class="op">;</span>     <span class="co">// 1 = rindex 那一格已经显示过了</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    SDL_mutex <span class="op">*</span>mutex<span class="op">;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    SDL_cond <span class="op">*</span>cond<span class="op">;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    PacketQueue <span class="op">*</span>pktq<span class="op">;</span>    <span class="co">// 对应的包队列，用它的 abort_request 判断要不要退出</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> FrameQueue<span class="op">;</span></span></code></pre></div>
+<p><code>rindex</code>、<code>windex</code> 走到数组末尾就回到
+0，所以叫<strong>环形</strong>数组。</p>
+<p>帧的生命周期是“取空槽 → 填 → 提交 → 读 → 释放”：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>谁</th>
+<th>位置</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>解码线程</td>
+<td><a href="../src/pipeline/frame_queue.c#L68">frame_queue.c:68</a>
+<code>frame_queue_peek_writable</code></td>
+<td>拿 <code>windex</code>
+处的空槽。满了（<code>size &gt;= max_size</code>）就在
+<code>SDL_CondWait</code> 里睡着等</td>
+</tr>
+<tr>
+<td>2</td>
+<td>解码线程</td>
+<td><a
+href="../src/video/video_decoder_thread.c#L37">video_decoder_thread.c:37</a>
+<code>av_frame_move_ref(vp-&gt;frame, src_frame)</code></td>
+<td>帧的引用交给槽里的 AVFrame，像素不拷贝；同时填好
+pts、serial、宽高</td>
+</tr>
+<tr>
+<td>3</td>
+<td>解码线程</td>
+<td><a href="../src/pipeline/frame_queue.c#L100">frame_queue.c:100</a>
+<code>frame_queue_push</code></td>
+<td><code>windex</code>
+前进一格，<code>size + 1</code>，叫醒等帧的一方</td>
+</tr>
+<tr>
+<td>4</td>
+<td>显示线程</td>
+<td><a href="../src/pipeline/frame_queue.c#L53">frame_queue.c:53</a>
+<code>frame_queue_peek</code></td>
+<td>看要显示的那一格（<code>rindex + rindex_shown</code>），不移动下标</td>
+</tr>
+<tr>
+<td>5</td>
+<td>显示线程</td>
+<td><a href="../src/pipeline/frame_queue.c#L110">frame_queue.c:110</a>
+<code>frame_queue_next</code></td>
+<td><code>av_frame_unref</code> 释放 <code>rindex</code> 处的旧帧（<a
+href="../src/pipeline/frame_queue.c#L116">:116</a>），<code>rindex</code>
+前进，<code>size - 1</code>，叫醒等空槽的解码线程</td>
+</tr>
+</tbody>
+</table>
+<p>槽里的 AVFrame <strong>壳</strong>在 <code>frame_queue_init</code>
+时一次性分配好（<a
+href="../src/pipeline/frame_queue.c#L13">frame_queue.c:13</a>），一直重复用。每一轮只是往壳里交引用、再放掉引用。</p>
+<p><strong><code>keep_last = 1</code>（视频、音频用）</strong>：显示过的最后一帧不马上释放，留在
+<code>rindex</code> 处，<code>rindex_shown</code> 设成 1。图里 pictq
+灰色那一格就是它。留着它有两个用处：暂停时窗口需要重画，算下一帧该显示多久也要用到上一帧的
+pts。所以第一次调用 <code>frame_queue_next</code> 只是把
+<code>rindex_shown</code> 设成 1，不释放（<a
+href="../src/pipeline/frame_queue.c#L112-L115">frame_queue.c:112-115</a>）。</p>
+<p><strong>音频的取法不一样</strong>：声卡要数据时，SDL
+在自己的音频线程里调用 <code>sdl_audio_callback</code> →
+<code>audio_decode_frame</code>。这里用的是
+<code>frame_queue_peek_readable</code>（<a
+href="../src/audio/audio_output.c#L38">audio_output.c:38</a>），没有帧时会<strong>等</strong>；视频的
+<code>video_refresh</code> 在主线程里跑，主线程不能卡住，所以它先看
+<code>frame_queue_nb_remaining</code>，没有帧就直接返回。</p>
+<h2 id="6-两种队列对比">6. 两种队列对比</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PacketQueue</th>
+<th>FrameQueue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存什么</td>
+<td>压缩包</td>
+<td>解码后的帧：一帧 1080p 的 NV12 约 3 MB（1920 × 1080 ×
+1.5，推算）</td>
+</tr>
+<tr>
+<td>容器</td>
+<td><code>AVFifo</code>，满了自动扩容</td>
+<td>固定数组，<code>rindex</code> / <code>windex</code> 轮着转</td>
+</tr>
+<tr>
+<td>元素</td>
+<td><code>MyAVPacketList</code>：包 + serial</td>
+<td><code>Frame</code>：AVFrame + serial + pts + 宽高等</td>
+</tr>
+<tr>
+<td>容量</td>
+<td><strong>不设上限</strong>，靠读线程自己停：3 个包队列总大小超过 15
+MB，或者每个流都超过 25 个包且超过 1 秒，读线程就等 10 ms 再看（<a
+href="../src/demux/read_thread.c#L285-L293">read_thread.c:285-293</a>，常量在
+<a
+href="../src/common/ffplay_common.h#L55-L57">ffplay_common.h:55-57</a>）</td>
+<td>视频 3、音频 9、字幕 16。满了解码线程就在 <code>peek_writable</code>
+里等</td>
+</tr>
+<tr>
+<td>谁写</td>
+<td>读线程</td>
+<td>解码线程</td>
+</tr>
+<tr>
+<td>谁读</td>
+<td>解码线程</td>
+<td>主线程（视频、字幕）、SDL 音频线程（音频）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>谁等谁</strong>（流量控制）：</p>
+<ul>
+<li>帧队列满了 → 解码线程等，不再取包 → 包队列越积越多 → 积到“够满” →
+读线程等</li>
+<li>显示了一帧 → 帧队列空出一格 → 解码线程醒来取包 → 包队列少了 →
+读线程接着读</li>
+<li>包队列取空了 → 解码线程叫醒读线程（图里的红色虚线）</li>
+</ul>
+<p>所以内存占用有上限：包最多约 15 MB，帧最多 3 + 9 + 16 格。</p>
+<h2 id="7-接上-mpp-以后释放-avframe--把-buffer-还给-mpp">7. 接上 MPP
+以后：释放 AVFrame = 把 buffer 还给 MPP</h2>
+<p>这一节把第 5 节和 <a
+href="2_使用mpp硬件解流程.html">2_使用mpp硬件解流程.md</a> 串起来。</p>
+<p>MPP 解出来的帧是<strong>零拷贝</strong>包成 AVFrame 的：AVFrame
+背后挂着一个 <code>MppFrameHolder</code>（<a
+href="../src/video/mpp_video_decoder.c#L44">mpp_video_decoder.c:44</a>），里面就是
+MPP 内存池里的那块 buffer。所以：</p>
+<ul>
+<li>显示线程调 <code>frame_queue_next</code> →
+<code>av_frame_unref</code> → 引用计数降到 0 → FFmpeg 调
+<code>releaseMppFrame</code>（<a
+href="../src/video/mpp_video_decoder.c#L356">mpp_video_decoder.c:356</a>）→
+buffer <strong>还给 MPP 内存池</strong>，MPP 才能拿它去解下一帧</li>
+<li>内存池最多 24 块（<code>kFrameBufferCount</code>，<a
+href="../src/video/mpp_video_decoder.c#L17">mpp_video_decoder.c:17</a>）。显示线程一直不释放帧，MPP
+就没有 buffer 可写，解码会停下来等</li>
+<li>帧没释放之前，它还持有解码器的一份引用（<code>selfRef</code>，见 <a
+href="我不理解的代码.html">我不理解的代码.md</a> 第 1
+条），所以解码器和内存池不会被提前销毁</li>
+</ul>
+<h2 id="8-seek-时用-serial-认出旧数据">8. seek 时：用 serial
+认出旧数据</h2>
+<p>seek 之后，包队列、MPP 内部、帧队列里都还留着 seek
+之前的数据，要全部扔掉。播放器用 <strong>serial（代号）</strong>
+来区分新旧：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>谁</th>
+<th>位置</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>读线程</td>
+<td><a
+href="../src/demux/read_thread.c#L257-L261">read_thread.c:257-261</a>
+<code>packet_queue_flush</code></td>
+<td>扔掉 3 个包队列里的所有包，每个队列 <code>serial + 1</code>（<a
+href="../src/pipeline/packet_queue.c#L79">packet_queue.c:79</a>）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>解码线程</td>
+<td><a href="../src/pipeline/decoder.c#L95">decoder.c:95</a></td>
+<td>取到的包 serial 和上一个包不一样 → 这是 seek 之后的新包 →
+<code>mppVideoDecoderFlush</code> 清空 MPP 里的旧数据。serial
+和队列当前代号对不上的包，直接 <code>av_packet_unref</code> 扔掉</td>
+</tr>
+<tr>
+<td>3</td>
+<td>主线程</td>
+<td><a
+href="../src/video/video_refresh.c#L65-L67">video_refresh.c:65-67</a></td>
+<td>帧的 <code>serial</code> ≠ <code>videoq.serial</code> → 是 seek
+之前解出来的旧帧 → <code>frame_queue_next</code> 直接丢掉，不显示</td>
+</tr>
+</tbody>
+</table>
+<p>这就是包外面要再包一层 <code>MyAVPacketList</code>、帧的格子里也要记
+<code>serial</code> 的原因：不记下“这是第几代”，seek
+之后就分不清哪些数据该扔。</p>
+</body>
+</html>

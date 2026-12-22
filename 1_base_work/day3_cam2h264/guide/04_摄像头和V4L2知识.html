@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>04_摄像头和V4L2知识</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#04--摄像头和-v4l2-知识结合-camera_sourcec"
+id="toc-04--摄像头和-v4l2-知识结合-camera_sourcec">04 · 摄像头和 V4L2
+知识：结合 camera_source.c</a>
+<ul>
+<li><a href="#1-一帧画面是怎么到你程序里的"
+id="toc-1-一帧画面是怎么到你程序里的">1. 一帧画面是怎么到你程序里的</a>
+<ul>
+<li><a href="#11-先看全程" id="toc-11-先看全程">1.1 先看全程</a></li>
+<li><a href="#12-为什么要-isp摄像头拍到的不是彩色图"
+id="toc-12-为什么要-isp摄像头拍到的不是彩色图">1.2 为什么要
+ISP：摄像头拍到的不是彩色图</a></li>
+<li><a href="#13-为什么还要-3a-服务" id="toc-13-为什么还要-3a-服务">1.3
+为什么还要 3A 服务</a></li>
+</ul></li>
+<li><a href="#2-devvideo31-是什么程序从哪里拿画面"
+id="toc-2-devvideo31-是什么程序从哪里拿画面">2.
+<code>/dev/video31</code> 是什么：程序从哪里拿画面</a>
+<ul>
+<li><a href="#21-linux-把设备当成文件"
+id="toc-21-linux-把设备当成文件">2.1 Linux 把设备当成文件</a></li>
+<li><a href="#22-video-节点开在-isp-上不是开在摄像头上"
+id="toc-22-video-节点开在-isp-上不是开在摄像头上">2.2 video 节点开在 ISP
+上，不是开在摄像头上</a></li>
+<li><a href="#23-mainpath-和-selfpath一个-isp-有两个出口"
+id="toc-23-mainpath-和-selfpath一个-isp-有两个出口">2.3 mainpath 和
+selfpath：一个 ISP 有两个出口</a></li>
+<li><a href="#24-为什么还有-devvideo22rk3588-有两个-isp"
+id="toc-24-为什么还有-devvideo22rk3588-有两个-isp">2.4 为什么还有
+<code>/dev/video22</code>：RK3588 有两个 ISP</a></li>
+</ul></li>
+<li><a href="#3-v4l2程序怎么跟摄像头说话"
+id="toc-3-v4l2程序怎么跟摄像头说话">3. V4L2：程序怎么跟摄像头说话</a>
+<ul>
+<li><a href="#31-一句话" id="toc-31-一句话">3.1 一句话</a></li>
+<li><a href="#32-ioctl-的套路填表--交表--看回执"
+id="toc-32-ioctl-的套路填表--交表--看回执">3.2 ioctl 的套路：填表 → 交表
+→ 看回执</a></li>
+<li><a href="#33-第一件事问它你能干什么"
+id="toc-33-第一件事问它你能干什么">3.3
+第一件事：问它"你能干什么"</a></li>
+</ul></li>
+<li><a href="#4-star-单平面和多平面" id="toc-4-star-单平面和多平面">4.
+⭐ 单平面和多平面</a>
+<ul>
+<li><a href="#41-plane-是什么一块独立的内存"
+id="toc-41-plane-是什么一块独立的内存">4.1 plane
+是什么：一块独立的内存</a></li>
+<li><a href="#42-同一张图两种放法nv12-和-nm12"
+id="toc-42-同一张图两种放法nv12-和-nm12">4.2 同一张图，两种放法：NV12 和
+NM12</a></li>
+<li><a href="#43-v4l2-的两种表格单平面写法和多平面写法"
+id="toc-43-v4l2-的两种表格单平面写法和多平面写法">4.3 V4L2
+的两种"表格"：单平面写法和多平面写法</a></li>
+<li><a href="#44-两种写法在代码里的区别"
+id="toc-44-两种写法在代码里的区别">4.4 两种写法在代码里的区别</a></li>
+<li><a href="#45-camera_sourcec-为什么看起来那么乱"
+id="toc-45-camera_sourcec-为什么看起来那么乱">4.5 camera_source.c
+为什么看起来那么乱</a></li>
+</ul></li>
+<li><a href="#5-像素格式fourcc" id="toc-5-像素格式fourcc">5.
+像素格式（fourcc）</a>
+<ul>
+<li><a href="#51-bytesperlinesizeimage缓冲区长度"
+id="toc-51-bytesperlinesizeimage缓冲区长度">5.1
+bytesperline、sizeimage、缓冲区长度</a></li>
+</ul></li>
+<li><a href="#6-缓冲区的内存从哪来mmap-和-dmabuf"
+id="toc-6-缓冲区的内存从哪来mmap-和-dmabuf">6. 缓冲区的内存从哪来：MMAP
+和 DMABUF</a>
+<ul>
+<li><a href="#61-问题摄像头往哪块内存里写"
+id="toc-61-问题摄像头往哪块内存里写">6.1
+问题：摄像头往哪块内存里写？</a></li>
+<li><a href="#62-我们用-mmap驱动出内存再复印钥匙给编码器"
+id="toc-62-我们用-mmap驱动出内存再复印钥匙给编码器">6.2 我们用
+MMAP：驱动出内存，再"复印钥匙"给编码器</a></li>
+<li><a href="#63-另一种零拷贝dmabuf以后可以试试"
+id="toc-63-另一种零拷贝dmabuf以后可以试试">6.3
+另一种零拷贝：DMABUF（以后可以试试）</a></li>
+</ul></li>
+<li><a href="#7-缓冲区轮转4-块缓冲区怎么转圈"
+id="toc-7-缓冲区轮转4-块缓冲区怎么转圈">7. 缓冲区轮转：4
+块缓冲区怎么转圈</a>
+<ul>
+<li><a href="#71-三个地方两个动作" id="toc-71-三个地方两个动作">7.1
+三个地方，两个动作</a></li>
+<li><a href="#72-常见问题" id="toc-72-常见问题">7.2 常见问题</a></li>
+</ul></li>
+<li><a href="#8-调试命令速查" id="toc-8-调试命令速查">8.
+调试命令速查</a></li>
+<li><a href="#9-自测" id="toc-9-自测">9. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="04--摄像头和-v4l2-知识结合-camera_sourcec">04 · 摄像头和 V4L2
+知识：结合 camera_source.c</h1>
+<blockquote>
+<p>读 <code>camera_source.c</code>、写 M2
+时会碰到的概念，都在这一篇里，按"先说人话 → 再看板子上的实测 →
+最后看代码怎么写"的顺序讲。 返回总览：<a
+href="../readme.html">../readme.md</a></p>
+</blockquote>
+<p><strong>怎么读：</strong></p>
+<ul>
+<li>第 1、2 节先看：画面是怎么来的、<code>/dev/video31</code>
+是什么</li>
+<li>写 M2 之前<strong>必须看懂</strong>的：第 4 节（单平面和多平面）、第
+7 节（缓冲区轮转）</li>
+<li>第 3 节是 V4L2 的基本用法；第 5、6 节遇到再看</li>
+</ul>
+<blockquote>
+<p>标了"实测"的数据都是 2026-10-15～16
+在板子上测的（<strong>还没装摄像头</strong>，只能查 ISP
+节点本身的能力）。行号对应
+<code>rk_code/external/mpp/utils/camera_source.c</code>。</p>
+</blockquote>
+<hr />
+<h2 id="1-一帧画面是怎么到你程序里的">1. 一帧画面是怎么到你程序里的</h2>
+<h3 id="11-先看全程">1.1 先看全程</h3>
+<p><img src="../img/v4l2/01_pipeline.svg"
+alt="一帧画面从摄像头到程序" /></p>
+<p>一帧画面要经过 5 站，<strong>你的程序只和第 ④ 站打交道</strong>：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">站</th>
+<th>是什么</th>
+<th>干了什么</th>
+<th>你要不要管</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">①</td>
+<td>IMX415 摄像头</td>
+<td>把光变成数字，输出 <strong>RAW 数据</strong>（还不是彩色图，见
+1.2）</td>
+<td>不用，装好就行</td>
+</tr>
+<tr>
+<td style="text-align: center;">②</td>
+<td>排线 + CSI 接口</td>
+<td>把数据从摄像头传进 RK3588 芯片</td>
+<td>不用</td>
+</tr>
+<tr>
+<td style="text-align: center;">③</td>
+<td>ISP（图像处理器）</td>
+<td>把 RAW 变成正常的彩色图，再转成 NV12</td>
+<td>不用，由驱动和 3A 服务管</td>
+</tr>
+<tr>
+<td style="text-align: center;">④</td>
+<td><code>/dev/video31</code></td>
+<td><strong>程序取画面的地方</strong>（第 2 节细讲）</td>
+<td>✅ 用 V4L2 接口打开它、取帧</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑤</td>
+<td>你的程序</td>
+<td>取一帧 → 编码 → 还回去</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>所以写代码时，你看到的就是：<strong>打开
+<code>/dev/video31</code>，从里面一帧一帧拿 NV12
+图像</strong>。前面三站都是自动的。</p>
+<h3 id="12-为什么要-isp摄像头拍到的不是彩色图">1.2 为什么要
+ISP：摄像头拍到的不是彩色图</h3>
+<p><img src="../img/v4l2/02_raw_bayer.svg"
+alt="RAW Bayer 和 ISP 处理后的图像" /></p>
+<p>摄像头的感光元件，每个点只能测"这里有多亮"，分不出颜色。为了拍彩色，每个点上面盖了一个小滤镜（红、绿或者蓝），于是<strong>每个点只知道一种颜色</strong>，排成左图那样的马赛克，这叫
+<strong>RAW</strong>（或者 Bayer 格式）。</p>
+<p>ISP 要做的事情：</p>
+<ol type="1">
+<li><strong>去马赛克</strong>：每个点缺的另外两种颜色，根据旁边的点算出来，变成每个点都有完整颜色的图</li>
+<li><strong>调画质</strong>：降噪、调亮度、调颜色</li>
+<li><strong>转格式、缩放</strong>：转成我们要的
+NV12，按我们要的分辨率输出</li>
+</ol>
+<p>手机拍照好不好看，很大一部分就看 ISP 调得好不好。</p>
+<h3 id="13-为什么还要-3a-服务">1.3 为什么还要 3A 服务</h3>
+<p>ISP
+只会"按参数处理"，但参数（曝光多久、颜色怎么校正）要根据画面实时变：光线暗了要曝光久一点，日光灯下要校正偏绿。</p>
+<p>这件事由后台进程 <strong><code>rkaiq_3A_server</code></strong> 做（图
+1 下面那个框）。每一帧它都：</p>
+<ol type="1">
+<li>看 ISP 统计出来的"画面亮不亮、偏不偏色"</li>
+<li>算出新的曝光、白平衡参数</li>
+<li>写回 ISP，同时通过 I2C 改摄像头的曝光时间</li>
+</ol>
+<p><strong>3A</strong> = 自动曝光（AE）+ 自动白平衡（AWB）+
+自动对焦（AF）。它不运行，画面就一直用初始参数：<strong>很暗、发绿或者发紫</strong>。</p>
+<p>它需要一个针对这款摄像头调好的参数文件（叫 IQ 文件）。板子上已经有
+IMX415
+的：<code>/etc/iqfiles/imx415_CMK-OT2022-PX1_IR0147-50IRC-8M-F20.json</code>（实测）。</p>
+<hr />
+<h2 id="2-devvideo31-是什么程序从哪里拿画面">2.
+<code>/dev/video31</code> 是什么：程序从哪里拿画面</h2>
+<h3 id="21-linux-把设备当成文件">2.1 Linux 把设备当成文件</h3>
+<p>Linux
+有个习惯：<strong>每个硬件设备都用一个文件来代表</strong>，这些文件都放在
+<code>/dev/</code> 目录下：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>代表什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/dev/ttyS0</code></td>
+<td>一个串口</td>
+</tr>
+<tr>
+<td><code>/dev/sda</code></td>
+<td>一块硬盘</td>
+</tr>
+<tr>
+<td><code>/dev/video31</code></td>
+<td><strong>一个能取视频画面的地方</strong></td>
+</tr>
+</tbody>
+</table>
+<p>所以程序"打开摄像头"，写的就是：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;/dev/video31&quot;</span><span class="op">,</span> O_RDWR<span class="op">);</span>   <span class="co">// 和打开普通文件差不多，拿到一个 fd</span></span></code></pre></div>
+<p>打开以后，再用 <code>ioctl</code> 跟它说"给我 1920×1080 的
+NV12""给我一帧"（第 3 节）。</p>
+<p><strong>31
+这个数字没有特别的意思</strong>，只是开机时驱动按顺序编的号：每创建一个视频节点就编一个，video0、video1……一直往下。RK3588
+上和图像有关的模块很多，节点也很多，编到我们要的那个刚好是
+31。所以<strong>换系统版本、换摄像头接口，号码都可能变</strong>，每次用之前要查一下（2.4
+节）。</p>
+<h3 id="22-video-节点开在-isp-上不是开在摄像头上">2.2 video 节点开在 ISP
+上，不是开在摄像头上</h3>
+<p>第 1 节说过，摄像头出来的是 RAW，要先经过 ISP
+变成正常的图像，程序才能用。所以<strong>程序拿到的画面，其实是 ISP
+处理完吐出来的</strong>。video 节点是 ISP 的"出口"，不是摄像头本身。</p>
+<h3 id="23-mainpath-和-selfpath一个-isp-有两个出口">2.3 mainpath 和
+selfpath：一个 ISP 有两个出口</h3>
+<p><img src="../img/v4l2/06_video_nodes.svg"
+alt="两个 ISP 的出口和 video 节点" /></p>
+<p>ISP
+处理完一帧画面后，<strong>可以同时从两个出口送出去，每个出口给一份不同大小的拷贝</strong>。就像一台复印机，同一张原稿，一边印一份
+A3 的大图，一边印一份 A5 的小图：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>mainpath</th>
+<th>selfpath</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中文意思</td>
+<td><strong>主路</strong></td>
+<td><strong>副路</strong>（self 是"自己看"，原来是给预览用的）</td>
+</tr>
+<tr>
+<td>ISP1 上的节点</td>
+<td><code>/dev/video31</code></td>
+<td><code>/dev/video32</code>（实测：节点名字是
+<code>rkisp_selfpath</code>）</td>
+</tr>
+<tr>
+<td>最大能出多大（实测）</td>
+<td>请求 3840×2160 → 给 3840×2160</td>
+<td>请求 3840×2160 → 只给 1920×2160，<strong>最宽 1920</strong></td>
+</tr>
+<tr>
+<td>支持的格式（实测）</td>
+<td>NV12、NV21、NV16、NV61、UYVY、NM12、NM21</td>
+<td>上面这些 +
+黑白（<code>GREY</code>）、RGB565（<code>RGBP</code>）</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>录像主码流、拍照</td>
+<td>预览、子码流、给 AI 用的小图</td>
+</tr>
+</tbody>
+</table>
+<p>每个出口在系统里就是一个 video 节点。我们要录 1080p
+主码流，<strong>所以打开 mainpath</strong>：摄像头装在 MIPI CSI3 时它在
+ISP0 上，是 <strong><code>/dev/video22</code></strong>（2026-10-17
+实测）；装在接 ISP1 的接口上才是
+<code>/dev/video31</code>。两个出口可以同时打开、各自设不同的分辨率。</p>
+<blockquote>
+<p><strong>和 Day 4 的关系</strong>：总计划 Day 4 用 RGA 把 1080p 缩成
+720p 做子码流。其实 selfpath 本身就能直接出一路小图（ISP
+自己缩放），也可以试试，比较两种做法的 CPU 占用和延迟。</p>
+</blockquote>
+<h3 id="24-为什么还有-devvideo22rk3588-有两个-isp">2.4 为什么还有
+<code>/dev/video22</code>：RK3588 有两个 ISP</h3>
+<p>板子有两个摄像头接口，每个接口接一个 ISP，每个 ISP
+都有自己的一套出口（见上图）。<code>v4l2-ctl --list-devices</code>
+打印出来是这样的（2026-10-15 实测）：</p>
+<pre><code>rkisp_mainpath (platform:rkisp0-vir0):   ← ISP0 的出口
+    /dev/video22                          ← ISP0 的 mainpath
+    /dev/video23
+    /dev/video24
+rkisp_mainpath (platform:rkisp1-vir0):   ← ISP1 的出口
+    /dev/video31                          ← ISP1 的 mainpath ← 总计划默认用这个
+    /dev/video32                          ← ISP1 的 selfpath</code></pre>
+<p>所以<strong>摄像头插在哪个接口，决定了用哪个节点</strong>：插在接
+ISP1 的接口上用 <code>/dev/video31</code>，插在另一个上用
+<code>/dev/video22</code>。装好摄像头以后，用 <a
+href="01_环境准备.html">01_环境准备.md</a> 第 2.3 节的
+<code>media-ctl</code> 命令查它接在哪个 ISP 上。</p>
+<blockquote>
+<p>⚠️ <code>/dev/video31</code>
+存在，<strong>不代表摄像头存在</strong>：节点是 ISP
+驱动创建的，没装摄像头它也在（2026-10-15 就是这样）。</p>
+<p>⚠️ 没装摄像头时，<code>v4l2-ctl --list-formats-ext</code>
+显示的尺寸范围是 <code>32x32 - 800x600</code>（实测），这是没有 sensor
+时的默认值，<strong>不可信</strong>。装好以后会变成 IMX415 的分辨率（800
+万像素，约 4K）。</p>
+</blockquote>
+<p><strong>一句话</strong>：<code>/dev/video31</code> = ISP1
+的主出口（mainpath），程序打开它，就能拿到 ISP 处理好的大图。</p>
+<hr />
+<h2 id="3-v4l2程序怎么跟摄像头说话">3. V4L2：程序怎么跟摄像头说话</h2>
+<h3 id="31-一句话">3.1 一句话</h3>
+<p><strong>V4L2（Video for Linux 2）是 Linux
+内核给所有摄像头定的一套统一规矩</strong>。不管是 USB
+摄像头、手机摄像头还是我们的 IMX415，程序都用同样的方式操作。</p>
+<p>它不是一个库，没有 <code>.so</code>
+要链接。全部操作只有三个系统调用：</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open("/dev/video31", O_RDWR)</code></td>
+<td>打开摄像头，拿到一个 fd</td>
+</tr>
+<tr>
+<td><code>ioctl(fd, 命令, &amp;结构体)</code></td>
+<td><strong>所有操作都靠它</strong>：设格式、要缓冲区、取帧、还帧……</td>
+</tr>
+<tr>
+<td><code>mmap</code></td>
+<td>把驱动的缓冲区映射成 CPU 能读的地址</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-ioctl-的套路填表--交表--看回执">3.2 ioctl 的套路：填表 → 交表
+→ 看回执</h3>
+<p>每一个 V4L2 操作都是同一个套路，就像去窗口办事：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>v4l2_capability cap <span class="op">=</span> <span class="op">{};</span>                   <span class="co">// 1. 拿一张空表（结构体清零）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                                            <span class="co">//    （有的命令要先填几栏，比如告诉驱动&quot;我要 1920x1080&quot;）</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ioctl<span class="op">(</span>fd<span class="op">,</span> VIDIOC_QUERYCAP<span class="op">,</span> <span class="op">&amp;</span>cap<span class="op">);</span>           <span class="co">// 2. 交给驱动：VIDIOC_QUERYCAP = &quot;查询能力&quot;这个业务</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                                            <span class="co">//    返回 -1 表示失败，原因在 errno 里</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> cap<span class="op">.</span>card<span class="op">);</span>                   <span class="co">// 3. 驱动把结果填回同一张表，读出来就行</span></span></code></pre></div>
+<p>命令（<code>VIDIOC_xxx</code>）和表格（<code>v4l2_xxx</code>
+结构体）都定义在 <code>&lt;linux/videodev2.h&gt;</code>。Day 3
+用到的命令一共 10 个左右，见 <a href="02_读源码.html">02_读源码.md</a>
+第 1 节的表。</p>
+<p><code>camera_source.c</code> 第 91～108 行的
+<code>camera_source_ioctl</code> 只是在 <code>ioctl</code>
+外面包了一层：被信号打断（<code>EINTR</code>）时自动重试。我们的代码里对应
+<code>xioctl</code>。</p>
+<h3 id="33-第一件事问它你能干什么">3.3 第一件事：问它"你能干什么"</h3>
+<p>打开设备后，先用 <code>VIDIOC_QUERYCAP</code>
+问它支持什么（<code>camera_source.c</code> 第 145～158
+行）。<code>/dev/video31</code> 的回答是（实测）：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th style="text-align: center;">回答</th>
+<th>对我们的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>能不能采集视频（<strong>单平面</strong>方式）？</td>
+<td style="text-align: center;">❌ 不能</td>
+<td>不能用单平面的写法</td>
+</tr>
+<tr>
+<td>能不能采集视频（<strong>多平面</strong>方式）？</td>
+<td style="text-align: center;">✅ 能</td>
+<td>⭐ <strong>只能用多平面的写法</strong>（第 4 节）</td>
+</tr>
+<tr>
+<td>能不能用 streaming（QBUF / DQBUF 轮转）？</td>
+<td style="text-align: center;">✅ 能</td>
+<td>我们就是用这种方式取帧</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这些回答是按位存在 <code>cap.capabilities</code> 里的，板子上的值是
+<code>0x84201000</code>。不用记这个数，代码里这样判断就行：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!(</span>cap<span class="op">.</span>capabilities <span class="op">&amp;</span> V4L2_CAP_VIDEO_CAPTURE_MPLANE<span class="op">))</span> <span class="op">{</span> <span class="co">/* 不支持多平面采集 */</span> <span class="op">}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!(</span>cap<span class="op">.</span>capabilities <span class="op">&amp;</span> V4L2_CAP_STREAMING<span class="op">))</span>            <span class="op">{</span> <span class="co">/* 不支持 streaming */</span> <span class="op">}</span></span></code></pre></div>
+</blockquote>
+<p>"单平面""多平面"是什么，就是下一节要讲的。</p>
+<hr />
+<h2 id="4-star-单平面和多平面">4. ⭐ 单平面和多平面</h2>
+<p>这一节是 Day 3 最容易晕的地方。我们分四步来：先搞懂 plane
+是什么，再看两种格式，再看两种写法，最后看代码。</p>
+<h3 id="41-plane-是什么一块独立的内存">4.1 plane
+是什么：一块独立的内存</h3>
+<p>回忆 Day 1：NV12 图像在内存里是<strong>先放 Y（亮度），紧跟着放
+UV（颜色）</strong>。</p>
+<p><strong>plane（平面）就是"一块独立的内存"</strong>：有自己的起始地址、自己的长度，能单独
+mmap、单独导出成 dma_buf。</p>
+<p>一帧图像可以放在 1 块内存里，也可以拆成几块放。拆成几块，就叫有几个
+plane。</p>
+<h3 id="42-同一张图两种放法nv12-和-nm12">4.2 同一张图，两种放法：NV12 和
+NM12</h3>
+<p>板子的 ISP 两种都能输出，我们用 <code>--try-fmt-video</code> 问了驱动
+1080p 各自怎么放（实测）：</p>
+<p><img src="../img/v4l2/03_nv12_vs_nm12.svg"
+alt="NV12 和 NM12 在内存里的区别" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>NV12</th>
+<th>NM12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图像内容</td>
+<td>完全一样：Y 1920×1080 + UV 1920×540</td>
+<td>完全一样</td>
+</tr>
+<tr>
+<td>几块内存（plane）</td>
+<td><strong>1 块</strong>：Y 后面紧跟着 UV</td>
+<td><strong>2 块</strong>：Y 一块、UV 另一块，地址没关系</td>
+</tr>
+<tr>
+<td>每块多大</td>
+<td>3,110,400 字节</td>
+<td>2,073,600 + 1,036,800 字节</td>
+</tr>
+<tr>
+<td>能不能交给 MPP 编码器</td>
+<td>✅ 一块内存包成一个 MppBuffer</td>
+<td>❌ 两块内存包不成一个 MppBuffer</td>
+</tr>
+</tbody>
+</table>
+<p>NM12 的 M 是 Multi-plane 的意思，正式名字叫
+<code>NV12M</code>。<strong>我们用 NV12</strong>，因为 MPP
+编码器要的是"一块内存，Y 在前、UV 在后"，和 Day 1 一样。</p>
+<p>到这里记住：<strong>NV12 = 1 个 plane。</strong></p>
+<h3 id="43-v4l2-的两种表格单平面写法和多平面写法">4.3 V4L2
+的两种"表格"：单平面写法和多平面写法</h3>
+<p>问题来了：程序和驱动交换缓冲区信息时（第几块、mmap
+偏移、多长、这一帧用了多少字节），用的表格是
+<code>v4l2_buffer</code>。V4L2 有两种填法：</p>
+<p><img src="../img/v4l2/04_single_vs_multi_plane_api.svg"
+alt="单平面 API 和多平面 API 的 v4l2_buffer" /></p>
+<ul>
+<li><strong>单平面写法</strong>（老的）：表格里只有一栏放内存信息，所以只能描述
+1 块内存</li>
+<li><strong>多平面写法</strong>（新的）：表格本身不放内存信息，而是<strong>挂一张小表</strong>（<code>planes</code>
+数组），小表里每一行描述一块内存。NV12 就 1 行，NM12 就 2 行</li>
+</ul>
+<p>打个比方：寄快递时，单平面写法是"一张快递单只能写一个包裹"；多平面写法是"快递单后面附一张包裹清单，有几个包裹就写几行"。只寄一个包裹时，两种单子都能用，但<strong>有的快递点只收带清单的那种</strong>。</p>
+<p><strong>我们的板子就是"只收带清单的"</strong>（3.3
+节：只支持多平面）。所以虽然 NV12 只有 1
+块内存，也必须用多平面写法，附一张只有 1 行的清单。</p>
+<p>这就是为什么代码里到处都是这三行：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>v4l2_plane planes<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="op">{};</span>   <span class="co">// 准备一张只有 1 行的清单</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>buf<span class="op">.</span>m<span class="op">.</span>planes <span class="op">=</span> planes<span class="op">;</span>       <span class="co">// 挂到表格上</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>buf<span class="op">.</span>length   <span class="op">=</span> <span class="dv">1</span><span class="op">;</span>            <span class="co">// 告诉驱动：清单有 1 行</span></span></code></pre></div>
+<h3 id="44-两种写法在代码里的区别">4.4 两种写法在代码里的区别</h3>
+<p>同一件事，两种写法对照着看（我们只写右边那列）：</p>
+<table>
+<thead>
+<tr>
+<th>要干的事</th>
+<th>单平面写法（板子不支持）</th>
+<th>⭐ 多平面写法（我们用的）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>V4L2_BUF_TYPE_VIDEO_CAPTURE</code></td>
+<td><code>V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE</code></td>
+</tr>
+<tr>
+<td>设格式</td>
+<td><code>fmt.fmt.pix.width = 1920;</code></td>
+<td><code>fmt.fmt.pix_mp.width = 1920;</code></td>
+</tr>
+<tr>
+<td>读每行字节数</td>
+<td><code>fmt.fmt.pix.bytesperline</code></td>
+<td><code>fmt.fmt.pix_mp.plane_fmt[0].bytesperline</code></td>
+</tr>
+<tr>
+<td>读一帧多大</td>
+<td><code>fmt.fmt.pix.sizeimage</code></td>
+<td><code>fmt.fmt.pix_mp.plane_fmt[0].sizeimage</code></td>
+</tr>
+<tr>
+<td>QUERYBUF / QBUF / DQBUF 之前</td>
+<td>什么都不用加</td>
+<td><code>buf.m.planes = planes; buf.length = 1;</code></td>
+</tr>
+<tr>
+<td>mmap 偏移</td>
+<td><code>buf.m.offset</code></td>
+<td><code>planes[0].m.mem_offset</code></td>
+</tr>
+<tr>
+<td>缓冲区多长</td>
+<td><code>buf.length</code></td>
+<td><code>planes[0].length</code></td>
+</tr>
+<tr>
+<td>这一帧用了多少字节</td>
+<td><code>buf.bytesused</code></td>
+<td><code>planes[0].bytesused</code></td>
+</tr>
+</tbody>
+</table>
+<p>规律就一条：<strong>单平面写法里直接放在表格上的内存信息，多平面写法里都挪到了
+<code>planes[0]</code> 里。</strong></p>
+<p>⚠️ 最坑的是 <code>buf.length</code>：</p>
+<ul>
+<li>单平面写法里，它是"这块内存多少字节"</li>
+<li>多平面写法里，它是"清单有几行"，我们填 1</li>
+</ul>
+<p>多平面写法忘了设 <code>buf.m.planes</code> 或者
+<code>buf.length</code>，<code>ioctl</code> 就会返回
+<code>EINVAL</code>（Invalid argument）。</p>
+<h3 id="45-camera_sourcec-为什么看起来那么乱">4.5 camera_source.c
+为什么看起来那么乱</h3>
+<p>因为它想<strong>两种写法都支持</strong>（不同的板子可能只支持其中一种），所以每个地方都写了
+<code>if (多平面) {...} else {...}</code>。拿 mmap 那段举例（第 241～258
+行），去掉注释是这样：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE <span class="op">==</span> buf<span class="op">.</span>type<span class="op">)</span> <span class="op">{</span>       <span class="co">// 多平面：信息在 planes[0] 里</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    buf_len <span class="op">=</span> buf<span class="op">.</span>m<span class="op">.</span>planes<span class="op">[</span><span class="dv">0</span><span class="op">].</span>length<span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    ctx<span class="op">-&gt;</span>fbuf<span class="op">[</span>i<span class="op">].</span>start <span class="op">=</span> mmap<span class="op">(</span>NULL<span class="op">,</span> buf<span class="op">.</span>m<span class="op">.</span>planes<span class="op">[</span><span class="dv">0</span><span class="op">].</span>length<span class="op">,</span> <span class="op">...,</span> ctx<span class="op">-&gt;</span>fd<span class="op">,</span> buf<span class="op">.</span>m<span class="op">.</span>planes<span class="op">[</span><span class="dv">0</span><span class="op">].</span>m<span class="op">.</span>mem_offset<span class="op">);</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span>                                                     <span class="co">// 单平面：信息直接在 buf 上</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    buf_len <span class="op">=</span> buf<span class="op">.</span>length<span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    ctx<span class="op">-&gt;</span>fbuf<span class="op">[</span>i<span class="op">].</span>start <span class="op">=</span> mmap<span class="op">(</span>NULL<span class="op">,</span> buf<span class="op">.</span>length<span class="op">,</span> <span class="op">...,</span> ctx<span class="op">-&gt;</span>fd<span class="op">,</span> buf<span class="op">.</span>m<span class="op">.</span>offset<span class="op">);</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>我们的板子只支持多平面，所以<strong>读的时候只看 if
+那一支</strong>。所有这种分支的位置：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">行号</th>
+<th>干什么</th>
+<th>多平面那一支做了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">164～165</td>
+<td>选写法</td>
+<td>支持多平面就用多平面</td>
+</tr>
+<tr>
+<td style="text-align: center;">229～234</td>
+<td>QUERYBUF 前</td>
+<td>挂上 <code>planes</code>，<code>length = 1</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">241～258</td>
+<td>mmap</td>
+<td>从 <code>planes[0]</code> 读长度和偏移</td>
+</tr>
+<tr>
+<td style="text-align: center;">296～299</td>
+<td>QBUF 前</td>
+<td>挂上 <code>planes</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">377～381</td>
+<td>DQBUF 前</td>
+<td>挂上 <code>planes</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">393～394</td>
+<td>DQBUF 后</td>
+<td>从 <code>planes[0].bytesused</code> 读这一帧多少字节</td>
+</tr>
+<tr>
+<td style="text-align: center;">414～418</td>
+<td>还帧（QBUF）前</td>
+<td>挂上 <code>planes</code></td>
+</tr>
+</tbody>
+</table>
+<p>第 88 行 <code>#define FMT_NUM_PLANES 1</code> 表示它只支持 1 个
+plane 的格式（清单永远 1 行），所以它用不了 NM12。</p>
+<blockquote>
+<p><strong>（深入，可以跳过）第 167～168 行的一个小问题</strong>
+设格式时它写的是
+<code>vfmt.fmt.pix.width</code>（单平面的字段），即使走的是多平面。为什么没出错？因为
+<code>fmt.pix</code> 和 <code>fmt.pix_mp</code>
+是同一块内存的两种解读（C 语言的 union），而两者开头的
+width、height、pixelformat 三个字段位置刚好一样（实测：都在第 0、4、8
+字节）。但再往后就不一样了，所以它从 <code>fmt.pix</code> 读不到多平面的
+<code>bytesperline</code>，这也是它完全没用驱动给的 stride
+的原因。我们的代码老老实实写 <code>pix_mp</code>。</p>
+</blockquote>
+<hr />
+<h2 id="5-像素格式fourcc">5. 像素格式（fourcc）</h2>
+<p>V4L2 用 4 个字符表示像素格式，叫 <strong>fourcc</strong>，例如
+<code>V4L2_PIX_FMT_NV12 = v4l2_fourcc('N','V','1','2')</code>，就是把 4
+个字符拼成一个 32
+位整数（小端，第一个字符在最低字节）。<code>camera_source.c</code> 第
+177～179 行把它拆回 4 个字符打印。</p>
+<p>两个 path 支持的格式（<code>v4l2-ctl --list-formats</code>
+实测）：</p>
+<table>
+<thead>
+<tr>
+<th>fourcc</th>
+<th>名字</th>
+<th>采样</th>
+<th style="text-align: center;">plane 数</th>
+<th style="text-align: center;">mainpath（video31）</th>
+<th style="text-align: center;">selfpath（video32）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UYVY</code></td>
+<td>UYVY 4:2:2</td>
+<td>4:2:2，打包（U Y V Y 交错）</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>NV16</code> / <code>NV61</code></td>
+<td>Y/CbCr 4:2:2</td>
+<td>4:2:2，Y + UV 交错（NV61 是 VU）</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><strong><code>NV12</code></strong> / <code>NV21</code></td>
+<td>Y/CbCr 4:2:0</td>
+<td><strong>4:2:0，Y + UV 交错</strong>（NV21 是 VU，安卓相机默认）</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>NM12</code> / <code>NM21</code></td>
+<td>Y/CbCr 4:2:0 (N-C)</td>
+<td>同 NV12 / NV21</td>
+<td style="text-align: center;"><strong>2</strong></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>GREY</code></td>
+<td>8-bit Greyscale</td>
+<td>只有 Y（黑白）</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>RGBP</code></td>
+<td>16-bit RGB 5-6-5</td>
+<td>RGB565</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>用 NV12 的原因：MPP
+编码器原生支持（<code>MPP_FMT_YUV420SP</code>），1 个
+plane，数据量最小（每像素 1.5 字节）。</p>
+</blockquote>
+<h3 id="51-bytesperlinesizeimage缓冲区长度">5.1
+bytesperline、sizeimage、缓冲区长度</h3>
+<table>
+<thead>
+<tr>
+<th>名字</th>
+<th>从哪来</th>
+<th style="text-align: right;">1080p NV12 实测</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bytesperline</code></td>
+<td>G_FMT：<code>plane_fmt[0].bytesperline</code></td>
+<td style="text-align: right;">1920</td>
+<td>内存里一行占多少字节（含行尾填充），就是
+<strong>hor_stride</strong></td>
+</tr>
+<tr>
+<td><code>sizeimage</code></td>
+<td>G_FMT：<code>plane_fmt[0].sizeimage</code></td>
+<td style="text-align: right;">3,110,400</td>
+<td>一帧图像有效数据多少字节 = 1920 × 1080 × 3/2，UV 从第 1080 行开始 →
+<strong>ver_stride = 1080</strong></td>
+</tr>
+<tr>
+<td>缓冲区长度</td>
+<td>QUERYBUF：<code>planes[0].length</code></td>
+<td style="text-align: right;"><strong>3,133,440</strong></td>
+<td>驱动实际分配的内存 = 1920 × 1088 × 3/2，高度按 16 对齐多分配了 8
+行</td>
+</tr>
+<tr>
+<td><code>bytesused</code></td>
+<td>DQBUF：<code>planes[0].bytesused</code></td>
+<td style="text-align: right;">（未实测，应该 = sizeimage）</td>
+<td>这一帧实际写了多少字节，存文件时用它</td>
+</tr>
+</tbody>
+</table>
+<p>为什么分配的比用的多、stride 该填多少，见 <a
+href="../具体编码day3_cam2h264的流程.html">具体编码day3_cam2h264的流程.md</a>
+第 3.1 节。</p>
+<hr />
+<h2 id="6-缓冲区的内存从哪来mmap-和-dmabuf">6. 缓冲区的内存从哪来：MMAP
+和 DMABUF</h2>
+<h3 id="61-问题摄像头往哪块内存里写">6.1
+问题：摄像头往哪块内存里写？</h3>
+<p>摄像头要有地方放画面，这块内存要么<strong>驱动出</strong>，要么<strong>程序出</strong>。<code>VIDIOC_REQBUFS</code>
+时用 <code>req.memory</code> 选：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>谁出内存</th>
+<th>打个比方</th>
+<th style="text-align: center;">板子支持吗（实测）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MMAP</strong></td>
+<td>驱动</td>
+<td>照相馆自己准备托盘，借给你看</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>USERPTR</td>
+<td>程序（普通 <code>malloc</code>）</td>
+<td>你自己拿个塑料袋去装 —— 硬件用不了普通内存，一般不用</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>DMABUF</td>
+<td>程序（硬件能用的内存，比如 MPP 申请的）</td>
+<td>你带着印刷厂的专用托盘，请照相馆直接放进去</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>实测方法：<code>REQBUFS</code> 时 <code>count = 0</code>，驱动在
+<code>req.capabilities</code> 里回答它支持哪几种，板子返回
+<code>0x57</code>，三种都支持。</p>
+</blockquote>
+<h3 id="62-我们用-mmap驱动出内存再复印钥匙给编码器">6.2 我们用
+MMAP：驱动出内存，再"复印钥匙"给编码器</h3>
+<p><code>camera_source.c</code> 和我们的代码都用 MMAP（第 212
+行）。驱动分配好 4 块内存后，对每一块做两件事：</p>
+<table>
+<thead>
+<tr>
+<th>做什么</th>
+<th>调用</th>
+<th>得到</th>
+<th>给谁用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>映射成 CPU 地址</td>
+<td><code>mmap</code>（第 244 行）</td>
+<td><code>start</code> 指针</td>
+<td><strong>只有本程序的 CPU</strong>（M2 存文件用它）</td>
+</tr>
+<tr>
+<td>导出成 dma_buf</td>
+<td><code>VIDIOC_EXPBUF</code>（第 271 行）</td>
+<td>一个 fd</td>
+<td><strong>任何硬件</strong>：编码器、RGA、显示……</td>
+</tr>
+</tbody>
+</table>
+<p>dma_buf fd
+就像这块内存的"钥匙"：谁拿到钥匙，谁就能直接访问同一块物理内存。把钥匙交给
+MPP（<code>mpp_buffer_import</code>，第 282
+行），编码器就能直接读摄像头写的那块内存。</p>
+<p><strong>这就是零拷贝</strong>：从摄像头写进去，到编码器读出来，始终是同一块内存，中间没有任何人搬数据。</p>
+<h3 id="63-另一种零拷贝dmabuf以后可以试试">6.3
+另一种零拷贝：DMABUF（以后可以试试）</h3>
+<p>反过来做也行：先用 <code>mpp_buffer_get</code> 从 MPP 申请 4
+块内存，<code>REQBUFS</code> 时选 <code>V4L2_MEMORY_DMABUF</code>，每次
+QBUF 时把 <code>mpp_buffer_get_fd()</code> 填进
+<code>planes[0].m.fd</code>，摄像头就直接写进 MPP 的内存。</p>
+<p>两种效果一样，区别只是"内存归谁"。Day 3 先用 MMAP（和官方一致）。</p>
+<hr />
+<h2 id="7-缓冲区轮转4-块缓冲区怎么转圈">7. 缓冲区轮转：4
+块缓冲区怎么转圈</h2>
+<p><img src="../img/v4l2/05_buffer_rotation.svg"
+alt="V4L2 缓冲区轮转" /></p>
+<h3 id="71-三个地方两个动作">7.1 三个地方，两个动作</h3>
+<p>4 块缓冲区，任何时候每一块都只在三个地方之一：</p>
+<table>
+<thead>
+<tr>
+<th>地方</th>
+<th>状态</th>
+<th>谁能碰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 驱动：等着被写</td>
+<td>空的，排队</td>
+<td>摄像头会往里写</td>
+</tr>
+<tr>
+<td>② 驱动：已经写好</td>
+<td>装着一帧画面</td>
+<td>等程序来取</td>
+</tr>
+<tr>
+<td>③ 程序手里</td>
+<td>正在用（编码）</td>
+<td><strong>只有程序</strong>，驱动不会碰</td>
+</tr>
+</tbody>
+</table>
+<p>程序只做两个动作：</p>
+<ul>
+<li><strong><code>VIDIOC_DQBUF</code></strong>：从 ② 取走一块到 ③（D =
+de，"出队"）。② 是空的就<strong>一直等</strong>，等摄像头写好下一帧</li>
+<li><strong><code>VIDIOC_QBUF</code></strong>：从 ③ 还回
+①（"入队"）</li>
+</ul>
+<p>开始采集前，要先把 4 块全部 QBUF 到 ①，再
+<code>VIDIOC_STREAMON</code>（第 287～311 行）。</p>
+<h3 id="72-常见问题">7.2 常见问题</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>为什么要 4 块，1 块不行吗？</td>
+<td>1
+块的话，程序拿着它编码时，摄像头没地方写，这段时间的画面就丢了。多块能让"摄像头写"和"程序编码"同时进行</td>
+</tr>
+<tr>
+<td>那越多越好？</td>
+<td>不是。1080p 每块 3MB，太多占内存；而且 ②
+里排队的帧越多，拿到的画面越旧，延迟越大。官方用 4
+块（<code>mpi_enc_test.c</code> 第 190 行）</td>
+</tr>
+<tr>
+<td>程序一直不 QBUF 会怎样？</td>
+<td>① 空了，摄像头没地方写，新画面被丢掉；4 块都在 ③ 时，下一次 DQBUF
+永远等不到</td>
+</tr>
+<tr>
+<td>一帧编码完之前，能先 QBUF 吗？</td>
+<td><strong>不能</strong>（零拷贝时）。QBUF
+后摄像头随时可能往这块写下一帧，编码器读到的就是新旧混合的画面（撕裂）</td>
+</tr>
+<tr>
+<td>拷贝方式（M6）呢？</td>
+<td>数据已经拷走了，拷完就能 QBUF。这是拷贝方式唯一的好处</td>
+</tr>
+</tbody>
+</table>
+<p>DQBUF 返回的 <code>v4l2_buffer</code>
+里还有两个有用的字段（未实测）：</p>
+<ul>
+<li><code>sequence</code>：帧序号，<strong>跳号就说明丢帧了</strong></li>
+<li><code>timestamp</code>：这一帧采集的时间，可以用来测延迟</li>
+</ul>
+<hr />
+<h2 id="8-调试命令速查">8. 调试命令速查</h2>
+<table>
+<thead>
+<tr>
+<th>想知道</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>摄像头驱动认到芯片没有</td>
+<td><code>dmesg | grep imx415</code></td>
+</tr>
+<tr>
+<td>链路里有没有摄像头</td>
+<td><code>media-ctl -d /dev/mediaN -p</code>，找有没有 imx415</td>
+</tr>
+<tr>
+<td>某个节点是什么、支持什么</td>
+<td><code>v4l2-ctl -d /dev/video31 --all</code></td>
+</tr>
+<tr>
+<td>支持哪些格式</td>
+<td><code>v4l2-ctl -d /dev/video31 --list-formats-ext</code></td>
+</tr>
+<tr>
+<td>不改设置，问驱动某个格式会怎么放</td>
+<td><code>v4l2-ctl -d /dev/video31 --try-fmt-video=width=1920,height=1080,pixelformat=NV12</code></td>
+</tr>
+<tr>
+<td>现在设的是什么格式</td>
+<td><code>v4l2-ctl -d /dev/video31 --get-fmt-video</code></td>
+</tr>
+<tr>
+<td>不写代码抓一帧</td>
+<td><code>v4l2-ctl -d /dev/video31 --set-fmt-video=... --stream-mmap=4 --stream-skip=30 --stream-count=1 --stream-to=xxx.nv12</code></td>
+</tr>
+<tr>
+<td>实际帧率</td>
+<td><code>v4l2-ctl -d /dev/video31 --stream-mmap=4 --stream-count=300</code>（会打印
+fps）</td>
+</tr>
+<tr>
+<td>3A 在不在</td>
+<td><code>pidof rkaiq_3A_server</code>；日志：<code>grep rkaiq_3A /var/log/messages</code></td>
+</tr>
+<tr>
+<td>有哪些 IQ 文件</td>
+<td><code>ls /etc/iqfiles</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="9-自测">9. 自测</h2>
+<ul class="task-list">
+<li><label><input
+type="checkbox" />摄像头直接输出的为什么不是彩色图？ISP
+做了哪几件事？</label></li>
+<li><label><input type="checkbox" /><code>rkaiq_3A_server</code>
+不运行，画面会怎样？为什么？</label></li>
+<li><label><input type="checkbox" />V4L2
+所有操作都靠哪个系统调用？它的"填表 → 交表 →
+看回执"是什么意思？</label></li>
+<li><label><input type="checkbox" />plane 是什么？NV12 有几个
+plane？NM12 呢？为什么编码选 NV12？</label></li>
+<li><label><input type="checkbox" />板子只支持多平面写法，可 NV12 只有 1
+个 plane，代码里要怎么写？</label></li>
+<li><label><input type="checkbox" />多平面写法里 <code>buf.length</code>
+是什么意思？和单平面写法有什么不同？</label></li>
+<li><label><input type="checkbox" />多平面写法里，mmap
+偏移、缓冲区长度、这一帧用了多少字节，分别从哪读？</label></li>
+<li><label><input type="checkbox" /><code>sizeimage</code> 3,110,400
+和缓冲区长度 3,133,440 为什么不一样？</label></li>
+<li><label><input type="checkbox" />mmap 拿到的地址和 EXPBUF 拿到的 fd
+有什么区别？零拷贝靠的是哪个？</label></li>
+<li><label><input type="checkbox" />4
+块缓冲区都在程序手里时，会发生什么？</label></li>
+<li><label><input type="checkbox" />为什么零拷贝时一定要编码完才能
+QBUF？</label></li>
+<li><label><input type="checkbox" /><code>/dev/video31</code> 是什么？31
+这个数字有特别的意思吗？为什么每次要先查一下？</label></li>
+<li><label><input type="checkbox" />mainpath 和 selfpath
+有什么区别？我们为什么用 mainpath？</label></li>
+<li><label><input type="checkbox" />板子上为什么还有
+<code>/dev/video22</code>？摄像头插的接口不同，代码要改什么？</label></li>
+</ul>
+</body>
+</html>

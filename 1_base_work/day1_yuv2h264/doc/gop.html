@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>gop</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#gop图像组" id="toc-gop图像组">GOP（图像组）</a>
+<ul>
+<li><a href="#1-一句话" id="toc-1-一句话">1. 一句话</a></li>
+<li><a href="#2-帧类型" id="toc-2-帧类型">2. 帧类型</a></li>
+<li><a href="#3-实测rk-mpp-编出来有没有-b-帧"
+id="toc-3-实测rk-mpp-编出来有没有-b-帧">3. 实测：RK MPP 编出来有没有 B
+帧？</a></li>
+<li><a href="#4-gop-怎么选" id="toc-4-gop-怎么选">4. GOP 怎么选</a></li>
+<li><a href="#5-在代码里" id="toc-5-在代码里">5. 在代码里</a></li>
+<li><a href="#6-自测" id="toc-6-自测">6. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="gop图像组">GOP（图像组）</h1>
+<blockquote>
+<p>从 <a href="笔记_10_02.html">笔记_10_02.md</a>
+拆出来，补上了板子实测结果（笔记里"待 M3 跑通后验证"的 B
+帧问题已经验证）。</p>
+</blockquote>
+<hr />
+<h2 id="1-一句话">1. 一句话</h2>
+<p><strong>GOP（Group of Pictures）：从一个 I 帧（IDR）开始，到下一个 I
+帧之前的一组帧。</strong></p>
+<pre><code>GOP = 60（30fps 时 2 秒一个 I 帧）
+I P P P P …… P | I P P P …… P | I ……
+└── 60 帧 ────┘ └── 60 帧 ───┘</code></pre>
+<hr />
+<h2 id="2-帧类型">2. 帧类型</h2>
+<table>
+<thead>
+<tr>
+<th>帧</th>
+<th>怎么压缩</th>
+<th>大小（实测 1080p）</th>
+<th>能不能单独解码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>I 帧</strong></td>
+<td>只用本帧内部的信息（帧内预测）</td>
+<td>最大：第 0 帧 74,674 字节</td>
+<td>✅ 能</td>
+</tr>
+<tr>
+<td><strong>P 帧</strong></td>
+<td>参考前面的帧，只存差异</td>
+<td>小：第 1 帧 27,520、第 2 帧 16,253 字节</td>
+<td>❌ 要先解出参考帧</td>
+</tr>
+<tr>
+<td><strong>B 帧</strong></td>
+<td>同时参考前后的帧</td>
+<td>更小</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><strong>IDR 帧</strong></td>
+<td>特殊的 I 帧：它后面的帧不会再参考它前面的帧</td>
+<td>—</td>
+<td>✅ 能，而且是"干净的起点"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>IDR 和普通 I 帧的区别</strong>：普通 I 帧之后的 P
+帧，理论上还可能参考 I 帧之前的帧；IDR
+帧会清空参考列表，从它开始解码一定没问题。播放器拖动进度条、直播加入都要找
+IDR。</p>
+<hr />
+<h2 id="3-实测rk-mpp-编出来有没有-b-帧">3. 实测：RK MPP 编出来有没有 B
+帧？</h2>
+<p>笔记里留的问题，跑通后验证了：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-v</span> error <span class="at">-show_frames</span> <span class="at">-show_entries</span> frame=pict_type <span class="at">-of</span> csv=p=0 out.h264 <span class="kw">|</span> <span class="fu">sort</span> <span class="kw">|</span> <span class="fu">uniq</span> <span class="at">-c</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-v</span> error <span class="at">-show_entries</span> stream=has_b_frames <span class="at">-of</span> default=nw=1 out.h264</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>I 帧</th>
+<th>P 帧</th>
+<th>B 帧</th>
+<th>文件大小</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认 GOP 60（60 帧）</td>
+<td><strong>1</strong></td>
+<td>59</td>
+<td><strong>0</strong></td>
+<td>898,624 字节</td>
+</tr>
+<tr>
+<td><code>-g 10</code>（60 帧）</td>
+<td><strong>6</strong></td>
+<td>54</td>
+<td><strong>0</strong></td>
+<td>949,962 字节（+5.7%）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>没有 B
+帧</strong>（<code>has_b_frames=0</code>）：本项目的配置下 MPP 只输出 I
+帧和 P 帧，结构是
+<code>I P P P ……</code>。好处是延迟低（不用等后面的帧），适合实时场景。</li>
+<li>GOP 从 60 改成 10，I 帧从 1 个变成 6 个（第 0、10、20、30、40、50
+帧），文件大了 5.7% —— I 帧比 P 帧大得多，I 帧越多文件越大。</li>
+<li>程序打印的 <code>I frames</code> 统计来自
+<code>KEY_OUTPUT_INTRA</code>，和 ffprobe 结果一致。</li>
+</ul>
+<hr />
+<h2 id="4-gop-怎么选">4. GOP 怎么选</h2>
+<table>
+<thead>
+<tr>
+<th>GOP</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>大</strong>（比如 250）</td>
+<td>I 帧少，同码率下画质好 / 同画质下文件小</td>
+<td>拖动进度条慢（要从更远的 I
+帧开始解）；丢包后要等很久才恢复；直播加入要等很久才出画面</td>
+</tr>
+<tr>
+<td><strong>小</strong>（比如 10）</td>
+<td>拖动快、出错恢复快、直播加入快</td>
+<td>I 帧多，文件大；CBR 下 I 帧抢码率，画质下降</td>
+</tr>
+</tbody>
+</table>
+<p>常见取值：</p>
+<ul>
+<li>本地录像：<code>fps × 2</code> 左右（2 秒一个 I
+帧），本项目默认就是这个</li>
+<li>直播 / 视频通话：1～2 秒</li>
+<li>安防录像：有的会设很大（比如 <code>fps × 4</code>），配合按需插 I
+帧</li>
+</ul>
+<hr />
+<h2 id="5-在代码里">5. 在代码里</h2>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/app/args.cpp</code> <code>parse_args</code></td>
+<td><code>-g</code> 参数；不传时 <code>gop = fps * 2</code>（官方
+<code>mpi_enc_test.c</code> 554 行也是这个默认值）</td>
+</tr>
+<tr>
+<td><code>src/encoder/mpp_encoder.cpp</code>
+<code>MppEncoder::init</code></td>
+<td><code>CFG_SET("rc:gop", cfg.gop)</code></td>
+</tr>
+<tr>
+<td><code>src/encoder/mpp_encoder.cpp</code>
+<code>MppEncoder::encode</code></td>
+<td><code>KEY_OUTPUT_INTRA</code> 判断这一包是不是 I 帧</td>
+</tr>
+<tr>
+<td><code>src/pipeline/encode_stats.cpp</code></td>
+<td>统计 I 帧数，汇总里打印 <code>frames : 60 (I frames: 1)</code></td>
+</tr>
+</tbody>
+</table>
+<p>和 SPS/PPS 的关系：设置了 <code>MPP_ENC_HEADER_MODE_EACH_IDR</code>
+后，每个 GOP 开头的 IDR 帧前面都会再带一份 SPS/PPS（见 <a
+href="sps_pps.html">sps_pps.md</a> 第 4 节），所以从任何一个 GOP
+开始都能独立解码。</p>
+<hr />
+<h2 id="6-自测">6. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />GOP
+是什么？默认值是多少，从哪来？</label></li>
+<li><label><input type="checkbox" />IDR 帧和普通 I
+帧有什么区别？</label></li>
+<li><label><input type="checkbox" />RK MPP 默认编出来有没有 B
+帧？怎么验证？</label></li>
+<li><label><input type="checkbox" />GOP 从 60 改成 10，I
+帧数和文件大小怎么变？为什么？</label></li>
+<li><label><input type="checkbox" />直播为什么 GOP 要小？</label></li>
+</ul>
+</body>
+</html>

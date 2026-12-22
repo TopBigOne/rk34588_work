@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>h265_vps</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#h265-的-vps视频参数集"
+id="toc-h265-的-vps视频参数集">H.265 的 VPS（视频参数集）</a>
+<ul>
+<li><a href="#1-三层参数集" id="toc-1-三层参数集">1. 三层参数集</a></li>
+<li><a href="#2-为什么要多加一层" id="toc-2-为什么要多加一层">2.
+为什么要多加一层</a></li>
+<li><a href="#3-vps-里有哪些字段" id="toc-3-vps-里有哪些字段">3. VPS
+里有哪些字段</a></li>
+<li><a href="#4-在码流里怎么认出-vps" id="toc-4-在码流里怎么认出-vps">4.
+在码流里怎么认出 VPS</a></li>
+<li><a href="#5-跟代码的关系" id="toc-5-跟代码的关系">5.
+跟代码的关系</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="h265-的-vps视频参数集">H.265 的 VPS（视频参数集）</h1>
+<p>VPS 是 Video Parameter Set 的缩写。H.264 的码流头只有 SPS、PPS
+两层，H.265 在它们上面又加了一层 VPS。</p>
+<h2 id="1-三层参数集">1. 三层参数集</h2>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>H.264</th>
+<th>H.265</th>
+<th>管多大范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视频</td>
+<td>没有</td>
+<td><strong>VPS</strong></td>
+<td>整个视频，包括所有层（layer）和时域子层</td>
+</tr>
+<tr>
+<td>序列</td>
+<td>SPS</td>
+<td>SPS</td>
+<td>一个序列（从 IDR 开始），管分辨率、profile、level</td>
+</tr>
+<tr>
+<td>图像</td>
+<td>PPS</td>
+<td>PPS</td>
+<td>一帧或一组帧，管熵编码、初始 QP</td>
+</tr>
+</tbody>
+</table>
+<p>它们之间是逐级引用的：</p>
+<pre><code>slice 头 → pps_id → PPS → sps_id → SPS → vps_id → VPS</code></pre>
+<p>解码器解一帧时，顺着这条链往上找参数。少了任何一级都解不了码，所以
+H.265 文件开头的顺序必须是 <strong>VPS → SPS → PPS → IDR
+帧</strong>。</p>
+<h2 id="2-为什么要多加一层">2. 为什么要多加一层</h2>
+<p>H.265 设计时就考虑到了以后的扩展：</p>
+<ul>
+<li><strong>分层编码</strong>：比如 SHVC（同一个码流里同时有 720p
+基础层和 1080p 增强层）、MV-HEVC（3D 视频的左眼和右眼）</li>
+<li><strong>时域分层</strong>：一个码流按帧率分出 15fps 和 30fps
+等几层，网络差的时候可以直接丢掉高层</li>
+</ul>
+<p>这些"多个层之间怎么组织"的信息，放进任何一个层自己的 SPS
+都不合适，所以单独放到 VPS 里。</p>
+<p><strong>对我们来说</strong>：RK MPP 编的是普通的单层 Main profile
+码流，VPS 里基本都是固定值。可以把它当成"H.265
+必须带上的文件头"，不用太关心里面的内容。</p>
+<h2 id="3-vps-里有哪些字段">3. VPS 里有哪些字段</h2>
+<p>MPP 生成 VPS 的代码在
+<code>rk_code/external/mpp/mpp/codec/enc/h265/h265e_header_gen.c</code>
+第 299 行的 <code>h265e_vps_write</code>。主要字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>MPP 写进去的值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vps_video_parameter_set_id</code></td>
+<td>VPS 的编号，SPS 用这个编号来引用它</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>vps_max_sub_layers_minus1</code></td>
+<td>时域子层数减 1</td>
+<td>0（只有 1 层）</td>
+</tr>
+<tr>
+<td>profile_tier_level</td>
+<td>profile、tier、level</td>
+<td>跟 <code>h265:profile</code> / <code>h265:level</code> 一样</td>
+</tr>
+<tr>
+<td><code>vps_max_dec_pic_buffering_minus1</code></td>
+<td>解码器最少要缓存多少帧，减 1</td>
+<td>由参考帧数决定</td>
+</tr>
+<tr>
+<td><code>vps_num_reorder_pics</code></td>
+<td>最多要重排多少帧（有 B 帧时才大于 0）</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>vps_timing_info_present_flag</code></td>
+<td>后面是否带帧率等时间信息</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>官方文档（<code>Rockchip_Developer_Guide_MPP_CN.md</code> 第 690～691
+行）写的是"<code>h265:profile</code> / <code>h265:level</code> 是 VPS
+里的 profile_idc / level_idc"。其实 SPS 里也有一份一样的
+profile_tier_level，两个地方的值是一致的。</p>
+</blockquote>
+<h2 id="4-在码流里怎么认出-vps">4. 在码流里怎么认出 VPS</h2>
+<p>H.265 的 NAL 头有 <strong>2 个字节</strong>（H.264 只有 1
+个），类型在第 1 个字节的
+bit1～bit6：<code>type = (byte0 &gt;&gt; 1) &amp; 0x3F</code>。</p>
+<table>
+<thead>
+<tr>
+<th>NAL</th>
+<th>type</th>
+<th>起始码后的两个字节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>VPS</strong></td>
+<td>32</td>
+<td><code>40 01</code></td>
+</tr>
+<tr>
+<td>SPS</td>
+<td>33</td>
+<td><code>42 01</code></td>
+</tr>
+<tr>
+<td>PPS</td>
+<td>34</td>
+<td><code>44 01</code></td>
+</tr>
+<tr>
+<td>IDR 帧（IDR_W_RADL）</td>
+<td>19</td>
+<td><code>26 01</code></td>
+</tr>
+</tbody>
+</table>
+<p>一个正常的 .h265 文件，开头应该是：</p>
+<pre><code>00 00 00 01 40 01 ...   ← VPS
+00 00 00 01 42 01 ...   ← SPS
+00 00 00 01 44 01 ...   ← PPS
+00 00 00 01 26 01 ...   ← IDR 帧</code></pre>
+<p>编出 H.265 后可以这样检查：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">xxd</span> out.h265 <span class="kw">|</span> <span class="fu">head</span> <span class="at">-5</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 或者看每个 NAL 解析出来的字段</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ffmpeg</span> <span class="at">-i</span> out.h265 <span class="at">-c</span> copy <span class="at">-bsf:v</span> trace_headers <span class="at">-f</span> null <span class="at">-</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-A3</span> <span class="st">&quot;Video Parameter Set&quot;</span></span></code></pre></div>
+<h2 id="5-跟代码的关系">5. 跟代码的关系</h2>
+<ul>
+<li>把编码类型改成 <code>MPP_VIDEO_CodingHEVC</code> 后，调用
+<code>MPP_ENC_GET_HDR_SYNC</code> 拿到的头是 <strong>VPS + SPS + PPS
+三个连在一起</strong>（<code>h265e_header_gen.c</code> 第 721～731
+行依次写 VPS、SPS、PPS）。代码不用改，照样先写进文件开头就行。</li>
+<li>设置 <code>MPP_ENC_HEADER_MODE_EACH_IDR</code> 后，每个 IDR
+帧前面也会带上这三个。</li>
+<li>常见的坑：自己拼 H.265 码流（比如推 RTSP、封装 MP4）时只带了
+SPS/PPS、漏掉 VPS，解码器会报错或者黑屏。</li>
+</ul>
+</body>
+</html>

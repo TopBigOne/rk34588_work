@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>2-理解M2的运行结果</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#2---理解-m2-的运行结果同一块内存两个指针"
+id="toc-2---理解-m2-的运行结果同一块内存两个指针">2 - 理解 M2
+的运行结果：同一块内存，两个指针</a>
+<ul>
+<li><a href="#0-先看这里m2-的目的和结论"
+id="toc-0-先看这里m2-的目的和结论">0. 先看这里：M2 的目的和结论</a></li>
+<li><a href="#1-运行结果" id="toc-1-运行结果">1. 运行结果</a></li>
+<li><a href="#2-两个地址不一样为什么读写的是同一块"
+id="toc-2-两个地址不一样为什么读写的是同一块">2.
+两个地址不一样，为什么读写的是同一块</a>
+<ul>
+<li><a href="#21-一句大白话" id="toc-21-一句大白话">2.1
+一句大白话</a></li>
+<li><a href="#22-打个比方一间屋子开两扇门"
+id="toc-22-打个比方一间屋子开两扇门">2.2
+打个比方：一间屋子开两扇门</a></li>
+<li><a href="#23-直接证据procselfpagemap"
+id="toc-23-直接证据procselfpagemap">2.3
+直接证据：/proc/self/pagemap</a></li>
+</ul></li>
+<li><a href="#3-maps-里两行对比" id="toc-3-maps-里两行对比">3. maps
+里两行对比</a>
+<ul>
+<li><a href="#31-fd-背后是谁探针实测"
+id="toc-31-fd-背后是谁探针实测">3.1 fd 背后是谁（探针实测）</a></li>
+</ul></li>
+<li><a href="#4-为什么-a-传-mem_offsetb-传-0"
+id="toc-4-为什么-a-传-mem_offsetb-传-0">4. 为什么 A 传 mem_offset，B 传
+0</a>
+<ul>
+<li><a href="#41-videofd一个-fd-管-4-块offset-是取件号"
+id="toc-41-videofd一个-fd-管-4-块offset-是取件号">4.1 videoFd：一个 fd
+管 4 块，offset 是"取件号"</a></li>
+<li><a href="#42-dmabuffd一个-fd-只代表-1-块offset-是块里的位置"
+id="toc-42-dmabuffd一个-fd-只代表-1-块offset-是块里的位置">4.2
+dmaBufFd：一个 fd 只代表 1 块，offset 是块里的位置</a></li>
+</ul></li>
+<li><a href="#5-意外发现这块内存在物理上不连续"
+id="toc-5-意外发现这块内存在物理上不连续">5.
+意外发现：这块内存在物理上不连续</a></li>
+<li><a href="#6-expbuf-的两个细节" id="toc-6-expbuf-的两个细节">6.
+EXPBUF 的两个细节</a>
+<ul>
+<li><a href="#61-flags-要带-o_rdwr实测"
+id="toc-61-flags-要带-o_rdwr实测">6.1 flags 要带 O_RDWR（实测）</a></li>
+<li><a href="#62-每-expbuf-一次就新建一个-dma_buf实测"
+id="toc-62-每-expbuf-一次就新建一个-dma_buf实测">6.2 每 EXPBUF
+一次，就新建一个 dma_buf（实测）</a></li>
+</ul></li>
+<li><a href="#7-谁拿着这块内存关掉摄像头以后b-还能用"
+id="toc-7-谁拿着这块内存关掉摄像头以后b-还能用">7.
+谁拿着这块内存：关掉摄像头以后，B 还能用</a></li>
+<li><a href="#8-和-day3_cam2h264-的关系"
+id="toc-8-和-day3_cam2h264-的关系">8. 和 day3_cam2h264 的关系</a></li>
+<li><a href="#9-m2-的问题和实测答案" id="toc-9-m2-的问题和实测答案">9.
+M2 的问题和实测答案</a></li>
+<li><a href="#10-自己动手练一练可选" id="toc-10-自己动手练一练可选">10.
+自己动手练一练（可选）</a></li>
+<li><a href="#附录-aday3_mmap-两次运行的完整输出"
+id="toc-附录-aday3_mmap-两次运行的完整输出">附录 A：day3_mmap
+两次运行的完整输出</a></li>
+<li><a href="#附录-b探针2026-10-31不在工程里"
+id="toc-附录-b探针2026-10-31不在工程里">附录
+B：探针（2026-10-31，不在工程里）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="2---理解-m2-的运行结果同一块内存两个指针">2 - 理解 M2
+的运行结果：同一块内存，两个指针</h1>
+<blockquote>
+<p>数据来源：2026-10-31 在 RK3588（内核 5.10.160）上跑 day3_mmap 的
+<code>run_m2_two_pointers()</code>，完整输出见文末附录 A。
+另外跑了两个探针程序，补充了几项实测：pagemap 查物理页、fdinfo、只读
+EXPBUF、offset 边界、关掉摄像头以后 B 还能不能用（附录 B）。</p>
+<p>代码看不懂怎么串起来的，先看 <a
+href="5-理解M2代码的串联流程.html">5-理解M2代码的串联流程.md</a>（7
+步流程图）。</p>
+<p>相关文档：<a href="../readme.html">readme.md</a>（M1～M4 的计划）、<a
+href="../具体编码day3_mmap的流程.html">具体编码day3_mmap的流程.md</a> 第
+4 节（M2 代码）、<a
+href="1-理解M1的运行结果.html">1-理解M1的运行结果.md</a>（maps
+每一列的意思）、<a
+href="../../day3_camera_cache_test/doc/open_ioctl_mmap是什么.html">open_ioctl_mmap是什么.md</a>
+第 1 节（虚拟地址和页表）</p>
+</blockquote>
+<hr />
+<h2 id="0-先看这里m2-的目的和结论">0. 先看这里：M2 的目的和结论</h2>
+<p><strong>M2 的目的：证明 <code>mmap(videoFd, mem_offset)</code>
+拿到的指针 A，和 <code>mmap(EXPBUF 的 dmaBufFd, 0)</code> 拿到的指针
+B，背后是同一块物理内存。</strong></p>
+<p>为什么要证明这个？day3_cam2h264 里，CPU 用指针 A 看画面，编码器拿
+EXPBUF 的 fd
+去编码，我们一直说这是"零拷贝"。零拷贝成立的前提就是：<strong>这两个东西指的是同一块内存</strong>。以前是看
+bufinfo 间接推出来的，这次直接动手验证。</p>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A、B 两个地址</td>
+<td><code>0x7fae506000</code>、<code>0x7fad912000</code>，不一样</td>
+<td>两次 mmap，内核各挑了一个空位（第 2 节）</td>
+</tr>
+<tr>
+<td>从 A 开头写，从 B 开头读</td>
+<td>读到 <code>丝袜A</code> ✅</td>
+<td></td>
+</tr>
+<tr>
+<td>从 B 末尾写，从 A 末尾读</td>
+<td>读到 <code>丝袜B at the end</code> ✅</td>
+<td>开头和末尾都一样 → 整块都是同一块</td>
+</tr>
+<tr>
+<td>pagemap 逐页查物理页号</td>
+<td>765 页里 765 页相同 ✅（4 块 buffer 都是）</td>
+<td>最直接的证据（第 2.3 节）</td>
+</tr>
+<tr>
+<td>maps 里 A 那一行</td>
+<td><code>/dev/video22</code></td>
+<td></td>
+</tr>
+<tr>
+<td>maps 里 B 那一行</td>
+<td><code>/dmabuf:2349-day3_mmap</code></td>
+<td>同一块内存，在登记簿里登记成了两个"文件"（第 3 节）</td>
+</tr>
+<tr>
+<td>程序退出码</td>
+<td>0</td>
+<td><code>run_m2_two_pointers()</code> 两个方向都通过才返回 0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>理解 M2 只需要会三件事</strong>：</p>
+<ol type="1">
+<li>指针是虚拟地址，靠页表找到物理内存；<strong>两个虚拟地址可以指向同一批物理页</strong>（第
+2 节）</li>
+<li>videoFd 管 4 块，offset 用来选第几块；dmaBufFd 只代表 1 块，offset
+是块里的位置（第 4 节）</li>
+<li>内存由引用计数管着，<strong>最后一个人放手才释放</strong>，所以编码器拿着
+dmaBufFd 时，内存不会被抽走（第 7 节）</li>
+</ol>
+<hr />
+<h2 id="1-运行结果">1. 运行结果</h2>
+<pre><code>pointerA = 0x7fae506000  （mmap(videoFd 3, mem_offset 0x00000000)
+pointerB = 0x7fad912000  （mmap(dmaBufFd 4, 0)
+pointerA 0x7fae506000 -&gt; 7fae506000-7fae803000 rw-s 00000000 00:05 182   /dev/video22
+pointerB 0x7fad912000 -&gt; 7fad912000-7fadc0f000 rw-s 00000000 00:08 24    /dmabuf:2349-day3_mmap
+A pointer 写入：丝袜A
+B pointer 读取：丝袜A
+isAToBSame :1
+B pointer尾部 写入：丝袜B at the end
+A pointer尾部 读取：丝袜B at the end
+isBToASame :1</code></pre>
+<p>（这是改代码前的第一次运行，行尾少了一个右括号
+<code>）</code>；改完以后又跑了一次，结果一样，见附录 A。）</p>
+<p>代码一共 7 步，和输出对应起来：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">步</th>
+<th>代码做了什么</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><code>open_camera_and_map_buffers()</code>：open → S_FMT → REQBUFS →
+4 块 QUERYBUF + mmap</td>
+<td>第 0 块的地址就是 <strong>pointerA</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><code>VIDIOC_EXPBUF</code> 第 0 块，flags =
+<code>O_RDWR | O_CLOEXEC</code></td>
+<td>拿到 <code>dmaBufFd 4</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><code>mmap(dmaBufFd, 偏移 0)</code></td>
+<td><strong>pointerB</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>打印 A、B，到 maps 里各找一行</td>
+<td>两个地址、两行</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>A 开头清零 64 字节，写 <code>丝袜A</code>，从 B 开头读</td>
+<td><code>isAToBSame :1</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>B 末尾 64 字节清零，写 <code>丝袜B at the end</code>，从 A
+末尾读</td>
+<td><code>isBToASame :1</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>munmap B → close dmaBufFd → close_camera</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>第 5、6 步为什么要先 <code>memset(…, 0, 64)</code>：还没
+STREAMON，buffer 里是上次留下的随机内容。先清零，<code>strcpy</code>
+写进去的字后面就一定跟着 <code>\0</code>，<code>strcmp</code> 和
+<code>%s</code> 读到这里就会停下。</p>
+</blockquote>
+<hr />
+<h2 id="2-两个地址不一样为什么读写的是同一块">2.
+两个地址不一样，为什么读写的是同一块</h2>
+<h3 id="21-一句大白话">2.1 一句大白话</h3>
+<p><strong>指针是"门牌号"（虚拟地址）。CPU
+拿着门牌号，到页表里查"这个门牌号对应哪间屋子（物理页）"。A 和 B
+是两个门牌号，但页表里写的是同一批屋子。</strong></p>
+<h3 id="22-打个比方一间屋子开两扇门">2.2 打个比方：一间屋子开两扇门</h3>
+<ul>
+<li>一间屋子开了两扇门：前门挂"/dev/video22"的牌子，后门挂"/dmabuf:"的牌子</li>
+<li>从前门进去放一张纸条（从 A 写），从后门进去就能看到这张纸条（从 B
+读）</li>
+<li>门牌号不同，只是因为 mmap 了两次，每次内核都另挑一个空位当门</li>
+</ul>
+<p><img src="img/m2/01_two_pointers_same_pages.svg"
+alt="两个指针，同一批物理页" /></p>
+<h3 id="23-直接证据procselfpagemap">2.3
+直接证据：/proc/self/pagemap</h3>
+<p>读写实验只能说明"写进去的东西对面能看到"。想直接看到"是同一批物理页"，可以用
+<code>/proc/self/pagemap</code>。</p>
+<p><strong>pagemap 是什么</strong>：内核提供的另一张表。maps
+是"按段登记"（这一段来自哪个文件），pagemap
+是"按页登记"（第几个虚拟页对应第几个物理页）。每个虚拟页占 8 个字节，低
+55 位就是物理页号（PFN，Page Frame Number）。</p>
+<p>查法：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 虚拟地址 → 第几个虚拟页 → 在 pagemap 里的位置（每页 8 字节）</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">off_t</span> entryOffset <span class="op">=</span> <span class="op">(</span><span class="kw">reinterpret_cast</span><span class="op">&lt;</span><span class="dt">uintptr_t</span><span class="op">&gt;(</span>address<span class="op">)</span> <span class="op">/</span> <span class="dv">4096</span><span class="op">)</span> <span class="op">*</span> <span class="dv">8</span><span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">uint64_t</span> entry <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>pread<span class="op">(</span>pagemapFd<span class="op">,</span> <span class="op">&amp;</span>entry<span class="op">,</span> <span class="dv">8</span><span class="op">,</span> entryOffset<span class="op">);</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">uint64_t</span> pfn <span class="op">=</span> entry <span class="op">&amp;</span> <span class="op">((</span><span class="dv">1</span><span class="bu">ULL</span> <span class="op">&lt;&lt;</span> <span class="dv">55</span><span class="op">)</span> <span class="op">-</span> <span class="dv">1</span><span class="op">);</span>   <span class="co">// 低 55 位 = 物理页号</span></span></code></pre></div>
+<p>探针把 4 块 buffer 的每一页都查了一遍，A 和 B 逐页比：</p>
+<pre><code>buf 0: pages 765  A==B pages 765/765
+buf 1: pages 765  A==B pages 765/765
+buf 2: pages 765  A==B pages 765/765
+buf 3: pages 765  A==B pages 765/765</code></pre>
+<p><strong>4 块 × 765 页，每一页 A 和 B 查到的物理页号都相同。</strong>
+这就是"同一块内存"最直接的证据。</p>
+<blockquote>
+<p>注意两点：</p>
+<ul>
+<li>要 root 才能读到真的 PFN（adb shell 默认就是 root）。不是 root
+时，内核会把 PFN 填成 0。</li>
+<li>要先碰一下这一页（读或写一个字节），页表项才会建立。没碰过的页
+<code>present = 0</code>，查不到 PFN（缺页懒分配，见
+open_ioctl_mmap是什么.md）。</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="3-maps-里两行对比">3. maps 里两行对比</h2>
+<p><img src="img/m2/02_two_maps_lines.svg"
+alt="maps 里 A、B 两行对比" /></p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>A</th>
+<th>B</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>地址范围</td>
+<td><code>7fae506000-7fae803000</code></td>
+<td><code>7fad912000-7fadc0f000</code></td>
+<td>起点不同，大小都是 <code>0x2fd000</code> = 3,133,440 = QUERYBUF 的
+length</td>
+</tr>
+<tr>
+<td>权限</td>
+<td><code>rw-s</code></td>
+<td><code>rw-s</code></td>
+<td>都是共享映射。摄像头写、CPU 读，必须是 <code>s</code></td>
+</tr>
+<tr>
+<td>偏移</td>
+<td><code>00000000</code></td>
+<td><code>00000000</code></td>
+<td>A 传的 mem_offset 本来就是 0（第 0 块），B 传的也是 0</td>
+</tr>
+<tr>
+<td>设备</td>
+<td><code>00:05</code></td>
+<td><code>00:08</code></td>
+<td><code>00:05</code> 是 /dev 所在的 devtmpfs；<code>00:08</code> 是
+dma_buf 自己的小文件系统</td>
+</tr>
+<tr>
+<td>inode</td>
+<td><code>182</code></td>
+<td><code>24</code></td>
+<td><code>stat /dev/video22</code> 实测 st_ino 182；dma_buf
+每新建一个，inode 就加 1</td>
+</tr>
+<tr>
+<td>路径</td>
+<td><code>/dev/video22</code></td>
+<td><code>/dmabuf:2349-day3_mmap</code></td>
+<td><strong>同一块内存，登记成了两个"文件"</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>B 那一行的路径怎么读</strong>：</p>
+<ul>
+<li><code>/dmabuf:</code> 是固定的前缀，说明"这一段来自一个
+dma_buf"</li>
+<li><code>2349-day3_mmap</code> 是这个 dma_buf 的名字，等于
+<strong>进程号-程序名</strong>。探针里
+<code>/proc/self/fdinfo/&lt;dmaBufFd&gt;</code> 的 <code>name</code>
+一栏也是这个格式（<code>2379-m2_probe</code>）</li>
+<li>名字是谁起的：代码里没有调过设置名字的
+ioctl（<code>DMA_BUF_SET_NAME</code>），所以<strong>推断</strong>是板子的内核导出时自动起的（手上没有
+5.10 的源码，没核对）</li>
+</ul>
+<p><strong>maps 能说明什么、不能说明什么</strong>：</p>
+<ul>
+<li>能说明：A 是从摄像头设备映射来的，B 是从一个 dma_buf
+映射来的。这正好回答了 M2 的问题 2</li>
+<li>不能说明：A 和 B 是同一块。maps
+只登记"这一段从哪个文件来"，不登记物理页。所以第 2 节要靠读写实验和
+pagemap</li>
+</ul>
+<h3 id="31-fd-背后是谁探针实测">3.1 fd 背后是谁（探针实测）</h3>
+<pre><code>fd 3 -&gt; /dev/video22             st_dev 0:5  st_ino 182  st_size 0
+fd 4 -&gt; /dmabuf:2379-m2_probe    st_dev 0:8  st_ino 27   st_size 3133440</code></pre>
+<p><code>/proc/self/fd/4</code> 指向的名字，和 maps 里 B
+那一行的路径一模一样。dma_buf 文件的 <code>st_size</code> 就是 buffer
+大小；设备文件的 <code>st_size</code> 是 0。</p>
+<p><code>/proc/self/fdinfo/4</code>：</p>
+<pre><code>pos:      0
+flags:    02000002          ← 八进制：02000000 = O_CLOEXEC，2 = O_RDWR，正是 EXPBUF 时填的 flags
+mnt_id:   9
+ino:      27
+size:     3133440
+count:    2
+exp_name: videobuf2_cma_sg  ← 导出者（exporter）：Rockchip 的 videobuf2 分配器
+name:     2379-m2_probe</code></pre>
+<ul>
+<li><strong>exp_name = videobuf2_cma_sg</strong>：说明这个 dma_buf
+是摄像头驱动（videobuf2）导出的，用的是 Rockchip 自己的
+<code>cma_sg</code> 分配器。M1 第 6.1 节说"板子用的是
+videobuf2_cma_sg"，这里就是出处</li>
+<li><strong>count = 2</strong>：<strong>推断</strong>是这个 dma_buf
+文件被引用了 2 次：dmaBufFd 一次，映射 B 一次（第 7 节）</li>
+</ul>
+<hr />
+<h2 id="4-为什么-a-传-mem_offsetb-传-0">4. 为什么 A 传 mem_offset，B 传
+0</h2>
+<p>这是 M2 的问题 3。两种 fd，mmap 最后一个参数 offset
+的意思不一样。</p>
+<p><img src="img/m2/03_offset_meaning.svg"
+alt="offset 对两种 fd 意思不一样" /></p>
+<h3 id="41-videofd一个-fd-管-4-块offset-是取件号">4.1 videoFd：一个 fd
+管 4 块，offset 是"取件号"</h3>
+<p>videoFd 背后有 4 块 buffer。mmap 只有一个 fd
+参数，驱动怎么知道你要第几块？靠 offset。QUERYBUF
+给每块发了一个"取件号"（mem_offset：0、0x2fd000、0x5fa000、0x8f7000），mmap
+时把它填进 offset，videobuf2 用它找到对应的那一块（4.4 源码
+<code>videobuf2-core.c</code> 第 1978 行
+<code>__find_plane_by_offset</code>）。</p>
+<p>探针实测：</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mmap(videoFd, offset = 0x2fe000)</code>（第 1 块开头 +
+4096）</td>
+<td><strong>EINVAL</strong>：不是任何一块的开头，找不到</td>
+</tr>
+<tr>
+<td><code>mmap(videoFd, …, MAP_PRIVATE, …)</code></td>
+<td><strong>EINVAL</strong>：videobuf2 要求必须 MAP_SHARED（4.4 源码
+<code>videobuf2-core.c</code> 第 1955～1957 行）</td>
+</tr>
+</tbody>
+</table>
+<p>所以 offset 在这里只能填
+mem_offset，<strong>不能当"块里第几个字节"用</strong>。</p>
+<h3 id="42-dmabuffd一个-fd-只代表-1-块offset-是块里的位置">4.2
+dmaBufFd：一个 fd 只代表 1 块，offset 是块里的位置</h3>
+<p>EXPBUF 时已经指定了 <code>index = 0</code>，拿到的 dmaBufFd 只代表第
+0 块。这时 offset
+恢复了普通文件的意思：从这一块的第几个字节开始映射。</p>
+<p>探针实测：</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>offset 0，长度 0x2fd000</td>
+<td>✅ 整块（M2 用的就是这个）</td>
+</tr>
+<tr>
+<td>offset 4096，长度 4096</td>
+<td>✅ 只映射第 1 页</td>
+</tr>
+<tr>
+<td>offset 0x2fd000，长度 0x2fd000</td>
+<td><strong>EINVAL</strong>：超出这一块</td>
+</tr>
+<tr>
+<td>offset 0，长度 0x2fd000 + 4096</td>
+<td><strong>EINVAL</strong>：超出这一块</td>
+</tr>
+</tbody>
+</table>
+<p>EINVAL 的出处，4.4 源码 <code>drivers/dma-buf/dma-buf.c</code> 第
+90～93 行：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* check for overflowing the buffer&#39;s size */</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>vma<span class="op">-&gt;</span>vm_pgoff <span class="op">+</span> <span class="op">((</span>vma<span class="op">-&gt;</span>vm_end <span class="op">-</span> vma<span class="op">-&gt;</span>vm_start<span class="op">)</span> <span class="op">&gt;&gt;</span> PAGE_SHIFT<span class="op">)</span> <span class="op">&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    dmabuf<span class="op">-&gt;</span>size <span class="op">&gt;&gt;</span> PAGE_SHIFT<span class="op">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>EINVAL<span class="op">;</span></span></code></pre></div>
+<p>意思是：起点（第几页）+ 长度（几页）不能超过 buffer 的总页数。</p>
+<p><strong>想映射第 1 块怎么办？</strong> 不能靠 offset，要对第 1 块再
+EXPBUF 一次，拿另一个 dmaBufFd。</p>
+<hr />
+<h2 id="5-意外发现这块内存在物理上不连续">5.
+意外发现：这块内存在物理上不连续</h2>
+<p>用 pagemap 查物理页号时，顺便看了一下 765
+页是不是挨着的。结果<strong>不是</strong>：第 0 块分成了 8 段。</p>
+<pre><code>buf 0: [0x7000 x512] [0x7f80 x128] [0x9740 x64] [0x5360 x32] [0x2c70 x16] [0x7f78 x8] [0x970c x4] [0x5200 x1]
+buf 1: [0x9400 x512] [0x5180 x128] [0x7540 x64] [0x50c0 x32] [0x2c80 x16] [0x2c68 x8] [0x2c64 x4] [0x5201 x1]
+buf 2: [0x7600 x512] [0x7580 x128] [0x7380 x64] [0x5100 x32] [0x5170 x16] [0x5358 x8] [0x7d7c x4] [0x5202 x1]
+buf 3: [0x7800 x512] [0x7d80 x128] [0x73c0 x64] [0x7360 x32] [0x9710 x16] [0x5120 x12] [0x5203 x1]</code></pre>
+<p>（<code>[0x7000 x512]</code> = 从物理页号 0x7000 开始，连续 512
+页。）</p>
+<p><strong>有意思的规律</strong>：765 = 512 + 128 + 64 + 32 + 16 + 8 + 4
++ 1，正好是 765 的二进制 <code>10_1111_1101</code>
+拆开。也就是说，分配器先拿一整块 2 MB，剩下的再按 512 KB、256
+KB……一块一块拿，每一块单独都是连续的，但块和块之间不挨着。（buf 3 的
+<code>x12</code> 是 8 页和 4 页两段刚好挨在一起，被合成了一段。）</p>
+<p><strong>这说明什么</strong>：</p>
+<ul>
+<li>名字 <code>cma_sg</code> 里的 <strong>sg =
+scatter-gather</strong>（分散 / 聚集），意思就是"一块 buffer
+由好几段物理内存拼起来"</li>
+<li>对 CPU 来说没关系：页表把 8 段拼成了一段连续的虚拟地址，所以 A、B
+看起来都是连续的 3 MB</li>
+<li>对硬件（ISP 往里写、编码器从里读）来说，也需要有东西把 8
+段拼起来。<strong>推断</strong>是 RK3588 的
+IOMMU（给硬件用的"页表"）在做这件事，这次没有实测</li>
+<li>每次运行分到的物理页都不一样（图 1 里的 PFN 来自其中一次）</li>
+</ul>
+<hr />
+<h2 id="6-expbuf-的两个细节">6. EXPBUF 的两个细节</h2>
+<h3 id="61-flags-要带-o_rdwr实测">6.1 flags 要带 O_RDWR（实测）</h3>
+<p>day3_cam2h264 的 EXPBUF 只写了 <code>flags = O_CLOEXEC</code>（<a
+href="../../day3_cam2h264/src/main.cpp#L342">day3_cam2h264/src/main.cpp:342</a>），拿到的是<strong>只读</strong>的
+dma_buf fd。交给编码器没问题，因为编码器只读。M2 要从 B 写，所以要加
+<code>O_RDWR</code>。</p>
+<p>探针用只读的 fd 试了一下：</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mmap(只读 fd, PROT_READ | PROT_WRITE, MAP_SHARED)</code></td>
+<td><strong>Permission denied（EACCES）</strong></td>
+</tr>
+<tr>
+<td><code>mmap(只读 fd, PROT_READ, MAP_SHARED)</code></td>
+<td>✅ 可以，能读到 A 写进去的内容</td>
+</tr>
+</tbody>
+</table>
+<p>这条检查不在摄像头驱动里，而是内核通用的 mmap
+代码，对所有文件都一样（4.4 源码 <code>mm/mmap.c</code> 第 1344～1346
+行）：</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> MAP_SHARED<span class="op">:</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">((</span>prot<span class="op">&amp;</span>PROT_WRITE<span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="op">!(</span>file<span class="op">-&gt;</span>f_mode<span class="op">&amp;</span>FMODE_WRITE<span class="op">))</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span>EACCES<span class="op">;</span></span></code></pre></div>
+<p>意思是：<strong>打开时没要写权限的文件，不能做"可写的共享映射"</strong>。就像拿着一把只能看的钥匙，想进去搬东西，门卫不让。</p>
+<p>EXPBUF 的 flags 是怎么变成 fd 的读写权限的：4.4 源码
+<code>videobuf2-core.c</code> 第 1896～1904
+行，<code>flags &amp; O_ACCMODE</code>（读写那部分）交给导出函数决定
+dma_buf 的权限，<code>flags &amp; ~O_ACCMODE</code>（O_CLOEXEC
+那部分）交给 <code>dma_buf_fd()</code> 设到 fd 上。</p>
+<h3 id="62-每-expbuf-一次就新建一个-dma_buf实测">6.2 每 EXPBUF
+一次，就新建一个 dma_buf（实测）</h3>
+<p>对同一块（第 0 块）EXPBUF 了 3 次（RW、只读、又一次 RW），对第 1 块
+EXPBUF 了 1 次：</p>
+<pre><code>第 0 块 第 1 次  fd 4 -&gt; /dmabuf:2379-m2_probe   st_ino 27
+第 0 块 第 2 次  fd 5 -&gt; /dmabuf:2379-m2_probe   st_ino 28
+第 0 块 第 3 次  fd 6 -&gt; /dmabuf:2379-m2_probe   st_ino 29
+第 1 块          fd 7 -&gt; /dmabuf:2379-m2_probe   st_ino 30</code></pre>
+<p>同一块导出 3 次，得到 3 个不同的 dma_buf（inode
+不同），但背后是同一块内存。这和 4.4
+源码一致：<code>vb2_dc_get_dmabuf()</code> 每次都调
+<code>dma_buf_export()</code>
+新建一个（<code>videobuf2-dma-contig.c</code> 第 399 行）。</p>
+<p>所以：<strong>day3_cam2h264 里每块只 EXPBUF 一次、把 fd
+存起来反复用，是对的</strong>；要是每帧都 EXPBUF 一次，就会每帧多出一个
+dma_buf 和一个 fd。</p>
+<hr />
+<h2 id="7-谁拿着这块内存关掉摄像头以后b-还能用">7.
+谁拿着这块内存：关掉摄像头以后，B 还能用</h2>
+<p>探针最后做了一个实验：按顺序一个个放手，看 B 什么时候不能用。</p>
+<p><img src="img/m2/04_who_holds_the_buffer.svg"
+alt="谁拿着这块内存" /></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">步</th>
+<th>做了什么</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">①</td>
+<td>从 A 写 <code>before-close</code></td>
+<td></td>
+</tr>
+<tr>
+<td style="text-align: center;">②</td>
+<td><code>close(dmaBufFd)</code></td>
+<td>从 B 读到 <code>before-close</code> ✅</td>
+</tr>
+<tr>
+<td style="text-align: center;">③</td>
+<td>munmap 4 块 A + <code>close(videoFd)</code>（摄像头整个关掉）</td>
+<td>从 B 读到 <code>before-close</code> ✅，还能往 B 写 ✅</td>
+</tr>
+<tr>
+<td style="text-align: center;">④</td>
+<td>看 maps</td>
+<td>只剩 B 那一行 <code>/dmabuf:2379-m2_probe</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">⑤</td>
+<td>重新 open video22，REQBUFS 4 块</td>
+<td>成功，count 4</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑥</td>
+<td>munmap(B)</td>
+<td>最后一个放手（内存什么时候真的释放，用户态看不到）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么关了摄像头 B
+还能用</strong>：内存有一个引用计数，谁要用就 +1，用完就 −1，减到 0
+才释放。EXPBUF 时，dma_buf 给这块 buffer 的计数 +1（4.4 源码
+<code>videobuf2-dma-contig.c</code> 第 403～404 行）：</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* dmabuf keeps reference to vb2 buffer */</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>atomic_inc<span class="op">(&amp;</span>buf<span class="op">-&gt;</span>refcount<span class="op">);</span></span></code></pre></div>
+<p>dma_buf 被释放时才 −1（同一文件第 322～325 行
+<code>vb2_dc_dmabuf_ops_release</code> →
+<code>vb2_dc_put</code>）；<code>vb2_dc_put</code> 里减到 0 才真正
+<code>dma_free_coherent</code>（第 127～134 行）。而 dma_buf
+自己，又要等 dmaBufFd 关掉、映射 B 也 munmap 以后才释放。</p>
+<blockquote>
+<p>板子用的是 <code>videobuf2_cma_sg</code>，不是 4.4 的
+<code>videobuf2-dma-contig</code>。上面的源码只是同一个思路的参考；<strong>板子上是按实测结果推断一样</strong>，没有逐行核对。</p>
+</blockquote>
+<p><strong>这件事对零拷贝很重要</strong>：编码器拿着 dmaBufFd
+编码的时候，就算摄像头那边先 REQBUFS 0 或者 close
+了，这块内存也不会被抽走，编码器不会读到已经还给系统的内存。第 ⑤
+步也说明：旧的那块被 B 拿着，并不妨碍摄像头重新申请新的
+buffer（4-理解v4l2_requestbuffers.md 里的 <code>ORPHANED_BUFS</code>
+能力，说的就是这种"孤儿 buffer"）。</p>
+<hr />
+<h2 id="8-和-day3_cam2h264-的关系">8. 和 day3_cam2h264 的关系</h2>
+<table>
+<thead>
+<tr>
+<th>day3_cam2h264 里</th>
+<th>对应 M2 的哪一步</th>
+<th>M2 证明了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mmap(videoFd, mem_offset)</code> 拿到 CPU
+指针（保存帧、看画面）</td>
+<td>指针 A</td>
+<td></td>
+</tr>
+<tr>
+<td><code>VIDIOC_EXPBUF</code> 拿到 dma_buf fd，导入 MPP 给编码器</td>
+<td>dmaBufFd</td>
+<td>背后和 A 是同一批物理页（765/765）</td>
+</tr>
+<tr>
+<td>编码器读 buffer，CPU 不用拷贝</td>
+<td>从 B 读到 A 写的内容</td>
+<td>零拷贝成立</td>
+</tr>
+<tr>
+<td>只 EXPBUF 一次，fd 反复用</td>
+<td>第 6.2 节</td>
+<td>每 EXPBUF 一次就多一个 dma_buf，所以只导一次是对的</td>
+</tr>
+<tr>
+<td>EXPBUF flags 只写 <code>O_CLOEXEC</code></td>
+<td>第 6.1 节</td>
+<td>编码器只读，够用；要 CPU 通过这个 fd 写，才需要
+<code>O_RDWR</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>还没回答的问题（留给 M3）</strong>：这次 A 写、B 读都是
+CPU，走的是同一个 CPU 缓存，所以一定一致。如果是<strong>硬件写、CPU
+读</strong>（摄像头 ISP 写一帧，CPU 读），CPU
+缓存里可能还是旧数据，这就是 M3 的 <code>DMA_BUF_IOCTL_SYNC</code>
+要解决的事。</p>
+<hr />
+<h2 id="9-m2-的问题和实测答案">9. M2 的问题和实测答案</h2>
+<table>
+<thead>
+<tr>
+<th>问题（来自 流程.md 第 4.5 节）</th>
+<th>答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 两个地址不一样，为什么读写的是同一块？</td>
+<td>指针是虚拟地址。A、B 的页表项指向同一批物理页。pagemap 逐页实测
+765/765 相同（第 2 节）</td>
+</tr>
+<tr>
+<td>2. maps 里 A 那行是 <code>/dev/video22</code>，B
+那行是什么？说明了什么？</td>
+<td><code>/dmabuf:2349-day3_mmap</code>（进程号-程序名）。说明 B
+来自一个 dma_buf，exporter 是
+<code>videobuf2_cma_sg</code>；同一块内存在登记簿里登记成了两个"文件"（第
+3 节）</td>
+</tr>
+<tr>
+<td>3. 为什么 A 传 mem_offset，B 传 0？</td>
+<td>videoFd 管 4 块，offset 是选第几块的取件号；dmaBufFd 只代表 1
+块，offset 是块里的位置，0 = 从头映射整块（第 4 节）</td>
+</tr>
+<tr>
+<td>流程.md 第 4.4 节的猜测：B 的路径是 <code>/dmabuf:</code></td>
+<td>✅ 对了一半：后面还跟着名字 <code>2349-day3_mmap</code></td>
+</tr>
+<tr>
+<td>流程.md 第 4.2 节：只读 fd 做可写共享映射会 EACCES</td>
+<td>✅ 实测 Permission denied（第 6.1 节）</td>
+</tr>
+<tr>
+<td>流程.md 第 4.4 节的担心：mmap dmaBufFd 会不会失败</td>
+<td>没失败，videobuf2_cma_sg 导出的 dma_buf 支持 CPU mmap</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-自己动手练一练可选">10. 自己动手练一练（可选）</h2>
+<ol type="1">
+<li><strong>不加 O_RDWR</strong>：把 <code>exportBuf.flags</code>
+改成只有 <code>O_CLOEXEC</code>，跑一下，看 mmap B 报什么错。再把 B 的
+mmap 改成只有 <code>PROT_READ</code>，把第 6 步（从 B
+写）删掉，看能不能跑通。</li>
+<li><strong>换一块</strong>：把
+<code>mmapAddresses[0]</code>、<code>lengths[0]</code>、<code>exportBuf.index = 0</code>
+都改成第 2 块，maps 里 A 那一行的地址会变，B 那一行的 inode
+会变，结果还应该是两个 <code>:1</code>。</li>
+<li><strong>只映射一页</strong>：<code>mmap(nullptr, 4096, …, dmaBufFd, 4096)</code>
+拿到指针 C，从 A + 4096 写，从 C 读。想一想 C 在 maps
+里那一行的偏移列会是多少？（提示：这次不是 videobuf2 管的 offset
+了）</li>
+</ol>
+<hr />
+<h2 id="附录-aday3_mmap-两次运行的完整输出">附录 A：day3_mmap
+两次运行的完整输出</h2>
+<p><strong>第一次</strong>（2026-10-31 00:33:57，进程号
+2349，代码修改前）：</p>
+<pre><code>D DAY3_MMAP: run_m2_two_pointers()
+D DAY3_MMAP: ===== M2：同一块内存，两个指针 =====
+D DAY3_MMAP: openCameraAndMapBuffers()
+I DAY3_MMAP:       pointerA = 0x7fae506000  （mmap(videoFd 3, mem_offset 0x00000000)
+I DAY3_MMAP:       pointerB = 0x7fad912000  （mmap(dmaBufFd 4, 0)
+I DAY3_MMAP:       pointerA 0x7fae506000 -&gt; 7fae506000-7fae803000 rw-s 00000000 00:05 182                            /dev/video22
+I DAY3_MMAP:       pointerB 0x7fad912000 -&gt; 7fad912000-7fadc0f000 rw-s 00000000 00:08 24                             /dmabuf:2349-day3_mmap
+I DAY3_MMAP:       A pointer 写入：丝袜A
+I DAY3_MMAP:       B pointer 读取：丝袜A
+I DAY3_MMAP:      isAToBSame :1
+I DAY3_MMAP:       B pointer尾部 写入：丝袜B at the end
+I DAY3_MMAP:       A pointer尾部 读取：丝袜B at the end
+I DAY3_MMAP:      isBToASame :1</code></pre>
+<p><strong>第二次</strong>（2026-10-31 00:42:10，进程号
+2367，代码修改后，退出码 0）：</p>
+<pre><code>D DAY3_MMAP: run_m2_two_pointers()
+D DAY3_MMAP: ===== M2：同一块内存，两个指针 =====
+D DAY3_MMAP: open_camera_and_map_buffers()
+I DAY3_MMAP:       pointerA = 0x7f9cc76000  （mmap(videoFd 3, mem_offset 0x00000000)）
+I DAY3_MMAP:       pointerB = 0x7f9c082000  （mmap(dmaBufFd 4, 0)）
+I DAY3_MMAP:       pointerA 0x7f9cc76000 -&gt; 7f9cc76000-7f9cf73000 rw-s 00000000 00:05 182                            /dev/video22
+I DAY3_MMAP:       pointerB 0x7f9c082000 -&gt; 7f9c082000-7f9c37f000 rw-s 00000000 00:08 25                             /dmabuf:2367-day3_mmap
+I DAY3_MMAP:       A pointer 写入：丝袜A
+I DAY3_MMAP:       B pointer 读取：丝袜A
+I DAY3_MMAP:      isAToBSame :1
+I DAY3_MMAP:       B pointer尾部 写入：丝袜B at the end
+I DAY3_MMAP:       A pointer尾部 读取：丝袜B at the end
+I DAY3_MMAP:      isBToASame :1</code></pre>
+<p>两次的地址、inode、进程号都不一样，其他完全一样。</p>
+<h2 id="附录-b探针2026-10-31不在工程里">附录
+B：探针（2026-10-31，不在工程里）</h2>
+<p>两个探针都是临时写的，直接用交叉编译器编译、<code>adb push</code> 到
+<code>/tmp</code> 运行，跑完用
+<code>v4l2-ctl -d /dev/video22 --set-fmt-video=width=3840,height=2160,pixelformat=NV12</code>
+把格式改回去。</p>
+<p><strong>m2_probe</strong>：在 M2 的基础上加了
+pagemap（第一页、最后一页）、fd 和 fdinfo、只读 EXPBUF、多次
+EXPBUF、offset 边界、按顺序放手。关键输出：</p>
+<pre><code>== T1 pagemap
+  PFN A0=0x7e00 B0=0x7e00  A_last=0x7800 B_last=0x7800
+== T2 fd 背后是谁
+  fd 3 -&gt; /dev/video22   st_dev 0:5  st_ino 182  st_size 0
+  fd 4 -&gt; /dmabuf:2379-m2_probe   st_dev 0:8  st_ino 27  st_size 3133440
+  (fdinfo 见第 3.1 节)
+  stat /dev/video22: st_dev 0:5 st_ino 182  st_rdev 81:22
+== T3 只读 EXPBUF（flags = O_CLOEXEC）
+  RW SHARED mmap: Permission denied
+  RO SHARED mmap: ok
+== T4 同一块 EXPBUF 第二次 / 第 1 块
+  fd 6 -&gt; /dmabuf:2379-m2_probe   st_ino 29
+  fd 7 -&gt; /dmabuf:2379-m2_probe   st_ino 30
+== T5 mmap 的参数边界
+  dmaBufFd offset 0x2fd000: Invalid argument
+  dmaBufFd offset 4096 len 4096: ok
+  dmaBufFd len+4096: Invalid argument
+  dmaBufFd MAP_PRIVATE: ok
+  videoFd offset 0x2fe000（不是某块开头）: Invalid argument
+  videoFd MAP_PRIVATE: Invalid argument
+== T6 关掉 fd / 关掉摄像头以后，B 还能不能用
+  close(dmaBufFd) 后读 B+100: before-close
+  munmap A + close(videoFd) 后读 B+100: before-close
+  还能写 B: write-after-camera-closed
+  B 还映射着，另开 video22 REQBUFS: ret 0  count 4</code></pre>
+<blockquote>
+<p>T5 里 <code>dmaBufFd MAP_PRIVATE: ok</code>
+是实测，但私有映射写进去的内容会不会到达
+buffer，这次没有测，<strong>不要这样用</strong>；M2 和以后都用
+MAP_SHARED。</p>
+</blockquote>
+<p><strong>pfn_all</strong>：4 块 buffer，每块对 A、B 逐页查
+PFN，统计相同的页数和连续段，输出见第 2.3 节和第 5 节。</p>
+<p><strong>源码行号</strong>：全部来自本机 Linux
+4.4.94（<code>/Users/dev/Documents/AV/hai_si_work/hai_si_all_zip/jz/kernel-4.4.94/</code>）。板子是
+5.10.160，行号会不一样，Rockchip 的 <code>videobuf2_cma_sg</code>
+没有源码。</p>
+<table>
+<thead>
+<tr>
+<th>引用</th>
+<th>文件</th>
+<th>行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vb2 mmap 要求 VM_SHARED</td>
+<td>drivers/media/v4l2-core/videobuf2-core.c</td>
+<td>1955～1957</td>
+</tr>
+<tr>
+<td>按 offset 找第几块</td>
+<td>drivers/media/v4l2-core/videobuf2-core.c</td>
+<td>1978（函数定义在 1810）</td>
+</tr>
+<tr>
+<td>EXPBUF flags 拆成两半</td>
+<td>drivers/media/v4l2-core/videobuf2-core.c</td>
+<td>1896～1904</td>
+</tr>
+<tr>
+<td>dma_buf mmap 越界检查</td>
+<td>drivers/dma-buf/dma-buf.c</td>
+<td>90～93</td>
+</tr>
+<tr>
+<td>只读文件不能可写共享映射</td>
+<td>mm/mmap.c</td>
+<td>1344～1346</td>
+</tr>
+<tr>
+<td>每次 EXPBUF 新建 dma_buf，refcount +1</td>
+<td>drivers/media/v4l2-core/videobuf2-dma-contig.c</td>
+<td>399、403～404</td>
+</tr>
+<tr>
+<td>dma_buf 释放时 refcount −1</td>
+<td>drivers/media/v4l2-core/videobuf2-dma-contig.c</td>
+<td>322～325</td>
+</tr>
+<tr>
+<td>减到 0 才释放内存</td>
+<td>drivers/media/v4l2-core/videobuf2-dma-contig.c</td>
+<td>127～134</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

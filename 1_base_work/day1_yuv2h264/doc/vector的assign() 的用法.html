@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>vector的assign() 的用法</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#vector-的-assign-的用法"
+id="toc-vector-的-assign-的用法">vector 的 assign() 的用法</a>
+<ul>
+<li><a href="#1-一句话" id="toc-1-一句话">1. 一句话</a></li>
+<li><a href="#2-三种用法" id="toc-2-三种用法">2. 三种用法</a></li>
+<li><a href="#3-本项目这一行在做什么" id="toc-3-本项目这一行在做什么">3.
+本项目这一行在做什么</a>
+<ul>
+<li><a href="#区间是左闭右开-first-last"
+id="toc-区间是左闭右开-first-last">区间是"左闭右开"
+<code>[first, last)</code></a></li>
+</ul></li>
+<li><a href="#4-为什么传两个指针就行" id="toc-4-为什么传两个指针就行">4.
+为什么传两个指针就行</a></li>
+<li><a href="#5-assign-内部做了什么" id="toc-5-assign-内部做了什么">5.
+assign 内部做了什么</a>
+<ul>
+<li><a href="#size-和-capacity-的区别"
+id="toc-size-和-capacity-的区别">size 和 capacity 的区别</a></li>
+</ul></li>
+<li><a href="#6-本项目里的隐藏好处每帧复用同一块内存"
+id="toc-6-本项目里的隐藏好处每帧复用同一块内存">6.
+本项目里的隐藏好处：每帧复用同一块内存</a></li>
+<li><a href="#7-和其他写法的对比" id="toc-7-和其他写法的对比">7.
+和其他写法的对比</a></li>
+<li><a href="#8-一句话总结" id="toc-8-一句话总结">8. 一句话总结</a></li>
+<li><a href="#9-附第-67-节的测试程序" id="toc-9-附第-67-节的测试程序">9.
+附：第 6、7 节的测试程序</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="vector-的-assign-的用法">vector 的 assign() 的用法</h1>
+<blockquote>
+<p>出处：<a
+href="../src/encoder/mpp_encoder.cpp">src/encoder/mpp_encoder.cpp</a> 里
+<code>MppEncoder::encode()</code> 把码流从 MppPacket
+拷出来的那一行：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>encodedPacket<span class="op">.</span>data<span class="op">.</span>assign<span class="op">(</span>pos<span class="op">,</span> pos <span class="op">+</span> packetLength<span class="op">);</span></span></code></pre></div>
+<p>相关文档：<a href="%20void*%20能转成任何对象指针.html">void*
+能转成任何对象指针.md</a>（<code>pos</code> 为什么要转成
+<code>uint8_t*</code>）、<a
+href="fwrite和write的区别.html">fwrite和write的区别.md</a>（拷进 vector
+之后怎么写文件）</p>
+</blockquote>
+<hr />
+<h2 id="1-一句话">1. 一句话</h2>
+<p><code>assign()</code> 是 <code>std::vector</code>
+的成员函数：<strong>用一批新元素替换 vector
+原来的全部内容</strong>。名字就是"赋值"的意思 ——
+清空旧的，换上新的。</p>
+<hr />
+<h2 id="2-三种用法">2. 三种用法</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> v <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>v<span class="op">.</span>assign<span class="op">(</span><span class="dv">5</span><span class="op">,</span> <span class="bn">0xFF</span><span class="op">);</span>        <span class="co">// ① n 个相同的值        → v = {FF, FF, FF, FF, FF}</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>v<span class="op">.</span>assign<span class="op">({</span><span class="dv">7</span><span class="op">,</span> <span class="dv">8</span><span class="op">});</span>         <span class="co">// ② 初始化列表           → v = {7, 8}</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>v<span class="op">.</span>assign<span class="op">(</span>first<span class="op">,</span> last<span class="op">);</span>    <span class="co">// ③ 一段范围 [first, last) → v = 这段范围里的所有元素</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>用法</th>
+<th>参数</th>
+<th>执行后 <code>size()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① <code>assign(n, value)</code></td>
+<td>个数 + 值</td>
+<td><code>n</code></td>
+</tr>
+<tr>
+<td>② <code>assign({a, b, ...})</code></td>
+<td>花括号列表</td>
+<td>列表里的元素个数</td>
+</tr>
+<tr>
+<td>③ <code>assign(first, last)</code></td>
+<td>两个迭代器（起点、终点）</td>
+<td><code>last - first</code></td>
+</tr>
+</tbody>
+</table>
+<p>本项目用的是第 ③ 种。不管原来 vector
+里有多少元素，执行完都只剩新内容。</p>
+<hr />
+<h2 id="3-本项目这一行在做什么">3. 本项目这一行在做什么</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="kw">auto</span><span class="op">*</span> pos <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="at">const</span> <span class="dt">uint8_t</span><span class="op">*&gt;(</span>mpp_packet_get_pos<span class="op">(</span>outputPacket<span class="op">));</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>encodedPacket<span class="op">.</span>data<span class="op">.</span>assign<span class="op">(</span>pos<span class="op">,</span> pos <span class="op">+</span> packetLength<span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">//                        ↑起点  ↑终点（不包含）</span></span></code></pre></div>
+<p>意思是：把 MPP 内存里<strong>从 <code>pos</code> 开始、到
+<code>pos + packetLength</code> 之前</strong>的这
+<code>packetLength</code> 个字节，作为 <code>encodedPacket.data</code>
+的新内容。</p>
+<pre><code>MPP 的内存（outputPacket 里）              encodedPacket.data（std::vector&lt;uint8_t&gt;）
+┌─────┬──────────────────┬─────┐          ┌──────────────────┐
+│     │  码流 74674 字节  │     │  assign→  │  码流 74674 字节  │
+└─────┴──────────────────┴─────┘          └──────────────────┘
+      ↑pos               ↑pos + packetLength（不包含这个位置）</code></pre>
+<p>执行完：</p>
+<ul>
+<li><code>encodedPacket.data.size() == packetLength</code></li>
+<li>内容和 MPP 内存里那段码流一模一样（实测第 0 帧开头是
+<code>00 00 00 01 06 ...</code>）</li>
+<li>这是一份<strong>独立的副本</strong>：<code>encode()</code> 返回时
+<code>outputPacketPtr</code> 会释放 MppPacket，<code>pos</code>
+随之失效，但 vector 里的数据不受影响</li>
+</ul>
+<h3 id="区间是左闭右开-first-last">区间是"左闭右开"
+<code>[first, last)</code></h3>
+<p><code>last</code>
+指向的是<strong>最后一个元素的下一个位置</strong>，它本身不被复制。所以元素个数正好是
+<code>last - first</code>：</p>
+<pre><code>pos[0]  pos[1]  pos[2]  ...  pos[packetLength-1]   pos[packetLength]
+  ✅      ✅      ✅    ...          ✅                ❌ ← last 指在这里，不复制</code></pre>
+<p>C++
+标准库里所有"范围"都是这个规则（<code>std::sort(first, last)</code>、<code>std::copy(first, last, ...)</code>……），好处是：个数
+= <code>last - first</code>，空范围就是 <code>first == last</code>，不用
++1 / -1。</p>
+<hr />
+<h2 id="4-为什么传两个指针就行">4. 为什么传两个指针就行</h2>
+<p>第 ③
+种用法要的是两个<strong>迭代器</strong>。普通指针天生就满足迭代器的要求：</p>
+<table>
+<thead>
+<tr>
+<th>迭代器要能做的事</th>
+<th>指针能不能做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*it</code> 取出当前元素</td>
+<td>✅ <code>*pos</code> 读出一个字节</td>
+</tr>
+<tr>
+<td><code>++it</code> 走到下一个</td>
+<td>✅ <code>pos + 1</code> 往后 1 字节</td>
+</tr>
+<tr>
+<td><code>it1 != it2</code> 判断有没有走到头</td>
+<td>✅ 比较两个地址</td>
+</tr>
+<tr>
+<td><code>last - first</code> 算距离</td>
+<td>✅ 指针相减</td>
+</tr>
+</tbody>
+</table>
+<p>所以 <code>pos</code> 和 <code>pos + packetLength</code>
+可以直接传进去。</p>
+<p>这也是前面必须把 <code>void*</code> 转成 <code>uint8_t*</code>
+的原因之一：<code>void*</code> 不能做指针运算，<strong>算不出
+<code>pos + packetLength</code></strong>，也不能解引用，当不了迭代器。</p>
+<hr />
+<h2 id="5-assign-内部做了什么">5. assign 内部做了什么</h2>
+<ol type="1">
+<li><strong>丢掉原来的内容</strong>：不管之前有多少元素，全部清掉。</li>
+<li><strong>确保空间够</strong>：
+<ul>
+<li>容量（<code>capacity()</code>）不够 →
+申请一块更大的内存，旧内存释放</li>
+<li>容量够 → <strong>直接用原来那块内存</strong>，不重新申请</li>
+</ul></li>
+<li><strong>复制元素</strong>：把 <code>[first, last)</code>
+里的元素复制进来。对 <code>uint8_t</code> 这种简单类型，标准库内部会用
+<code>memcpy</code> / <code>memmove</code>
+一次拷完，不会一个字节一个字节地循环。</li>
+<li><strong>设置大小</strong>：<code>size()</code> 变成
+<code>last - first</code>。</li>
+</ol>
+<p>效果等价于手写的：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>encodedPacket<span class="op">.</span>data<span class="op">.</span>resize<span class="op">(</span>packetLength<span class="op">);</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>memcpy<span class="op">(</span>encodedPacket<span class="op">.</span>data<span class="op">.</span>data<span class="op">(),</span> pos<span class="op">,</span> packetLength<span class="op">);</span></span></code></pre></div>
+<h3 id="size-和-capacity-的区别">size 和 capacity 的区别</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>size()</code></td>
+<td>现在<strong>装了</strong>多少个元素</td>
+<td>这一帧 27520 字节</td>
+</tr>
+<tr>
+<td><code>capacity()</code></td>
+<td>已经申请的内存<strong>能装</strong>多少个</td>
+<td>之前申请过 74674 字节的空间</td>
+</tr>
+</tbody>
+</table>
+<p><code>size() &lt;= capacity()</code> 永远成立。<code>clear()</code>
+只把 <code>size</code> 变成
+0，<strong>不释放内存</strong>，<code>capacity</code> 保持不变。</p>
+<hr />
+<h2 id="6-本项目里的隐藏好处每帧复用同一块内存">6.
+本项目里的隐藏好处：每帧复用同一块内存</h2>
+<p><a
+href="../src/pipeline/encode_pipeline.cpp">src/pipeline/encode_pipeline.cpp</a>
+里，<code>EncodedPacket</code>
+是在<strong>循环外面</strong>声明的，每一帧都复用同一个对象：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>EncodedPacket packet<span class="op">;</span>              <span class="co">// 循环外：只构造一次</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(!</span>outputEos<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">encoder_</span><span class="op">.</span>encode<span class="op">(</span>frameBuffer<span class="op">,</span> inputEos<span class="op">,</span> packet<span class="op">);</span>   <span class="co">// 每帧都往同一个 packet 里填</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>而 <code>encode()</code> 一开头先 <code>clear()</code>，再
+<code>assign()</code>：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> MppEncoder<span class="op">::</span>encode<span class="op">(</span>MppBuffer frameBuffer<span class="op">,</span> <span class="dt">bool</span> inputEos<span class="op">,</span> EncodedPacket<span class="op">&amp;</span> encodedPacket<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    encodedPacket<span class="op">.</span>data<span class="op">.</span>clear<span class="op">();</span>    <span class="co">// size = 0，内存还在</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    encodedPacket<span class="op">.</span>data<span class="op">.</span>assign<span class="op">(</span>pos<span class="op">,</span> pos <span class="op">+</span> packetLength<span class="op">);</span></span></code></pre></div>
+<p>用板子实测的前三帧大小，在 Mac 上模拟一遍（测试程序见第 9 节）：</p>
+<pre><code>assign  74674 字节 → size= 74674 capacity= 74674  重新申请了内存
+assign  27520 字节 → size= 27520 capacity= 74674  复用原来的内存
+assign  16253 字节 → size= 16253 capacity= 74674  复用原来的内存</code></pre>
+<ul>
+<li>第 0 帧是 I 帧，最大，申请一块 74674 字节的内存</li>
+<li>后面的 P 帧都比它小，<code>assign</code>
+直接复用这块内存，<strong>不再申请</strong>，只做一次拷贝</li>
+<li>只有遇到比之前都大的帧（比如下一个 GOP 的 I
+帧更大），才会再申请一次</li>
+</ul>
+<p>如果把 <code>EncodedPacket</code>
+声明在循环<strong>里面</strong>，每帧结束都会析构、释放内存，下一帧再重新申请。60
+帧就是 60 次申请 + 60 次释放 —— 结果一样，只是多了没必要的开销。</p>
+<hr />
+<h2 id="7-和其他写法的对比">7. 和其他写法的对比</h2>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.assign(pos, pos + len)</code></td>
+<td>✅ 替换为这段字节</td>
+<td>本项目的写法，一行搞定，能复用内存</td>
+</tr>
+<tr>
+<td><code>data = std::vector&lt;uint8_t&gt;(pos, pos + len)</code></td>
+<td>✅ 一样</td>
+<td>先构造一个临时 vector 再赋值，原来的内存不能复用</td>
+</tr>
+<tr>
+<td><code>data.insert(data.end(), pos, pos + len)</code></td>
+<td>⚠️ <strong>追加</strong>到末尾</td>
+<td>原内容还在，不是替换（除非先 <code>clear()</code>）</td>
+</tr>
+<tr>
+<td><code>for (...) data.push_back(pos[i])</code></td>
+<td>✅ 一样，但慢</td>
+<td>逐个添加，74674 次函数调用，容量不够时还会多次重新分配</td>
+</tr>
+<tr>
+<td><code>data.resize(len); memcpy(data.data(), pos, len)</code></td>
+<td>✅ 一样</td>
+<td>手写版的 assign，要自己保证长度对</td>
+</tr>
+</tbody>
+</table>
+<p>实测 <code>insert</code> 是追加：</p>
+<pre><code>assign({7, 8})  → size=2, v[0]=7 v[1]=8
+insert 3 个     → size=5（原来的 2 个还在）</code></pre>
+<hr />
+<h2 id="8-一句话总结">8. 一句话总结</h2>
+<ul>
+<li><code>assign(first, last)</code> = <strong>清空 vector，把
+<code>[first, last)</code> 这段元素复制进来</strong>，执行完
+<code>size() == last - first</code>。</li>
+<li>指针可以当迭代器，所以 <code>assign(pos, pos + packetLength)</code>
+能直接把一段原始内存拷进 vector —— 前提是 <code>pos</code> 是
+<code>uint8_t*</code>，能做指针运算。</li>
+<li><code>clear()</code> 不释放内存，配合循环外声明的
+<code>EncodedPacket</code>，后面每帧 <code>assign</code>
+都复用第一帧申请的那块内存。</li>
+</ul>
+<hr />
+<h2 id="9-附第-67-节的测试程序">9. 附：第 6、7 节的测试程序</h2>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// assign_demo.cpp —— Mac：c++ -std=c++17 -O2 -o assign_demo assign_demo.cpp &amp;&amp; ./assign_demo</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstdint&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstdio&gt;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 模拟 MPP 里三帧码流的长度（板子实测）</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">size_t</span> frameLengths<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">74674</span><span class="op">,</span> <span class="dv">27520</span><span class="op">,</span> <span class="dv">16253</span><span class="op">};</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="dt">uint8_t</span> mppMemory<span class="op">[</span><span class="dv">100000</span><span class="op">];</span> <span class="co">// 假装这是 MPP 的内存</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="kw">sizeof</span><span class="op">(</span>mppMemory<span class="op">);</span> i<span class="op">++)</span> mppMemory<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;(</span>i<span class="op">);</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> data<span class="op">;</span> <span class="co">// 和项目里一样：循环外声明，每帧复用</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> len <span class="op">:</span> frameLengths<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        data<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">const</span> <span class="dt">uint8_t</span><span class="op">*</span> before <span class="op">=</span> data<span class="op">.</span>data<span class="op">();</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        <span class="at">const</span> <span class="dt">uint8_t</span><span class="op">*</span> pos    <span class="op">=</span> mppMemory<span class="op">;</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        data<span class="op">.</span>assign<span class="op">(</span>pos<span class="op">,</span> pos <span class="op">+</span> len<span class="op">);</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;assign </span><span class="sc">%6zu</span><span class="st"> 字节 → size=</span><span class="sc">%6zu</span><span class="st"> capacity=</span><span class="sc">%6zu</span><span class="st">  </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> len<span class="op">,</span> data<span class="op">.</span>size<span class="op">(),</span> data<span class="op">.</span>capacity<span class="op">(),</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>            data<span class="op">.</span>data<span class="op">()</span> <span class="op">==</span> before <span class="op">?</span> <span class="st">&quot;复用原来的内存&quot;</span> <span class="op">:</span> <span class="st">&quot;重新申请了内存&quot;</span><span class="op">);</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 三种用法</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;</span> v <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    v<span class="op">.</span>assign<span class="op">(</span><span class="dv">5</span><span class="op">,</span> <span class="bn">0xFF</span><span class="op">);</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;assign(5, 0xFF) → size=</span><span class="sc">%zu</span><span class="st">, v[0]=0x</span><span class="sc">%02X\n</span><span class="st">&quot;</span><span class="op">,</span> v<span class="op">.</span>size<span class="op">(),</span> v<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    v<span class="op">.</span>assign<span class="op">({</span><span class="dv">7</span><span class="op">,</span> <span class="dv">8</span><span class="op">});</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;assign({7, 8})  → size=</span><span class="sc">%zu</span><span class="st">, v[0]=</span><span class="sc">%d</span><span class="st"> v[1]=</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> v<span class="op">.</span>size<span class="op">(),</span> v<span class="op">[</span><span class="dv">0</span><span class="op">],</span> v<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="co">// insert 是追加，不是替换</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    v<span class="op">.</span>insert<span class="op">(</span>v<span class="op">.</span>end<span class="op">(),</span> mppMemory<span class="op">,</span> mppMemory <span class="op">+</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;insert 3 个     → size=</span><span class="sc">%zu</span><span class="st">（原来的 2 个还在）</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> v<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+</body>
+</html>

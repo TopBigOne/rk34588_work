@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>open_ioctl_mmap是什么</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#openioctlmmap-是什么重点讲-mmap"
+id="toc-openioctlmmap-是什么重点讲-mmap">open、ioctl、mmap
+是什么（重点讲 mmap）</a>
+<ul>
+<li><a href="#0-先看结论" id="toc-0-先看结论">0. 先看结论</a></li>
+<li><a href="#1-前提指针是虚拟地址靠页表找到物理内存"
+id="toc-1-前提指针是虚拟地址靠页表找到物理内存">1.
+前提：指针是"虚拟地址"，靠页表找到物理内存</a>
+<ul>
+<li><a href="#11-先说人话" id="toc-11-先说人话">1.1 先说人话</a></li>
+<li><a href="#12-为什么要这样" id="toc-12-为什么要这样">1.2
+为什么要这样</a></li>
+<li><a href="#13-页是什么" id="toc-13-页是什么">1.3 "页"是什么</a></li>
+<li><a href="#14-查不到会怎样" id="toc-14-查不到会怎样">1.4
+查不到会怎样</a></li>
+</ul></li>
+<li><a href="#2-open拿到一个号码" id="toc-2-open拿到一个号码">2.
+open：拿到一个号码</a>
+<ul>
+<li><a href="#21-一切皆文件" id="toc-21-一切皆文件">2.1
+一切皆文件</a></li>
+<li><a href="#22-open-做了什么" id="toc-22-open-做了什么">2.2 open
+做了什么</a></li>
+<li><a href="#23-fd-就是-fd-表的下标"
+id="toc-23-fd-就是-fd-表的下标">2.3 fd 就是 fd 表的下标</a></li>
+<li><a href="#24-不是只有-open-能产生-fd"
+id="toc-24-不是只有-open-能产生-fd">2.4 不是只有 open 能产生 fd</a></li>
+<li><a href="#25-打个比方" id="toc-25-打个比方">2.5 打个比方</a></li>
+</ul></li>
+<li><a href="#3-拿到-fd-以后3-种打交道的方式"
+id="toc-3-拿到-fd-以后3-种打交道的方式">3. 拿到 fd 以后：3
+种打交道的方式</a></li>
+<li><a href="#4-ioctl让驱动办一件事" id="toc-4-ioctl让驱动办一件事">4.
+ioctl：让驱动办一件事</a>
+<ul>
+<li><a href="#41-为什么需要-ioctl" id="toc-41-为什么需要-ioctl">4.1
+为什么需要 ioctl</a></li>
+<li><a href="#42-命令号一个装了-4-样东西的数字"
+id="toc-42-命令号一个装了-4-样东西的数字">4.2 命令号：一个装了 4
+样东西的数字</a></li>
+<li><a href="#43-一次-ioctl-在内核里经过哪些地方"
+id="toc-43-一次-ioctl-在内核里经过哪些地方">4.3 一次 ioctl
+在内核里经过哪些地方</a></li>
+<li><a href="#44-fd-决定交给哪个驱动"
+id="toc-44-fd-决定交给哪个驱动">4.4 fd 决定交给哪个驱动</a></li>
+<li><a href="#45-ioctl-失败时errno-告诉你原因"
+id="toc-45-ioctl-失败时errno-告诉你原因">4.5 ioctl 失败时：errno
+告诉你原因</a></li>
+</ul></li>
+<li><a href="#5-mmap一让一段内存就是fd-背后的东西"
+id="toc-5-mmap一让一段内存就是fd-背后的东西">5.
+mmap（一）：让一段内存"就是"fd 背后的东西</a>
+<ul>
+<li><a href="#51-实验-1mmap-一个普通文件用指针改它"
+id="toc-51-实验-1mmap-一个普通文件用指针改它">5.1 实验 1：mmap
+一个普通文件，用指针改它</a></li>
+<li><a href="#52-mmap-的-6-个参数" id="toc-52-mmap-的-6-个参数">5.2 mmap
+的 6 个参数</a></li>
+<li><a href="#53-mmap-到底做了什么" id="toc-53-mmap-到底做了什么">5.3
+mmap 到底做了什么</a></li>
+</ul></li>
+<li><a href="#6-mmap二先预留用到才给缺页"
+id="toc-6-mmap二先预留用到才给缺页">6.
+mmap（二）：先"预留"，用到才"给"（缺页）</a>
+<ul>
+<li><a href="#61-实验-2mmap-1-gb内存却一点没涨"
+id="toc-61-实验-2mmap-1-gb内存却一点没涨">6.1 实验 2：mmap 1
+GB，内存却一点没涨</a></li>
+<li><a href="#62-缺页page-fault是怎么回事"
+id="toc-62-缺页page-fault是怎么回事">6.2 缺页（page
+fault）是怎么回事</a></li>
+<li><a href="#63-这和我们的程序有什么关系"
+id="toc-63-这和我们的程序有什么关系">6.3
+这和我们的程序有什么关系</a></li>
+</ul></li>
+<li><a href="#7-mmap三fd-背后是谁指针就指向什么"
+id="toc-7-mmap三fd-背后是谁指针就指向什么">7. mmap（三）：fd
+背后是谁，指针就指向什么</a>
+<ul>
+<li><a href="#71-mmap-把给哪些物理页交给驱动回答"
+id="toc-71-mmap-把给哪些物理页交给驱动回答">7.1 mmap
+把"给哪些物理页"交给驱动回答</a></li>
+<li><a href="#72-回到你的问题heapfdallocdatafdmmap"
+id="toc-72-回到你的问题heapfdallocdatafdmmap">7.2
+回到你的问题：heapFd、allocData.fd、mmap</a></li>
+<li><a href="#73-为什么有的要-offset有的不要"
+id="toc-73-为什么有的要-offset有的不要">7.3 为什么有的要
+offset，有的不要</a></li>
+</ul></li>
+<li><a href="#8-munmapclose-和它们的顺序"
+id="toc-8-munmapclose-和它们的顺序">8. munmap、close 和它们的顺序</a>
+<ul>
+<li><a href="#81-munmap把门封上" id="toc-81-munmap把门封上">8.1
+munmap：把门封上</a></li>
+<li><a href="#82-mmap-以后关掉-fd-会怎样"
+id="toc-82-mmap-以后关掉-fd-会怎样">8.2 mmap 以后，关掉 fd
+会怎样</a></li>
+<li><a href="#83-一块内存什么时候才真正释放"
+id="toc-83-一块内存什么时候才真正释放">8.3
+一块内存什么时候才真正释放</a></li>
+</ul></li>
+<li><a href="#9-串起来零拷贝里谁用什么找到同一块内存"
+id="toc-9-串起来零拷贝里谁用什么找到同一块内存">9.
+串起来：零拷贝里谁用什么找到同一块内存</a></li>
+<li><a href="#10-常见错误" id="toc-10-常见错误">10. 常见错误</a></li>
+<li><a href="#11-自测" id="toc-11-自测">11. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="openioctlmmap-是什么重点讲-mmap">open、ioctl、mmap
+是什么（重点讲 mmap）</h1>
+<blockquote>
+<p>写这篇的原因（2026-10-23）：用户读 cache 探针时问"heapFd 和
+allocData.fd 是什么关系？mmap 居然要传
+allocData.fd，这是什么操作？"，又说"对 open、ioctl、mmap
+的理解太浅了，特别是 mmap"。 这三个函数是 Linux
+跟驱动打交道的基本功。Day 1～3 的每一个程序都在用它们，Day 4 的
+RGA、以后的显示、推流也一样。 两个实验程序在 <code>../demo/</code>，在
+Mac 上就能跑。实验结果是 2026-10-23 在这台 Mac（Apple Silicon，一页 16
+KB）上实测的；板子上一页是 4 KB，道理一样。</p>
+</blockquote>
+<hr />
+<h2 id="0-先看结论">0. 先看结论</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>一句话</th>
+<th>打个比方</th>
+<th>我们在哪用过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open</code></td>
+<td>拿到一个号码（fd），代表内核里一个"打开的东西"</td>
+<td>去银行<strong>取号</strong></td>
+<td><code>open("/dev/video22")</code>、<code>open("/dev/dma_heap/system")</code></td>
+</tr>
+<tr>
+<td><code>read</code> / <code>write</code></td>
+<td>把数据<strong>复制</strong>进来 / 复制出去</td>
+<td>柜员把文件<strong>复印一份</strong>递给你</td>
+<td><code>fwrite</code> 写 .h264</td>
+</tr>
+<tr>
+<td><code>ioctl</code></td>
+<td>让驱动<strong>办一件事</strong>，用一张表格传参数和结果</td>
+<td>在窗口<strong>递业务申请单</strong></td>
+<td>S_FMT、REQBUFS、QBUF、DQBUF、STREAMON、EXPBUF、ALLOC</td>
+</tr>
+<tr>
+<td><code>mmap</code></td>
+<td>让一段虚拟地址<strong>直接对应</strong> fd 背后的东西，不复制</td>
+<td><strong>开一扇门</strong>直通库房</td>
+<td>摄像头 buffer 的 <code>start</code>、dma_buf 的
+<code>cpuAddr</code></td>
+</tr>
+<tr>
+<td><code>munmap</code></td>
+<td>把那扇门封上</td>
+<td>封门</td>
+<td>释放时</td>
+</tr>
+<tr>
+<td><code>close</code></td>
+<td>交回号码</td>
+<td>还号</td>
+<td>释放时</td>
+</tr>
+</tbody>
+</table>
+<p>要真正懂
+mmap，得先懂一个前提：<strong>程序里的指针不是真实地址</strong>（第 1
+节）。</p>
+<hr />
+<h2 id="1-前提指针是虚拟地址靠页表找到物理内存">1.
+前提：指针是"虚拟地址"，靠页表找到物理内存</h2>
+<p><img src="../img/03_virtual_memory_page_table.svg"
+alt="虚拟地址和页表" /></p>
+<h3 id="11-先说人话">1.1 先说人话</h3>
+<p>你在程序里写 <code>char* p = 0x5000; *p = 1;</code>，这个
+<code>0x5000</code>
+<strong>不是内存条上的位置</strong>。它是这个程序自己的"门牌号"，叫<strong>虚拟地址</strong>。</p>
+<p>内核给每个程序准备了一本<strong>对照表</strong>，叫<strong>页表</strong>，记着"这个程序的门牌号
+X → 内存条上的房间 Y"。CPU
+每次访问内存，硬件（MMU，内存管理单元）都会<strong>自动查这本表</strong>，再去真实的房间读写。</p>
+<h3 id="12-为什么要这样">1.2 为什么要这样</h3>
+<ul>
+<li><strong>互不干扰</strong>：程序 A 和程序 B 都可以有
+<code>0x5000</code>，但它们的页表指向不同的物理页。A
+写坏了自己的内存，碰不到 B 的。</li>
+<li><strong>按需分配</strong>：页表里登记了，不一定马上分物理内存，用到了再给（第
+6 节的实验 2）。</li>
+<li><strong>可以共享</strong>：两个页表指向<strong>同一个</strong>物理页，就能共享同一块内存。零拷贝就是靠这个（第
+9 节）。</li>
+</ul>
+<h3 id="13-页是什么">1.3 "页"是什么</h3>
+<p>页表不是一个字节一个字节记账的，那样表就太大了。它按<strong>页</strong>记账：一页是一段固定大小的连续内存。</p>
+<table>
+<thead>
+<tr>
+<th>机器</th>
+<th>一页多大</th>
+<th>怎么知道的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RK3588 板子</td>
+<td>4 KB</td>
+<td>M6 的 dma_buf 3,110,400 字节被凑成 3,112,960 = 760 × 4096</td>
+</tr>
+<tr>
+<td>这台 Mac</td>
+<td>16 KB</td>
+<td><code>getconf PAGESIZE</code> 输出 16384；实验 2 也打印了</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-查不到会怎样">1.4 查不到会怎样</h3>
+<p>页表里没有登记的门牌号，CPU 一访问，MMU
+查不到，内核就把程序杀掉：<strong>Segmentation
+fault（段错误）</strong>。用野指针、访问已经 <code>free</code> /
+<code>munmap</code> 的内存，崩溃的原因都是这个。</p>
+<p><strong>记住这一句</strong>：<strong>mmap
+做的事，就是在页表里添几行。</strong> munmap 就是把这几行删掉。</p>
+<hr />
+<h2 id="2-open拿到一个号码">2. open：拿到一个号码</h2>
+<p><img src="../img/04_open_fd_table.svg" alt="open 和 fd 表" /></p>
+<h3 id="21-一切皆文件">2.1 一切皆文件</h3>
+<p>Linux
+的设计是"<strong>一切皆文件</strong>"：普通文件、摄像头、编码器、内存分配器、一块内存，全都用同一种方式代表：<strong>fd</strong>（file
+descriptor，文件描述符），一个小整数。</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fileFd  <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;hello.txt&quot;</span><span class="op">,</span> O_RDWR<span class="op">);</span>              <span class="co">// 一个普通文件</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> videoFd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;/dev/video22&quot;</span><span class="op">,</span> O_RDWR<span class="op">);</span>           <span class="co">// 摄像头</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> heapFd  <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;/dev/dma_heap/system&quot;</span><span class="op">,</span> O_RDWR<span class="op">);</span>   <span class="co">// 内存分配器</span></span></code></pre></div>
+<h3 id="22-open-做了什么">2.2 open 做了什么</h3>
+<p><strong>open 本身不干具体的活。</strong> 它只做三件事：</p>
+<ol type="1">
+<li>在内核里建一个"打开记录"</li>
+<li>把这个记录和对应的<strong>驱动</strong>挂上钩（文件系统、摄像头驱动
+rkisp、dma_heap……）</li>
+<li>在本进程的 <strong>fd 表</strong>里找一个空位，把号码返回给你</li>
+</ol>
+<p>以后你对这个号码做的所有事（read、write、ioctl、mmap），内核都<strong>转交给那个驱动</strong>去办。</p>
+<h3 id="23-fd-就是-fd-表的下标">2.3 fd 就是 fd 表的下标</h3>
+<ul>
+<li>每个程序一启动，0、1、2 就被占了：0 是键盘输入，1 是屏幕输出，2
+是错误输出。</li>
+<li>open 返回<strong>最小的空位</strong>，所以第一个 open 一般得到
+3。实验 1 实测：<code>step 1 open: fileFd = 3</code>。</li>
+<li>号码本身没有意义，<strong>有意义的是它指向什么</strong>。在 Linux
+上可以读 <code>/proc/self/fd/&lt;号码&gt;</code> 看它指向谁。cache
+探针的 <code>print_fd_target()</code> 就是这么做的。</li>
+</ul>
+<h3 id="24-不是只有-open-能产生-fd">2.4 不是只有 open 能产生 fd</h3>
+<p>有些 ioctl 也会在 fd
+表里<strong>新开一格</strong>，把号码写回表格：</p>
+<table>
+<thead>
+<tr>
+<th>谁</th>
+<th>产生的新 fd</th>
+<th>代表什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ioctl(heapFd, DMA_HEAP_IOCTL_ALLOC, &amp;allocData)</code></td>
+<td><code>allocData.fd</code></td>
+<td>新分的一块内存（dma_buf）</td>
+</tr>
+<tr>
+<td><code>ioctl(videoFd, VIDIOC_EXPBUF, &amp;exportBuf)</code></td>
+<td><code>exportBuf.fd</code></td>
+<td>摄像头第 i 块 buffer（dma_buf）</td>
+</tr>
+</tbody>
+</table>
+<p>这就是为什么 cache 探针里会同时有 <code>heapFd</code> 和
+<code>allocData.fd</code>：一个是 open 来的，一个是 ioctl
+来的，<strong>指向的东西不一样</strong>。</p>
+<h3 id="25-打个比方">2.5 打个比方</h3>
+<p>open =
+去银行<strong>取号</strong>。号码本身没用，但以后办所有业务都要报这个号。柜台（内核）按号码找到你的业务，交给负责的部门（驱动）去办。close
+= 还号。</p>
+<hr />
+<h2 id="3-拿到-fd-以后3-种打交道的方式">3. 拿到 fd 以后：3
+种打交道的方式</h2>
+<p><img src="../img/05_read_ioctl_mmap_three_ways.svg"
+alt="read/write、ioctl、mmap 三种方式" /></p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>干什么</th>
+<th>有没有复制数据</th>
+<th>一个摄像头程序里用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>read / write</strong></td>
+<td>搬数据</td>
+<td><strong>有</strong>：CPU 把数据从内核复制到你这里，或者反过来</td>
+<td>最后把压缩好的 H.264 写进文件（数据已经很小了）</td>
+</tr>
+<tr>
+<td><strong>ioctl</strong></td>
+<td>办事</td>
+<td>只复制一张<strong>几十字节的表格</strong>，不搬画面</td>
+<td>设格式、要 buffer、借还 buffer、开拍、发钥匙</td>
+</tr>
+<tr>
+<td><strong>mmap</strong></td>
+<td>直接看驱动的内存</td>
+<td><strong>没有</strong></td>
+<td>CPU 要看画面时（M2 存 NV12、M6 memcpy）</td>
+</tr>
+</tbody>
+</table>
+<p>为什么摄像头不用 read 取画面？因为一帧 3 MB，每秒 30 帧，用 read
+就是每秒复制 93 MB。用 mmap 拿到指针，画面就在原地，CPU
+想看哪里就看哪里。</p>
+<hr />
+<h2 id="4-ioctl让驱动办一件事">4. ioctl：让驱动办一件事</h2>
+<p><img src="../img/06_ioctl_form_roundtrip.svg"
+alt="ioctl 一次往返" /></p>
+<h3 id="41-为什么需要-ioctl">4.1 为什么需要 ioctl</h3>
+<p>read / write 只能"搬数据"。可是摄像头要做的事远不止这些：设格式、要
+buffer、开始拍、取一帧、停止……这些都不是"读写数据"。Linux
+不可能给每件事都加一个新函数，于是统一用一个"<strong>万能业务窗口</strong>"：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ioctl<span class="op">(</span>fd<span class="op">,</span>  命令号<span class="op">,</span>  <span class="op">&amp;</span>表格<span class="op">);</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>      谁   办什么事  申请单（进去时填请求，回来时驱动填结果）</span></code></pre></div>
+<h3 id="42-命令号一个装了-4-样东西的数字">4.2 命令号：一个装了 4
+样东西的数字</h3>
+<p>命令号看起来像个名字，其实是用宏拼出来的一个 32 位整数：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define VIDIOC_DQBUF  _IOWR</span><span class="op">(</span><span class="ch">&#39;V&#39;</span><span class="op">,</span><span class="pp"> </span><span class="dv">17</span><span class="op">,</span><span class="pp"> </span><span class="kw">struct</span><span class="pp"> v4l2_buffer</span><span class="op">)</span><span class="pp">   </span><span class="co">// videodev2.h 第 5130 行</span></span></code></pre></div>
+<p>2026-10-21
+在板子上实测打印：<code>VIDIOC_DQBUF = 0xc0585611</code>，拆开是：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>值</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方向</td>
+<td><code>c</code>（二进制 11）</td>
+<td>读 + 写：表格要送进去，也要拿回来（<code>_IOWR</code> 的 WR）</td>
+</tr>
+<tr>
+<td>大小</td>
+<td><code>0x058</code> = 88</td>
+<td>表格多大：<code>sizeof(struct v4l2_buffer)</code> = 88 字节</td>
+</tr>
+<tr>
+<td>类别</td>
+<td><code>0x56</code> = <code>'V'</code></td>
+<td>视频设备这一类</td>
+</tr>
+<tr>
+<td>编号</td>
+<td><code>0x11</code> = 17</td>
+<td>这一类里的第 17 号业务：DQBUF</td>
+</tr>
+</tbody>
+</table>
+<p>别的命令也一样：<code>VIDIOC_QBUF</code> 是
+<code>_IOWR('V', 15, …)</code> =
+<code>0xc058560f</code>；<code>VIDIOC_STREAMON</code> 是
+<code>_IOW('V', 18, int)</code>，只有
+W，表示表格只送进去、不拿回来。</p>
+<h3 id="43-一次-ioctl-在内核里经过哪些地方">4.3 一次 ioctl
+在内核里经过哪些地方</h3>
+<p>2026-10-22 做"不 QBUF 就 STREAMON"实验时，程序卡在 DQBUF，用
+<code>cat /proc/&lt;pid&gt;/stack</code>
+抓到了它在内核里的调用链（从下往上调用）：</p>
+<pre><code>video_ioctl2          ← 内核收到 ioctl，交给 V4L2 框架
+video_usercopy        ← ① 按命令号里的&quot;大小 88&quot;，把你的表格复制进内核
+__video_do_ioctl      ← ② 按命令号里的&quot;编号 17&quot;，找到处理函数
+v4l_dqbuf
+vb2_ioctl_dqbuf
+vb2_dqbuf
+vb2_core_dqbuf        ← ③ 真正办事：从&quot;已写好&quot;队列拿一块；没有就在这里等（当时就卡在这）</code></pre>
+<p>办完以后，再由 <code>video_usercopy</code>
+把填好结果的表格复制回你的程序（④）。</p>
+<p><strong>为什么表格要复制进内核</strong>：内核不能直接信任、直接使用你程序里的地址（那是你的虚拟地址，可能是错的、可能被别的线程改着）。所以先复制一份到内核自己的内存里再处理。表格只有几十字节，复制两次几乎不花时间。<strong>画面本身不在表格里</strong>，表格只告诉你"第几块
+buffer"。</p>
+<h3 id="44-fd-决定交给哪个驱动">4.4 fd 决定交给哪个驱动</h3>
+<p>同一个 <code>ioctl()</code> 函数，fd
+不同，内核就转交给不同的驱动：</p>
+<table>
+<thead>
+<tr>
+<th>fd</th>
+<th>背后的驱动</th>
+<th>认哪些命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>videoFd</code>（/dev/video22）</td>
+<td>摄像头驱动 rkisp</td>
+<td><code>VIDIOC_*</code></td>
+</tr>
+<tr>
+<td><code>heapFd</code>（/dev/dma_heap/system）</td>
+<td>dma_heap</td>
+<td><code>DMA_HEAP_IOCTL_ALLOC</code></td>
+</tr>
+<tr>
+<td><code>/dev/mpp_service</code></td>
+<td>编码器驱动</td>
+<td>MPP 内部用的命令（你没直接调过，MPP 替你调了）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-ioctl-失败时errno-告诉你原因">4.5 ioctl 失败时：errno
+告诉你原因</h3>
+<p>ioctl 返回 -1 表示失败，原因在 <code>errno</code>
+里（<code>strerror(errno)</code> 变成文字）。我们实测见过的：</p>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>什么时候</th>
+<th>实测日期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EBUSY</code> Device or resource busy</td>
+<td>相机 App 或别的程序占着 video22，再 S_FMT / REQBUFS</td>
+<td>2026-10-21、22</td>
+</tr>
+<tr>
+<td><code>EINVAL</code> Invalid argument</td>
+<td>没 REQBUFS 就 QBUF；index 越界；同一块重复 QBUF</td>
+<td>2026-10-21</td>
+</tr>
+<tr>
+<td><code>EPERM</code> Operation not permitted</td>
+<td>对没接摄像头的 video31 做 STREAMON</td>
+<td>2026-10-18</td>
+</tr>
+<tr>
+<td>不报错但一直等</td>
+<td>一块 buffer 都没交给驱动就 DQBUF（阻塞模式）</td>
+<td>2026-10-22</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-mmap一让一段内存就是fd-背后的东西">5.
+mmap（一）：让一段内存"就是"fd 背后的东西</h2>
+<h3 id="51-实验-1mmap-一个普通文件用指针改它">5.1 实验 1：mmap
+一个普通文件，用指针改它</h3>
+<p>代码：<code>../demo/mmap_file_demo.c</code></p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span> <span class="at">-o</span> /tmp/mmap_file_demo mmap_file_demo.c <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> /tmp <span class="kw">&amp;&amp;</span> <span class="ex">./mmap_file_demo</span> <span class="kw">&amp;&amp;</span> <span class="fu">cat</span> hello.txt</span></code></pre></div>
+<p>核心几行：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fileFd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;hello.txt&quot;</span><span class="op">,</span> O_RDWR <span class="op">|</span> O_CREAT <span class="op">|</span> O_TRUNC<span class="op">,</span> <span class="bn">0644</span><span class="op">);</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>write<span class="op">(</span>fileFd<span class="op">,</span> <span class="st">&quot;hello world</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">12</span><span class="op">);</span>                                  <span class="co">// 先用 write 写进去</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span><span class="op">*</span> fileAddr <span class="op">=</span> mmap<span class="op">(</span>NULL<span class="op">,</span> <span class="dv">12</span><span class="op">,</span> PROT_READ <span class="op">|</span> PROT_WRITE<span class="op">,</span> MAP_SHARED<span class="op">,</span> fileFd<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%.5s</span><span class="st">&quot;</span><span class="op">,</span> fileAddr<span class="op">);</span>           <span class="co">// 不用 read()，直接用指针读文件</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>memcpy<span class="op">(</span>fileAddr<span class="op">,</span> <span class="st">&quot;HELLO&quot;</span><span class="op">,</span> <span class="dv">5</span><span class="op">);</span>       <span class="co">// 用指针&quot;写内存&quot;</span></span></code></pre></div>
+<p>2026-10-23 在 Mac 上实测：</p>
+<pre><code>step 1 open:  fileFd = 3
+step 2 mmap:  fileAddr = 0x100870000
+step 3 read through pointer: &quot;hello&quot;          ← 指针直接读到了文件内容
+step 4 memcpy(fileAddr, &quot;HELLO&quot;, 5)
+step 5 munmap + close. now run: cat hello.txt
+HELLO world                                    ← 文件真的被改了</code></pre>
+<p><strong>这就是 mmap 的本质</strong>：它让 fd
+背后的东西（这里是文件），<strong>看起来就像一段普通内存</strong>。你用指针读写这段"内存"，实际上就是在读写那个东西。中间没有
+read，没有 write，也没有复制。</p>
+<h3 id="52-mmap-的-6-个参数">5.2 mmap 的 6 个参数</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span><span class="op">*</span> addr <span class="op">=</span> mmap<span class="op">(</span>NULL<span class="op">,</span> length<span class="op">,</span> prot<span class="op">,</span> flags<span class="op">,</span> fd<span class="op">,</span> offset<span class="op">);</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>意思</th>
+<th>我们的写法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NULL</code></td>
+<td>希望放在哪个虚拟地址</td>
+<td>永远写 <code>NULL</code>（<code>nullptr</code>）</td>
+<td>让内核自己挑一个空位置，最省事</td>
+</tr>
+<tr>
+<td><code>length</code></td>
+<td>映射多长</td>
+<td>buffer 长度 / 文件长度</td>
+<td>按页凑整：不满一页也占一整页</td>
+</tr>
+<tr>
+<td><code>prot</code></td>
+<td>允许怎么访问</td>
+<td><code>PROT_READ | PROT_WRITE</code></td>
+<td>只读就只写 <code>PROT_READ</code>，违反了会段错误</td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>映射的方式</td>
+<td><code>MAP_SHARED</code></td>
+<td>见下表</td>
+</tr>
+<tr>
+<td><code>fd</code></td>
+<td><strong>映射谁</strong></td>
+<td><code>videoFd</code>、<code>allocData.fd</code>、<code>fileFd</code></td>
+<td>⭐ 最关键：决定指针指向什么</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>从 fd 背后的哪里开始</td>
+<td><code>mem_offset</code>、<code>0</code></td>
+<td>必须是页大小的整数倍</td>
+</tr>
+</tbody>
+</table>
+<p><code>flags</code> 常见的三种：</p>
+<table>
+<thead>
+<tr>
+<th>flags</th>
+<th>意思</th>
+<th>什么时候用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MAP_SHARED</code></td>
+<td>你改的内容，别人（文件、驱动、硬件）也能看到</td>
+<td>摄像头
+buffer、dma_buf、想改文件时：<strong>我们一直用这个</strong></td>
+</tr>
+<tr>
+<td><code>MAP_PRIVATE</code></td>
+<td>你改的是自己的私有副本，别人看不到</td>
+<td>只想读文件、不想改它</td>
+</tr>
+<tr>
+<td><code>MAP_ANON</code>（<code>MAP_ANONYMOUS</code>）</td>
+<td>不对应任何 fd，要一段新的空内存（fd 传 -1）</td>
+<td>实验 2；malloc 申请大块内存时，背后就是这个</td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong>：成功返回虚拟地址；失败返回
+<strong><code>MAP_FAILED</code></strong>，不是 <code>NULL</code>。所以
+M2 里判断写的是 <code>if (g_bufs[i].start == MAP_FAILED)</code>，写成
+<code>if (!start)</code> 就判断错了。</p>
+<h3 id="53-mmap-到底做了什么">5.3 mmap 到底做了什么</h3>
+<p>内核收到 mmap，只做 3 件事：</p>
+<ol type="1">
+<li>在你的虚拟地址空间里<strong>找一段空位置</strong>（<code>length</code>
+那么长）</li>
+<li><strong>记一笔账</strong>："这段地址 → fd 背后那个东西的 offset
+处"</li>
+<li>把这段地址的开头返回给你</li>
+</ol>
+<p><strong>它不复制任何数据。</strong>
+复制的是"对应关系"，不是内容。</p>
+<hr />
+<h2 id="6-mmap二先预留用到才给缺页">6.
+mmap（二）：先"预留"，用到才"给"（缺页）</h2>
+<p><img src="../img/07_mmap_reserve_then_page_fault.svg"
+alt="mmap 预留和缺页" /></p>
+<h3 id="61-实验-2mmap-1-gb内存却一点没涨">6.1 实验 2：mmap 1
+GB，内存却一点没涨</h3>
+<p>代码：<code>../demo/mmap_lazy_demo.c</code></p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span> <span class="at">-o</span> /tmp/mmap_lazy_demo mmap_lazy_demo.c <span class="kw">&amp;&amp;</span> <span class="ex">/tmp/mmap_lazy_demo</span></span></code></pre></div>
+<p>它做了三件事：mmap 1 GB 匿名内存 → 什么都不做，看占用 → 每一页写 1
+个字节，只写前 256 MB，再看占用。</p>
+<p>2026-10-23 在 Mac 上实测：</p>
+<pre><code>page size: 16384 bytes
+start:                 max RSS    0 MB, page faults     274
+after mmap 1024 MB:    max RSS    0 MB, page faults     274   (mapAddr 0x120000000)
+after touching 256 MB: max RSS  256 MB, page faults   16658   (256 MB / 16384 = 16384 pages)</code></pre>
+<p>（RSS = 程序真正占用的物理内存；page faults = 缺页次数）</p>
+<table>
+<thead>
+<tr>
+<th>看到的</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mmap 1 GB 后，RSS 还是 0 MB，缺页次数没变</td>
+<td>mmap 只<strong>预留</strong>了地址，一页物理内存都没分</td>
+</tr>
+<tr>
+<td>写了前 256 MB 后，RSS 变成 256 MB</td>
+<td>碰到哪一页，才分配哪一页；没碰的 768 MB 一直不占内存</td>
+</tr>
+<tr>
+<td>缺页次数从 274 涨到 16658，正好多了 <strong>16,384</strong> 次</td>
+<td>256 MB ÷ 16 KB = 16,384
+页，<strong>每碰到一个新页，就缺页一次</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-缺页page-fault是怎么回事">6.2 缺页（page
+fault）是怎么回事</h3>
+<p>第一次访问某一页时，一瞬间发生了这些事：</p>
+<ol type="1">
+<li><strong>CPU 访问</strong> <code>mapAddr[0]</code>，MMU
+查页表：这页还没有物理页 → 暂停程序，交给内核处理</li>
+<li><strong>内核查账</strong>：这一页是 mmap
+登记过的，归这个程序，来源是 X（匿名 / 文件 / 设备）→
+向来源要一个物理页</li>
+<li><strong>填页表</strong>：把"这一页 → 那个物理页"写进页表 →
+让程序接着跑</li>
+<li><strong>程序完全没察觉</strong>：只是这一次访问慢了一点。下次再访问同一页，页表里已经有了，直接命中</li>
+</ol>
+<p>如果访问的地址<strong>根本没 mmap 登记过</strong>，第 2
+步查账查不到，就是段错误。</p>
+<h3 id="63-这和我们的程序有什么关系">6.3 这和我们的程序有什么关系</h3>
+<ul>
+<li><strong>cache 探针为什么要先 memset
+一遍</strong>：让每一页都提前"缺页"补好。不然测速时，第一次读会把补页的时间也算进去。</li>
+<li><strong>摄像头 buffer、dma_buf 不一样</strong>：它们的物理页在
+REQBUFS / ALLOC 时<strong>就已经分好了</strong>。mmap
+后第一次访问只是"把已经存在的页填进页表"，不用新分配。</li>
+<li><strong>malloc 大块内存不占内存</strong>：<code>malloc(1 GB)</code>
+背后就是 MAP_ANON 的 mmap，没写之前不占物理内存。</li>
+</ul>
+<hr />
+<h2 id="7-mmap三fd-背后是谁指针就指向什么">7. mmap（三）：fd
+背后是谁，指针就指向什么</h2>
+<p><img src="../img/08_mmap_targets.svg"
+alt="mmap 的 4 种映射对象" /></p>
+<h3 id="71-mmap-把给哪些物理页交给驱动回答">7.1 mmap
+把"给哪些物理页"交给驱动回答</h3>
+<p>mmap 本身只管"在页表里添几行"。至于"这几行指向哪些物理页"，它交给
+<strong>fd 背后的那个驱动</strong>去回答：</p>
+<table>
+<thead>
+<tr>
+<th>mmap 的 fd</th>
+<th>背后是谁</th>
+<th>物理页从哪来</th>
+<th>我们在哪用过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fileFd</code></td>
+<td>文件系统</td>
+<td>文件内容读进内存（页缓存）的那些页；你改了，内核负责写回磁盘</td>
+<td>实验 1</td>
+</tr>
+<tr>
+<td><code>-1</code> + <code>MAP_ANON</code></td>
+<td>谁也不是</td>
+<td>第一次碰到时，内核随便找一个空的物理页，清零后给你</td>
+<td>实验 2、malloc</td>
+</tr>
+<tr>
+<td><code>videoFd</code> + <code>mem_offset</code></td>
+<td>摄像头驱动</td>
+<td>REQBUFS 时分好的第 i 块 buffer（<code>videobuf2_cma_sg</code>）</td>
+<td>M2 的 <code>g_bufs[i].start</code></td>
+</tr>
+<tr>
+<td><code>dmaBufFd</code> + <code>0</code></td>
+<td>一块 dma_buf</td>
+<td>dma_heap ALLOC（或 EXPBUF）时那块内存</td>
+<td>cache 探针的 <code>cpuAddr</code>；M6 的
+<code>mpp_buffer_get_ptr()</code> 内部</td>
+</tr>
+</tbody>
+</table>
+<p><strong>所以 mmap
+是一个"通用接口"</strong>：任何驱动只要实现了"回答物理页"的功能，就能被
+mmap。</p>
+<h3 id="72-回到你的问题heapfdallocdatafdmmap">7.2
+回到你的问题：heapFd、allocData.fd、mmap</h3>
+<p><img src="../img/01_dma_heap_fd_and_mmap.svg"
+alt="alloc_dma_heap 的 3 步" /></p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int</span> heapFd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;/dev/dma_heap/system&quot;</span><span class="op">,</span> O_RDWR <span class="op">|</span> O_CLOEXEC<span class="op">);</span>    <span class="co">// ① fd 指向&quot;分配器&quot;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>ioctl<span class="op">(</span>heapFd<span class="op">,</span> DMA_HEAP_IOCTL_ALLOC<span class="op">,</span> <span class="op">&amp;</span>allocData<span class="op">);</span>                         <span class="co">// ② 内核分内存，新 fd 写回 allocData.fd</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>close<span class="op">(</span>heapFd<span class="op">);</span>                                                           <span class="co">// ③ 离开窗口，内存还在</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span><span class="op">*</span> cpuAddr <span class="op">=</span> mmap<span class="op">(</span><span class="kw">nullptr</span><span class="op">,</span> size<span class="op">,</span> PROT_READ <span class="op">|</span> PROT_WRITE<span class="op">,</span> MAP_SHARED<span class="op">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                     allocData<span class="op">.</span>fd<span class="op">,</span> <span class="dv">0</span><span class="op">);</span>                                   <span class="co">// ④ 把那块内存接到 CPU 的地址上</span></span></code></pre></div>
+<ul>
+<li><strong>heapFd
+背后是分配器</strong>：它只会分内存，自己不是内存，<strong>背后没有可以映射的东西</strong>。所以
+mmap 不能传 heapFd。</li>
+<li><strong>allocData.fd 背后是一块 dma_buf</strong>：有 3 MB
+实实在在的物理页。所以 mmap 传它。</li>
+<li>和 <code>mmap(fileFd)</code>、<code>mmap(videoFd, mem_offset)</code>
+是同一回事："把这个 fd 背后的东西，给我一个指针"。</li>
+</ul>
+<p>更多见 cache 探针 readme 的第 9 节，以及这张对比图：</p>
+<p><img src="../img/02_mmap_with_fd_three_ways.svg"
+alt="mmap 用 fd 的三种情况" /></p>
+<h3 id="73-为什么有的要-offset有的不要">7.3 为什么有的要
+offset，有的不要</h3>
+<table>
+<thead>
+<tr>
+<th>fd</th>
+<th>背后有几块</th>
+<th>offset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allocData.fd</code>、<code>exportBuf.fd</code></td>
+<td>1 块</td>
+<td>永远是 0</td>
+</tr>
+<tr>
+<td><code>videoFd</code></td>
+<td>4 块</td>
+<td><code>mem_offset</code>
+选第几块。就像<strong>门牌号</strong>：同一栋楼（videoFd），不同的房间</td>
+</tr>
+<tr>
+<td><code>fileFd</code></td>
+<td>1 个文件</td>
+<td>想从文件的第几页开始映射，就写多少（必须是页大小的倍数）</td>
+</tr>
+</tbody>
+</table>
+<p><code>mem_offset</code> 是驱动在 QUERYBUF
+时告诉你的。它不是真实的物理地址，只是驱动自己约定的"门牌号"，你原样交给
+mmap 就行。</p>
+<hr />
+<h2 id="8-munmapclose-和它们的顺序">8. munmap、close 和它们的顺序</h2>
+<h3 id="81-munmap把门封上">8.1 munmap：把门封上</h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>munmap<span class="op">(</span>addr<span class="op">,</span> length<span class="op">);</span>   <span class="co">// 把页表里那几行删掉</span></span></code></pre></div>
+<ul>
+<li><code>addr</code> 和 <code>length</code> 要和 mmap
+时<strong>一样</strong>（<code>length</code> 用当时的长度，所以 M2
+才要把 <code>planes[0].length</code> 存进
+<code>g_bufs[i].length</code>）。</li>
+<li>munmap
+以后再用这个指针，就是访问没登记的地址：<strong>段错误</strong>。</li>
+<li>程序退出时，内核会自动 munmap
+所有映射。但长期运行的程序（以后整理成类、反复开关摄像头）必须自己
+munmap，不然虚拟地址和内存会越用越多。</li>
+</ul>
+<h3 id="82-mmap-以后关掉-fd-会怎样">8.2 mmap 以后，关掉 fd 会怎样</h3>
+<p>一个容易误会的地方：<strong>mmap 成功以后，就算 close 掉那个
+fd，映射也还在</strong>，指针照样能用（<code>man mmap</code>
+里写着：关闭 fd 不会解除映射）。因为 mmap
+时内核自己又记了一份对那个东西的引用。</p>
+<p>所以释放的顺序其实是"后拿到的先还"，习惯上写成：</p>
+<pre><code>munmap(地址)  →  close(fd)</code></pre>
+<p>cache 探针的 <code>free_dma_heap()</code>、day3_cam2h264 的
+<code>release_resources()</code> 都是这个顺序。</p>
+<h3 id="83-一块内存什么时候才真正释放">8.3
+一块内存什么时候才真正释放</h3>
+<p>以 dma_buf 为例，它可能同时被好几个人"拿着"：</p>
+<table>
+<thead>
+<tr>
+<th>谁拿着</th>
+<th>什么时候放手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fd 表里的 allocData.fd / exportBuf.fd</td>
+<td>close 时</td>
+</tr>
+<tr>
+<td>CPU 的 mmap 映射</td>
+<td>munmap 时</td>
+</tr>
+<tr>
+<td>编码器（MPP import 后，内核里 attach 着）</td>
+<td>mpp_buffer_put、编码器释放时</td>
+</tr>
+</tbody>
+</table>
+<p><strong>所有人都放手了，内核才真正回收内存。</strong> 2026-10-21 用
+<code>/sys/kernel/debug/dma_buf/bufinfo</code>
+看过：程序退出后，摄像头那 4 块 buffer 的记录全部消失了。</p>
+<hr />
+<h2 id="9-串起来零拷贝里谁用什么找到同一块内存">9.
+串起来：零拷贝里谁用什么找到同一块内存</h2>
+<p><img src="../img/09_zero_copy_fd_and_mmap.svg"
+alt="零拷贝里的 fd 和 mmap" /></p>
+<p>一帧画面在 day3_cam2h264 里的一生：</p>
+<table>
+<thead>
+<tr>
+<th>谁</th>
+<th>用什么找到这块内存</th>
+<th>是怎么来的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ISP</strong>（硬件）</td>
+<td>摄像头驱动直接告诉它物理页</td>
+<td><code>open(video22)</code> → <code>ioctl(REQBUFS)</code> 分配 →
+<code>ioctl(QBUF)</code> 交给它 → <code>ioctl(STREAMON)</code> 开拍</td>
+</tr>
+<tr>
+<td><strong>CPU</strong>（你的程序）</td>
+<td>指针 <code>start</code>（虚拟地址，经页表到物理页）</td>
+<td><code>ioctl(QUERYBUF)</code> 拿 mem_offset →
+<code>mmap(videoFd, mem_offset)</code></td>
+</tr>
+<tr>
+<td><strong>编码器</strong>（硬件）</td>
+<td>dma_buf fd（内核把它换成物理页地址）</td>
+<td><code>ioctl(EXPBUF)</code> 发钥匙 → <code>mpp_buffer_import</code> →
+MPP 写进编码器寄存器</td>
+</tr>
+</tbody>
+</table>
+<p><strong>硬件不住在你的"虚拟小区"里</strong>，它们不认你的门牌号（虚拟地址），所以要给它们
+<strong>fd</strong>；<strong>CPU 只会用指针</strong>，所以要
+<strong>mmap</strong>。门（mmap）和钥匙（dma_buf
+fd）都通向同一个房间（物理内存），这就是零拷贝。</p>
+<p>M6 拷贝版本多出来的 2 ms，就是 CPU 进门把整个房间搬一遍的代价。</p>
+<hr />
+<h2 id="10-常见错误">10. 常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>后果</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if (!addr)</code> 判断 mmap 失败</td>
+<td>失败时返回的是 <code>MAP_FAILED</code>（-1），<code>!addr</code>
+判断不出来</td>
+<td><code>if (addr == MAP_FAILED)</code></td>
+</tr>
+<tr>
+<td>mmap 传了 heapFd</td>
+<td>分配器背后没有要映射的内存，映射不出东西</td>
+<td>传 <code>allocData.fd</code></td>
+</tr>
+<tr>
+<td>munmap 的长度和 mmap 时不一样</td>
+<td>只解除了一部分映射，或者报错</td>
+<td>把 mmap 时的长度存起来（<code>g_bufs[i].length</code>）</td>
+</tr>
+<tr>
+<td>munmap 以后还用指针</td>
+<td>段错误</td>
+<td>munmap
+后把指针置空（<code>cameraBuf.start = MAP_FAILED</code>）</td>
+</tr>
+<tr>
+<td>CPU 写了 cached 的 dma_buf，没有 sync 就交给硬件</td>
+<td>硬件读到旧数据，花屏</td>
+<td><code>mpp_buffer_sync_begin / end</code>（M6）</td>
+</tr>
+<tr>
+<td>以为 ioctl 的表格里有画面</td>
+<td>表格只有几十字节，只告诉你第几块</td>
+<td>画面在 <code>g_bufs[index]</code> 那块内存里，用 mmap 的指针或
+dma_buf fd 去访问</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-自测">11. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />程序里的指针 <code>0x5000</code>
+是内存条上的位置吗？CPU 怎么找到真正的内存？</label></li>
+<li><label><input
+type="checkbox" />页表按什么单位记账？板子上一页多大？</label></li>
+<li><label><input type="checkbox" />open 本身干了什么活？第一个 open
+一般返回几？为什么？</label></li>
+<li><label><input type="checkbox" />除了 open，还有什么能产生新的
+fd？举两个我们用过的例子。</label></li>
+<li><label><input type="checkbox" />read/write、ioctl、mmap
+三种方式，哪个会复制数据？摄像头取画面为什么不用 read？</label></li>
+<li><label><input
+type="checkbox" /><code>VIDIOC_DQBUF = 0xc0585611</code>，拆开是哪 4
+样东西？</label></li>
+<li><label><input type="checkbox" />ioctl
+的表格为什么要复制进内核？画面在表格里吗？</label></li>
+<li><label><input type="checkbox" />实验 1
+里，为什么用指针改了内存，文件就变了？</label></li>
+<li><label><input type="checkbox" />mmap 的 6
+个参数分别是什么？<code>MAP_SHARED</code> 和 <code>MAP_PRIVATE</code>
+有什么区别？</label></li>
+<li><label><input type="checkbox" />mmap 失败返回什么？为什么不能用
+<code>if (!addr)</code> 判断？</label></li>
+<li><label><input type="checkbox" />实验 2 里，mmap 1 GB
+为什么不占内存？缺页次数为什么正好多了 16,384？</label></li>
+<li><label><input type="checkbox" />缺页时发生了哪 4
+步？什么情况下会变成段错误？</label></li>
+<li><label><input type="checkbox" />mmap 为什么要传 allocData.fd，不能传
+heapFd？</label></li>
+<li><label><input type="checkbox" />为什么
+<code>mmap(videoFd, mem_offset)</code> 要
+offset，<code>mmap(allocData.fd, 0)</code> 不要？</label></li>
+<li><label><input type="checkbox" />mmap 以后 close 了
+fd，指针还能用吗？</label></li>
+<li><label><input
+type="checkbox" />零拷贝里，ISP、CPU、编码器分别用什么找到同一块内存？</label></li>
+</ul>
+</body>
+</html>

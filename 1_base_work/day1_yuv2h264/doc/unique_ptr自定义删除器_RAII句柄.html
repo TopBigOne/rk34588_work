@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>unique_ptr自定义删除器_RAII句柄</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#unique_ptr--自定义删除器mpp_utilsh-里的-raii-句柄"
+id="toc-unique_ptr--自定义删除器mpp_utilsh-里的-raii-句柄">unique_ptr +
+自定义删除器：mpp_utils.h 里的 RAII 句柄</a>
+<ul>
+<li><a href="#1-一句话说清楚" id="toc-1-一句话说清楚">1.
+一句话说清楚</a></li>
+<li><a href="#2-第-1-步struct--operator--函数对象仿函数"
+id="toc-2-第-1-步struct--operator--函数对象仿函数">2. 第 1
+步：<code>struct</code> + <code>operator()</code> =
+函数对象（仿函数）</a></li>
+<li><a href="#3-第-2-步stdunique_ptrt-deleter自动释放的智能指针"
+id="toc-3-第-2-步stdunique_ptrt-deleter自动释放的智能指针">3. 第 2
+步：<code>std::unique_ptr&lt;T, Deleter&gt;</code>：自动释放的智能指针</a></li>
+<li><a href="#4-第-3-步using-起别名" id="toc-4-第-3-步using-起别名">4.
+第 3 步：<code>using</code> 起别名</a></li>
+<li><a href="#5-合起来在项目里怎么用" id="toc-5-合起来在项目里怎么用">5.
+合起来：在项目里怎么用</a>
+<ul>
+<li><a href="#51-不用-unique_ptr-时要怎么写"
+id="toc-51-不用-unique_ptr-时要怎么写">5.1 不用 unique_ptr
+时要怎么写</a></li>
+<li><a href="#52-raii-是什么" id="toc-52-raii-是什么">5.2 RAII
+是什么</a></li>
+</ul></li>
+<li><a href="#6-常用操作" id="toc-6-常用操作">6. 常用操作</a></li>
+<li><a href="#7-mpp_utilsh-里的-5-个句柄"
+id="toc-7-mpp_utilsh-里的-5-个句柄">7. mpp_utils.h 里的 5
+个句柄</a></li>
+<li><a href="#8-几个细节" id="toc-8-几个细节">8. 几个细节</a>
+<ul>
+<li><a href="#81-为什么-deleter-里是-frame"
+id="toc-81-为什么-deleter-里是-frame">8.1 为什么 Deleter 里是
+<code>&amp;frame</code></a></li>
+<li><a href="#82-为什么-mppbuffer-也要包一层结构体"
+id="toc-82-为什么-mppbuffer-也要包一层结构体">8.2 为什么 MppBuffer
+也要包一层结构体</a></li>
+<li><a href="#83-deleter-里不用判断空指针"
+id="toc-83-deleter-里不用判断空指针">8.3 Deleter
+里不用判断空指针</a></li>
+<li><a href="#84-成员变量的声明顺序--析构顺序的反过来"
+id="toc-84-成员变量的声明顺序--析构顺序的反过来">8.4 成员变量的声明顺序
+= 析构顺序的反过来</a></li>
+<li><a href="#85-get-拿到的指针不要自己释放"
+id="toc-85-get-拿到的指针不要自己释放">8.5 <code>.get()</code>
+拿到的指针不要自己释放</a></li>
+</ul></li>
+<li><a href="#9-小结" id="toc-9-小结">9. 小结</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="unique_ptr--自定义删除器mpp_utilsh-里的-raii-句柄">unique_ptr +
+自定义删除器：mpp_utils.h 里的 RAII 句柄</h1>
+<blockquote>
+<p>目标：看懂 <code>src/common/mpp_utils.h</code> 里
+<code>XxxDeleter</code> +
+<code>using XxxPtr = std::unique_ptr&lt;...&gt;</code>
+这种写法，知道它在项目里怎么用、有哪些坑。
+相关文件：<code>src/common/mpp_utils.h</code>（定义）、<code>src/encoder/mpp_encoder.cpp</code>（<code>MppFramePtr</code>、<code>MppPacketPtr</code>
+的用法）、<code>src/source/read_yuv.h</code>（<code>FilePtr</code>、<code>MppBufferGroupPtr</code>、<code>MppBufferPtr</code>
+当成员变量用）</p>
+</blockquote>
+<hr />
+<h2 id="1-一句话说清楚">1. 一句话说清楚</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> MppFrameDeleter <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> <span class="kw">operator</span><span class="op">()(</span>MppFrame frame<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> MppFramePtr <span class="op">=</span> <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span><span class="dt">void</span><span class="op">,</span> MppFrameDeleter<span class="op">&gt;;</span></span></code></pre></div>
+<p>这三行只做一件事：<strong><code>MppFrame</code>
+离开作用域时，自动调用 <code>mpp_frame_deinit</code>
+释放它。</strong></p>
+<p>它用到 C++ 的三个知识点，下面一个一个拆开看：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>知识点</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>struct ... { void operator()(...) }</code></td>
+<td>函数对象（仿函数）</td>
+<td>定义"怎么释放"</td>
+</tr>
+<tr>
+<td><code>std::unique_ptr&lt;void, MppFrameDeleter&gt;</code></td>
+<td>智能指针 + 自定义删除器</td>
+<td>保管指针，销毁时调用删除器</td>
+</tr>
+<tr>
+<td><code>using MppFramePtr = ...</code></td>
+<td>类型别名</td>
+<td>给长类型起个短名字</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-第-1-步struct--operator--函数对象仿函数">2. 第 1
+步：<code>struct</code> + <code>operator()</code> =
+函数对象（仿函数）</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> MppFrameDeleter <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> <span class="kw">operator</span><span class="op">()(</span>MppFrame frame<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><code>operator()</code>
+是重载<strong>函数调用运算符</strong>，也就是圆括号
+<code>()</code>。重载之后，这个结构体的对象就能像函数一样调用：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>MppFrameDeleter d<span class="op">;</span>   <span class="co">// 创建一个对象</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>d<span class="op">(</span>someFrame<span class="op">);</span>        <span class="co">// 像调函数一样调用 → 实际执行 mpp_frame_deinit(&amp;someFrame)</span></span></code></pre></div>
+<p>可以把 <code>MppFrameDeleter</code> 理解成<strong>一个名字叫
+MppFrameDeleter、作用是释放 MppFrame
+的函数</strong>，只不过是用结构体的形式写的。</p>
+<ul>
+<li>末尾的
+<code>const</code>：表示调用它不会修改这个对象自己（它本来也没有成员变量），可以忽略</li>
+<li><strong>为什么不直接写普通函数？</strong> 下一步的
+<code>unique_ptr</code>
+要求把"怎么释放"写成一个<strong>类型</strong>，填进尖括号
+<code>&lt;&gt;</code>
+里。普通函数是一个值，不是类型，填不进去；结构体是类型，可以</li>
+</ul>
+<hr />
+<h2 id="3-第-2-步stdunique_ptrt-deleter自动释放的智能指针">3. 第 2
+步：<code>std::unique_ptr&lt;T, Deleter&gt;</code>：自动释放的智能指针</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span><span class="dt">void</span><span class="op">,</span> MppFrameDeleter<span class="op">&gt;</span></span></code></pre></div>
+<p><code>unique_ptr</code>
+是标准库（<code>&lt;memory&gt;</code>）里的一个类，它做两件事：</p>
+<ol type="1">
+<li><strong>保存一个指针</strong>（类型是 <code>T*</code>）</li>
+<li><strong>它自己被销毁时</strong>（离开作用域、函数
+<code>return</code>、出错提前
+<code>return</code>），如果保存的指针<strong>不为空</strong>，就调用
+<code>Deleter</code> 释放它</li>
+</ol>
+<p>尖括号里的两个参数：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>这里填的</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>T</code></td>
+<td><code>void</code></td>
+<td>保存的指针类型是 <code>T*</code> = <code>void*</code>。MPP 头文件里
+<code>typedef void* MppFrame;</code>，<code>MppFrame</code> 本身就是
+<code>void*</code></td>
+</tr>
+<tr>
+<td><code>Deleter</code></td>
+<td><code>MppFrameDeleter</code></td>
+<td>释放时调用第 1 步的函数对象。不写的话默认用 <code>delete</code>，但
+<code>MppFrame</code> 不是 <code>new</code> 出来的，必须用
+<code>mpp_frame_deinit</code> 释放</td>
+</tr>
+</tbody>
+</table>
+<p>"unique"（独占）的意思是：<strong>一个指针同一时间只有一个
+<code>unique_ptr</code>
+管</strong>。所以它<strong>不能拷贝</strong>（拷贝了就有两个主人，会释放两次），只能用
+<code>std::move</code> 把所有权转交出去。</p>
+<hr />
+<h2 id="4-第-3-步using-起别名">4. 第 3 步：<code>using</code>
+起别名</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> MppFramePtr <span class="op">=</span> <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span><span class="dt">void</span><span class="op">,</span> MppFrameDeleter<span class="op">&gt;;</span></span></code></pre></div>
+<p>就是给那个很长的类型起个短名字，作用和 C 语言的 <code>typedef</code>
+一样：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span><span class="dt">void</span><span class="op">,</span> MppFrameDeleter<span class="op">&gt;</span> MppFramePtr<span class="op">;</span>   <span class="co">// C 风格，效果完全相同</span></span></code></pre></div>
+<p>之后写 <code>MppFramePtr</code> 就等于写
+<code>std::unique_ptr&lt;void, MppFrameDeleter&gt;</code>。</p>
+<hr />
+<h2 id="5-合起来在项目里怎么用">5. 合起来：在项目里怎么用</h2>
+<p><code>src/encoder/mpp_encoder.cpp</code> 的
+<code>MppEncoder::encode()</code>：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>MppFrame rawFrame <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpp_frame_init<span class="op">(&amp;</span>rawFrame<span class="op">));</span>              <span class="co">// ① 申请</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>MppFramePtr inputFrame<span class="op">(</span>rawFrame<span class="op">);</span>              <span class="co">// ② 交给 unique_ptr 保管</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_width<span class="op">(</span>inputFrame<span class="op">.</span>get<span class="op">(),</span> <span class="op">...);</span>    <span class="co">// ③ .get() 取出里面的原始指针（MppFrame）传给 MPP 函数</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span><span class="va">encoderApi_</span><span class="op">-&gt;</span>encode_put_frame<span class="op">(</span><span class="va">encoderCtx_</span><span class="op">,</span> inputFrame<span class="op">.</span>get<span class="op">()));</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>inputFrame<span class="op">.</span>reset<span class="op">();</span>                            <span class="co">// ④ 用完马上释放（不写也行，函数返回时会自动释放）</span></span></code></pre></div>
+<p><code>CHECK</code> 失败时会直接
+<code>return false</code>。<strong>不管从哪里
+return，<code>inputFrame</code> 都会被销毁，自动调用
+<code>mpp_frame_deinit</code>。</strong></p>
+<h3 id="51-不用-unique_ptr-时要怎么写">5.1 不用 unique_ptr
+时要怎么写</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>MppFrame frame <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>mpp_frame_init<span class="op">(&amp;</span>frame<span class="op">);</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_width<span class="op">(</span>frame<span class="op">,</span> <span class="op">...);</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>出错<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span>   <span class="co">// 每个提前 return 的地方都要记得释放</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>又出错<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span>   <span class="co">// 又要写一遍</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span>       <span class="co">// 正常结束也要释放</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span></code></pre></div>
+<p>出口一多，就容易漏掉某一处释放（内存泄漏），或者释放了两次（崩溃）。原来单文件版
+<code>main.cpp</code> 用 <code>goto CLEANUP</code>
+就是为了解决这个问题。</p>
+<h3 id="52-raii-是什么">5.2 RAII 是什么</h3>
+<p><strong>RAII</strong>（Resource Acquisition Is
+Initialization，资源获取即初始化）：</p>
+<ul>
+<li>对象<strong>创建</strong>时拿到资源</li>
+<li>对象<strong>销毁</strong>时自动释放资源</li>
+</ul>
+<p>"怎么释放"写在<strong>类型</strong>里，编译器在每个出口自动帮你调用释放代码，不会漏、也不会重复。</p>
+<hr />
+<h2 id="6-常用操作">6. 常用操作</h2>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>作用</th>
+<th>项目里的例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>XxxPtr p(raw);</code></td>
+<td>把原始指针交给 <code>p</code> 保管</td>
+<td><code>MppFramePtr inputFrame(rawFrame);</code></td>
+</tr>
+<tr>
+<td><code>p.get()</code></td>
+<td>取出原始指针，传给 MPP 的 C 函数。<strong>所有权还在 <code>p</code>
+手里</strong></td>
+<td><code>mpp_frame_set_width(inputFrame.get(), ...)</code></td>
+</tr>
+<tr>
+<td><code>p.reset()</code></td>
+<td>立刻释放（调用 Deleter），<code>p</code> 变成空</td>
+<td><code>inputFrame.reset();</code></td>
+</tr>
+<tr>
+<td><code>p.reset(raw)</code></td>
+<td>先释放旧的，再保管新的</td>
+<td><code>drmBufferGroup_.reset(rawGroup);</code></td>
+</tr>
+<tr>
+<td><code>if (p)</code> / <code>if (!p)</code></td>
+<td>判断是不是空</td>
+<td></td>
+</tr>
+<tr>
+<td><code>p.release()</code></td>
+<td>交出所有权：返回原始指针，<code>p</code>
+变成空，<strong>不释放</strong>。之后要自己负责释放</td>
+<td>项目里没用到</td>
+</tr>
+<tr>
+<td><code>std::move(p)</code></td>
+<td>把所有权转给另一个 <code>unique_ptr</code></td>
+<td>项目里没用到</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-mpp_utilsh-里的-5-个句柄">7. mpp_utils.h 里的 5 个句柄</h2>
+<p>套路完全一样，只是"释放函数"不同：</p>
+<table>
+<thead>
+<tr>
+<th>句柄</th>
+<th>保管的东西</th>
+<th>Deleter 里调用</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FilePtr</code></td>
+<td><code>FILE*</code></td>
+<td><code>fclose(fp)</code></td>
+<td><code>ReadYUV</code> 的输入文件、<code>WriteStream</code>
+的输出文件</td>
+</tr>
+<tr>
+<td><code>MppBufferGroupPtr</code></td>
+<td><code>MppBufferGroup</code>（内存池）</td>
+<td><code>mpp_buffer_group_put(group)</code></td>
+<td><code>ReadYUV::drmBufferGroup_</code></td>
+</tr>
+<tr>
+<td><code>MppBufferPtr</code></td>
+<td><code>MppBuffer</code>（一块硬件内存）</td>
+<td><code>mpp_buffer_put(buffer)</code></td>
+<td><code>ReadYUV::nv12FrameBuffer_</code></td>
+</tr>
+<tr>
+<td><code>MppFramePtr</code></td>
+<td><code>MppFrame</code></td>
+<td><code>mpp_frame_deinit(&amp;frame)</code></td>
+<td><code>MppEncoder::encode()</code> 的 <code>inputFrame</code></td>
+</tr>
+<tr>
+<td><code>MppPacketPtr</code></td>
+<td><code>MppPacket</code></td>
+<td><code>mpp_packet_deinit(&amp;packet)</code></td>
+<td><code>MppEncoder::encode()</code> 的 <code>outputPacket</code></td>
+</tr>
+</tbody>
+</table>
+<p>注意 <code>FilePtr</code> 的 <code>T</code> 写的是
+<code>FILE</code>（保存 <code>FILE*</code>），其他 4 个写的是
+<code>void</code>（保存 <code>void*</code>），因为 MPP 的这几种类型都是
+<code>typedef void* Xxx;</code>。</p>
+<hr />
+<h2 id="8-几个细节">8. 几个细节</h2>
+<h3 id="81-为什么-deleter-里是-frame">8.1 为什么 Deleter 里是
+<code>&amp;frame</code></h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="kw">operator</span><span class="op">()(</span>MppFrame frame<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span> <span class="op">}</span></span></code></pre></div>
+<p><code>mpp_frame_deinit</code> 的参数是
+<code>MppFrame*</code>（变量的地址），因为它释放完还要把你的变量置成
+<code>NULL</code>。</p>
+<p>这里的 <code>frame</code> 是 Deleter
+自己的参数，<code>unique_ptr</code>
+把指针<strong>拷贝</strong>了一份传进来，所以取的是这份拷贝的地址：</p>
+<ul>
+<li>释放的仍然是<strong>同一个</strong> frame（指针值一样）</li>
+<li>置 <code>NULL</code> 只影响这份拷贝，没关系，因为
+<code>unique_ptr</code> 销毁后也不会再用这个指针了</li>
+</ul>
+<p><code>MppPacketDeleter</code>
+同理。<code>mpp_buffer_put</code>、<code>mpp_buffer_group_put</code>、<code>fclose</code>
+的参数本来就是指针本身，所以不用 <code>&amp;</code>。</p>
+<h3 id="82-为什么-mppbuffer-也要包一层结构体">8.2 为什么 MppBuffer
+也要包一层结构体</h3>
+<p><code>mpp_buffer_put</code>
+不是函数，是一个<strong>宏</strong>（展开成
+<code>mpp_buffer_put_with_caller(buffer, __FUNCTION__)</code>）。宏没有地址，不能当函数指针传给
+<code>unique_ptr</code>，所以只能包在 <code>operator()</code>
+里调用。</p>
+<h3 id="83-deleter-里不用判断空指针">8.3 Deleter 里不用判断空指针</h3>
+<p><code>unique_ptr</code>
+只有在保存的指针<strong>不为空</strong>时才调用 Deleter，所以 Deleter
+里不用写 <code>if (frame)</code>。</p>
+<h3 id="84-成员变量的声明顺序--析构顺序的反过来">8.4 成员变量的声明顺序
+= 析构顺序的反过来</h3>
+<p><code>src/source/read_yuv.h</code>：</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>FilePtr <span class="va">nv12InputFile_</span><span class="op">;</span>            <span class="co">// 先声明 → 最后析构</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>MppBufferGroupPtr <span class="va">drmBufferGroup_</span><span class="op">;</span> <span class="co">// 内存池</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>MppBufferPtr <span class="va">nv12FrameBuffer_</span><span class="op">;</span>     <span class="co">// 后声明 → 最先析构</span></span></code></pre></div>
+<p>C++
+规定：<strong>成员变量和局部变量都按声明的相反顺序析构</strong>。</p>
+<p><code>MppBuffer</code> 是从 <code>MppBufferGroup</code>
+里申请的，必须<strong>先还 buffer，再销毁内存池</strong>，所以
+<code>drmBufferGroup_</code> 要声明在 <code>nv12FrameBuffer_</code>
+前面。顺序写反了，析构时会先销毁内存池，再去还一块已经不存在的内存池里的
+buffer。</p>
+<h3 id="85-get-拿到的指针不要自己释放">8.5 <code>.get()</code>
+拿到的指针不要自己释放</h3>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>MppFramePtr inputFrame<span class="op">(</span>rawFrame<span class="op">);</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>mpp_frame_deinit<span class="op">(&amp;</span>rawFrame<span class="op">);</span>        <span class="co">// ❌ 自己释放了一次</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 函数返回时 inputFrame 又释放一次 → 重复释放，崩溃</span></span></code></pre></div>
+<p>交给 <code>unique_ptr</code>
+以后，释放就是它的事了。<code>.get()</code> 只是"借来用一下"，用完不要
+deinit / put / fclose。真的要提前释放，用 <code>p.reset()</code>。</p>
+<hr />
+<h2 id="9-小结">9. 小结</h2>
+<pre><code>struct XxxDeleter { void operator()(Xxx x) const { 释放函数(x); } };   // 怎么释放
+using XxxPtr = std::unique_ptr&lt;void, XxxDeleter&gt;;                     // 起个短名字
+
+XxxPtr p(raw);       // 交给它保管
+p.get()              // 借出原始指针给 C 函数用
+p.reset()            // 提前释放；不写的话离开作用域自动释放</code></pre>
+<p><strong>记住一句话：把"怎么释放"写进类型里，从此不用再手写释放代码。</strong></p>
+</body>
+</html>

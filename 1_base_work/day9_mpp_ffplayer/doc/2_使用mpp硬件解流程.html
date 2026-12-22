@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>2_使用mpp硬件解流程</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#mppplayer-是怎么用-mpp-硬解出画面的"
+id="toc-mppplayer-是怎么用-mpp-硬解出画面的">MppPlayer 是怎么用 MPP
+硬解出画面的</a>
+<ul>
+<li><a href="#1-一句话说清楚" id="toc-1-一句话说清楚">1.
+一句话说清楚</a></li>
+<li><a href="#2-输入和输出" id="toc-2-输入和输出">2. 输入和输出</a></li>
+<li><a href="#3-一帧画面经过的-6-步" id="toc-3-一帧画面经过的-6-步">3.
+一帧画面经过的 6 步</a>
+<ul>
+<li><a href="#30-创建解码器" id="toc-30-创建解码器">3.0
+创建解码器</a></li>
+<li><a href="#31-①-为什么要先过一遍-mp4toannexb"
+id="toc-31-①-为什么要先过一遍-mp4toannexb">3.1 ① 为什么要先过一遍
+mp4toannexb</a></li>
+<li><a href="#32-②-③-送包decode_put_packet"
+id="toc-32-②-③-送包decode_put_packet">3.2 ② ③
+送包：<code>decode_put_packet</code></a></li>
+<li><a href="#33-④-⑤-取帧decode_get_frame-和帧上的标志"
+id="toc-33-④-⑤-取帧decode_get_frame-和帧上的标志">3.3 ④ ⑤
+取帧：<code>decode_get_frame</code> 和帧上的标志</a></li>
+<li><a href="#34-info-change-和内存池硬件把画面写到哪"
+id="toc-34-info-change-和内存池硬件把画面写到哪">3.4 info change
+和内存池：硬件把画面写到哪</a></li>
+<li><a href="#35-⑥-不复制把-mppframe-包成-avframe"
+id="toc-35-⑥-不复制把-mppframe-包成-avframe">3.5 ⑥ 不复制，把 MppFrame
+包成 AVFrame</a></li>
+<li><a href="#36-显示nv12-直接交给-gpu"
+id="toc-36-显示nv12-直接交给-gpu">3.6 显示：NV12 直接交给 GPU</a></li>
+<li><a href="#37-seek-和播完reset" id="toc-37-seek-和播完reset">3.7 seek
+和播完：<code>reset</code></a></li>
+</ul></li>
+<li><a href="#4-用到的技术点" id="toc-4-用到的技术点">4.
+用到的技术点</a>
+<ul>
+<li><a href="#mpp" id="toc-mpp">MPP</a></li>
+<li><a href="#ffmpeg" id="toc-ffmpeg">FFmpeg</a></li>
+<li><a href="#linux" id="toc-linux">Linux</a></li>
+<li><a href="#这次的重点" id="toc-这次的重点">这次的重点</a></li>
+</ul></li>
+<li><a href="#5-实际业务场景" id="toc-5-实际业务场景">5.
+实际业务场景</a></li>
+<li><a href="#6-怎么运行怎么对比" id="toc-6-怎么运行怎么对比">6.
+怎么运行、怎么对比</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="mppplayer-是怎么用-mpp-硬解出画面的">MppPlayer 是怎么用 MPP
+硬解出画面的</h1>
+<blockquote>
+<p>2026-11-23 · day9_mpp_ffplayer 代码：<a
+href="../src/video/mpp_video_decoder.c">src/video/mpp_video_decoder.c</a>（MPP
+硬解全部在这一个文件里）、<a
+href="../src/video/mpp_video_decoder.h">src/video/mpp_video_decoder.h</a>（接口说明）
+官方文档：<code>rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md</code>
+第 3.1～3.3 节（解码器，第 296 行起）</p>
+</blockquote>
+<h2 id="1-一句话说清楚">1. 一句话说清楚</h2>
+<p>ffplay 原来用 <code>avcodec_send_packet</code> /
+<code>avcodec_receive_frame</code> 在 <strong>CPU
+上软解</strong>；MppPlayer 把这两个函数换成了自己写的
+<code>mppVideoDecoderSendPacket</code> /
+<code>mppVideoDecoderReceiveFrame</code>，里面把压缩包交给
+<strong>RK3588 的硬件解码单元</strong>，硬件把画面直接写进一块 DRM
+内存，再把这块内存**原样（不复制）**包成 FFmpeg 的 <code>AVFrame</code>
+交回给 ffplay。ffplay 后面的排队、音画同步、显示代码一行都没改。</p>
+<p><img src="img/mpp_decode/mpp_decode_flow.svg"
+alt="MPP 硬解数据流" /></p>
+<p>图里分三个线程看：</p>
+<table>
+<thead>
+<tr>
+<th>线程</th>
+<th>干什么</th>
+<th>和 MPP 有关的部分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读包线程 <code>read_thread</code></td>
+<td><code>av_read_frame</code> 从 mp4 里读出一个个压缩包，放进
+<code>videoq</code></td>
+<td>没有，和软解时一样</td>
+</tr>
+<tr>
+<td>视频解码线程 <code>video_thread</code></td>
+<td>从 <code>videoq</code> 取包 → 解码 → 把画面放进
+<code>pictq</code></td>
+<td><strong>全部在这里</strong>：①～⑥</td>
+</tr>
+<tr>
+<td>主线程</td>
+<td>到时间了就把 <code>pictq</code> 里的画面传给 GPU
+显示；显示完释放</td>
+<td>释放时把 buffer 还给 MPP</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-输入和输出">2. 输入和输出</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>是什么</th>
+<th>例子（yequ_640x480.mp4）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>输入</strong></td>
+<td>mp4 拆出来的 H.264 / H.265
+压缩包（<code>AVPacket</code>），<strong>avcC 格式</strong>：每个 NAL
+前面是 4 字节的长度，SPS/PPS 不在包里，单独放在
+<code>extradata</code></td>
+<td>一个包几百到几万字节</td>
+</tr>
+<tr>
+<td><strong>输出</strong></td>
+<td><code>AV_PIX_FMT_NV12</code> 的
+<code>AVFrame</code>，<code>data[0]</code> / <code>data[1]</code>
+<strong>直接指向 MPP 的 buffer</strong></td>
+<td>640×480，每行 640 字节，Y 平面 480 行，UV 平面 240 行</td>
+</tr>
+</tbody>
+</table>
+<p>只接 H.264 和 H.265（<a
+href="../src/video/mpp_video_decoder.c#L57-L66">mpp_video_decoder.c:57-66</a>），其他格式照旧走
+FFmpeg 软解。用不用 MPP 在打开流的时候决定（<a
+href="../src/demux/stream.c#L173-L180">stream.c:173-180</a>）：H.264 /
+H.265、没写 <code>-nomppdec</code>、没用 <code>-vcodec</code>
+指定解码器，三个条件都满足就创建 MPP 解码器；创建失败自动退回软解。</p>
+<h2 id="3-一帧画面经过的-6-步">3. 一帧画面经过的 6 步</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做什么</th>
+<th>代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>创建：<code>mpp_create</code> →
+<code>mpp_init(MPP_CTX_DEC, AVC)</code> → 关掉
+<code>split_parse</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L137-L168">mpp_video_decoder.c:137-168</a></td>
+</tr>
+<tr>
+<td>①</td>
+<td>码流过滤器 <code>h264_mp4toannexb</code>：avcC 改成 Annex B（起始码
+<code>00 00 00 01</code>），SPS/PPS 插到关键帧前面</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L109-L128">:109-128</a>、<a
+href="../src/video/mpp_video_decoder.c#L282-L293">:282-293</a></td>
+</tr>
+<tr>
+<td>②</td>
+<td><code>mpp_packet_init</code> 把包的地址、长度包成
+<code>MppPacket</code>，<code>mpp_packet_set_pts</code> 带上 pts</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L228-L235">:228-235</a></td>
+</tr>
+<tr>
+<td>③</td>
+<td><code>decode_put_packet</code> 送进 MPP 的输入队列；队列满了返回
+<code>MPP_ERR_BUFFER_FULL</code>，包先留着下次再送</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L236-L247">:236-247</a></td>
+</tr>
+<tr>
+<td>（硬件）</td>
+<td>硬件解码单元解码，把 NV12 像素写进内存池里的一块 buffer</td>
+<td>看不到代码，在 MPP 和内核驱动里</td>
+</tr>
+<tr>
+<td>④</td>
+<td><code>decode_get_frame</code> 取出一个
+<code>MppFrame</code>；没有就马上返回 NULL（不等待）</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L443-L450">:443-450</a></td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>看帧上的标志：info change → 建内存池；EOS → 结束；errinfo / discard
+→ 丢掉；格式不是 NV12 → 报错</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L452-L492">:452-492</a></td>
+</tr>
+<tr>
+<td>⑥</td>
+<td><code>wrapMppFrameAsAvFrame</code>：同步 cache → 拿到虚拟地址 →
+<code>av_buffer_create</code> 包成 <code>AVFrame</code>，不复制像素</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L374-L428">:374-428</a></td>
+</tr>
+<tr>
+<td>归还</td>
+<td>主线程显示完 <code>av_frame_unref</code> → 回调
+<code>releaseMppFrame</code> → <code>mpp_frame_deinit</code>，buffer
+回到内存池</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L356-L363">:356-363</a></td>
+</tr>
+</tbody>
+</table>
+<p>这些函数在 ffplay 的解码循环里的调用位置（<a
+href="../src/pipeline/decoder.c">pipeline/decoder.c</a>，改动处都标了
+<code>MppPlayer</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>ffplay 原来调用的</th>
+<th>换成</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>avcodec_receive_frame</code></td>
+<td><code>mppVideoDecoderReceiveFrame</code></td>
+<td><a href="../src/pipeline/decoder.c#L35-L48">decoder.c:35-48</a></td>
+</tr>
+<tr>
+<td><code>avcodec_send_packet</code></td>
+<td><code>mppVideoDecoderSendPacket</code></td>
+<td><a
+href="../src/pipeline/decoder.c#L122-L131">decoder.c:122-131</a></td>
+</tr>
+<tr>
+<td><code>avcodec_flush_buffers</code>（seek、播完）</td>
+<td><code>mppVideoDecoderFlush</code></td>
+<td><a href="../src/pipeline/decoder.c#L74-L78">decoder.c:74-78</a>、<a
+href="../src/pipeline/decoder.c#L95-L99">:95-99</a></td>
+</tr>
+<tr>
+<td><code>avcodec_free_context</code> 之后</td>
+<td><code>mppVideoDecoderRelease</code></td>
+<td><a href="../src/pipeline/decoder.c#L146">decoder.c:146</a></td>
+</tr>
+</tbody>
+</table>
+<p>下面按步骤展开讲。</p>
+<h3 id="30-创建解码器">3.0 创建解码器</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mpp_create<span class="op">(&amp;</span>decoder<span class="op">-&gt;</span>decoderCtx<span class="op">,</span> <span class="op">&amp;</span>decoder<span class="op">-&gt;</span>decoderApi<span class="op">);</span>          <span class="co">// :139</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mpp_init<span class="op">(</span>decoder<span class="op">-&gt;</span>decoderCtx<span class="op">,</span> MPP_CTX_DEC<span class="op">,</span> codingType<span class="op">);</span>           <span class="co">// :145</span></span></code></pre></div>
+<ul>
+<li><code>mpp_create</code>
+写回<strong>两个</strong>东西：<code>MppCtx</code>（解码器实例，相当于一个句柄）和
+<code>MppApi *</code>（函数表）。以后送包、取帧、控制都是
+<code>decoderApi-&gt;xxx(decoderCtx, ...)</code> 这样调用。</li>
+<li><code>mpp_init</code> 的第 2 个参数 <code>MPP_CTX_DEC</code>
+表示"做解码器"（编码器是 <code>MPP_CTX_ENC</code>），第 3
+个参数是编码格式。H.264 在 MPP 里叫
+<code>MPP_VIDEO_CodingAVC</code>，H.265 叫
+<code>MPP_VIDEO_CodingHEVC</code>。</li>
+</ul>
+<p>然后把 <code>split_parse</code> 设成 0（<a
+href="../src/video/mpp_video_decoder.c#L150-L166">:150-166</a>）：</p>
+<ul>
+<li><code>split_parse</code> 的字面意思是"MPP
+自己在码流里找帧的边界、把码流切成一帧一帧"。用在裸 <code>.h264</code>
+文件这种"一大串字节、不知道哪里是一帧"的场景。</li>
+<li>mp4 拆出来的每个包本来就是完整的一帧，还各带一个 pts。要是让 MPP
+再切一次，它可能把两个包拼起来再切开，<strong>pts
+就和帧对不上了</strong>，所以关掉。</li>
+<li>写法是"先读、改一项、再写回"：<code>control(MPP_DEC_GET_CFG)</code>
+→ <code>mpp_dec_cfg_set_u32("base:split_parse", 0)</code> →
+<code>control(MPP_DEC_SET_CFG)</code>。</li>
+</ul>
+<h3 id="31-①-为什么要先过一遍-mp4toannexb">3.1 ① 为什么要先过一遍
+mp4toannexb</h3>
+<p>H.264 码流有两种"包装"方式：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>每个 NAL 前面是什么</th>
+<th>SPS / PPS 放在哪</th>
+<th>谁用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>avcC</strong>（mp4 用的）</td>
+<td>4 字节的长度，比如 <code>00 00 1A 2B</code></td>
+<td>单独放在文件头的 <code>extradata</code> 里，只存一份</td>
+<td>mp4、mkv</td>
+</tr>
+<tr>
+<td><strong>Annex B</strong></td>
+<td>起始码 <code>00 00 00 01</code></td>
+<td>和画面数据放在一起，每个关键帧前面都有</td>
+<td>裸 <code>.h264</code> 文件、<code>.ts</code>、RTSP</td>
+</tr>
+</tbody>
+</table>
+<p>MPP 只认 Annex B。所以要用 FFmpeg 自带的码流过滤器（bitstream
+filter，简称 bsf）<code>h264_mp4toannexb</code> 转一下：</p>
+<ul>
+<li><code>av_bsf_get_by_name("h264_mp4toannexb")</code>
+找到过滤器，<code>avcodec_parameters_copy</code> 把流参数（含
+<code>extradata</code>）交给它（<a
+href="../src/video/mpp_video_decoder.c#L112-L122">:112-122</a>）</li>
+<li>每来一个包：<code>av_bsf_send_packet</code>
+送进去，<code>av_bsf_receive_packet</code> 取出转好的包（<a
+href="../src/video/mpp_video_decoder.c#L293">:293</a>、<a
+href="../src/video/mpp_video_decoder.c#L215">:215</a>）</li>
+<li>输入已经是 Annex B 时（比如 <code>.ts</code>
+文件），过滤器原样放行</li>
+</ul>
+<h3 id="32-②-③-送包decode_put_packet">3.2 ② ③
+送包：<code>decode_put_packet</code></h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mpp_packet_init<span class="op">(&amp;</span>mppPacket<span class="op">,</span> annexbPacket<span class="op">-&gt;</span>data<span class="op">,</span> annexbPacket<span class="op">-&gt;</span>size<span class="op">);</span>  <span class="co">// :228 只记地址和长度，不复制</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>mpp_packet_set_pts<span class="op">(</span>mppPacket<span class="op">,</span> packetPts<span class="op">);</span>                             <span class="co">// :235</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>decoderApi<span class="op">-&gt;</span>decode_put_packet<span class="op">(</span>decoderCtx<span class="op">,</span> mppPacket<span class="op">);</span>                 <span class="co">// :236 这里面才把数据复制进 MPP</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>mpp_packet_deinit<span class="op">(&amp;</span>mppPacket<span class="op">);</span>                                        <span class="co">// :237</span></span></code></pre></div>
+<ul>
+<li><strong>pts
+是跟着包走的</strong>：送包时带进去，解码后从对应的帧上用
+<code>mpp_frame_get_pts</code> 取回来。MPP 不管 pts
+的单位，原样带过去。有 B 帧时，帧的输出顺序和送包顺序不一样，靠 pts
+才能知道每一帧该什么时候显示。</li>
+<li><strong>返回 <code>MPP_ERR_BUFFER_FULL</code>
+不是错误</strong>，意思是 MPP 的输入队列满了。这时包留在
+<code>annexbPacket</code>
+里（<code>hasPendingAnnexbPacket = 1</code>），先去取几帧，下一次
+receive 开头再送（<a
+href="../src/video/mpp_video_decoder.c#L434-L438">:434-438</a>）。</li>
+<li>因为这一点，MPP 和 avcodec 的规则不完全一样：avcodec 保证"receive
+返回 EAGAIN 时一定能 send"，MPP 做不到。所以多了一个
+<code>mppVideoDecoderIsWaitingForOutput</code>，<code>decoder.c</code>
+遇到"手里还有包没送进去"时睡 1 ms 再取，而不是去拿新包（<a
+href="../src/pipeline/decoder.c#L38-L46">decoder.c:38-46</a>）。</li>
+<li>播到文件尾时，ffplay 送一个 <code>data</code> 为 NULL
+的空包。MppPlayer 把它换成 MPP
+的结束包：<code>mpp_packet_init(NULL, 0)</code> +
+<code>mpp_packet_set_eos</code>（<a
+href="../src/video/mpp_video_decoder.c#L250-L268">:250-268</a>）。</li>
+</ul>
+<h3 id="33-④-⑤-取帧decode_get_frame-和帧上的标志">3.3 ④ ⑤
+取帧：<code>decode_get_frame</code> 和帧上的标志</h3>
+<p><code>decode_get_frame</code> 取出来的 <code>MppFrame</code>
+不一定是一张画面。MPP 用同一个结构顺带报告别的事情（官方文档第 352
+行："MppFrame 结构也是 MPP
+实例输出信息的管道"）。所以取到以后要按顺序看标志：</p>
+<table>
+<thead>
+<tr>
+<th>标志</th>
+<th>什么意思</th>
+<th>怎么处理</th>
+<th>代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_frame_get_info_change</code> 为真</td>
+<td>没有画面，只是告诉你"宽高、stride、一帧要多大的 buffer
+定下来了（或者变了）"</td>
+<td>建内存池，告诉 MPP"准备好了"，接着取</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L453-L460">:453-460</a></td>
+</tr>
+<tr>
+<td><code>mpp_frame_get_eos</code> 为真</td>
+<td>码流结束，后面没有帧了</td>
+<td>记下来，以后 receive 都返回 <code>AVERROR_EOF</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L463-L466">:463-466</a></td>
+</tr>
+<tr>
+<td><code>mpp_frame_get_buffer</code> 为 NULL</td>
+<td>空帧，没有像素</td>
+<td>丢掉</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L467-L473">:467-473</a></td>
+</tr>
+<tr>
+<td><code>errinfo</code> 或 <code>discard</code> 不为 0</td>
+<td>解坏了（码流错误），或者缺参考帧（seek 后第一个关键帧之前的帧）</td>
+<td>丢掉，不显示，不然会花屏</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L476-L484">:476-484</a></td>
+</tr>
+<tr>
+<td>格式不是 <code>MPP_FMT_YUV420SP</code>（NV12）</td>
+<td>比如 10 bit 片源输出的是 NV15</td>
+<td>SDL 不认识，报错</td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L487-L492">:487-492</a></td>
+</tr>
+<tr>
+<td>都不是</td>
+<td>正常的一帧画面</td>
+<td>包成 <code>AVFrame</code> 交出去</td>
+<td><a href="../src/video/mpp_video_decoder.c#L493">:493</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>decode_get_frame</code> 默认<strong>不等待</strong>：MPP
+手里没有解好的帧就马上返回，<code>mppFrame</code> 是 NULL，这时返回
+<code>AVERROR(EAGAIN)</code>，让 ffplay 去送下一个包（<a
+href="../src/video/mpp_video_decoder.c#L441-L450">:441-450</a>）。</p>
+<h3 id="34-info-change-和内存池硬件把画面写到哪">3.4 info change
+和内存池：硬件把画面写到哪</h3>
+<p>这是 MPP 解码和软解最不一样的地方。</p>
+<p><strong>为什么会有 info change</strong>：解码器解析完第一个 SPS
+之前，不知道视频多大，也就不知道一帧要多大的内存。所以第一帧画面之前，MPP
+一定会先吐一个"info change 帧"，上面写着宽高、stride 和
+<code>buf_size</code>；用户准备好内存再告诉它继续。播放中分辨率变了，还会再来一次。</p>
+<p><strong>内存池是什么</strong>：一组大小相同的 buffer（这里最多 24
+块，每块 <code>buf_size</code>
+字节）。硬件解码时从池里拿一块空的写画面；用户用完还回去，硬件再拿来写下一帧。全程不新申请内存，也不复制。</p>
+<p>处理 info change 的 3 步（<a
+href="../src/video/mpp_video_decoder.c#L312-L346">handleInfoChange，:312-346</a>）：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 第 1 步 读新参数（:314-318）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>width     <span class="op">=</span> mpp_frame_get_width<span class="op">(</span>frame<span class="op">);</span>       <span class="co">// 画面宽，640</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>horStride <span class="op">=</span> mpp_frame_get_hor_stride<span class="op">(</span>frame<span class="op">);</span>  <span class="co">// 每行实际占多少字节（≥ 宽，硬件要求对齐）</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>verStride <span class="op">=</span> mpp_frame_get_ver_stride<span class="op">(</span>frame<span class="op">);</span>  <span class="co">// Y 平面实际有多少行（≥ 高，1080 → 1088）</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>bufSize   <span class="op">=</span> mpp_frame_get_buf_size<span class="op">(</span>frame<span class="op">);</span>    <span class="co">// 一块 buffer 要多大</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">// 第 2 步 建池（:328、:332）</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>mpp_buffer_group_get_internal<span class="op">(&amp;</span>frameGroup<span class="op">,</span> MPP_BUFFER_TYPE_DRM <span class="op">|</span> MPP_BUFFER_FLAGS_CACHABLE<span class="op">);</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>mpp_buffer_group_limit_config<span class="op">(</span>frameGroup<span class="op">,</span> bufSize<span class="op">,</span> <span class="dv">24</span><span class="op">);</span>   <span class="co">// 每块 bufSize 字节，最多 24 块</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">// 第 3 步 交给解码器，说“好了”（:336、:339）</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>control<span class="op">(</span>ctx<span class="op">,</span> MPP_DEC_SET_EXT_BUF_GROUP<span class="op">,</span> frameGroup<span class="op">);</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>control<span class="op">(</span>ctx<span class="op">,</span> MPP_DEC_SET_INFO_CHANGE_READY<span class="op">,</span> NULL<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><code>MPP_BUFFER_TYPE_DRM</code>：从内核的 DRM
+分配器申请内存。硬件能直接读写这种内存，它也能导出成 dma-buf fd 交给
+RGA、GPU 用。</li>
+<li><code>MPP_BUFFER_FLAGS_CACHABLE</code>：CPU 访问这块内存时走
+cache。显示时 SDL 要用 CPU 把像素读出来上传给 GPU，不带 cache 的内存 CPU
+读起来很慢。代价是读之前要做 cache 同步，见 3.5。</li>
+<li><code>limit_config</code> 的 24 块：H.264 解码器自己最多要留 16
+个参考帧，ffplay 手里同时还拿着几帧（<code>pictq</code> 3 帧 +
+正在显示的 1 帧 + 滤镜里可能有 1 帧），24 块够用（<a
+href="../src/video/mpp_video_decoder.c#L14-L18">:14-18</a>）。池子用光时硬件停下来等，不会无限申请。</li>
+<li>这种"MPP 告诉 buffer 多大、用户建池交给它"的方式，就是官方文档 3.3.2
+节的<strong>模式二：半内部分配模式</strong>（第 484 行），也是
+<code>mpi_dec_test</code> 的默认模式。</li>
+</ul>
+<p><strong>实测</strong>（2026-11-23，板子上跑 MppPlayer
+打印的日志）：</p>
+<table>
+<thead>
+<tr>
+<th>片源</th>
+<th>info change 日志</th>
+<th>Y + UV 实际要的大小</th>
+<th>MPP 给的 <code>buf_size</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sync_test_1080p.mp4</td>
+<td><code>1920x1080，stride 1920x1088，buf_size 4177920</code></td>
+<td>1920 × 1088 × 1.5 = 3133440</td>
+<td>4177920 = 1920 × 1088 × <strong>2</strong></td>
+</tr>
+<tr>
+<td>yequ_640x480.mp4</td>
+<td><code>640x480，stride 640x480，buf_size 614400</code></td>
+<td>640 × 480 × 1.5 = 460800</td>
+<td>614400 = 640 × 480 × <strong>2</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>1080 不是 16 的倍数，所以 <code>verStride</code> 对齐到了 1088；480
+本来就是 16 的倍数，不变。</li>
+<li>两次 <code>buf_size</code> 都是 stride 面积的 2 倍，比 NV12
+实际需要的 1.5 倍大。多出来的空间 MPP
+拿去做什么，我<strong>没有核对源码</strong>，不清楚。用法上只要记住：<strong>内存池按
+<code>buf_size</code> 建，不要自己算</strong>。</li>
+</ul>
+<h3 id="35-⑥-不复制把-mppframe-包成-avframe">3.5 ⑥ 不复制，把 MppFrame
+包成 AVFrame</h3>
+<p>ffplay 后面的代码只认 <code>AVFrame</code>。最省事的做法是把像素
+<code>memcpy</code> 到一个新的 <code>AVFrame</code> 里，但 1080p 一帧 3
+MB、每秒 30 帧，全靠 CPU 复制太浪费。MppPlayer 的做法是<strong>让
+<code>AVFrame</code> 直接指向 MPP 的 buffer</strong>（<a
+href="../src/video/mpp_video_decoder.c#L374-L428">wrapMppFrameAsAvFrame</a>）：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mpp_buffer_sync_ro_begin<span class="op">(</span>frameBuffer<span class="op">);</span>                       <span class="co">// :395 CPU 读之前同步 cache</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">uint8_t</span> <span class="op">*</span>pixelAddress <span class="op">=</span> mpp_buffer_get_ptr<span class="op">(</span>frameBuffer<span class="op">);</span>    <span class="co">// :397 buffer 在本进程里的虚拟地址</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>frame<span class="op">-&gt;</span>buf<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> av_buffer_create<span class="op">(</span>pixelAddress<span class="op">,</span> size<span class="op">,</span>         <span class="co">// :401 包成 AVBufferRef，不复制</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                                 releaseMppFrame<span class="op">,</span> holder<span class="op">,</span> AV_BUFFER_FLAG_READONLY<span class="op">);</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>frame<span class="op">-&gt;</span>data<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> pixelAddress<span class="op">;</span>                               <span class="co">// :411 Y 平面</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>frame<span class="op">-&gt;</span>data<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> pixelAddress <span class="op">+</span> horStride <span class="op">*</span> verStride<span class="op">;</span>       <span class="co">// :412 UV 平面</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>frame<span class="op">-&gt;</span>linesize<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> frame<span class="op">-&gt;</span>linesize<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> horStride<span class="op">;</span>         <span class="co">// :413-414</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>frame<span class="op">-&gt;</span>pts <span class="op">=</span> mpp_frame_get_pts<span class="op">(</span>mppFrame<span class="op">);</span>                    <span class="co">// :418 送包时带进去的 pts</span></span></code></pre></div>
+<p>逐条说明：</p>
+<ul>
+<li><strong><code>mpp_buffer_sync_ro_begin</code></strong>：硬件解码器写内存时不经过
+CPU 的 cache，CPU cache 里可能还留着这块内存上一帧的旧数据。这个调用让
+CPU 丢掉这些旧的 cache 行，接下来读到的才是新画面。<code>ro</code> 是
+read only，表示 CPU 只读不写。用完在 <code>releaseMppFrame</code> 里调
+<code>mpp_buffer_sync_ro_end</code> 配对（<a
+href="../src/video/mpp_video_decoder.c#L359">:359</a>）。</li>
+<li><strong><code>mpp_buffer_get_ptr</code></strong>：MPP 分配 buffer
+时已经 mmap 到了本进程，这里直接拿虚拟地址，不用自己 mmap。</li>
+<li><strong><code>av_buffer_create</code></strong>：把"别人管理的内存"包成
+FFmpeg 的引用计数对象。最后一个引用释放时，FFmpeg 回调
+<code>releaseMppFrame</code>，它调 <code>mpp_frame_deinit</code> 把
+buffer 还给内存池。所以 <strong><code>av_frame_unref</code> 就等于把
+buffer 还给 MPP</strong>。</li>
+<li><strong>UV 平面的起点是 <code>horStride × verStride</code>，不是
+<code>宽 × 高</code></strong>。NV12 的内存布局是：先是 Y
+平面（<code>verStride</code> 行，每行 <code>horStride</code>
+字节），紧跟着 UV 平面（U、V 交替存放，每行也是 <code>horStride</code>
+字节）。1080p 时 Y 平面有 1088 行，如果按 1080 行算 UV 的起点，会差 8
+行，颜色就错位了。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>1080p 帧</th>
+<th>起始偏移（字节）</th>
+<th>行数</th>
+<th>每行字节数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Y 平面 <code>data[0]</code></td>
+<td>0</td>
+<td>1088（只显示前 1080 行）</td>
+<td>1920</td>
+</tr>
+<tr>
+<td>UV 平面 <code>data[1]</code></td>
+<td>1920 × 1088 = 2088960</td>
+<td>544（只显示前 540 行）</td>
+<td>1920</td>
+</tr>
+</tbody>
+</table>
+<p><strong>生命周期</strong>：画面在 <code>pictq</code>
+里还要排一会儿队；ffplay
+关闭视频流时，又是先销毁解码器、后清帧队列。如果解码器一销毁就
+<code>mpp_destroy</code>、释放内存池，<code>pictq</code>
+里的帧就指向了已经释放的内存。所以解码器本身也做了引用计数（<a
+href="../src/video/mpp_video_decoder.c#L181-L183">:181-183</a>）：每个没释放的
+<code>AVFrame</code> 都持有解码器的一份引用（<a
+href="../src/video/mpp_video_decoder.c#L386">:386</a>），最后一帧释放后才真正
+<code>mpp_destroy</code> 和 <code>mpp_buffer_group_put</code>（<a
+href="../src/video/mpp_video_decoder.c#L80-L98">:80-98</a>）。</p>
+<h3 id="36-显示nv12-直接交给-gpu">3.6 显示：NV12 直接交给 GPU</h3>
+<p>这部分不属于 MPP，但决定了硬解的结果怎么上屏：</p>
+<ul>
+<li><a
+href="../src/video/sdl_texture_format.h#L37">sdl_texture_format.h:37</a>
+加了一行
+<code>AV_PIX_FMT_NV12 → SDL_PIXELFORMAT_NV12</code>。不加的话，ffplay
+的滤镜会在 CPU 上用 swscale 把 NV12 转成
+YUV420P，等于每帧白做一次转换。</li>
+<li><a
+href="../src/video/video_render.c#L121-L127">video_render.c:121-127</a>
+用 <code>SDL_UpdateNVTexture</code> 分两个平面上传，<strong>Y 和 UV
+各给一个地址</strong>。不能用 SDL 默认的
+<code>SDL_UpdateTexture</code>：它假定 UV 紧挨着 Y、从
+<code>每行字节数 × 高</code> 处开始，和 MPP 的
+<code>horStride × verStride</code> 对不上。</li>
+<li>上传纹理时 SDL 会把像素复制一份给 GPU，YUV → RGB 的颜色转换在 GPU
+上做。整条链路里，只有这一步复制像素。</li>
+</ul>
+<h3 id="37-seek-和播完reset">3.7 seek 和播完：<code>reset</code></h3>
+<p>拖动进度条后，<code>videoq</code>
+里会换成新位置的包（<code>serial</code> 变了）。ffplay 原来调
+<code>avcodec_flush_buffers</code>，MppPlayer 换成
+<code>mppVideoDecoderFlush</code>（<a
+href="../src/video/mpp_video_decoder.c#L504-L514">:504-514</a>）：</p>
+<ul>
+<li><code>decoderApi-&gt;reset(decoderCtx)</code>：丢掉还没解的码流和还没取走的帧，解码器回到"等关键帧"的状态。</li>
+<li>内存池和宽高设置保留，<strong>不会再来一次 info
+change</strong>。</li>
+<li>已经交出去的 <code>AVFrame</code>
+不受影响，照常显示、照常释放。</li>
+<li>seek 后到下一个关键帧之前的帧缺参考帧，会带上 <code>discard</code>
+标志，被 3.3 的第 4 行丢掉，所以拖动后不花屏。</li>
+</ul>
+<h2 id="4-用到的技术点">4. 用到的技术点</h2>
+<h3 id="mpp">MPP</h3>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>位置</th>
+<th>在这里做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_create</code> /
+<code>mpp_init(MPP_CTX_DEC, ...)</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L139">:139</a>、<a
+href="../src/video/mpp_video_decoder.c#L145">:145</a></td>
+<td>创建解码器实例和函数表</td>
+</tr>
+<tr>
+<td><code>mpp_dec_cfg_init</code> + <code>MPP_DEC_GET_CFG</code> /
+<code>SET_CFG</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L152-L161">:152-161</a></td>
+<td>关掉 <code>split_parse</code></td>
+</tr>
+<tr>
+<td><code>mpp_packet_init</code> / <code>set_pts</code> /
+<code>set_eos</code> / <code>deinit</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L228-L237">:228-237</a>、<a
+href="../src/video/mpp_video_decoder.c#L253-L258">:253-258</a></td>
+<td>包装输入包，带 pts，标记结束</td>
+</tr>
+<tr>
+<td><code>decode_put_packet</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L236">:236</a></td>
+<td>送包；<code>MPP_ERR_BUFFER_FULL</code> 表示队列满</td>
+</tr>
+<tr>
+<td><code>decode_get_frame</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L443">:443</a></td>
+<td>取帧，不等待</td>
+</tr>
+<tr>
+<td><code>mpp_frame_get_info_change</code> / <code>eos</code> /
+<code>errinfo</code> / <code>discard</code> / <code>fmt</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L453-L488">:453-488</a></td>
+<td>判断这一帧是什么</td>
+</tr>
+<tr>
+<td><code>mpp_frame_get_width</code> / <code>hor_stride</code> /
+<code>ver_stride</code> / <code>buf_size</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L314-L318">:314-318</a></td>
+<td>info change 时读参数</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_group_get_internal</code> /
+<code>limit_config</code> / <code>clear</code> / <code>put</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L326-L332">:326-332</a>、<a
+href="../src/video/mpp_video_decoder.c#L92">:92</a></td>
+<td>建、限制、清空、释放内存池</td>
+</tr>
+<tr>
+<td><code>MPP_DEC_SET_EXT_BUF_GROUP</code> /
+<code>SET_INFO_CHANGE_READY</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L336-L339">:336-339</a></td>
+<td>把池交给解码器，通知继续</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_sync_ro_begin</code> / <code>ro_end</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L395">:395</a>、<a
+href="../src/video/mpp_video_decoder.c#L359">:359</a></td>
+<td>CPU 读之前、读完之后同步 cache</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_get_ptr</code> / <code>get_size</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L397">:397</a>、<a
+href="../src/video/mpp_video_decoder.c#L401">:401</a></td>
+<td>拿虚拟地址和大小</td>
+</tr>
+<tr>
+<td><code>mpp_frame_deinit</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L360">:360</a></td>
+<td>释放帧，buffer 回到池里</td>
+</tr>
+<tr>
+<td><code>reset</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L507">:507</a></td>
+<td>seek 后清空</td>
+</tr>
+<tr>
+<td><code>mpp_destroy</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L88">:88</a></td>
+<td>销毁解码器</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ffmpeg">FFmpeg</h3>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>位置</th>
+<th>在这里做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>av_bsf_get_by_name</code> / <code>alloc</code> /
+<code>init</code></td>
+<td><a
+href="../src/video/mpp_video_decoder.c#L112-L127">:112-127</a></td>
+<td>创建 <code>h264_mp4toannexb</code> 过滤器</td>
+</tr>
+<tr>
+<td><code>av_bsf_send_packet</code> / <code>receive_packet</code> /
+<code>flush</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L293">:293</a>、<a
+href="../src/video/mpp_video_decoder.c#L215">:215</a>、<a
+href="../src/video/mpp_video_decoder.c#L508">:508</a></td>
+<td>avcC → Annex B</td>
+</tr>
+<tr>
+<td><code>av_buffer_create</code></td>
+<td><a href="../src/video/mpp_video_decoder.c#L183">:183</a>、<a
+href="../src/video/mpp_video_decoder.c#L401">:401</a></td>
+<td>借引用计数：解码器的生命周期、MPP buffer 的归还</td>
+</tr>
+</tbody>
+</table>
+<h3 id="linux">Linux</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>在这里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DRM 内存</td>
+<td>内存池的类型，硬件能直接读写，能导出成 dma-buf fd（MppPlayer 没用到
+fd）</td>
+</tr>
+<tr>
+<td>CPU cache 同步</td>
+<td>硬件写、CPU 读同一块内存，读之前要
+<code>sync_ro_begin</code>，否则可能读到旧数据</td>
+</tr>
+</tbody>
+</table>
+<h3 id="这次的重点">这次的重点</h3>
+<ol type="1">
+<li><strong>送包 /
+取帧是两个独立的动作</strong>：送一个包不一定马上出一帧（B
+帧要攒几个包），取帧也不等待；输入队列满了要先取再送。</li>
+<li><strong>info change 是 MPP 解码一定会碰到的第一件事</strong>：先拿
+<code>buf_size</code> 建池、交给解码器，才会出画面。</li>
+<li><strong>零拷贝靠引用计数</strong>：<code>AVFrame</code> 直接指向 MPP
+的 buffer，<code>av_frame_unref</code> 就是把 buffer 还给 MPP。</li>
+<li><strong>NV12 的 UV 起点是
+<code>horStride × verStride</code></strong>：stride
+是硬件对齐后的尺寸，和画面宽高不一定一样。</li>
+</ol>
+<h2 id="5-实际业务场景">5. 实际业务场景</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>和这套流程的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地播放器、广告机、车机多媒体</td>
+<td>就是 MppPlayer 本身：mp4 → MPP 硬解 → 显示，解码不占 CPU，1080p
+实测能流畅放（4K 没测过）</td>
+</tr>
+<tr>
+<td>NVR / 监控回放</td>
+<td>一路换成多路，每路一个 MPP 解码器；输入从 mp4 换成 RTSP 拉流（RTSP
+本来就是 Annex B，过滤器原样放行）</td>
+</tr>
+<tr>
+<td>转码、AI 分析</td>
+<td>解出来的 NV12 buffer 不交给 SDL，而是把 dma-buf fd 交给 RGA
+缩放、交给 MPP 编码器或 NPU，全程零拷贝</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-怎么运行怎么对比">6. 怎么运行、怎么对比</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> 1_base_work/day9_mpp_ffplayer</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="va">ADB_SERIAL</span><span class="op">=</span>3a6aff9a20ba7de4 <span class="ex">./run_on_board_with_mac.sh</span>                     <span class="co"># 默认：-autoexit 播 yequ_640x480.mp4（MPP 硬解）</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="va">ADB_SERIAL</span><span class="op">=</span>3a6aff9a20ba7de4 <span class="ex">./run_on_board_with_mac.sh</span> <span class="at">-nomppdec</span> <span class="at">-an</span> <span class="at">-autoexit</span> /userdata/day8_media/yequ_640x480.mp4   <span class="co"># 强制软解，对比用</span></span></code></pre></div>
+<p>看日志确认走的是硬解：</p>
+<pre><code>[MppVideoDecoder] 使用 MPP 硬解 h264，640x480
+[MppVideoDecoder] info change：640x480，stride 640x480，buf_size 614400</code></pre>
+<p><code>ADB_SERIAL</code> 是板子的 adb 序列号，只连了板子一台 adb
+设备时可以不写。</p>
+<p>2026-11-23 实测：yequ_640x480.mp4（3 分 54
+秒）从头播到尾，自动退出，退出码 0，A-V 一直在 -0.031～-0.034
+秒；sync_test_1080p.mp4（60 秒）A-V 在 -0.015～-0.018 秒。</p>
+</body>
+</html>

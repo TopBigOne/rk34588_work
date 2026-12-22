@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>m2_双线程流水线</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#m2-双线程流水线" id="toc-m2-双线程流水线">M2
+双线程流水线</a>
+<ul>
+<li><a href="#1-干了什么" id="toc-1-干了什么">1. 干了什么</a></li>
+<li><a href="#2-输入和输出" id="toc-2-输入和输出">2. 输入和输出</a></li>
+<li><a href="#3-两个线程怎么配合" id="toc-3-两个线程怎么配合">3.
+两个线程怎么配合</a>
+<ul>
+<li><a href="#31-为什么两个-stage-类不用改"
+id="toc-31-为什么两个-stage-类不用改">3.1 为什么两个 Stage
+类不用改</a></li>
+<li><a href="#32-队列里放什么mppframeptr"
+id="toc-32-队列里放什么mppframeptr">3.2
+队列里放什么：MppFramePtr</a></li>
+<li><a href="#33-队列容量为什么是-4" id="toc-33-队列容量为什么是-4">3.3
+队列容量：为什么是 4</a></li>
+<li><a href="#34-线程知识点" id="toc-34-线程知识点">3.4
+线程知识点</a></li>
+<li><a href="#35-对象的声明顺序" id="toc-35-对象的声明顺序">3.5
+对象的声明顺序</a></li>
+</ul></li>
+<li><a href="#4-完整代码" id="toc-4-完整代码">4. 完整代码</a>
+<ul>
+<li><a href="#41-新加srcpipelineframe_queueh"
+id="toc-41-新加srcpipelineframe_queueh">4.1
+新加：<code>src/pipeline/frame_queue.h</code></a></li>
+<li><a href="#42-新加srcpipelineframe_queuecpp"
+id="toc-42-新加srcpipelineframe_queuecpp">4.2
+新加：<code>src/pipeline/frame_queue.cpp</code></a></li>
+<li><a href="#43-新加srcappm2_transcode_two_threadscpp"
+id="toc-43-新加srcappm2_transcode_two_threadscpp">4.3
+新加：<code>src/app/m2_transcode_two_threads.cpp</code></a></li>
+<li><a href="#44-改srcappapp_configh"
+id="toc-44-改srcappapp_configh">4.4
+改：<code>src/app/app_config.h</code></a></li>
+<li><a href="#45-新加srcappm2_transcode_two_threadsh"
+id="toc-45-新加srcappm2_transcode_two_threadsh">4.5
+新加：<code>src/app/m2_transcode_two_threads.h</code></a></li>
+<li><a href="#46-改srcmaincpp" id="toc-46-改srcmaincpp">4.6
+改：<code>src/main.cpp</code></a></li>
+<li><a href="#47-改cmakeliststxt" id="toc-47-改cmakeliststxt">4.7
+改：<code>CMakeLists.txt</code></a></li>
+</ul></li>
+<li><a href="#5-运行和验收" id="toc-5-运行和验收">5. 运行和验收</a></li>
+<li><a href="#6-容易错的地方" id="toc-6-容易错的地方">6.
+容易错的地方</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="m2-双线程流水线">M2 双线程流水线</h1>
+<ul>
+<li>线程 1 解码，放进队列；线程 2 取出来缩放、编码</li>
+</ul>
+<blockquote>
+<p>架构沿用 <a href="m1_单线程转码.html">m1流程.md</a> 第 2 节。本文只写
+M2 新加的和改动的东西。</p>
+</blockquote>
+<hr />
+<h2 id="1-干了什么">1. 干了什么</h2>
+<p>和 M1 做的事一样：<code>aaa.264</code> → 解码 → RGA 缩到 720p → 编码
+H.265。区别是分成两个线程：</p>
+<ul>
+<li><strong>解码线程</strong>：一直调用
+<code>DecodeStage::readNextFrame</code>，把解码好的帧放进队列</li>
+<li><strong>缩放编码线程</strong>：从队列取帧，调用
+<code>ResizeEncodeStage::resizeAndEncode</code></li>
+</ul>
+<p>两个线程同时干活：编码线程在编第 N 帧时，解码线程已经在解第 N+1、N+2
+帧了。</p>
+<h2 id="2-输入和输出">2. 输入和输出</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td><code>/userdata/av/aaa.264</code>，和 M1 一样</td>
+</tr>
+<tr>
+<td>输出</td>
+<td><code>/userdata/av/out_720p_m2.h265</code>。故意和 M1 的
+<code>out_720p.h265</code> 分开，方便比较两次的结果</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-两个线程怎么配合">3. 两个线程怎么配合</h2>
+<p><img src="../doc/img/m2/m2_two_threads_queue.svg"
+alt="M2 两个线程" /></p>
+<h3 id="31-为什么两个-stage-类不用改">3.1 为什么两个 Stage 类不用改</h3>
+<p>M1 就是按这个切分点设计的（m1流程.md 2.2 节）：</p>
+<ul>
+<li><code>DecodeStage</code>
+只被解码线程用，<code>ResizeEncodeStage</code>
+只被缩放编码线程用。<strong>每个对象只有一个线程碰</strong>，所以类里面不用加锁。</li>
+<li>两个线程之间唯一共享的是
+<code>FrameQueue</code>，锁只加在队列里。</li>
+</ul>
+<p>所以 M2 只多了一个 <code>pipeline/frame_queue.h/.cpp</code> 和一个
+<code>app/m2_transcode_two_threads.cpp</code>。</p>
+<h3 id="32-队列里放什么mppframeptr">3.2 队列里放什么：MppFramePtr</h3>
+<p>队列里放的是
+<code>MppFramePtr</code>（<code>unique_ptr</code>），不是裸的
+<code>MppFrame</code>：</p>
+<ul>
+<li><code>push(std::move(frame))</code>：所有权交给队列，解码线程手里的
+<code>frame</code> 变成空的</li>
+<li><code>pop(frame)</code>：所有权交给缩放编码线程，这一圈循环结束时自动
+<code>mpp_frame_deinit</code></li>
+</ul>
+<p>帧在任何时候都只有一个主人，不会忘了释放，也不会释放两次。</p>
+<p><strong>跨线程释放没问题</strong>：帧是解码线程拿到的，却在缩放编码线程里释放。释放就是把
+buffer 的引用计数减 1、还回内存池，MPP
+在这里加了锁（<code>mpp_buffer_impl.cpp</code> 的
+<code>put_buffer</code>，第 246 行起，函数里有
+<code>pthread_mutex_lock(&amp;buffer-&gt;lock)</code>）。</p>
+<h3 id="33-队列容量为什么是-4">3.3 队列容量：为什么是 4</h3>
+<p>每排着一帧，就占着解码器内存池的一块 buffer。池子一共 24
+块（<code>MppDecoder::kFrameBufferCount</code>），其中一部分要留给解码器当参考帧。</p>
+<ul>
+<li>容量太大：队列占掉太多 buffer，解码器没有空 buffer
+可用，自己就卡住了</li>
+<li>容量太小（比如 1）：两个线程几乎轮流干活，并行的效果变差</li>
+</ul>
+<p>取 4：远小于
+24，又能让解码线程领先几帧。日志里会打印"最多同时排过几帧"：等于
+4，说明解码比编码快，解码线程被背压挡住过。</p>
+<h3 id="34-线程知识点">3.4 线程知识点</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>在哪</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std::thread</code></td>
+<td>m2_transcode_two_threads.cpp 第 4 步</td>
+<td>创建线程，马上开始运行传进去的函数</td>
+</tr>
+<tr>
+<td><code>join()</code></td>
+<td>同上</td>
+<td>等线程结束。join 返回后，线程里写的变量在主线程一定能读到</td>
+</tr>
+<tr>
+<td><code>std::mutex</code></td>
+<td>frame_queue.h</td>
+<td>同一时间只让一个线程改队列</td>
+</tr>
+<tr>
+<td><code>std::unique_lock</code> / <code>std::lock_guard</code></td>
+<td>frame_queue.cpp</td>
+<td>加锁，离开作用域自动解锁。<code>wait</code> 要的是
+<code>unique_lock</code>，因为它要中途解锁</td>
+</tr>
+<tr>
+<td><code>std::condition_variable</code></td>
+<td>frame_queue.cpp</td>
+<td>让线程睡着等一个条件。<code>wait(锁, 条件)</code>
+一定要带条件，防止虚假唤醒</td>
+</tr>
+<tr>
+<td>背压</td>
+<td><code>push</code> 里等 <code>notFull</code></td>
+<td>下游慢，上游就停下来等，内存不会无限增长</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-对象的声明顺序">3.5 对象的声明顺序</h3>
+<pre><code>DecodeStage decodeStage;               // 1. 最先构造，最后析构
+ResizeEncodeStage resizeEncodeStage;   // 2.
+FrameQueue frameQueue(4);              // 3. 最后构造，最先析构</code></pre>
+<p>出错退出时，队列里可能还剩几帧。这些帧的 buffer
+在解码器的内存池里，所以<strong>队列必须比解码器先析构</strong>：先释放队列里的帧，再销毁解码器和内存池。C++
+局部变量按声明的反顺序析构，队列声明在最后就行。</p>
+<h2 id="4-完整代码">4. 完整代码</h2>
+<p>M2 新加 4
+个文件（frame_queue.h/.cpp、m2_transcode_two_threads.h/.cpp），改了 3
+个文件（app_config.h、main.cpp、CMakeLists.txt）。其余文件不用动。</p>
+<p>2026-11-11 改成驼峰命名后重新交叉编译通过（gcc
+10.4，<code>-Wall -Wextra -Wshadow</code> 没有警告）。2026-11-15
+按"智能指针变量以 Ptr 结尾"把 <code>decodedFrame</code> 改成
+<code>decodedFramePtr</code>；入口函数的声明改成和你 M1 一样放在自己的
+.h 里；main 保留
+<code>decode</code>。这次只改了名字，没有重新编译。<code>FrameQueue</code>
+另外在 Mac 上用假的帧类型测过：1000 帧全部按顺序收到，最多排 4
+帧；两边分别叫停，等着的线程都能退出。2026-11-17 上板验收通过，结果见第
+5 节。</p>
+<h3 id="41-新加srcpipelineframe_queueh">4.1
+新加：<code>src/pipeline/frame_queue.h</code></h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">// FrameQueue：两个线程之间传解码帧的队列（生产者-消费者）</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">//   解码线程 ──push──→ [ 帧 | 帧 | 帧 | 帧 ] ──pop──→ 缩放编码线程</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">// 有容量上限：满了 push 就等着（背压），空了 pop 就等着。</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">// 队列里放的是 MppFramePtr：帧的所有权跟着走，谁手里拿着谁负责释放，不会漏、不会重复</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma once</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;condition_variable&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstddef&gt;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;deque&gt;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;mutex&gt;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;common/mpp_utils.h&quot;</span><span class="pp"> </span><span class="co">// MppFramePtr</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">/** pop() 的结果 */</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> PopResult <span class="op">{</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    Frame<span class="op">,</span>       <span class="co">// 取到一帧</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    EndOfStream<span class="op">,</span> <span class="co">// 生产者说了&quot;没有了&quot;，队列也空了</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    Aborted<span class="op">,</span>     <span class="co">// 有一方出错，叫停了整个流程</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> FrameQueue <span class="op">{</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="co">/**</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@brief</span><span class="co"> 构造一个空队列</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@param[in]</span><span class="co"> </span><span class="cv">requestedCapacityFrameCount</span><span class="co">  最多排几帧；排满了 push 就会等</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="in">@note</span><span class="co"> 每排着一帧，就占着解码器内存池里的一块 buffer（池子一共 24 块），所以容量要比 24 小很多</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="co">     */</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> FrameQueue<span class="op">(</span><span class="dt">size_t</span> requestedCapacityFrameCount<span class="op">)</span> <span class="op">:</span> capacityFrameCount<span class="op">(</span>requestedCapacityFrameCount<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 禁止拷贝：里面有 mutex，而且帧只能有一个主人</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    FrameQueue<span class="op">(</span><span class="at">const</span> FrameQueue <span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    FrameQueue <span class="op">&amp;</span><span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> FrameQueue <span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    <span class="co">/**</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@brief</span><span class="co"> 生产者放一帧进去；队列满了就等，直到有空位</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@param[in]</span><span class="co"> </span><span class="cv">decodedFramePtr</span><span class="co">  要放进去的帧，所有权交给队列（调用方要写 std::move）</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@return</span><span class="co"> true = 放进去了；false = 流程被叫停（abort），帧没放进去，随参数一起释放</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="in">@note</span><span class="co"> 会阻塞：这就是&quot;背压&quot;，解码比编码快时，解码线程在这里停下来等</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="co">     */</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> push<span class="op">(</span>MppFramePtr decodedFramePtr<span class="op">);</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>    <span class="co">/**</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@brief</span><span class="co"> 消费者取一帧；队列空了就等，直到有帧、或者生产者说&quot;没有了&quot;、或者被叫停</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@param[out]</span><span class="co"> </span><span class="cv">decodedFramePtr</span><span class="co">  取到的帧，所有权交给调用方；返回 Frame 时才有效</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@return</span><span class="co"> PopResult::Frame / EndOfStream / Aborted</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="in">@note</span><span class="co"> 会阻塞</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="co">     */</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>    PopResult pop<span class="op">(</span>MppFramePtr <span class="op">&amp;</span>decodedFramePtr<span class="op">);</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>    <span class="co">/**</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@brief</span><span class="co"> 生产者说&quot;不会再 push 了&quot;</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@return</span><span class="co"> 无</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="in">@note</span><span class="co"> 消费者把剩下的帧取完以后，pop 返回 EndOfStream</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a><span class="co">     */</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> closeInput<span class="op">();</span></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>    <span class="co">/**</span></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@brief</span><span class="co"> 叫停：任何一方出错时调用，把正在等的 push / pop 都叫醒，让两个线程都尽快退出</span></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@return</span><span class="co"> 无</span></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="in">@note</span><span class="co"> 叫停以后队列里剩下的帧在队列析构时释放</span></span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a><span class="co">     */</span></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> abort<span class="op">();</span></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>    <span class="co">/**</span></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@brief</span><span class="co"> 队列里最多同时排过几帧</span></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a><span class="co">     * </span><span class="an">@return</span><span class="co"> 帧数；等于容量说明解码线程被背压挡住过</span></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a><span class="co">     */</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> getMaxQueuedFrameCount<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">size_t</span> capacityFrameCount<span class="op">;</span>  <span class="co">// 最多排几帧</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>    <span class="at">mutable</span> <span class="bu">std::</span>mutex mutex<span class="op">;</span>         <span class="co">// 保护下面所有成员；mutable：const 函数里也要加锁</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>condition_variable notFull<span class="op">;</span>  <span class="co">// &quot;有空位了&quot;：pop 取走一帧后通知，push 在这上面等</span></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>condition_variable notEmpty<span class="op">;</span> <span class="co">// &quot;有帧了&quot;：push 放进一帧后通知，pop 在这上面等</span></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>deque<span class="op">&lt;</span>MppFramePtr<span class="op">&gt;</span> frames<span class="op">;</span>   <span class="co">// 排着的帧，先进先出</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isInputClosed <span class="op">=</span> <span class="kw">false</span><span class="op">;</span>       <span class="co">// 生产者调用过 closeInput</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isAborted <span class="op">=</span> <span class="kw">false</span><span class="op">;</span>           <span class="co">// 有人调用过 abort</span></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> maxQueuedFrameCount <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>   <span class="co">// 最多同时排过几帧</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<h3 id="42-新加srcpipelineframe_queuecpp">4.2
+新加：<code>src/pipeline/frame_queue.cpp</code></h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;pipeline/frame_queue.h&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;utility&gt;</span><span class="pp"> </span><span class="co">// std::move</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> 放一帧进去，满了就等</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[in]</span><span class="co"> </span><span class="cv">decodedFramePtr</span><span class="co">  要放进去的帧</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> true = 放进去了；false = 被叫停</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 等待用 condition_variable::wait(锁, 条件)：条件不满足时，先释放锁再睡；被叫醒后重新拿锁、再检查条件。</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"> *       必须带条件：线程可能被&quot;无缘无故&quot;叫醒（虚假唤醒），只靠 notify 不可靠</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> FrameQueue<span class="op">::</span>push<span class="op">(</span>MppFramePtr decodedFramePtr<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">// unique_lock：加锁，离开作用域自动解锁；wait 要的就是 unique_lock（它需要中途解锁、再加锁）</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_lock<span class="op">&lt;</span><span class="bu">std::</span>mutex<span class="op">&gt;</span> lock<span class="op">(</span>mutex<span class="op">);</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    notFull<span class="op">.</span>wait<span class="op">(</span>lock<span class="op">,</span> <span class="op">[</span><span class="kw">this</span><span class="op">]</span> <span class="op">{</span> <span class="cf">return</span> frames<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;</span> capacityFrameCount <span class="op">||</span> isAborted<span class="op">;</span> <span class="op">});</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>isAborted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    frames<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>decodedFramePtr<span class="op">));</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>frames<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> maxQueuedFrameCount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        maxQueuedFrameCount <span class="op">=</span> frames<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    lock<span class="op">.</span>unlock<span class="op">();</span>          <span class="co">// 先解锁再通知：被叫醒的线程马上就能拿到锁</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    notEmpty<span class="op">.</span>notify_one<span class="op">();</span> <span class="co">// 叫醒一个在 pop 里等的线程（只有一个消费者）</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> 取一帧，空了就等</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[out]</span><span class="co"> </span><span class="cv">decodedFramePtr</span><span class="co">  取到的帧</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> Frame / EndOfStream / Aborted</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 生产者 closeInput 以后，队列里剩下的帧照样取，取完才返回 EndOfStream</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>PopResult FrameQueue<span class="op">::</span>pop<span class="op">(</span>MppFramePtr <span class="op">&amp;</span>decodedFramePtr<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_lock<span class="op">&lt;</span><span class="bu">std::</span>mutex<span class="op">&gt;</span> lock<span class="op">(</span>mutex<span class="op">);</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    notEmpty<span class="op">.</span>wait<span class="op">(</span>lock<span class="op">,</span> <span class="op">[</span><span class="kw">this</span><span class="op">]</span> <span class="op">{</span> <span class="cf">return</span> <span class="op">!</span>frames<span class="op">.</span>empty<span class="op">()</span> <span class="op">||</span> isInputClosed <span class="op">||</span> isAborted<span class="op">;</span> <span class="op">});</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>isAborted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PopResult<span class="op">::</span>Aborted<span class="op">;</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>frames<span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PopResult<span class="op">::</span>EndOfStream<span class="op">;</span> <span class="co">// 走到这里说明 isInputClosed 而且没有帧了</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    decodedFramePtr <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>frames<span class="op">.</span>front<span class="op">());</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    frames<span class="op">.</span>pop_front<span class="op">();</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    lock<span class="op">.</span>unlock<span class="op">();</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    notFull<span class="op">.</span>notify_one<span class="op">();</span> <span class="co">// 叫醒在 push 里等空位的生产者</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> PopResult<span class="op">::</span>Frame<span class="op">;</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> 生产者说&quot;不会再 push 了&quot;</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> 无</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 要 notify：消费者可能正在 pop 里等，不叫醒它就永远等下去</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> FrameQueue<span class="op">::</span>closeInput<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>lock_guard<span class="op">&lt;</span><span class="bu">std::</span>mutex<span class="op">&gt;</span> lock<span class="op">(</span>mutex<span class="op">);</span> <span class="co">// lock_guard：只加锁、离开大括号解锁，不能中途解锁</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>        isInputClosed <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>    notEmpty<span class="op">.</span>notify_all<span class="op">();</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> 叫停，叫醒所有在等的线程</span></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> 无</span></span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 两个条件变量都要 notify：生产者可能在等空位，消费者可能在等帧</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> FrameQueue<span class="op">::</span>abort<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>lock_guard<span class="op">&lt;</span><span class="bu">std::</span>mutex<span class="op">&gt;</span> lock<span class="op">(</span>mutex<span class="op">);</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>        isAborted <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    notFull<span class="op">.</span>notify_all<span class="op">();</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>    notEmpty<span class="op">.</span>notify_all<span class="op">();</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> 最多同时排过几帧</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> 帧数</span></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 两个线程都可能在用队列，读成员也要加锁</span></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> FrameQueue<span class="op">::</span>getMaxQueuedFrameCount<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>lock_guard<span class="op">&lt;</span><span class="bu">std::</span>mutex<span class="op">&gt;</span> lock<span class="op">(</span>mutex<span class="op">);</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> maxQueuedFrameCount<span class="op">;</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="43-新加srcappm2_transcode_two_threadscpp">4.3
+新加：<code>src/app/m2_transcode_two_threads.cpp</code></h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">// M2：双线程转码。解码线程 → FrameQueue → 缩放编码线程</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;m2_transcode_two_threads.h&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;thread&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;utility&gt;</span><span class="pp"> </span><span class="co">// std::move</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;app/app_config.h&quot;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;common/log.h&quot;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;common/mpp_utils.h&quot;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;common/time_utils.h&quot;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;pipeline/decode_stage.h&quot;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;pipeline/frame_queue.h&quot;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;pipeline/resize_encode_stage.h&quot;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span><span class="at">const</span> kTag <span class="op">=</span> <span class="st">&quot;M2&quot;</span><span class="op">;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> 解码线程做的事：一帧一帧解，放进队列；解完了告诉队列&quot;没有了&quot;</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[in,out]</span><span class="co"> </span><span class="cv">decodeStage</span><span class="co">  解码段，只有这个线程用它</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[in,out]</span><span class="co"> </span><span class="cv">frameQueue</span><span class="co">   放帧的队列</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> true = 正常解完；false = 解码出错，或者被缩放编码线程叫停</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 出错时调用 frameQueue.abort()，把可能在 pop 里等着的缩放编码线程叫醒</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="dt">bool</span> runDecodeThread<span class="op">(</span>DecodeStage <span class="op">&amp;</span>decodeStage<span class="op">,</span> FrameQueue <span class="op">&amp;</span>frameQueue<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>        MppFramePtr decodedFramePtr<span class="op">;</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>        <span class="at">const</span> ReadFrameResult readResult <span class="op">=</span> decodeStage<span class="op">.</span>readNextFrame<span class="op">(</span>decodedFramePtr<span class="op">);</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>readResult <span class="op">==</span> ReadFrameResult<span class="op">::</span>EndOfStream<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>            frameQueue<span class="op">.</span>closeInput<span class="op">();</span> <span class="co">// EOS 往下传：缩放编码线程取完剩下的帧就会拿到 EndOfStream</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>readResult <span class="op">==</span> ReadFrameResult<span class="op">::</span>Error<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>            frameQueue<span class="op">.</span>abort<span class="op">();</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>        <span class="co">// std::move：所有权交给队列。push 返回以后 decodedFramePtr 是空的，这一圈结束不会再释放它</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>frameQueue<span class="op">.</span>push<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>decodedFramePtr<span class="op">)))</span> <span class="op">{</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span> <span class="co">// 被缩放编码线程叫停了</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> 缩放编码线程做的事：从队列取帧，缩放、编码；队列说&quot;没有了&quot;就排空编码器</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[in,out]</span><span class="co"> </span><span class="cv">resizeEncodeStage</span><span class="co">  缩放编码段，只有这个线程用它</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[in,out]</span><span class="co"> </span><span class="cv">frameQueue</span><span class="co">         取帧的队列</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> true = 正常编完；false = 缩放、编码出错，或者被解码线程叫停</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 出错时调用 frameQueue.abort()，把可能在 push 里等着空位的解码线程叫醒</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="dt">bool</span> runResizeEncodeThread<span class="op">(</span>ResizeEncodeStage <span class="op">&amp;</span>resizeEncodeStage<span class="op">,</span> FrameQueue <span class="op">&amp;</span>frameQueue<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>        <span class="co">// decodedFramePtr 声明在循环里面：这一圈结束时自动 mpp_frame_deinit，buffer 回到解码器的内存池。</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>        <span class="co">// 释放发生在这个线程，而内存池归解码线程用：MPP 的 buffer 引用计数操作内部有锁（mpp_buffer_impl.cpp 的 put_buffer），跨线程释放没问题</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>        MppFramePtr decodedFramePtr<span class="op">;</span></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>        <span class="at">const</span> PopResult popResult <span class="op">=</span> frameQueue<span class="op">.</span>pop<span class="op">(</span>decodedFramePtr<span class="op">);</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>popResult <span class="op">==</span> PopResult<span class="op">::</span>EndOfStream<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> resizeEncodeStage<span class="op">.</span>drainEncoder<span class="op">();</span></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>popResult <span class="op">==</span> PopResult<span class="op">::</span>Aborted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>resizeEncodeStage<span class="op">.</span>resizeAndEncode<span class="op">(</span>decodedFramePtr<span class="op">.</span>get<span class="op">()))</span> <span class="op">{</span></span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>            frameQueue<span class="op">.</span>abort<span class="op">();</span></span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> M2：双线程转码</span></span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> 0 = 成功；1 = 任何一步失败（已打印原因）</span></span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 两个 Stage 类和 M1 一模一样，只是分到了两个线程里</span></span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> runM2TranscodeTwoThreads<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>    <span class="co">// ⚠️ 声明顺序：decodeStage → resizeEncodeStage → frameQueue。析构顺序相反：</span></span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a>    <span class="co">//    frameQueue 最先析构，里面剩下的帧先释放，然后才轮到 decodeStage 销毁解码器和内存池</span></span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 1 步 解码段</span></span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a>    DecodeStage decodeStage<span class="op">;</span></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>decodeStage<span class="op">.</span>open<span class="op">(</span>kInputH264StreamPath<span class="op">,</span> MPP_VIDEO_CodingAVC<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 2 步 缩放编码段：和 M1 一样，输出到另一个文件，方便和 M1 的结果比较</span></span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> EncoderConfig encoderConfig <span class="op">=</span> <span class="op">{.</span>width <span class="op">=</span> kOutputWidth<span class="op">,</span></span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a>                                         <span class="op">.</span>height <span class="op">=</span> kOutputHeight<span class="op">,</span></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>                                         <span class="op">.</span>codingType <span class="op">=</span> MPP_VIDEO_CodingHEVC<span class="op">,</span></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a>                                         <span class="op">.</span>rcMode <span class="op">=</span> MPP_ENC_RC_MODE_CBR<span class="op">,</span></span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>                                         <span class="op">.</span>bps <span class="op">=</span> kOutputBps<span class="op">,</span></span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a>                                         <span class="op">.</span>fps <span class="op">=</span> kOutputFps<span class="op">,</span></span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>                                         <span class="op">.</span>gop <span class="op">=</span> kOutputGop<span class="op">};</span></span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a>    ResizeEncodeStage resizeEncodeStage<span class="op">;</span></span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>resizeEncodeStage<span class="op">.</span>open<span class="op">(</span>encoderConfig<span class="op">,</span> kM2OutputH265StreamPath<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 3 步 队列</span></span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a>    FrameQueue frameQueue<span class="op">(</span>kFrameQueueCapacity<span class="op">);</span></span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 4 步 启动两个线程，等它们都结束</span></span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">double</span> startMs <span class="op">=</span> getNowMs<span class="op">();</span></span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isDecodeOk <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> isResizeEncodeOk <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a>    <span class="co">// std::thread(函数)：创建线程，马上开始运行这个函数。</span></span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a>    <span class="co">// lambda 用 &amp; 捕获：线程里直接用这里的局部变量。下面 join 等线程结束，所以局部变量一定比线程活得久</span></span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>thread decodeThread<span class="op">([&amp;]</span> <span class="op">{</span> isDecodeOk <span class="op">=</span> runDecodeThread<span class="op">(</span>decodeStage<span class="op">,</span> frameQueue<span class="op">);</span> <span class="op">});</span></span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>thread resizeEncodeThread<span class="op">([&amp;]</span> <span class="op">{</span> isResizeEncodeOk <span class="op">=</span> runResizeEncodeThread<span class="op">(</span>resizeEncodeStage<span class="op">,</span> frameQueue<span class="op">);</span> <span class="op">});</span></span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>    <span class="co">// join：等线程结束。join 返回后，线程里写的 isDecodeOk 等变量在这里一定能读到最新值</span></span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a>    decodeThread<span class="op">.</span>join<span class="op">();</span></span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>    resizeEncodeThread<span class="op">.</span>join<span class="op">();</span></span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">double</span> elapsedMs <span class="op">=</span> getNowMs<span class="op">()</span> <span class="op">-</span> startMs<span class="op">;</span></span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>isDecodeOk <span class="op">||</span> <span class="op">!</span>isResizeEncodeOk<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a>        LOGE<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;失败：解码线程 </span><span class="sc">%s</span><span class="st">，缩放编码线程 </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> isDecodeOk <span class="op">?</span> <span class="st">&quot;正常&quot;</span> <span class="op">:</span> <span class="st">&quot;出错&quot;</span><span class="op">,</span></span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a>             isResizeEncodeOk <span class="op">?</span> <span class="st">&quot;正常&quot;</span> <span class="op">:</span> <span class="st">&quot;出错&quot;</span><span class="op">);</span></span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 5 步 打印结果</span></span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">int</span> encodedFrameCount <span class="op">=</span> resizeEncodeStage<span class="op">.</span>getEncodedFrameCount<span class="op">();</span></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a>    LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;解码 </span><span class="sc">%d</span><span class="st"> 帧，错误帧 </span><span class="sc">%d</span><span class="st">，编码 </span><span class="sc">%d</span><span class="st"> 帧&quot;</span><span class="op">,</span> decodeStage<span class="op">.</span>getDecodedFrameCount<span class="op">(),</span></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>         decodeStage<span class="op">.</span>getErrorFrameCount<span class="op">(),</span> encodedFrameCount<span class="op">);</span></span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a>    LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;用时 </span><span class="sc">%.0f</span><span class="st"> ms，</span><span class="sc">%.1f</span><span class="st"> fps&quot;</span><span class="op">,</span> elapsedMs<span class="op">,</span> elapsedMs <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">?</span> encodedFrameCount <span class="op">*</span> <span class="fl">1000.0</span> <span class="op">/</span> elapsedMs <span class="op">:</span> <span class="fl">0.0</span><span class="op">);</span></span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a>    LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;队列容量 </span><span class="sc">%zu</span><span class="st">，最多同时排过 </span><span class="sc">%zu</span><span class="st"> 帧&quot;</span><span class="op">,</span> kFrameQueueCapacity<span class="op">,</span> frameQueue<span class="op">.</span>getMaxQueuedFrameCount<span class="op">());</span></span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a>    LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;输入 </span><span class="sc">%lld</span><span class="st"> 字节 → 输出 </span><span class="sc">%lld</span><span class="st"> 字节（</span><span class="sc">%s</span><span class="st">）&quot;</span><span class="op">,</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;(</span>decodeStage<span class="op">.</span>getInputBytes<span class="op">()),</span></span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a>         <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;(</span>resizeEncodeStage<span class="op">.</span>getOutputBytes<span class="op">()),</span> kM2OutputH265StreamPath<span class="op">);</span></span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="44-改srcappapp_configh">4.4
+改：<code>src/app/app_config.h</code></h3>
+<p>加了 <code>kM2OutputH265StreamPath</code> 和
+<code>kFrameQueueCapacity</code>，并
+<code>#include &lt;cstddef&gt;</code>（<code>size_t</code>
+要用）。顺手删掉你文件里重复的那一行 <code>#pragma once</code>。</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// 各个里程碑共用的常量：板子上的文件路径、输出画面的尺寸和编码参数</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma once</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstddef&gt;</span><span class="pp"> </span><span class="co">// size_t</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">// inline constexpr：常量写在头文件里，多个 .cpp include 也只有一份</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">// 输入：Day 2 用过的 H.264 裸码流，1920×1080，1803 帧（2026-11-08 Mac 上 ffprobe）</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>kInputH264StreamPath <span class="op">=</span> <span class="st">&quot;/userdata/av/aaa.264&quot;</span><span class="op">;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">// 输出：H.265 裸码流。M1、M2 分开两个文件，方便比较两次的结果</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>kOutputH265StreamPath <span class="op">=</span> <span class="st">&quot;/userdata/av/out_720p.h265&quot;</span><span class="op">;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>kM2OutputH265StreamPath <span class="op">=</span> <span class="st">&quot;/userdata/av/out_720p_m2.h265&quot;</span><span class="op">;</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co">// 输出画面的尺寸，单位像素</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">int</span> kOutputWidth <span class="op">=</span> <span class="dv">1280</span><span class="op">;</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">int</span> kOutputHeight <span class="op">=</span> <span class="dv">720</span><span class="op">;</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co">// 输出码流的编码参数</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">int</span> kOutputBps <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> <span class="dv">1000</span> <span class="op">*</span> <span class="dv">1000</span><span class="op">;</span> <span class="co">// 目标码率，单位 bit/s（2 Mbps）</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">int</span> kOutputFps <span class="op">=</span> <span class="dv">30</span><span class="op">;</span>              <span class="co">// 帧率：aaa.264 约 30 fps（ffprobe 报 3003/100）</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">int</span> kOutputGop <span class="op">=</span> <span class="dv">60</span><span class="op">;</span>              <span class="co">// 每 60 帧一个 I 帧（30 fps 下 2 秒）</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="co">// M2：解码线程和缩放编码线程之间的队列最多排几帧。</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co">// 每排着一帧就占着解码器内存池的一块 buffer（池子一共 24 块），所以要比 24 小很多</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">size_t</span> kFrameQueueCapacity <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span></code></pre></div>
+<h3 id="45-新加srcappm2_transcode_two_threadsh">4.5
+新加：<code>src/app/m2_transcode_two_threads.h</code></h3>
+<p>和你 M1 的写法一样：每个里程碑的入口函数声明放在自己的 .h 里。</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">// M2 的入口函数，main.cpp 按参数调用</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma once</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> M2：双线程转码。解码线程把帧放进队列，缩放编码线程从队列取帧；输出 out_720p_m2.h265</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> 0 = 成功；1 = 任何一步失败（已打印原因）</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> 实现在 app/m2_transcode_two_threads.cpp</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> runM2TranscodeTwoThreads<span class="op">();</span></span></code></pre></div>
+<h3 id="46-改srcmaincpp">4.6 改：<code>src/main.cpp</code></h3>
+<p>保留原来的 <code>decode</code>（只解码、数帧数），加
+<code>m1</code>、<code>m2</code> 两个分支。顺手修掉 M1
+时留下的问题：参数 <code>decode</code> 现在跑的是转码，名不副实。</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// day5_transcoder：1080p H.264 → 解码 → RGA 缩到 720p → 编码 H.265</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// 用法：./day5_transcoder decode | m1 | m2（不写参数默认 m1）</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">//   decode  只解码、数帧数 → app/m1_decode_only_check.cpp</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">//   m1      单线程转码     → app/m1_transcode_single_thread.cpp</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">//   m2      双线程转码     → app/m2_transcode_two_threads.cpp</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstring&gt;</span><span class="pp"> </span><span class="co">// strcmp</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;app/m1_transcode_single_thread.h&quot;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;app/m2_transcode_two_threads.h&quot;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;app/milestones.h&quot;</span><span class="pp"> </span><span class="co">// runM1DecodeOnlyCheck</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;common/log.h&quot;</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span><span class="at">const</span> kTag <span class="op">=</span> <span class="st">&quot;Main&quot;</span><span class="op">;</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> 程序入口：按第一个参数选择跑哪一项</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[in]</span><span class="co"> </span><span class="cv">argc</span><span class="co">  参数个数（包括程序名）</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[in]</span><span class="co"> </span><span class="cv">argv</span><span class="co">  参数；argv[1] 是要跑的那一项的名字：&quot;decode&quot;、&quot;m1&quot; 或 &quot;m2&quot;</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@return</span><span class="co"> 0 = 成功；1 = 失败或参数不认识</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> main 只做分发，不放业务逻辑</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">**</span>argv<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">char</span> <span class="op">*</span>milestoneName <span class="op">=</span> argc <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">:</span> <span class="st">&quot;m1&quot;</span><span class="op">;</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="co">// strcmp：两个字符串一样返回 0。不能写 milestoneName == &quot;m1&quot;，那比的是两个指针（地址）</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>milestoneName<span class="op">,</span> <span class="st">&quot;decode&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> runM1DecodeOnlyCheck<span class="op">();</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>milestoneName<span class="op">,</span> <span class="st">&quot;m1&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> runM1TranscodeSingleThread<span class="op">();</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>milestoneName<span class="op">,</span> <span class="st">&quot;m2&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> runM2TranscodeTwoThreads<span class="op">();</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>    LOGE<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;用法：</span><span class="sc">%s</span><span class="st"> decode | m1 | m2&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="47-改cmakeliststxt">4.7 改：<code>CMakeLists.txt</code></h3>
+<p>在你现在的 CMakeLists.txt 上加 3 处，其余不动。</p>
+<p><strong>① <code>add_executable</code> 里加 4 个文件</strong>（接在
+<code>src/app/m1_transcode_single_thread.cpp</code> 后面）：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>        <span class="fu">src/app/m1_transcode_single_thread.cpp</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">        src/app/milestones.h</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">        src/app/m2_transcode_two_threads.h</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">        src/app/m2_transcode_two_threads.cpp</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">        src/pipeline/frame_queue.h</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">        src/pipeline/frame_queue.cpp</span>)</span></code></pre></div>
+<p><strong>② 链接线程库</strong>（加在
+<code>target_include_directories</code> 下面、<code>if (aarch64)</code>
+外面，Mac 和板子都要）：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># M2 用 std::thread：链接 pthread 库。Threads::Threads 是 CMake 给的写法，会自动加上 -pthread</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">find_package</span>(<span class="im">Threads</span> <span class="ot">REQUIRED</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">day5_transcoder</span> <span class="ot">PRIVATE</span> <span class="bn">Threads::Threads</span>)</span></code></pre></div>
+<p><strong>③ 编译选项加 <code>-Wshadow</code></strong>（CLAUDE.md
+要求的，M1 时还没加）：</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>    <span class="co"># -Wshadow：局部变量、参数和成员同名时警告，防止 chunkSizeBytes = chunkSizeBytes 这种自己赋给自己</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">target_compile_options</span>(<span class="bn">day5_transcoder</span> <span class="ot">PRIVATE</span> -Wall -Wextra -Wshadow)</span></code></pre></div>
+<h2 id="5-运行和验收">5. 运行和验收</h2>
+<ol type="1">
+<li><p>运行：<code>./run_on_board_with_mac.sh m2</code></p></li>
+<li><p>看日志：</p>
+<ul>
+<li><code>解码 1803 帧，错误帧 0，编码 1803 帧</code></li>
+<li><code>队列容量 4，最多同时排过 N 帧</code></li>
+<li><code>用时</code>、<code>fps</code>：和 M1
+的日志放在一起看一眼就行，<strong>不专门做性能对比实验</strong></li>
+</ul></li>
+<li><p>和 M1 的结果比较（先跑过 <code>m1</code>）：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell md5sum /userdata/av/out_720p.h265 /userdata/av/out_720p_m2.h265</span></code></pre></div>
+<p>两个 md5 一样（2026-11-17 实测：都是
+<code>2b8634412e7b12bfb1af066701b9e9f9</code>）：输入一样、参数一样，多线程只是改了"什么时候做"，没有改"做什么"。</p>
+<p>2026-11-17 上板实测日志：解码 1803 帧、错误帧 0、编码 1803 帧；用时
+8009 ms，225.1 fps（M1 是 8670 ms、207.9 fps）；队列容量 4，最多同时排过
+4 帧（解码比编码快，被背压挡住过）；输出 15028188 字节，和 M1
+一样。</p></li>
+</ol>
+<h2 id="6-容易错的地方">6. 容易错的地方</h2>
+<ul>
+<li><strong>忘了
+<code>std::move</code></strong>：<code>push(decodedFramePtr)</code>
+编译不过，因为 <code>unique_ptr</code>
+不能拷贝。这正是想要的效果：编译器帮你保证帧只有一个主人</li>
+<li><strong>出错时只退出自己，不 abort</strong>：另一个线程会卡在
+<code>push</code> 或 <code>pop</code> 里永远等下去，<code>join</code>
+也就永远不返回，程序卡死</li>
+<li><strong><code>closeInput</code> / <code>abort</code> 后不
+notify</strong>：同上，等着的线程醒不过来</li>
+<li><strong><code>wait</code>
+不带条件</strong>：可能被虚假唤醒，队列是空的却去取帧</li>
+</ul>
+</body>
+</html>

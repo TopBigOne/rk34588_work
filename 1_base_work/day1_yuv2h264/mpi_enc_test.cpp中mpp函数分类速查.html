@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>mpi_enc_test.cpp中mpp函数分类速查</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#mpi_enc_testc-中-mpp-函数分类速查"
+id="toc-mpi_enc_testc-中-mpp-函数分类速查">mpi_enc_test.c 中 MPP
+函数分类速查</a>
+<ul>
+<li><a href="#0-先看全貌" id="toc-0-先看全貌">0. 先看全貌</a>
+<ul>
+<li><a href="#01-函数分三个出处能不能用在自己的程序里不一样"
+id="toc-01-函数分三个出处能不能用在自己的程序里不一样">0.1
+函数分三个"出处"，能不能用在自己的程序里不一样</a></li>
+<li><a href="#02-按功能分-11-类" id="toc-02-按功能分-11-类">0.2 按功能分
+11 类</a></li>
+</ul></li>
+<li><a href="#1-编码器实例" id="toc-1-编码器实例">1. 编码器实例</a></li>
+<li><a href="#2-控制命令-mpi-control" id="toc-2-控制命令-mpi-control">2.
+控制命令 <code>mpi-&gt;control</code></a></li>
+<li><a href="#3-编码参数-mpp_enc_cfg_"
+id="toc-3-编码参数-mpp_enc_cfg_">3. 编码参数
+<code>mpp_enc_cfg_*</code></a>
+<ul>
+<li><a href="#31-用到的全部-key按模块分"
+id="toc-31-用到的全部-key按模块分">3.1 用到的全部
+key（按模块分）</a></li>
+</ul></li>
+<li><a href="#4-参考帧配置-heavy_plus_sign"
+id="toc-4-参考帧配置-heavy_plus_sign">4. 参考帧配置 ➕</a></li>
+<li><a href="#5-硬件内存-mpp_buffer_" id="toc-5-硬件内存-mpp_buffer_">5.
+硬件内存 <code>mpp_buffer_*</code></a></li>
+<li><a href="#6-图像输入mpp_frame_" id="toc-6-图像输入mpp_frame_">6.
+图像（输入）<code>mpp_frame_*</code></a></li>
+<li><a href="#7-码流输出mpp_packet_" id="toc-7-码流输出mpp_packet_">7.
+码流（输出）<code>mpp_packet_*</code></a></li>
+<li><a href="#8-附加信息-mpp_meta_" id="toc-8-附加信息-mpp_meta_">8.
+附加信息 <code>mpp_meta_*</code></a>
+<ul>
+<li><a href="#81-往-frame-里放送给编码器的heavy_plus_sign"
+id="toc-81-往-frame-里放送给编码器的heavy_plus_sign">8.1 往 frame
+里放（送给编码器的）➕</a></li>
+<li><a href="#82-从-packet-里取编码器告诉我们的"
+id="toc-82-从-packet-里取编码器告诉我们的">8.2 从 packet
+里取（编码器告诉我们的）</a></li>
+</ul></li>
+<li><a href="#9-送帧--取包" id="toc-9-送帧--取包">9. 送帧 /
+取包</a></li>
+<li><a href="#10-进阶功能③-utilsheavy_plus_sign"
+id="toc-10-进阶功能③-utilsheavy_plus_sign">10. 进阶功能（③ utils）➕</a>
+<ul>
+<li><a href="#101-roi指定区域编得更清楚"
+id="toc-101-roi指定区域编得更清楚">10.1 ROI：指定区域编得更清楚</a></li>
+<li><a href="#102-osd在画面上叠加文字图标"
+id="toc-102-osd在画面上叠加文字图标">10.2
+OSD：在画面上叠加文字/图标</a></li>
+<li><a href="#103-摄像头输入day-3-会用到"
+id="toc-103-摄像头输入day-3-会用到">10.3 摄像头输入（Day 3
+会用到）</a></li>
+</ul></li>
+<li><a href="#11-测试工具②③heavy_plus_sign"
+id="toc-11-测试工具②③heavy_plus_sign">11. 测试工具（②③）➕</a>
+<ul>
+<li><a href="#111-用环境变量打开的隐藏功能mpp_env_get_u3213-处"
+id="toc-111-用环境变量打开的隐藏功能mpp_env_get_u3213-处">11.1
+用环境变量打开的隐藏功能（<code>mpp_env_get_u32</code>，13 处）</a></li>
+</ul></li>
+<li><a href="#12-申请和释放对照" id="toc-12-申请和释放对照">12.
+申请和释放对照</a></li>
+<li><a href="#13-和-maincpp-对比官方示例多做了什么"
+id="toc-13-和-maincpp-对比官方示例多做了什么">13. 和 main.cpp
+对比：官方示例多做了什么</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="mpi_enc_testc-中-mpp-函数分类速查">mpi_enc_test.c 中 MPP
+函数分类速查</h1>
+<blockquote>
+<p>📘 文中用到的
+MppCtx、MppApi、MpiCmd、MppParam、MppEncCfg、MppBuffer、MppFrame、MppPacket、MppMeta
+等类型是什么，见补充说明 <a
+href="guide/07_MPP核心数据类型.html">guide/07_MPP核心数据类型.md</a>。</p>
+</blockquote>
+<blockquote>
+<p>照着 <a
+href="guide/06_本项目中用的mpp_函数.html">guide/06_本项目中用的mpp_函数.md</a>
+的思路，把官方示例 <code>mpi_enc_test.c</code>
+里用到的函数也分门别类整理一遍。
+源码：<code>rk_code/external/mpp/test/mpi_enc_test.c</code>（1095
+行，<code>demo_code_mmp/test/mpi_enc_test.c</code>
+是同一份）。行号以当前这份为准。 标记：✅ = 我们的 <code>main.cpp</code>
+也用了；➕ = <code>main.cpp</code> 没用，是官方示例多出来的。</p>
+</blockquote>
+<hr />
+<h2 id="0-先看全貌">0. 先看全貌</h2>
+<h3 id="01-函数分三个出处能不能用在自己的程序里不一样">0.1
+函数分三个"出处"，能不能用在自己的程序里不一样</h3>
+<p>这是读官方示例时<strong>最容易踩的坑</strong>：它里面很多函数，你自己的程序是用不了的。</p>
+<table>
+<thead>
+<tr>
+<th>出处</th>
+<th>在哪</th>
+<th>例子</th>
+<th>自己的程序能用吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① MPP 公开接口</strong></td>
+<td><code>inc/</code> 头文件，编进 <code>librockchip_mpp.so</code></td>
+<td><code>mpp_create</code>、<code>mpp_buffer_get</code>、<code>mpp_frame_*</code>、<code>mpp_packet_*</code>、<code>mpp_meta_*</code>、<code>mpp_enc_cfg_*</code>、<code>mpp_enc_ref_cfg_*</code>、<code>mpp_log</code>
+/ <code>mpp_err</code></td>
+<td>✅ 能用，<code>#include &lt;rockchip/rk_mpi.h&gt;</code> 就有</td>
+</tr>
+<tr>
+<td><strong>② MPP 内部工具（osal）</strong></td>
+<td><code>osal/inc/</code> 头文件</td>
+<td><code>mpp_env_get_u32</code>、<code>mpp_time</code>、<code>mpp_malloc</code>
+/ <code>mpp_calloc</code> /
+<code>MPP_FREE</code>、<code>mpp_assert</code>、<code>MPP_ALIGN</code></td>
+<td>❌ 不在公开头文件里（和 <code>MPP_ALIGN</code>
+一样），自己写一个或用标准库代替</td>
+</tr>
+<tr>
+<td><strong>③ 测试辅助代码（utils）</strong></td>
+<td><code>utils/</code> 目录，编成静态库
+<code>utils</code>，<strong>只链接给 test
+程序</strong>（<code>test/CMakeLists.txt</code> 17 行）</td>
+<td><code>read_image</code>、<code>fill_image</code>、<code>camera_source_*</code>、<code>mpi_enc_gen_*</code>、<code>mpp_enc_roi_*</code>、<code>fps_calc_inc</code>、<code>calc_data_crc</code>、<code>mpp_log_q</code>、<code>mpi_enc_test_cmd_*</code></td>
+<td>❌ 不在 <code>librockchip_mpp</code>
+里。要用就把源码拷过来（比如我们的 <code>read_nv12_frame</code> 就是照
+<code>read_image</code> 抄的）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="02-按功能分-11-类">0.2 按功能分 11 类</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>类别</th>
+<th style="text-align: center;">出处</th>
+<th>主要函数</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>编码器实例</td>
+<td style="text-align: center;">①</td>
+<td><code>mpp_create</code> / <code>mpp_init</code> /
+<code>mpi-&gt;reset</code> / <code>mpp_destroy</code></td>
+<td style="text-align: center;">部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>控制命令</td>
+<td style="text-align: center;">①</td>
+<td><code>mpi-&gt;control</code>（7 种命令）</td>
+<td style="text-align: center;">部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>编码参数</td>
+<td style="text-align: center;">①</td>
+<td><code>mpp_enc_cfg_*</code>（<code>set_s32</code> 63
+次、<code>set_u32</code> 3 次、<code>set_ptr</code> 1 次）</td>
+<td style="text-align: center;">部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>参考帧配置</td>
+<td style="text-align: center;">①③</td>
+<td><code>mpp_enc_ref_cfg_*</code> +
+<code>mpi_enc_gen_ref_cfg</code></td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>硬件内存</td>
+<td style="text-align: center;">①</td>
+<td><code>mpp_buffer_*</code></td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>图像（输入）</td>
+<td style="text-align: center;">①</td>
+<td><code>mpp_frame_*</code></td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>码流（输出）</td>
+<td style="text-align: center;">①</td>
+<td><code>mpp_packet_*</code></td>
+<td style="text-align: center;">部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td>附加信息 meta</td>
+<td style="text-align: center;">①</td>
+<td><code>mpp_meta_set_*</code> / <code>mpp_meta_get_s32</code></td>
+<td style="text-align: center;">部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td>送帧 / 取包</td>
+<td style="text-align: center;">①</td>
+<td><code>encode_put_frame</code> / <code>encode_get_packet</code></td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td>进阶功能：ROI / OSD / 摄像头</td>
+<td style="text-align: center;">③</td>
+<td><code>mpp_enc_roi_*</code>、<code>mpi_enc_gen_osd_*</code>、<code>camera_source_*</code></td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td>测试工具：读图、计时、日志、参数、线程</td>
+<td style="text-align: center;">②③</td>
+<td><code>read_image</code>、<code>mpp_time</code>、<code>mpp_env_get_u32</code>、<code>mpp_log_q</code>、<code>mpi_enc_test_cmd_*</code>…</td>
+<td style="text-align: center;">➕</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-编码器实例">1. 编码器实例</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_create(&amp;ctx, &amp;mpi)</code></td>
+<td>创建实例，拿到 <code>ctx</code> 和函数表 <code>mpi</code></td>
+<td style="text-align: center;">914</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_init(ctx, MPP_CTX_ENC, type)</code></td>
+<td>初始化成编码器，<strong>这一步定死 H.264 / H.265</strong></td>
+<td style="text-align: center;">929</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpi-&gt;reset(ctx)</code></td>
+<td>➕ 清空编码器里所有还没处理的帧和包，回到刚初始化的状态</td>
+<td style="text-align: center;">961</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>mpp_destroy(ctx)</code></td>
+<td>销毁实例</td>
+<td style="text-align: center;">976</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<p><code>reset</code> 在编码结束后、<code>destroy</code> 之前调用（961
+行）。我们的 <code>main.cpp</code> 是等到
+<code>pkt_eos</code>、所有包都取完才退出，编码器里已经没有残留，所以不调
+<code>reset</code>
+也没问题。以后要"中途停下、换参数重新编"时才用得上。</p>
+<hr />
+<h2 id="2-控制命令-mpi-control">2. 控制命令
+<code>mpi-&gt;control</code></h2>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MPP_SET_OUTPUT_TIMEOUT</code></td>
+<td><code>encode_get_packet</code> 阻塞等待</td>
+<td style="text-align: center;">923</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_GET_CFG</code></td>
+<td>读默认参数</td>
+<td style="text-align: center;">941</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_SET_CFG</code></td>
+<td>提交参数</td>
+<td style="text-align: center;">501</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_SET_HEADER_MODE</code></td>
+<td>每个 IDR 前带 SPS/PPS（只对 H.264 / H.265，523 行有判断）</td>
+<td style="text-align: center;">525</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_GET_HDR_SYNC</code></td>
+<td>取 SPS/PPS 写到文件开头</td>
+<td style="text-align: center;">574</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_SET_SEI_CFG</code></td>
+<td>➕ 设置 SEI（附加信息）模式，默认
+<code>MPP_ENC_SEI_MODE_ONE_FRAME</code></td>
+<td style="text-align: center;">516</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_SET_OSD_PLT_CFG</code></td>
+<td>➕ 设置 OSD（叠加文字/图标）调色板</td>
+<td style="text-align: center;">708</td>
+<td style="text-align: center;">➕</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么我们的 <code>out.h264</code> 里也有 SEI？</strong>
+之前用 <code>xxd</code> 看到 IDR 前面有 <code>06</code>（SEI），内容是
+<code>unknown mpp version...</code>。<code>main.cpp</code> 没设
+SEI，那是编码器的默认行为；<code>mpi_enc_test</code>
+是显式设了一次。</p>
+<hr />
+<h2 id="3-编码参数-mpp_enc_cfg_">3. 编码参数
+<code>mpp_enc_cfg_*</code></h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_enc_cfg_init(&amp;cfg)</code></td>
+<td>创建参数对象</td>
+<td style="text-align: center;">935</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_enc_cfg_set_s32(cfg, key, val)</code></td>
+<td>设整数参数（<strong>63 次</strong>）</td>
+<td style="text-align: center;">318～485</td>
+<td style="text-align: center;">✅（21 次）</td>
+</tr>
+<tr>
+<td><code>mpp_enc_cfg_set_u32(cfg, key, val)</code></td>
+<td>➕ 设无符号整数参数（3 次，丢帧相关）</td>
+<td style="text-align: center;">337～339</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>mpp_enc_cfg_set_ptr(cfg, key, ptr)</code></td>
+<td>➕ 设指针参数（参考帧配置）</td>
+<td style="text-align: center;">498</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>mpp_enc_cfg_deinit(cfg)</code></td>
+<td>释放参数对象</td>
+<td style="text-align: center;">981</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-用到的全部-key按模块分">3.1 用到的全部 key（按模块分）</h3>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>key</th>
+<th style="text-align: center;">main.cpp</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prep:</code> 输入图像</td>
+<td><code>width</code> <code>height</code> <code>hor_stride</code>
+<code>ver_stride</code> <code>format</code></td>
+<td style="text-align: center;">✅</td>
+<td>320～324</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mirroring</code> <code>rotation</code> <code>flip</code></td>
+<td style="text-align: center;">➕</td>
+<td>镜像、旋转、翻转（481～483，值来自环境变量）</td>
+</tr>
+<tr>
+<td><code>rc:</code> 码率控制</td>
+<td><code>mode</code></td>
+<td style="text-align: center;">✅</td>
+<td>326</td>
+</tr>
+<tr>
+<td></td>
+<td><code>fps_in_flex/num/denom</code>
+<code>fps_out_flex/num/denom</code></td>
+<td style="text-align: center;">✅</td>
+<td>329～334</td>
+</tr>
+<tr>
+<td></td>
+<td><code>bps_target</code> <code>bps_max</code>
+<code>bps_min</code></td>
+<td style="text-align: center;">✅</td>
+<td>341～361，按 CBR / VBR / AVBR 分别算上下限</td>
+</tr>
+<tr>
+<td></td>
+<td><code>gop</code></td>
+<td style="text-align: center;">✅</td>
+<td>485</td>
+</tr>
+<tr>
+<td></td>
+<td><code>drop_mode</code> <code>drop_thd</code>
+<code>drop_gap</code>（<strong>u32</strong>）</td>
+<td style="text-align: center;">➕</td>
+<td>码率超限时要不要丢帧（337～339，设成不丢）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>qp_init</code> <code>qp_max</code> <code>qp_min</code>
+<code>qp_max_i</code> <code>qp_min_i</code> <code>qp_ip</code></td>
+<td style="text-align: center;">➕</td>
+<td>量化参数范围（365～410，按编码格式和码率模式分别设）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>fqp_min_i</code> <code>fqp_max_i</code> <code>fqp_min_p</code>
+<code>fqp_max_p</code></td>
+<td style="text-align: center;">➕</td>
+<td>帧级 QP 范围</td>
+</tr>
+<tr>
+<td></td>
+<td><code>ref_cfg</code>（<strong>ptr</strong>）</td>
+<td style="text-align: center;">➕</td>
+<td>参考帧结构，见第 4 节</td>
+</tr>
+<tr>
+<td><code>codec:</code></td>
+<td><code>type</code></td>
+<td style="text-align: center;">✅</td>
+<td>423</td>
+</tr>
+<tr>
+<td><code>h264:</code></td>
+<td><code>profile</code> <code>level</code> <code>cabac_en</code>
+<code>cabac_idc</code></td>
+<td style="text-align: center;">✅</td>
+<td>434～444</td>
+</tr>
+<tr>
+<td></td>
+<td><code>trans8x8</code></td>
+<td style="text-align: center;">➕</td>
+<td>8×8 变换（High Profile 才有），446</td>
+</tr>
+<tr>
+<td></td>
+<td><code>constraint_set</code></td>
+<td style="text-align: center;">➕</td>
+<td>约束标志，值来自环境变量，448～451</td>
+</tr>
+<tr>
+<td><code>jpeg:</code></td>
+<td><code>q_factor</code> <code>qf_max</code> <code>qf_min</code></td>
+<td style="text-align: center;">➕</td>
+<td>JPEG 质量因子（MJPEG 才用），414～416</td>
+</tr>
+<tr>
+<td><code>split:</code></td>
+<td><code>mode</code> <code>arg</code> <code>out</code></td>
+<td style="text-align: center;">➕</td>
+<td>slice 切分（低延迟），472～474</td>
+</tr>
+<tr>
+<td><code>tune:</code></td>
+<td><code>scene_mode</code></td>
+<td style="text-align: center;">➕</td>
+<td>场景模式调优，318</td>
+</tr>
+</tbody>
+</table>
+<p><strong>QP 是什么</strong>：量化参数，越大压得越狠、画质越差。我们的
+<code>main.cpp</code> 没设 QP，用的是 <code>GET_CFG</code>
+拿到的默认值，CBR 下由码率控制自动调。<code>mpi_enc_test</code> 的 FIXQP
+模式（370～383）把所有 QP 设成同一个值，就是"固定画质、不管码率"。</p>
+<hr />
+<h2 id="4-参考帧配置-heavy_plus_sign">4. 参考帧配置 ➕</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// mpi_enc_test.c 488～508</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mpp_env_get_u32<span class="op">(</span><span class="st">&quot;gop_mode&quot;</span><span class="op">,</span> <span class="op">&amp;</span>gop_mode<span class="op">,</span> gop_mode<span class="op">);</span>   <span class="co">// 默认 0：不设，用普通的 IPPP...</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>gop_mode<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    mpp_enc_ref_cfg_init<span class="op">(&amp;</span>ref<span class="op">);</span>                     <span class="co">// ① 公开接口：创建参考帧配置</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>p<span class="op">-&gt;</span>gop_mode <span class="op">&lt;</span> <span class="dv">4</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        mpi_enc_gen_ref_cfg<span class="op">(</span>ref<span class="op">,</span> gop_mode<span class="op">);</span>         <span class="co">// ③ utils：生成 TSVC 等分层结构</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        mpi_enc_gen_smart_gop_ref_cfg<span class="op">(</span>ref<span class="op">,</span> <span class="op">...);</span>    <span class="co">// ③ utils：智能 GOP</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    mpp_enc_cfg_set_ptr<span class="op">(</span>cfg<span class="op">,</span> <span class="st">&quot;rc:ref_cfg&quot;</span><span class="op">,</span> ref<span class="op">);</span>    <span class="co">// 挂到参数上</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>mpi<span class="op">-&gt;</span>control<span class="op">(</span>ctx<span class="op">,</span> MPP_ENC_SET_CFG<span class="op">,</span> cfg<span class="op">);</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>ref<span class="op">)</span> mpp_enc_ref_cfg_deinit<span class="op">(&amp;</span>ref<span class="op">);</span>              <span class="co">// SET_CFG 之后就能释放</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th style="text-align: center;">出处</th>
+<th style="text-align: center;">行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_enc_ref_cfg_init</code> /
+<code>mpp_enc_ref_cfg_deinit</code></td>
+<td style="text-align: center;">① <code>inc/rk_venc_ref.h</code></td>
+<td style="text-align: center;">491 / 508</td>
+</tr>
+<tr>
+<td><code>mpi_enc_gen_ref_cfg</code> /
+<code>mpi_enc_gen_smart_gop_ref_cfg</code></td>
+<td style="text-align: center;">③
+<code>utils/mpi_enc_utils.c</code></td>
+<td style="text-align: center;">494 / 496</td>
+</tr>
+</tbody>
+</table>
+<p>默认不开（<code>gop_mode = 0</code>），出来就是我们看到的
+<code>I P P P ...</code>。这是进阶内容（时域分层、长期参考帧），Day 1
+不用管。</p>
+<hr />
+<h2 id="5-硬件内存-mpp_buffer_">5. 硬件内存
+<code>mpp_buffer_*</code></h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_buffer_group_get_internal</code></td>
+<td>建 DRM 内存池</td>
+<td style="text-align: center;">889</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_get</code></td>
+<td>拿一块内存，<strong>用了 3 次</strong></td>
+<td style="text-align: center;">895 / 901 / 907</td>
+<td style="text-align: center;">✅（2 次）</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_get_ptr</code></td>
+<td>CPU 地址</td>
+<td style="text-align: center;">594</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_sync_begin</code> / <code>sync_end</code></td>
+<td>CPU 写之前 / 写完之后（文件输入、生成测试图两处都有）</td>
+<td style="text-align: center;">600 / 616，619 / 624</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_put</code></td>
+<td>还回内存，<strong>4 次</strong></td>
+<td style="text-align: center;">986 / 991 / 996 / 1001</td>
+<td style="text-align: center;">✅（2 次）</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_group_put</code></td>
+<td>销毁内存池</td>
+<td style="text-align: center;">1006</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>比我们多申请的内存</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>buffer</th>
+<th>大小</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frm_buf</code></td>
+<td><code>frame_size + header_size</code></td>
+<td>输入图像。多出的 <code>header_size</code> 是给 FBC
+压缩格式的头留的，NV12 时为 0</td>
+</tr>
+<tr>
+<td><code>pkt_buf</code></td>
+<td><code>frame_size</code></td>
+<td>输出码流。<strong>每一帧都用它</strong>（见第 7、8 节），我们只在取
+SPS/PPS 时用了一次</td>
+</tr>
+<tr>
+<td><code>md_info</code> ➕</td>
+<td><code>mdinfo_size</code>（181～185 行按格式算）</td>
+<td>运动检测信息，编码器顺便输出的"哪里在动"</td>
+</tr>
+<tr>
+<td><code>osd_data.buf</code> ➕</td>
+<td>—</td>
+<td>OSD 叠加数据，在 <code>mpi_enc_gen_osd_data</code> 里申请</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-图像输入mpp_frame_">6.
+图像（输入）<code>mpp_frame_*</code></h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_frame_init</code></td>
+<td>创建 frame</td>
+<td style="text-align: center;">640</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_frame_set_width/height/hor_stride/ver_stride/fmt</code></td>
+<td>描述图像</td>
+<td style="text-align: center;">646～650</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_frame_set_eos</code></td>
+<td>最后一帧标志</td>
+<td style="text-align: center;">651</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_frame_set_buffer</code></td>
+<td>挂图像数据，<strong>3 种情况</strong></td>
+<td style="text-align: center;">654 / 656 / 658</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_frame_get_meta</code></td>
+<td>➕ 拿到 frame 的 meta，往里挂附加信息</td>
+<td style="text-align: center;">660</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>mpp_frame_deinit</code></td>
+<td>释放（put 失败时 761，正常 765）</td>
+<td style="text-align: center;">761 / 765</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<p><code>set_buffer</code> 的 3 种情况（653～658）：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>p<span class="op">-&gt;</span>fp_input <span class="op">&amp;&amp;</span> feof<span class="op">(</span>p<span class="op">-&gt;</span>fp_input<span class="op">))</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    mpp_frame_set_buffer<span class="op">(</span>frame<span class="op">,</span> NULL<span class="op">);</span>      <span class="co">// 文件读完：空帧，只带 EOS（我们也是这么做的）</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>cam_buf<span class="op">)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    mpp_frame_set_buffer<span class="op">(</span>frame<span class="op">,</span> cam_buf<span class="op">);</span>   <span class="co">// 摄像头输入：直接用摄像头的 buffer，不拷贝（Day 3）</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    mpp_frame_set_buffer<span class="op">(</span>frame<span class="op">,</span> p<span class="op">-&gt;</span>frm_buf<span class="op">);</span><span class="co">// 文件输入 / 生成的测试图</span></span></code></pre></div>
+<hr />
+<h2 id="7-码流输出mpp_packet_">7.
+码流（输出）<code>mpp_packet_*</code></h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_packet_init_with_buffer</code></td>
+<td>用 <code>pkt_buf</code> 包一个 packet：取 SPS/PPS
+一次，<strong>每帧又一次</strong></td>
+<td style="text-align: center;">570 / 661</td>
+<td style="text-align: center;">✅（只有第一次）</td>
+</tr>
+<tr>
+<td><code>mpp_packet_set_length(pkt, 0)</code></td>
+<td>清零（源码注释："It is important to clear output packet
+length!!"）</td>
+<td style="text-align: center;">572 / 663</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_packet_get_pos</code> / <code>get_length</code></td>
+<td>有效数据的起点 / 长度</td>
+<td style="text-align: center;">581～582，778～779</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_packet_get_eos</code></td>
+<td>最后一个包</td>
+<td style="text-align: center;">787</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_packet_is_partition</code></td>
+<td>➕ 这个包是不是"一帧的一部分"（slice 分片输出）</td>
+<td style="text-align: center;">802</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>mpp_packet_is_eoi</code></td>
+<td>➕ 是不是一帧的最后一片（End Of Image）</td>
+<td style="text-align: center;">803</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>mpp_packet_has_meta</code> / <code>get_meta</code></td>
+<td>取附加信息</td>
+<td style="text-align: center;">813 / 814</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_packet_deinit</code></td>
+<td>释放</td>
+<td style="text-align: center;">588 / 838</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>和 <code>main.cpp</code> 最大的区别：输出 packet
+是谁的内存</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>mpi_enc_test.c</th>
+<th>main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>做法</td>
+<td>每帧都用自己的 <code>pkt_buf</code> 包一个 packet，通过 frame 的
+meta（<code>KEY_OUTPUT_PACKET</code>，664
+行）告诉编码器"码流写到这里"</td>
+<td>不给，编码器自己分配（<code>mpp_enc_impl.cpp</code> 1400～1443
+行）</td>
+</tr>
+<tr>
+<td>好处</td>
+<td>码流写在哪由自己控制，内存可以复用、可以预先分配</td>
+<td>写法简单</td>
+</tr>
+</tbody>
+</table>
+<p><strong>取包为什么套了一层
+<code>do { ... } while (!eoi)</code></strong>（767～849）：开了 slice
+分片（<code>split:mode</code>）时，一帧会分成好几个 packet
+输出，要一直取到 <code>eoi</code> 才算这一帧取完。没开分片时
+<code>eoi</code> 一直是 1，循环只走一次。我们没开分片，所以
+<code>main.cpp</code> 不需要这层。</p>
+<hr />
+<h2 id="8-附加信息-mpp_meta_">8. 附加信息 <code>mpp_meta_*</code></h2>
+<p>meta 是挂在 frame / packet 上的"附加信息口袋"，按 key 存取。</p>
+<h3 id="81-往-frame-里放送给编码器的heavy_plus_sign">8.1 往 frame
+里放（送给编码器的）➕</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>key</th>
+<th>放了什么</th>
+<th style="text-align: center;">行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_meta_set_packet</code></td>
+<td><code>KEY_OUTPUT_PACKET</code></td>
+<td>码流写到哪个 packet</td>
+<td style="text-align: center;">664</td>
+</tr>
+<tr>
+<td><code>mpp_meta_set_buffer</code></td>
+<td><code>KEY_MOTION_INFO</code></td>
+<td>运动信息写到哪个 buffer（<code>md_info</code>）</td>
+<td style="text-align: center;">665</td>
+</tr>
+<tr>
+<td><code>mpp_meta_set_ptr</code></td>
+<td><code>KEY_USER_DATA</code> / <code>KEY_USER_DATAS</code></td>
+<td>用户自定义数据（会以 SEI 的形式写进码流）</td>
+<td style="text-align: center;">675 / 697</td>
+</tr>
+<tr>
+<td><code>mpp_meta_set_ptr</code></td>
+<td><code>KEY_OSD_DATA</code></td>
+<td>OSD 叠加数据</td>
+<td style="text-align: center;">717</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-从-packet-里取编码器告诉我们的">8.2 从 packet
+里取（编码器告诉我们的）</h3>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>意思</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KEY_TEMPORAL_ID</code></td>
+<td>时域层级（分层参考时用）</td>
+<td style="text-align: center;">820</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>KEY_LONG_REF_IDX</code></td>
+<td>长期参考帧编号</td>
+<td style="text-align: center;">824</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>KEY_ENC_AVERAGE_QP</code></td>
+<td><strong>这一帧的平均 QP</strong>（可以看画质/码率控制情况）</td>
+<td style="text-align: center;">828</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>KEY_ENC_USE_LTR</code></td>
+<td>是否用了长期参考帧</td>
+<td style="text-align: center;">832</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>KEY_OUTPUT_INTRA</code></td>
+<td>是不是 I 帧</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">✅（<strong>mpi_enc_test
+反而没用</strong>）</td>
+</tr>
+</tbody>
+</table>
+<p>写法上它比我们多了一层判断：<code>if (MPP_OK == mpp_meta_get_s32(...))</code>，取成功了才用。key
+不存在时返回非 0，不会拿到垃圾值。</p>
+<hr />
+<h2 id="9-送帧--取包">9. 送帧 / 取包</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpi-&gt;encode_put_frame(ctx, frame)</code></td>
+<td style="text-align: center;">758</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpi-&gt;encode_get_packet(ctx, &amp;packet)</code></td>
+<td style="text-align: center;">768</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<p>和我们一样，put 完马上
+<code>frame_deinit</code>（765）。注释（751～757）说明了原因：默认是阻塞模式，"谁创建的资源谁释放"。</p>
+<hr />
+<h2 id="10-进阶功能③-utilsheavy_plus_sign">10. 进阶功能（③
+utils）➕</h2>
+<h3 id="101-roi指定区域编得更清楚">10.1 ROI：指定区域编得更清楚</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_enc_roi_init</code></td>
+<td>创建 ROI 上下文（环境变量 <code>roi_enable=1</code> 才开）</td>
+<td style="text-align: center;">539</td>
+</tr>
+<tr>
+<td><code>mpp_enc_roi_add_region</code></td>
+<td>添加一个区域（比如画面中间的人脸）</td>
+<td style="text-align: center;">732 / 742</td>
+</tr>
+<tr>
+<td><code>mpp_enc_roi_setup_meta</code></td>
+<td>把 ROI 信息放进 frame 的 meta</td>
+<td style="text-align: center;">745</td>
+</tr>
+<tr>
+<td><code>mpp_enc_roi_deinit</code></td>
+<td>释放</td>
+<td style="text-align: center;">1011</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102-osd在画面上叠加文字图标">10.2
+OSD：在画面上叠加文字/图标</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpi_enc_gen_osd_plt</code></td>
+<td>生成调色板，配合 <code>MPP_ENC_SET_OSD_PLT_CFG</code></td>
+<td style="text-align: center;">702</td>
+</tr>
+<tr>
+<td><code>mpi_enc_gen_osd_data</code></td>
+<td>生成叠加数据，配合 <code>KEY_OSD_DATA</code></td>
+<td style="text-align: center;">715</td>
+</tr>
+</tbody>
+</table>
+<h3 id="103-摄像头输入day-3-会用到">10.3 摄像头输入（Day 3 会用到）</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>camera_source_init</code></td>
+<td>打开 <code>/dev/videoX</code>（<code>-i</code> 以
+<code>/dev/video</code> 开头时）</td>
+<td style="text-align: center;">190</td>
+</tr>
+<tr>
+<td><code>camera_source_get_frame</code></td>
+<td>取一帧，返回帧编号</td>
+<td style="text-align: center;">626</td>
+</tr>
+<tr>
+<td><code>camera_frame_to_buf</code></td>
+<td>把摄像头的帧变成
+<code>MppBuffer</code>，<strong>直接交给编码器，不拷贝</strong></td>
+<td style="text-align: center;">635</td>
+</tr>
+<tr>
+<td><code>camera_source_put_frame</code></td>
+<td>用完还回去（前 50 帧不稳定直接丢掉：629～632）</td>
+<td style="text-align: center;">631 / 852</td>
+</tr>
+<tr>
+<td><code>camera_source_deinit</code></td>
+<td>关闭摄像头</td>
+<td style="text-align: center;">271</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-测试工具②③heavy_plus_sign">11. 测试工具（②③）➕</h2>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>函数</th>
+<th style="text-align: center;">出处</th>
+<th style="text-align: center;">行号</th>
+<th>我们怎么替代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读一帧</td>
+<td><code>read_image</code></td>
+<td style="text-align: center;">③ utils.c</td>
+<td style="text-align: center;">601</td>
+<td><code>read_nv12_frame</code>（照抄 NV12 分支）</td>
+</tr>
+<tr>
+<td>没有输入文件时生成测试图</td>
+<td><code>fill_image</code></td>
+<td style="text-align: center;">③ utils.c</td>
+<td style="text-align: center;">620</td>
+<td>—</td>
+</tr>
+<tr>
+<td>统计 fps</td>
+<td><code>fps_calc_inc</code></td>
+<td style="text-align: center;">③ utils.c</td>
+<td style="text-align: center;">839</td>
+<td>M6 的 <code>std::chrono</code></td>
+</tr>
+<tr>
+<td>校验码流 CRC</td>
+<td><code>calc_data_crc</code> / <code>write_data_crc</code></td>
+<td style="text-align: center;">③ utils.c</td>
+<td style="text-align: center;">793 / 795</td>
+<td>—</td>
+</tr>
+<tr>
+<td>取时间（微秒）</td>
+<td><code>mpp_time</code></td>
+<td style="text-align: center;">② osal</td>
+<td style="text-align: center;">750 / 785 / 953 / 955</td>
+<td><code>std::chrono::steady_clock</code></td>
+</tr>
+<tr>
+<td>读环境变量</td>
+<td><code>mpp_env_get_u32</code></td>
+<td style="text-align: center;">② osal</td>
+<td style="text-align: center;">13 次，见下表</td>
+<td><code>getenv</code> + <code>atoi</code></td>
+</tr>
+<tr>
+<td>日志</td>
+<td><code>mpp_log</code> / <code>mpp_err</code> /
+<code>mpp_err_f</code></td>
+<td style="text-align: center;">① <code>inc/mpp_log.h</code></td>
+<td style="text-align: center;">多处</td>
+<td><code>printf</code></td>
+</tr>
+<tr>
+<td>可静音的日志</td>
+<td><code>mpp_log_q(quiet, ...)</code></td>
+<td style="text-align: center;">③ utils.h 48 行</td>
+<td style="text-align: center;">多处</td>
+<td>—</td>
+</tr>
+<tr>
+<td>断言</td>
+<td><code>mpp_assert</code></td>
+<td style="text-align: center;">② osal</td>
+<td style="text-align: center;">5 处</td>
+<td><code>assert</code></td>
+</tr>
+<tr>
+<td>内存</td>
+<td><code>mpp_malloc</code> / <code>mpp_calloc</code> /
+<code>MPP_FREE</code></td>
+<td style="text-align: center;">② osal</td>
+<td style="text-align: center;">560 / 1027 / 864、1069</td>
+<td><code>malloc</code> / <code>std::vector</code></td>
+</tr>
+<tr>
+<td>命令行参数</td>
+<td><code>mpi_enc_test_cmd_get</code> / <code>update_by_arg</code> /
+<code>show_opt</code> / <code>put</code></td>
+<td style="text-align: center;">③ mpi_enc_utils.c</td>
+<td style="text-align: center;">1080～1092</td>
+<td>M5 的 <code>parse_args</code></td>
+</tr>
+<tr>
+<td>多路并发</td>
+<td><code>pthread_create</code> / <code>pthread_join</code></td>
+<td style="text-align: center;">标准库</td>
+<td style="text-align: center;">1038 / 1057</td>
+<td>只跑一路</td>
+</tr>
+</tbody>
+</table>
+<h3 id="111-用环境变量打开的隐藏功能mpp_env_get_u3213-处">11.1
+用环境变量打开的隐藏功能（<code>mpp_env_get_u32</code>，13 处）</h3>
+<p><code>mpi_enc_test</code>
+很多功能<strong>不走命令行参数，而是读环境变量</strong>，默认都是关的：</p>
+<table>
+<thead>
+<tr>
+<th>环境变量</th>
+<th>默认</th>
+<th>作用</th>
+<th style="text-align: center;">行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>constraint_set</code></td>
+<td>0</td>
+<td>H.264 约束标志</td>
+<td style="text-align: center;">448</td>
+</tr>
+<tr>
+<td><code>split_mode</code> / <code>split_arg</code> /
+<code>split_out</code></td>
+<td>0</td>
+<td>slice 分片输出</td>
+<td style="text-align: center;">465～467</td>
+</tr>
+<tr>
+<td><code>mirroring</code> / <code>rotation</code> /
+<code>flip</code></td>
+<td>0</td>
+<td>镜像 / 旋转 / 翻转</td>
+<td style="text-align: center;">477～479</td>
+</tr>
+<tr>
+<td><code>gop_mode</code></td>
+<td>0</td>
+<td>参考帧结构</td>
+<td style="text-align: center;">488</td>
+</tr>
+<tr>
+<td><code>sei_mode</code></td>
+<td><code>ONE_FRAME</code></td>
+<td>SEI 模式</td>
+<td style="text-align: center;">514</td>
+</tr>
+<tr>
+<td><code>osd_enable</code> / <code>osd_mode</code></td>
+<td>0</td>
+<td>OSD 叠加</td>
+<td style="text-align: center;">533 / 534</td>
+</tr>
+<tr>
+<td><code>roi_enable</code></td>
+<td>0</td>
+<td>ROI</td>
+<td style="text-align: center;">535</td>
+</tr>
+<tr>
+<td><code>user_data_enable</code></td>
+<td>0</td>
+<td>往码流里塞自定义数据</td>
+<td style="text-align: center;">536</td>
+</tr>
+</tbody>
+</table>
+<p>在板子上试（⚠️ 这条命令还没实测过；旋转 90° 后输出应该是
+1080×1920，用 ffprobe 看宽高能确认）：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">LD_LIBRARY_PATH</span><span class="op">=</span>/userdata/mpp_build/lib <span class="va">rotation</span><span class="op">=</span>90 <span class="ex">/userdata/mpp_build/bin/mpi_enc_test</span> <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-w</span> 1920 <span class="at">-h</span> 1080 <span class="at">-t</span> 7 <span class="at">-i</span> /userdata/av/in_1080p_60f.nv12 <span class="at">-o</span> /userdata/av/rot.h264 <span class="at">-n</span> 60</span></code></pre></div>
+<hr />
+<h2 id="12-申请和释放对照">12. 申请和释放对照</h2>
+<table>
+<thead>
+<tr>
+<th>申请</th>
+<th>释放</th>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;">main.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_create</code></td>
+<td><code>mpp_destroy</code></td>
+<td style="text-align: center;">914 → 976</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_enc_cfg_init</code></td>
+<td><code>mpp_enc_cfg_deinit</code></td>
+<td style="text-align: center;">935 → 981</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_enc_ref_cfg_init</code></td>
+<td><code>mpp_enc_ref_cfg_deinit</code></td>
+<td style="text-align: center;">491 → 508</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_group_get_internal</code></td>
+<td><code>mpp_buffer_group_put</code></td>
+<td style="text-align: center;">889 → 1006</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_get</code> × 3</td>
+<td><code>mpp_buffer_put</code> × 4（多一个 OSD 的）</td>
+<td style="text-align: center;">895～907 → 986～1001</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_frame_init</code></td>
+<td><code>mpp_frame_deinit</code></td>
+<td style="text-align: center;">640 → 765</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_packet_init_with_buffer</code> /
+<code>encode_get_packet</code></td>
+<td><code>mpp_packet_deinit</code></td>
+<td style="text-align: center;">570、661、768 → 588、838</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td><code>mpp_enc_roi_init</code></td>
+<td><code>mpp_enc_roi_deinit</code></td>
+<td style="text-align: center;">539 → 1011</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>camera_source_init</code></td>
+<td><code>camera_source_deinit</code></td>
+<td style="text-align: center;">190 → 271</td>
+<td style="text-align: center;">➕</td>
+</tr>
+<tr>
+<td><code>mpp_malloc</code> / <code>mpp_calloc</code></td>
+<td><code>MPP_FREE</code></td>
+<td style="text-align: center;">560、1027 → 864、1069</td>
+<td style="text-align: center;">➕</td>
+</tr>
+</tbody>
+</table>
+<p>释放的写法和我们一样：<code>enc_test</code> 里出错就
+<code>goto MPP_TEST_OUT</code>（类似我们的
+<code>goto CLEANUP</code>），在 974～1015 行统一释放。</p>
+<hr />
+<h2 id="13-和-maincpp-对比官方示例多做了什么">13. 和 main.cpp
+对比：官方示例多做了什么</h2>
+<table>
+<thead>
+<tr>
+<th>方面</th>
+<th>mpi_enc_test.c</th>
+<th>main.cpp</th>
+<th>要不要学</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主线流程</td>
+<td>create → init → cfg → 头 → 循环 put/get → destroy</td>
+<td>一样</td>
+<td>已经会了 ✅</td>
+</tr>
+<tr>
+<td>输出 packet</td>
+<td>每帧用自己的 <code>pkt_buf</code> +
+<code>KEY_OUTPUT_PACKET</code></td>
+<td>编码器自己分配</td>
+<td>了解即可</td>
+</tr>
+<tr>
+<td>码率控制</td>
+<td>还设了 QP 范围、丢帧策略</td>
+<td>只设码率，QP 用默认</td>
+<td>做实验时可以加</td>
+</tr>
+<tr>
+<td>取包</td>
+<td><code>do...while(!eoi)</code> 支持分片</td>
+<td>一帧一个包</td>
+<td>低延迟场景再学</td>
+</tr>
+<tr>
+<td>结束</td>
+<td>多调一次 <code>mpi-&gt;reset</code></td>
+<td>不调</td>
+<td>可以加，没坏处</td>
+</tr>
+<tr>
+<td>统计</td>
+<td>平均 QP、时域层级等</td>
+<td>I 帧、码率、fps</td>
+<td>可以加 <code>KEY_ENC_AVERAGE_QP</code></td>
+</tr>
+<tr>
+<td>输入来源</td>
+<td>文件 / 摄像头 / 自动生成测试图</td>
+<td>文件</td>
+<td>Day 3 学摄像头</td>
+</tr>
+<tr>
+<td>进阶功能</td>
+<td>ROI、OSD、SEI 用户数据、参考帧、旋转镜像（环境变量打开）</td>
+<td>无</td>
+<td>以后按需</td>
+</tr>
+<tr>
+<td>参数检查</td>
+<td>每个 <code>control</code> 都检查；<code>cfg_set_*</code>
+也<strong>没检查</strong>返回值</td>
+<td><code>control</code> 用 <code>CHECK</code>；<code>cfg_set</code>
+只检查了 1 处</td>
+<td>两边都可以改进</td>
+</tr>
+<tr>
+<td>多路</td>
+<td><code>pthread</code> 开多个线程，每个线程一路编码</td>
+<td>一路</td>
+<td>了解即可</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

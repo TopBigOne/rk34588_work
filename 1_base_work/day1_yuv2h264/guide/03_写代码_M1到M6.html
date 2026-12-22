@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>03_写代码_M1到M6</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#03--写代码m1--m6" id="toc-03--写代码m1--m6">03 ·
+写代码：M1 ～ M6</a>
+<ul>
+<li><a href="#1-里程碑和验证方法" id="toc-1-里程碑和验证方法">1.
+里程碑和验证方法</a></li>
+<li><a href="#2-在板子上运行" id="toc-2-在板子上运行">2.
+在板子上运行</a></li>
+<li><a href="#3-m4-之后整理成-mppencoder-类"
+id="toc-3-m4-之后整理成-mppencoder-类">3. M4 之后：整理成
+<code>MppEncoder</code> 类</a>
+<ul>
+<li><a href="#31-文件结构实际" id="toc-31-文件结构实际">3.1
+文件结构（实际）</a></li>
+<li><a href="#32-mppencoder-类的设计c17"
+id="toc-32-mppencoder-类的设计c17">3.2 <code>MppEncoder</code>
+类的设计（C++17）</a></li>
+</ul></li>
+<li><a href="#4-怎么验证编码-1-帧m3" id="toc-4-怎么验证编码-1-帧m3">4.
+怎么验证"编码 1 帧"（M3）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="03--写代码m1--m6">03 · 写代码：M1 ～ M6</h1>
+<blockquote>
+<p>分 6 个小里程碑，每一步都能单独验证。约 4 小时。 返回总览：<a
+href="../readme.html">../readme.md</a>
+<strong>每一步的详细步骤、对照行号和完整代码</strong>：<a
+href="../具体写day1_yuv2h264的流程.html">具体写day1_yuv2h264的流程.md</a></p>
+</blockquote>
+<hr />
+<h2 id="1-里程碑和验证方法">1. 里程碑和验证方法</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>里程碑</th>
+<th>怎么验证</th>
+<th style="text-align: center;">状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>M1</strong></td>
+<td>编码器初始化：create → init → 设置参数 → SET_CFG</td>
+<td>运行后打印
+<code>encoder ready: 1920x1080 stride 1920x1088</code>，没有报错</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M2</strong></td>
+<td>取 SPS/PPS 写入 <code>out.h264</code></td>
+<td><code>xxd out.h264 | head -3</code>
+看开头：<code>00 00 00 01 67</code>（SPS）……<code>00 00 00 01 68</code>（PPS）</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M3</strong></td>
+<td>申请 DRM 缓冲区 → <strong>按 stride 逐行读 1 帧</strong> →
+<code>sync_end</code> → 编码 1 帧</td>
+<td>见第 4 节：ffprobe 看到 1 帧 <code>pict_type=I</code>；和原图对比
+PSNR &gt; 40 dB</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M4</strong></td>
+<td>循环读完 60 帧，最后送 EOS，取完所有 packet</td>
+<td>Mac 上用 VLC 能播放 2
+秒的画面，<strong>没有花屏、没有绿条</strong>；ffprobe 看到 60 帧、1 个
+I 帧</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M5</strong></td>
+<td>加命令行参数：<code>-i -o -w -h -t h264|h265 -rc cbr|vbr|avbr -bps -g</code></td>
+<td><code>-t h265</code> 输出的 <code>out.h265</code> 也能播放</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>M6</strong></td>
+<td>统计：总帧数、总用时、平均 fps、实际码率、I 帧数量</td>
+<td>程序结束时打印一行汇总，I 帧数和 ffprobe 一致</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+</tbody>
+</table>
+<p><strong>M3 的关键代码思路（stride 拷贝）</strong>：</p>
+<pre><code>uint8_t* dst = (uint8_t*)mpp_buffer_get_ptr(frm_buf);
+// Y：1080 行，每行从文件读 1920 字节，写到 dst + row * hor_stride
+// UV：540 行，每行从文件读 1920 字节，写到 dst + hor_stride * ver_stride + row * hor_stride
+mpp_buffer_sync_end(frm_buf);      // 缓冲区是 CACHABLE 的，CPU 写完一定要刷缓存</code></pre>
+<hr />
+<h2 id="2-在板子上运行">2. 在板子上运行</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day1_yuv2h264</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 编译 → 推到板子 → 运行（M1～M4 的路径写死在代码里，不用带参数）</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># M5 加了命令行参数以后：参数会原样传给板子上的程序</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> <span class="at">-i</span> /userdata/av/in_1080p_60f.nv12 <span class="at">-o</span> /userdata/av/out.h264 <span class="at">-w</span> 1920 <span class="at">-h</span> 1080 <span class="at">-t</span> h264</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 把结果拉回 Mac 查看</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/av/out.h264 /Users/dev/Documents/AV/rk_test_data/</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> <span class="at">-a</span> VLC /Users/dev/Documents/AV/rk_test_data/out.h264</span></code></pre></div>
+<ul>
+<li>CLion 一键运行：把 <code>-i ... -o ...</code> 这些参数填到 Shell
+Script 配置的 <strong>Script options</strong> 里</li>
+<li>CLion 调试：把参数加在 GDB Server args
+的程序路径后面：<code>:1234 /tmp/CLion/debug/day1_yuv2h264 -i /userdata/av/in_1080p_60f.nv12 -o /userdata/av/out.h264</code>（板子上要带
+<code>LD_LIBRARY_PATH=/userdata/mpp_build/lib</code>，见 <a
+href="01_环境准备.html">01_环境准备.md</a> 第 4 节）</li>
+</ul>
+<hr />
+<h2 id="3-m4-之后整理成-mppencoder-类">3. M4 之后：整理成
+<code>MppEncoder</code> 类</h2>
+<p>M4 能正常出片之后，再把 <code>main()</code>
+里的"面条代码"拆进类里，用 RAII 管理资源，<code>goto CLEANUP</code>
+就不需要了。</p>
+<blockquote>
+<p>✅ 已完成：<code>src/encoder/mpp_encoder.h</code> /
+<code>src/encoder/mpp_encoder.cpp</code>（类）、<code>src/common/mpp_utils.h</code>（<code>ALIGN</code>、<code>MPP_CHECK</code>、<code>FilePtr</code>
+/ <code>MppBufferPtr</code> 等 RAII
+句柄）、<code>src/app/args.*</code>（解析参数）、<code>src/source/frame_source.h</code>
+/
+<code>src/sink/stream_sink.h</code>（输入、输出接口）、<code>src/source/read_yuv.*</code>（<code>ReadYUV</code>）、<code>src/sink/write_stream.*</code>（<code>WriteStream</code>）、<code>src/pipeline/encode_pipeline.*</code>（流程骨架
+<code>EncodePipeline</code>）、<code>src/pipeline/encode_stats.*</code>（统计工具类
+<code>EncodeStats</code>）。和下面的设计相比有两处调整：</p>
+<ul>
+<li><code>encode</code>
+的输出合成一个结构体：<code>bool encode(MppBuffer frameBuffer, bool inputEos, EncodedPacket&amp; packet)</code>，<code>EncodedPacket</code>
+里有
+<code>data</code>、<code>isKeyFrame</code>、<code>eos</code>（循环要靠
+<code>eos</code> 结束，原设计漏了它）</li>
+<li><code>get_header</code>
+用普通内存（<code>mpp_packet_init</code>）当容器，不再占一块 DRM
+缓冲区</li>
+</ul>
+<p>整理前后在板子上对比过 md5：H.264 默认参数、H.265、1080p60 VBR
+三种输出都<strong>完全一样</strong>。</p>
+</blockquote>
+<h3 id="31-文件结构实际">3.1 文件结构（实际）</h3>
+<pre><code>day1_yuv2h264/
+├── CMakeLists.txt                  ← add_executable 列出 7 个 .cpp；target_include_directories 加上 src/
+├── src/                            ← #include 都写相对 src/ 的路径，比如 &quot;encoder/mpp_encoder.h&quot;
+│   ├── main.cpp                    ← 只负责&quot;组装&quot;：解析参数，创建对象，交给 EncodePipeline 跑，打印汇总
+│   ├── app/
+│   │   └── args.h / .cpp           ← 【解析参数】Args、usage、parse_args、to_encoder_config
+│   ├── encoder/
+│   │   └── mpp_encoder.h / .cpp    ← MppEncoder 类
+│   ├── source/                     ← 输入（Day 3 的摄像头输入也放这里）
+│   │   ├── frame_source.h          ← FrameSource 接口（prepare + read_frame）
+│   │   └── read_yuv.h / .cpp       ← ReadYUV : FrameSource，NV12 文件 + DRM 缓冲区（原 read_nv12_frame）
+│   ├── sink/                       ← 输出（以后的推流也放这里）
+│   │   ├── stream_sink.h           ← StreamSink 接口（write）
+│   │   └── write_stream.h / .cpp   ← WriteStream : StreamSink，写 .h264 / .h265 文件
+│   ├── pipeline/
+│   │   ├── encode_pipeline.h / .cpp← EncodePipeline：流程骨架（准备缓冲区 → 写文件头 → 读 → 编 → 写 → 统计）
+│   │   └── encode_stats.h / .cpp   ← EncodeStats 统计工具类，打印汇总
+│   └── common/
+│       └── mpp_utils.h             ← ALIGN、MPP_CHECK、RAII 句柄（FilePtr、MppBufferPtr ……）
+└── demo_code -&gt; ...                ← 软链接（只读参考）</code></pre>
+<p><strong>为什么用策略模式（组合），不用模板方法（继承）</strong>：后面会变的有两处，而且互不相关
+—— 输入（NV12 文件 → Day 3 摄像头）和输出（文件 → 推流）。
+模板方法要为每种组合写一个子类（FileToFile、CameraToFile、CameraToRtsp……）；
+抽成 <code>FrameSource</code> / <code>StreamSink</code>
+两个接口后，<code>EncodePipeline</code> 的流程（包括 EOS
+收尾）只写一次，换输入输出只是换一个实现类。</p>
+<pre><code>FrameSource ──read_frame──→ MppEncoder ──encode──→ StreamSink
+（ReadYUV）                      │                （WriteStream）
+                                 └──add_frame──→ EncodeStats</code></pre>
+<h3 id="32-mppencoder-类的设计c17">3.2 <code>MppEncoder</code>
+类的设计（C++17）</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> EncoderConfig <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> width <span class="op">=</span> <span class="dv">1920</span><span class="op">,</span> height <span class="op">=</span> <span class="dv">1080</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    MppCodingType type <span class="op">=</span> MPP_VIDEO_CodingAVC<span class="op">;</span>    <span class="co">// H.265: MPP_VIDEO_CodingHEVC</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    MppEncRcMode rc_mode <span class="op">=</span> MPP_ENC_RC_MODE_CBR<span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> bps <span class="op">=</span> <span class="dv">4&#39;000&#39;000</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> fps <span class="op">=</span> <span class="dv">30</span><span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> gop <span class="op">=</span> <span class="dv">60</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MppEncoder <span class="op">{</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> init<span class="op">(</span><span class="at">const</span> EncoderConfig<span class="op">&amp;</span> cfg<span class="op">);</span>                    <span class="co">// create → timeout → init → cfg → SET_CFG → header mode</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>  hor_stride<span class="op">()</span> <span class="at">const</span><span class="op">;</span>                                <span class="co">// 给外面按 stride 填数据用</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>  ver_stride<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> get_header<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;&amp;</span> out<span class="op">);</span>             <span class="co">// MPP_ENC_GET_HDR_SYNC</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> encode<span class="op">(</span>MppBuffer frame_buf<span class="op">,</span> <span class="dt">bool</span> eos<span class="op">,</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>                <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint8_t</span><span class="op">&gt;&amp;</span> out<span class="op">,</span> <span class="dt">bool</span><span class="op">&amp;</span> is_key<span class="op">);</span>   <span class="co">// put_frame + get_packet</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>MppEncoder<span class="op">();</span>                                          <span class="co">// mpp_destroy、mpp_enc_cfg_deinit</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    MppCtx <span class="va">ctx_</span> <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    MppApi<span class="op">*</span> <span class="va">mpi_</span> <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    MppEncCfg <span class="va">cfg_</span> <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">hor_stride_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> <span class="va">ver_stride_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<blockquote>
+<p>输入缓冲区（MppBufferGroup + MppBuffer）可以放在 <code>main</code>
+里管理，也可以再封装一个 <code>MppBufferPool</code> 类。Day 3
+接摄像头时，输入来自摄像头的
+DMA-BUF，所以<strong>不要把"申请输入缓冲区"写死在编码器里面</strong>。</p>
+</blockquote>
+<p>整理完再跑一遍，输出文件应该和整理前<strong>完全一样</strong>（可以用
+<code>md5</code> 对比）。</p>
+<hr />
+<h2 id="4-怎么验证编码-1-帧m3">4. 怎么验证"编码 1 帧"（M3）</h2>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_test_data</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/av/out.h264 out_m3.h264</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="va">FF</span><span class="op">=</span>/usr/local/ffmpeg/4.4/bin</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>命令</th>
+<th>预期（实测）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 程序本身</td>
+<td><code>./run_on_board_with_mac.sh</code></td>
+<td>没有 <code>[FAIL]</code>，打印
+<code>frame 0 size 74674 bytes</code>，退出码 0；文件大小 = 40 + 74,674
+= 74,714</td>
+</tr>
+<tr>
+<td>② 码流参数</td>
+<td><code>$FF/ffprobe -v error -show_entries stream=codec_name,profile,level,width,height -of default=nw=1 out_m3.h264</code></td>
+<td>h264 / High / 40 / 1920 / 1080</td>
+</tr>
+<tr>
+<td>③ 帧数和类型</td>
+<td><code>$FF/ffprobe -v error -show_frames -show_entries frame=pict_type,key_frame -of compact out_m3.h264</code></td>
+<td>1 帧，<code>key_frame=1</code>，<code>pict_type=I</code></td>
+</tr>
+<tr>
+<td>④ NAL 结构</td>
+<td><code>xxd out_m3.h264 | head</code></td>
+<td>SPS(67) → PPS(68) → SEI(06) → IDR(65)</td>
+</tr>
+<tr>
+<td>⑤ 画面（眼睛）</td>
+<td><code>$FF/ffmpeg -y -i out_m3.h264 -frames:v 1 out_m3.png &amp;&amp; open out_m3.png</code></td>
+<td>和原图第 0 帧一样，没有绿条、没有错位</td>
+</tr>
+<tr>
+<td>⑥ 画面（数字）</td>
+<td>见下</td>
+<td><code>PSNR y:47.65 u:60.63 v:61.41</code></td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">$FF</span><span class="ex">/ffmpeg</span> <span class="at">-hide_banner</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 <span class="at">-i</span> in_1080p_60f.nv12 <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-i</span> out_m3.h264 <span class="at">-frames:v</span> 1 <span class="at">-lavfi</span> <span class="st">&quot;[1:v][0:v]psnr&quot;</span> <span class="at">-f</span> null <span class="at">-</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> PSNR</span></code></pre></div>
+<p>PSNR &gt; 40 dB 说明肉眼看不出区别；&lt; 20 dB
+基本可以断定读错了（错位、颜色乱）。</p>
+<p><strong>反向验证（可选）</strong>：临时把
+<code>ReadYUV::read_frame</code>（<code>src/source/read_yuv.cpp</code>）里的
+UV 起点改成
+<code>dst + width * height</code>，重新跑，应该看到底部发绿、颜色错位，U/V
+的 PSNR 明显下降。看完改回来。</p>
+</body>
+</html>

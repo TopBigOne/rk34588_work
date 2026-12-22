@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>02_读源码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#02--读源码mpi_enc_testc-和-read_image"
+id="toc-02--读源码mpi_enc_testc-和-read_image">02 ·
+读源码：mpi_enc_test.c 和 read_image</a>
+<ul>
+<li><a href="#1-先复习笔记30-分钟" id="toc-1-先复习笔记30-分钟">1.
+先复习笔记（30 分钟）</a></li>
+<li><a href="#2-读-demo_codempptestmpi_enc_testc2-小时"
+id="toc-2-读-demo_codempptestmpi_enc_testc2-小时">2. 读
+<code>demo_code/mpp/test/mpi_enc_test.c</code>（2 小时）</a>
+<ul>
+<li><a href="#21-enc_test第-869-行整个文件的骨架"
+id="toc-21-enc_test第-869-行整个文件的骨架">2.1
+<code>enc_test</code>（第 869 行）：整个文件的骨架</a></li>
+<li><a href="#22-test_ctx_init第-146-行stride-和缓冲区大小"
+id="toc-22-test_ctx_init第-146-行stride-和缓冲区大小">2.2
+<code>test_ctx_init</code>（第 146 行）：stride 和缓冲区大小</a></li>
+<li><a href="#23-test_mpp_enc_cfg_setup第-290-行编码参数"
+id="toc-23-test_mpp_enc_cfg_setup第-290-行编码参数">2.3
+<code>test_mpp_enc_cfg_setup</code>（第 290 行）：编码参数</a></li>
+<li><a href="#24-test_mpp_run第-547-行编码主循环"
+id="toc-24-test_mpp_run第-547-行编码主循环">2.4
+<code>test_mpp_run</code>（第 547 行）：编码主循环</a></li>
+</ul></li>
+<li><a
+href="#3-读-demo_code_mmputilsutilsc-的-read_image第-479-行30-分钟"
+id="toc-3-读-demo_code_mmputilsutilsc-的-read_image第-479-行30-分钟">3.
+读 <code>demo_code_mmp/utils/utils.c</code> 的
+<code>read_image</code>（第 479 行，30 分钟）</a></li>
+<li><a href="#4-读完应该能回答的问题" id="toc-4-读完应该能回答的问题">4.
+读完应该能回答的问题</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="02--读源码mpi_enc_testc-和-read_image">02 ·
+读源码：mpi_enc_test.c 和 read_image</h1>
+<blockquote>
+<p>写代码之前，先看懂官方示例是怎么做的。约 3 小时。 返回总览：<a
+href="../readme.html">../readme.md</a></p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>行号说明</strong>：第 2 节的行号对应
+<code>demo_code/mpp/test/mpi_enc_test.c</code>（正点原子 A
+盘里的副本）；第 3 节的行号对应
+<code>demo_code_mmp/utils/utils.c</code>（MPP
+子模块）。两份源码版本不同，行号对不上，用 CLion 的 <code>Cmd + L</code>
+跳转时注意打开的是哪一份。
+另外，<code>具体写day1_yuv2h264的流程.md</code> 里引用的行号都对应
+<code>demo_code_mmp/test/mpi_enc_test.c</code>。</p>
+</blockquote>
+<hr />
+<h2 id="1-先复习笔记30-分钟">1. 先复习笔记（30 分钟）</h2>
+<p><code>/Users/dev/Documents/AV/openedv/Tone_rk358/doc/MPP开发指南_学习笔记.md</code>
+的这几节：</p>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 3 节</td>
+<td>MppCtx / MppApi / MppFrame / MppPacket / MppBuffer 分别是什么</td>
+</tr>
+<tr>
+<td>第 4 节</td>
+<td>MppApi 的函数，以及 <code>mpp_create</code> → <code>mpp_init</code>
+→ <code>mpp_destroy</code> 的生命周期</td>
+</tr>
+<tr>
+<td>⭐ 第 6 节</td>
+<td><strong>编码主循环的代码框架</strong>、stride、码率控制参数</td>
+</tr>
+<tr>
+<td>第 8 节</td>
+<td><code>-t</code>、<code>-f</code> 参数的数值（H.264 = 7，NV12 =
+0）</td>
+</tr>
+</tbody>
+</table>
+<p>配套阅读（本工程里的知识点文档）：</p>
+<ul>
+<li><a
+href="../MppPacket和MppFrame的用法和区别.html">MppPacket和MppFrame的用法和区别.md</a></li>
+</ul>
+<hr />
+<h2 id="2-读-demo_codempptestmpi_enc_testc2-小时">2. 读
+<code>demo_code/mpp/test/mpi_enc_test.c</code>（2 小时）</h2>
+<p>在 CLion 里用 <code>Cmd + L</code>
+跳到指定行号。<strong>按下面的顺序读</strong>：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">顺序</th>
+<th>函数 / 位置</th>
+<th style="text-align: center;">行号</th>
+<th>要看懂什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><code>main</code></td>
+<td style="text-align: center;">1077</td>
+<td>入口：解析命令行参数 → 调用 <code>enc_test_multi</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><code>enc_test_multi</code></td>
+<td style="text-align: center;">1020</td>
+<td>按 <code>-s</code> 参数开多个线程（多实例），每个线程跑一个
+<code>enc_test</code>。<strong>只看一路就行</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>⭐ <code>enc_test</code></td>
+<td style="text-align: center;">869</td>
+<td><strong>一路编码的总流程</strong>，是整个文件的骨架，见下表</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>⭐ <code>test_ctx_init</code></td>
+<td style="text-align: center;">146</td>
+<td><strong>stride 和缓冲区大小怎么算</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>⭐ <code>test_mpp_enc_cfg_setup</code></td>
+<td style="text-align: center;">290</td>
+<td><strong>编码参数怎么设置</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>⭐ <code>test_mpp_run</code></td>
+<td style="text-align: center;">547</td>
+<td><strong>编码主循环</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="21-enc_test第-869-行整个文件的骨架">2.1
+<code>enc_test</code>（第 869 行）：整个文件的骨架</h3>
+<p>你的程序就照这个顺序来写：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">行号</th>
+<th>调用</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">883</td>
+<td><code>test_ctx_init(info)</code></td>
+<td>计算 stride、frame_size，打开输入和输出文件</td>
+</tr>
+<tr>
+<td style="text-align: center;">889</td>
+<td><code>mpp_buffer_group_get_internal(&amp;buf_grp, MPP_BUFFER_TYPE_DRM | MPP_BUFFER_FLAGS_CACHABLE)</code></td>
+<td>创建 DRM 类型的内存池（<strong>硬件能访问的内存</strong>）</td>
+</tr>
+<tr>
+<td style="text-align: center;">895</td>
+<td><code>mpp_buffer_get(buf_grp, &amp;frm_buf, frame_size + header_size)</code></td>
+<td>申请一块输入图像缓冲区</td>
+</tr>
+<tr>
+<td style="text-align: center;">901、907</td>
+<td><code>mpp_buffer_get(... pkt_buf / md_info ...)</code></td>
+<td>输出码流缓冲区、运动信息缓冲区（<strong>进阶用法，今天可以不用</strong>）</td>
+</tr>
+<tr>
+<td style="text-align: center;">914</td>
+<td><code>mpp_create(&amp;ctx, &amp;mpi)</code></td>
+<td>创建编码器实例</td>
+</tr>
+<tr>
+<td style="text-align: center;">923</td>
+<td><code>mpi-&gt;control(ctx, MPP_SET_OUTPUT_TIMEOUT, &amp;timeout)</code></td>
+<td>让 <code>encode_get_packet</code> 阻塞等待结果</td>
+</tr>
+<tr>
+<td style="text-align: center;">929</td>
+<td><code>mpp_init(ctx, MPP_CTX_ENC, type)</code></td>
+<td>初始化为编码器，指定 H.264 / H.265</td>
+</tr>
+<tr>
+<td style="text-align: center;">935、941</td>
+<td><code>mpp_enc_cfg_init</code> + <code>MPP_ENC_GET_CFG</code></td>
+<td>拿到默认配置</td>
+</tr>
+<tr>
+<td style="text-align: center;">947</td>
+<td><code>test_mpp_enc_cfg_setup(info)</code></td>
+<td>设置所有编码参数</td>
+</tr>
+<tr>
+<td style="text-align: center;">954</td>
+<td><code>test_mpp_run(info)</code></td>
+<td>编码主循环</td>
+</tr>
+<tr>
+<td style="text-align: center;">961</td>
+<td><code>mpi-&gt;reset(ctx)</code></td>
+<td>重置</td>
+</tr>
+<tr>
+<td style="text-align: center;">976～1006</td>
+<td><code>mpp_destroy</code>、<code>mpp_buffer_put</code>、<code>mpp_buffer_group_put</code></td>
+<td>释放资源</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-test_ctx_init第-146-行stride-和缓冲区大小">2.2
+<code>test_ctx_init</code>（第 146 行）：stride 和缓冲区大小</h3>
+<ul>
+<li>第 155～158
+行：<code>hor_stride = MPP_ALIGN(width, 16)</code>，<code>ver_stride = MPP_ALIGN(height, 16)</code>
+→ 1920×1080 得到 <strong>1920 × 1088</strong></li>
+<li>第 218～222 行：NV12（<code>MPP_FMT_YUV420SP</code>）的
+<code>frame_size = MPP_ALIGN(hor_stride, 64) × MPP_ALIGN(ver_stride, 64) × 3 / 2</code></li>
+</ul>
+<h3 id="23-test_mpp_enc_cfg_setup第-290-行编码参数">2.3
+<code>test_mpp_enc_cfg_setup</code>（第 290 行）：编码参数</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">行号</th>
+<th>设置的参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">320～324</td>
+<td><code>prep:width/height/hor_stride/ver_stride/format</code>：<strong>输入图像的描述，必须和内存里的实际排布一致</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">326</td>
+<td><code>rc:mode</code>：码率控制模式</td>
+</tr>
+<tr>
+<td style="text-align: center;">330～361</td>
+<td>帧率、<code>rc:bps_target/max/min</code>（注意不同模式下 max/min
+的默认算法）</td>
+</tr>
+<tr>
+<td style="text-align: center;">423</td>
+<td><code>codec:type</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">434～444</td>
+<td>H.264 的 profile（100 = High）、level（40）、cabac</td>
+</tr>
+<tr>
+<td style="text-align: center;">486</td>
+<td><code>rc:gop</code>：默认是<strong>输出帧率 × 2</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">501</td>
+<td><code>mpi-&gt;control(ctx, MPP_ENC_SET_CFG, cfg)</code>：参数真正生效</td>
+</tr>
+<tr>
+<td style="text-align: center;">525</td>
+<td><code>MPP_ENC_SET_HEADER_MODE</code>：每个 IDR 帧前面都带
+SPS/PPS</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24-test_mpp_run第-547-行编码主循环">2.4
+<code>test_mpp_run</code>（第 547 行）：编码主循环</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">行号</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">574～588</td>
+<td><code>MPP_ENC_GET_HDR_SYNC</code>：<strong>先取 SPS/PPS
+头信息，写到文件开头</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">594</td>
+<td><code>mpp_buffer_get_ptr(frm_buf)</code>：拿到硬件缓冲区的 CPU
+地址</td>
+</tr>
+<tr>
+<td style="text-align: center;">601</td>
+<td><code>read_image(...)</code>：从文件读一帧到缓冲区（<strong>按
+stride</strong>）</td>
+</tr>
+<tr>
+<td style="text-align: center;">616</td>
+<td>⭐ <code>mpp_buffer_sync_end(frm_buf)</code>：<strong>CPU
+写完以后刷新缓存，硬件才能看到最新数据</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">640～658</td>
+<td><code>mpp_frame_init</code> + 设置宽高、stride、格式 +
+<code>mpp_frame_set_buffer</code> + <code>mpp_frame_set_eos</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">660～757</td>
+<td>设置 meta、OSD、ROI 等<strong>进阶功能，今天跳过</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">758</td>
+<td>⭐
+<code>mpi-&gt;encode_put_frame(ctx, frame)</code>：送一帧进去（阻塞，要等硬件读完）</td>
+</tr>
+<tr>
+<td style="text-align: center;">768</td>
+<td>⭐
+<code>mpi-&gt;encode_get_packet(ctx, &amp;packet)</code>：取出码流</td>
+</tr>
+<tr>
+<td style="text-align: center;">778～790</td>
+<td><code>mpp_packet_get_pos</code> / <code>mpp_packet_get_length</code>
+→ <code>fwrite</code> 写到文件</td>
+</tr>
+<tr>
+<td style="text-align: center;">802～803</td>
+<td><code>is_partition</code> / <code>is_eoi</code>：slice
+分片输出（今天不涉及，一帧就是一个 packet）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-读-demo_code_mmputilsutilsc-的-read_image第-479-行30-分钟">3.
+读 <code>demo_code_mmp/utils/utils.c</code> 的
+<code>read_image</code>（第 479 行，30 分钟）</h2>
+<p>源码：<code>rk_code/external/mpp/utils/utils.c</code>（<code>demo_code_mmp</code>
+是它的软链接）</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">行号</th>
+<th>内容</th>
+<th>要看懂什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">484～486</td>
+<td><code>buf_y = buf</code><br><code>buf_u = buf_y + hor_stride * ver_stride</code><br><code>buf_v = buf_u + hor_stride * ver_stride / 4</code></td>
+<td>三个分量的起始地址。<strong>UV 从第
+<code>ver_stride</code>（1088）行开始，不是第 1080
+行</strong>。<code>buf_v</code> 只有 YUV420P（I420）用得到，NV12
+用不到</td>
+</tr>
+<tr>
+<td style="text-align: center;">488～541</td>
+<td><code>if (MPP_FRAME_FMT_IS_FBC(fmt))</code></td>
+<td>FBC 压缩格式分支：<strong>跳过</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">543</td>
+<td><code>switch (fmt &amp; MPP_FRAME_FMT_MASK)</code></td>
+<td>按像素格式分别读</td>
+</tr>
+<tr>
+<td style="text-align: center;">⭐ 544～564</td>
+<td><code>case MPP_FMT_YUV420SP_VU:</code><br><code>case MPP_FMT_YUV420SP:</code></td>
+<td><strong>NV12 分支</strong>（NV21 也走这里，两者只是 U/V
+顺序相反，读法一样）</td>
+</tr>
+<tr>
+<td style="text-align: center;">546～552</td>
+<td>Y
+分量：<code>for row in [0, height)</code>：<code>fread(buf_y + row * hor_stride, 1, width, fp)</code></td>
+<td><strong>每行只从文件读 <code>width</code> 个字节，但写到按
+<code>hor_stride</code> 对齐的位置</strong>；每行末尾
+<code>hor_stride - width</code> 个字节是填充，不读</td>
+</tr>
+<tr>
+<td style="text-align: center;">554～555</td>
+<td><code>height = MPP_ALIGN(height, 2)</code><br><code>width = MPP_ALIGN(width, 2)</code></td>
+<td>宽高是奇数时向上取偶，保证 UV 能按 2×2 采样</td>
+</tr>
+<tr>
+<td style="text-align: center;">556～562</td>
+<td>UV
+分量：<code>for row in [0, height/2)</code>：<code>fread(buf_u + row * hor_stride, 1, width, fp)</code></td>
+<td>UV 只有 <code>height/2</code> 行，但<strong>每行仍然读
+<code>width</code> 个字节</strong>：NV12 的 U、V
+交错存放（UVUV…），<code>width/2</code> 个 U 加上 <code>width/2</code>
+个 V，正好是 <code>width</code> 个字节</td>
+</tr>
+<tr>
+<td style="text-align: center;">548～551 / 558～561</td>
+<td><code>if (read_size != width) { ret = MPP_NOK; goto err; }</code></td>
+<td>读不满一行就返回
+<code>MPP_NOK</code>，读到文件末尾时也走这里，调用方据此判断是否结束</td>
+</tr>
+<tr>
+<td style="text-align: center;">565～592</td>
+<td><code>case MPP_FMT_YUV420P:</code></td>
+<td>对比着看：I420 的 U、V 是分开的两个平面，每行读 <code>width/2</code>
+字节，行距 <code>hor_stride/2</code></td>
+</tr>
+</tbody>
+</table>
+<p>配套阅读：</p>
+<ul>
+<li><a
+href="../nv12中yuv分布效果图和读取方式.html">nv12中yuv分布效果图和读取方式.md</a>：NV12
+在文件和缓冲区里的布局图</li>
+<li><a href="../doc/fread和fwrite%20的详细用法.html">fread和fwrite
+的详细用法.md</a></li>
+</ul>
+<hr />
+<h2 id="4-读完应该能回答的问题">4. 读完应该能回答的问题</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />1920×1080 的 NV12，为什么
+<code>ver_stride</code> 是 1088？UV 分量的起始地址在哪里？</label></li>
+<li><label><input type="checkbox" /><code>frame_size</code> 为什么再按
+64 对齐一次？</label></li>
+<li><label><input type="checkbox" />为什么输入缓冲区必须用
+<code>mpp_buffer_get</code> 申请，不能用
+<code>malloc</code>？</label></li>
+<li><label><input type="checkbox" /><code>mpp_buffer_sync_end</code>
+是做什么的？不调用会怎样？</label></li>
+<li><label><input type="checkbox" />SPS/PPS
+是在哪一步拿到的？<code>MPP_ENC_HEADER_MODE_EACH_IDR</code>
+起什么作用？</label></li>
+<li><label><input type="checkbox" /><code>MPP_SET_OUTPUT_TIMEOUT</code>
+设成阻塞，和不设置有什么区别？</label></li>
+<li><label><input
+type="checkbox" />最后一帧是怎么告诉编码器"结束了"的？</label></li>
+</ul>
+</body>
+</html>

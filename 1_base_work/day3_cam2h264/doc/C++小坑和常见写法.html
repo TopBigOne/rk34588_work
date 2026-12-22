@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>C++小坑和常见写法</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#c-小坑和常见写法" id="toc-c-小坑和常见写法">C++
+小坑和常见写法</a>
+<ul>
+<li><a href="#1-系统调用的返回值if-fd-是错的"
+id="toc-1-系统调用的返回值if-fd-是错的">1.
+系统调用的返回值：<code>if (fd)</code> 是错的</a></li>
+<li><a href="#2-宏定义末尾多写分号" id="toc-2-宏定义末尾多写分号">2.
+宏定义末尾多写分号</a></li>
+<li><a href="#3-名字很像的常量用错v4l2_cap_-和-v4l2_buf_type_"
+id="toc-3-名字很像的常量用错v4l2_cap_-和-v4l2_buf_type_">3.
+名字很像的常量用错：<code>V4L2_CAP_</code> 和
+<code>V4L2_BUF_TYPE_</code></a></li>
+<li><a href="#4-数组名当指针用g_bufs-start-永远是第-0-个"
+id="toc-4-数组名当指针用g_bufs-start-永远是第-0-个">4.
+数组名当指针用：<code>g_bufs-&gt;start</code> 永远是第 0 个</a></li>
+<li><a href="#5-range-for-不加-改的是副本"
+id="toc-5-range-for-不加-改的是副本">5. range-for 不加
+<code>&amp;</code>，改的是副本</a></li>
+<li><a href="#6-函数参数放错位置mmap-里的-map_shared"
+id="toc-6-函数参数放错位置mmap-里的-map_shared">6.
+函数参数放错位置：mmap 里的 <code>MAP_SHARED</code></a></li>
+<li><a href="#7-返回-int-的函数没写-return"
+id="toc-7-返回-int-的函数没写-return">7. 返回 int 的函数没写
+return</a></li>
+<li><a href="#8-reinterpret_cast-把数字当指针"
+id="toc-8-reinterpret_cast-把数字当指针">8.
+<code>reinterpret_cast</code> 把数字当指针</a></li>
+<li><a href="#9-大括号初始化-vector0元素个数和想的不一样"
+id="toc-9-大括号初始化-vector0元素个数和想的不一样">9. 大括号初始化
+<code>vector{0}</code>：元素个数和想的不一样</a></li>
+<li><a href="#常见写法输出参数用指针带回第二个结果"
+id="toc-常见写法输出参数用指针带回第二个结果">常见写法：输出参数（用指针带回第二个结果）</a></li>
+<li><a href="#自测" id="toc-自测">自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="c-小坑和常见写法">C++ 小坑和常见写法</h1>
+<blockquote>
+<p>写 day3
+时<strong>真实踩过的坑</strong>，每一条都配当时的代码。很多坑<strong>编译器不报错</strong>，程序也能跑，只是结果碰巧对——最危险。
+本文的数值和行为都是 2026-10-18 实际查头文件、编译运行验证过的。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>坑</th>
+<th style="text-align: center;">编译器会提醒吗</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>系统调用的返回值用 <code>if (fd)</code> 判断</td>
+<td style="text-align: center;">❌</td>
+<td>open 失败也当成功</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>宏定义末尾多写分号</td>
+<td style="text-align: center;">✅ 报错</td>
+<td>编译不过</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>名字很像的常量用错（<code>CAP_</code> 和
+<code>BUF_TYPE_</code>）</td>
+<td style="text-align: center;">❌</td>
+<td>判断永远失败</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>数组名当指针用：<code>g_bufs-&gt;start</code></td>
+<td style="text-align: center;">❌</td>
+<td>永远操作第 0 个元素</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>range-for 不加 <code>&amp;</code>，改的是副本</td>
+<td style="text-align: center;">❌</td>
+<td>改动没生效</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>函数参数放错位置（mmap 的 <code>MAP_SHARED</code>）</td>
+<td style="text-align: center;">❌</td>
+<td>碰巧能跑</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>返回 int 的函数没写 return</td>
+<td style="text-align: center;">⚠️ 警告</td>
+<td>返回随机值</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td><code>reinterpret_cast</code> 把数字当指针</td>
+<td style="text-align: center;">❌</td>
+<td>打印错乱、可能崩溃</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td>大括号初始化 <code>vector{0}</code> 有歧义</td>
+<td style="text-align: center;">❌</td>
+<td>元素个数和想的不一样</td>
+</tr>
+<tr>
+<td style="text-align: center;">—</td>
+<td>常见写法：输出参数（用指针带回第二个结果）</td>
+<td style="text-align: center;"></td>
+<td></td>
+</tr>
+<tr>
+<td style="text-align: center;">—</td>
+<td>声明了函数不写实现 → 链接错误</td>
+<td style="text-align: center;">✅</td>
+<td>见 <a
+href="链接错误undefined_reference.html">链接错误undefined_reference.md</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-系统调用的返回值if-fd-是错的">1.
+系统调用的返回值：<code>if (fd)</code> 是错的</h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">g_videoFd</span> <span class="op">=</span> open<span class="op">(</span>kDevice<span class="op">,</span> O_RDWR <span class="op">|</span> O_CLOEXEC<span class="op">);</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span><span class="va">g_videoFd</span><span class="op">)</span> <span class="op">{</span>                                  <span class="co">// ❌</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;open camera in success.&quot;</span><span class="op">);</span></span></code></pre></div>
+<p><strong>为什么错：</strong> <code>open</code> 成功返回 <strong>≥
+0</strong> 的 fd（0 也合法），失败返回 <strong>-1</strong>。C/C++ 里
+<code>if (整数)</code> 是"不等于 0 就为真"，<strong>-1
+也是真</strong>（实测：<code>if (-1)</code> 为
+true）。所以打开失败也会打印 success。</p>
+<p><strong>正确写法：</strong></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span><span class="va">g_videoFd</span> <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    LOGE<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;open </span><span class="sc">%s</span><span class="st"> failed: </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> kDevice<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span>   <span class="co">// 原因在 errno 里</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>规律</strong>：Linux
+系统调用（<code>open</code>、<code>ioctl</code>、<code>read</code>……）失败都返回
+<strong>-1</strong>、原因在 <code>errno</code>；<code>mmap</code>
+失败返回
+<strong><code>MAP_FAILED</code></strong>。判断失败要和这两个比，不要用
+<code>if (返回值)</code>。</p>
+<hr />
+<h2 id="2-宏定义末尾多写分号">2. 宏定义末尾多写分号</h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define CHECK_CAMERA_INFO  </span><span class="op">(</span><span class="dv">1</span><span class="op">);</span><span class="pp">      </span><span class="co">// ❌ 末尾的分号</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>CHECK_CAMERA_INFO<span class="op">)</span> <span class="op">{</span> <span class="op">...</span> <span class="op">}</span></span></code></pre></div>
+<p><strong>为什么错：</strong>
+宏是<strong>原样替换文本</strong>，展开后变成
+<code>if ((1);) {</code>，括号里多了分号。编译报
+<code>expected primary-expression before ')' token</code>。</p>
+<p><strong>正确写法：</strong>
+去掉分号；能不用宏就不用，改成常量更安全：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="at">const</span> <span class="dt">bool</span> kCheckCameraInfo <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>kCheckCameraInfo<span class="op">)</span> <span class="op">{</span> <span class="op">...</span> <span class="op">}</span></span></code></pre></div>
+<hr />
+<h2 id="3-名字很像的常量用错v4l2_cap_-和-v4l2_buf_type_">3.
+名字很像的常量用错：<code>V4L2_CAP_</code> 和
+<code>V4L2_BUF_TYPE_</code></h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>__u32 caseOne <span class="op">=</span> cap<span class="op">.</span>capabilities <span class="op">&amp;</span> V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE<span class="op">;</span>   <span class="co">// ❌</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>常量</th>
+<th>值</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>V4L2_CAP_VIDEO_CAPTURE_MPLANE</code></td>
+<td><code>0x1000</code></td>
+<td>能力标志位，和 <code>cap.capabilities</code> 做
+<code>&amp;</code></td>
+</tr>
+<tr>
+<td><code>V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE</code></td>
+<td><code>9</code></td>
+<td>缓冲区类型，填进 <code>xxx.type</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>0x84201000 &amp; 9 = 0</code>，于是程序以为"不支持多平面"退出了（实测）。<strong>都是整数，编译器不会报错。</strong>
+详见 <a href="V4L2这个名字是什么意思.html">V4L2这个名字是什么意思.md</a>
+第 3.1 节。</p>
+<hr />
+<h2 id="4-数组名当指针用g_bufs-start-永远是第-0-个">4.
+数组名当指针用：<code>g_bufs-&gt;start</code> 永远是第 0 个</h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> CamBuffer <span class="va">g_bufs</span><span class="op">[</span><span class="dv">4</span><span class="op">];</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="va">g_bufs</span><span class="op">[</span>i<span class="op">].</span>start <span class="op">=</span> mmap<span class="op">(...);</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span><span class="va">g_bufs</span><span class="op">-&gt;</span>start <span class="op">==</span> MAP_FAILED<span class="op">)</span> <span class="op">{</span> <span class="op">...</span> <span class="op">}</span>          <span class="co">// ❌ 检查的永远是 g_bufs[0]</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> index <span class="op">=</span> dequeue_buffer<span class="op">(&amp;</span>bytesUsed<span class="op">);</span>           <span class="co">// 实测拿到 buffer 2</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>fwrite<span class="op">(</span><span class="va">g_bufs</span><span class="op">-&gt;</span>start<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> bytesUsed<span class="op">,</span> <span class="va">g_out</span><span class="op">);</span>       <span class="co">// ❌ 写的却是 buffer 0</span></span></code></pre></div>
+<p><strong>为什么错：</strong> 数组名在表达式里会<strong>自动变成指向第
+0 个元素的指针</strong>（叫"数组退化"），所以：</p>
+<pre><code>g_bufs-&gt;start   ≡   (*g_bufs).start   ≡   g_bufs[0].start</code></pre>
+<p>和 <code>i</code>、<code>index</code>
+一点关系都没有。实测：<code>int arr[3] = {10, 20, 30};</code> 时
+<code>*arr</code> 就是 <code>10</code>。</p>
+<p><strong>后果：</strong></p>
+<ul>
+<li>mmap 检查：第 1、2、3 块失败了发现不了</li>
+<li>存文件：写的是 buffer 0，不是刚取到的 buffer 2。buffer 0
+这时在驱动手里，摄像头随时可能往里写 →
+画面一动就可能撕裂。<strong>拍静止的桌面时看起来完全正常</strong>（实测），所以很难发现</li>
+</ul>
+<p><strong>正确写法：</strong></p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span><span class="va">g_bufs</span><span class="op">[</span>i<span class="op">].</span>start <span class="op">==</span> MAP_FAILED<span class="op">)</span> <span class="op">{</span> <span class="op">...</span> <span class="op">}</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>fwrite<span class="op">(</span><span class="va">g_bufs</span><span class="op">[</span>index<span class="op">].</span>start<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> bytesUsed<span class="op">,</span> <span class="va">g_out</span><span class="op">);</span></span></code></pre></div>
+<p><strong>规律</strong>：对数组元素，永远写
+<code>数组[下标].成员</code>；<code>-&gt;</code> 留给真正的指针（比如
+<code>CamBuffer* p = &amp;g_bufs[i]; p-&gt;start</code>）。</p>
+<hr />
+<h2 id="5-range-for-不加-改的是副本">5. range-for 不加
+<code>&amp;</code>，改的是副本</h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> <span class="va">g_buf</span> <span class="op">:</span> <span class="va">g_bufs</span><span class="op">)</span> <span class="op">{</span>          <span class="co">// ❌ auto 是拷贝</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="va">g_buf</span><span class="op">.</span>start <span class="op">!=</span> MAP_FAILED<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>        munmap<span class="op">(</span><span class="va">g_buf</span><span class="op">.</span>start<span class="op">,</span> <span class="va">g_buf</span><span class="op">.</span>length<span class="op">);</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">g_buf</span><span class="op">.</span>start <span class="op">=</span> MAP_FAILED<span class="op">;</span>    <span class="co">// 改的是副本，全局数组里没变</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>为什么错：</strong> <code>for (auto x : 数组)</code>
+每次把元素<strong>拷贝</strong>一份给 <code>x</code>；改 <code>x</code>
+不影响数组。munmap 本身执行了，但"标记已释放"没生效，cleanup
+被调两次就会对同一块内存 munmap 两次。</p>
+<p><strong>正确写法：</strong></p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span>CamBuffer<span class="op">&amp;</span> b <span class="op">:</span> <span class="va">g_bufs</span><span class="op">)</span> <span class="op">{</span>        <span class="co">// &amp; = 引用，b 就是数组元素本身</span></span></code></pre></div>
+<p><strong>规律</strong>：要修改元素用
+<code>auto&amp;</code>；只读、元素又大用
+<code>const auto&amp;</code>；只有元素很小（int）又不改时才用
+<code>auto</code>。</p>
+<hr />
+<h2 id="6-函数参数放错位置mmap-里的-map_shared">6.
+函数参数放错位置：mmap 里的 <code>MAP_SHARED</code></h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>mmap<span class="op">(</span><span class="kw">nullptr</span><span class="op">,</span> length<span class="op">,</span> PROT_READ <span class="op">|</span> PROT_WRITE <span class="op">|</span> MAP_SHARED<span class="op">,</span> MAP_SHARED<span class="op">,</span> fd<span class="op">,</span> offset<span class="op">);</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">//                    └──────── 第 3 个参数：保护方式 ────────┘  └ 第 4 个：映射方式 ┘</span></span></code></pre></div>
+<p>mmap 的参数：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">位置</th>
+<th>参数</th>
+<th>能放什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">3</td>
+<td><code>prot</code> 保护方式</td>
+<td><code>PROT_READ</code>、<code>PROT_WRITE</code>、<code>PROT_EXEC</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><code>flags</code> 映射方式</td>
+<td><code>MAP_SHARED</code>、<code>MAP_PRIVATE</code>……</td>
+</tr>
+</tbody>
+</table>
+<p><code>MAP_SHARED</code> 放进了第 3
+个参数。<strong>为什么还能正常运行</strong>：查头文件（<code>bits/mman-linux.h</code>）：<code>PROT_READ = 0x1</code>、<code>MAP_SHARED = 0x01</code>——<strong>值碰巧相同</strong>，或进去等于没变。换个平台或者换个标志（比如
+<code>MAP_PRIVATE = 0x02</code>，正好等于
+<code>PROT_WRITE</code>）就会出问题。</p>
+<p><strong>正确写法：</strong></p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>mmap<span class="op">(</span><span class="kw">nullptr</span><span class="op">,</span> length<span class="op">,</span> PROT_READ <span class="op">|</span> PROT_WRITE<span class="op">,</span> MAP_SHARED<span class="op">,</span> fd<span class="op">,</span> offset<span class="op">);</span></span></code></pre></div>
+<p><strong>规律</strong>：这类"一堆整数标志位"的参数，编译器分不出哪个放哪，要对照函数原型（<code>man mmap</code>，或者在
+CLion 里按住 Cmd 点函数名看声明）。</p>
+<hr />
+<h2 id="7-返回-int-的函数没写-return">7. 返回 int 的函数没写 return</h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> run<span class="op">()</span> <span class="op">{}</span>       <span class="co">// 还没写完，先占个位</span></span></code></pre></div>
+<p>编译器报
+warning：<code>no return statement in function returning non-void</code>。<strong>一旦被调用，返回值是随机的</strong>（C++
+里叫"未定义行为"），<code>main</code> 拿它当退出码就会乱。</p>
+<p><strong>正确写法：</strong> 占位时也写上 <code>return 0;</code>。</p>
+<hr />
+<h2 id="8-reinterpret_cast-把数字当指针">8.
+<code>reinterpret_cast</code> 把数字当指针</h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>LOGI<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;format: </span><span class="sc">%u</span><span class="st">x</span><span class="sc">%u</span><span class="st"> ...&quot;</span><span class="op">,</span> <span class="kw">reinterpret_cast</span><span class="op">&lt;</span><span class="at">const</span> <span class="dt">char</span><span class="op">*&gt;(</span>fmt<span class="op">.</span>fmt<span class="op">.</span>pix_mp<span class="op">.</span>width<span class="op">),</span> <span class="op">...);</span>   <span class="co">// ❌</span></span></code></pre></div>
+<p><code>width</code> 是数字 1920，<code>%u</code>
+要的就是数字。<code>reinterpret_cast&lt;const char*&gt;</code> 把 1920
+<strong>当成一个内存地址</strong>，类型和格式串对不上，打印结果是错的。</p>
+<p><strong>为什么会这么写</strong>：上一次的编译错误是"漏写
+kTag"，被误以为是 width
+的类型问题。<strong>看编译错误要看它指的是哪一行、哪个符号</strong>，不要猜着改。</p>
+<p><strong>规律</strong>：<code>reinterpret_cast</code>
+是"强行换个解读方式"，几乎只在和硬件、内存地址打交道时才用；格式化打印用不到它。</p>
+<hr />
+<h2 id="9-大括号初始化-vector0元素个数和想的不一样">9. 大括号初始化
+<code>vector{0}</code>：元素个数和想的不一样</h2>
+<p><strong>当时的代码：</strong></p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>CameraNode<span class="op">&gt;</span> cameras<span class="op">{</span><span class="dv">0</span><span class="op">};</span></span></code></pre></div>
+<p>实测（Mac 上编译运行）：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th style="text-align: center;">元素个数</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std::vector&lt;int&gt;{0}</code></td>
+<td style="text-align: center;"><strong>1</strong>（一个 0）</td>
+<td>大括号优先当成"元素列表"：0 能当 int，就是一个元素</td>
+</tr>
+<tr>
+<td><code>std::vector&lt;CameraNode&gt;{0}</code></td>
+<td style="text-align: center;"><strong>0</strong></td>
+<td>0 变不成 CameraNode，退回去当"个数"：0 个</td>
+</tr>
+<tr>
+<td><code>std::vector&lt;int&gt;(5)</code></td>
+<td style="text-align: center;">5</td>
+<td>小括号：5 个元素</td>
+</tr>
+<tr>
+<td><code>std::vector&lt;int&gt;{5}</code></td>
+<td style="text-align: center;">1</td>
+<td>大括号：一个元素，值是 5</td>
+</tr>
+</tbody>
+</table>
+<p>同样写
+<code>{0}</code>，换个元素类型结果就不同，读代码的人很难一眼看出来。</p>
+<p><strong>正确写法：</strong> 要空的就什么都不写：</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>CameraNode<span class="op">&gt;</span> cameras<span class="op">;</span></span></code></pre></div>
+<hr />
+<h2
+id="常见写法输出参数用指针带回第二个结果">常见写法：输出参数（用指针带回第二个结果）</h2>
+<p><strong>代码：</strong></p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">uint32_t</span> bytesUsed <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                       <span class="co">// 调用方准备一个&quot;空盒子&quot;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> index <span class="op">=</span> dequeue_buffer<span class="op">(&amp;</span>bytesUsed<span class="op">);</span>       <span class="co">// 把盒子的地址传进去</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> dequeue_buffer<span class="op">(</span><span class="dt">uint32_t</span><span class="op">*</span> bytesUsed<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>bytesUsed<span class="op">)</span> <span class="op">{</span>                          <span class="co">// 调用方传了 nullptr 就不写</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>bytesUsed <span class="op">=</span> planes<span class="op">[</span><span class="dv">0</span><span class="op">].</span>bytesused<span class="op">;</span>     <span class="co">// 通过地址把值写回盒子</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>buf<span class="op">.</span>index<span class="op">);</span>       <span class="co">// 第一个结果用 return</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>为什么这么写：</strong> 一个函数只能 <code>return</code>
+一个值，DQBUF 要交回两样东西：</p>
+<ul>
+<li><strong>哪块缓冲区</strong>（index，实测 2）→ 用
+<code>return</code></li>
+<li><strong>这一帧用了多少字节</strong>（bytesUsed，实测 3,110,400）→
+用输出参数</li>
+</ul>
+<p><code>bytesUsed</code>
+<strong>不存帧数据</strong>，只是一个数字。帧数据在驱动写好的
+<code>g_bufs[index].start</code>
+里。需要它是因为缓冲区（3,133,440）比一帧（3,110,400）大，存文件要按实际字节数写。</p>
+<p><strong>可选的输出参数</strong>：跳帧时不关心字节数，传
+<code>nullptr</code>，函数里先判断 <code>if (bytesUsed)</code>
+再写，避免往空地址写崩溃。</p>
+<p><strong>以前见过的同一种写法</strong>：<code>mpp_create(&amp;ctx, &amp;mpi)</code>、<code>mpp_buffer_get(group, &amp;buf, size)</code>、<code>mpp_frame_init(&amp;frame)</code>——都是"传地址进去，函数把结果写回来"。</p>
+<p><strong>另一种写法</strong>：结果多时，返回一个结构体也行（比如
+<code>FindCamera::find</code> 用
+<code>std::vector&lt;CameraNode&gt;&amp;</code> 引用带回）。</p>
+<hr />
+<h2 id="自测">自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><code>open</code>
+失败返回什么？为什么 <code>if (fd)</code> 判断不对？</label></li>
+<li><label><input type="checkbox" /><code>#define X (1);</code> 用在
+<code>if (X)</code> 里展开成什么？</label></li>
+<li><label><input type="checkbox" /><code>g_bufs-&gt;start</code>
+等于什么？为什么拍静止画面时看不出这个 bug？</label></li>
+<li><label><input type="checkbox" /><code>for (auto b : arr)</code> 和
+<code>for (auto&amp; b : arr)</code> 有什么区别？</label></li>
+<li><label><input type="checkbox" />mmap 第 3、4
+个参数分别放什么？<code>MAP_SHARED</code>
+放错位置为什么还能跑？</label></li>
+<li><label><input
+type="checkbox" /><code>std::vector&lt;int&gt;{0}</code> 和
+<code>std::vector&lt;CameraNode&gt;{0}</code>
+各有几个元素？</label></li>
+<li><label><input type="checkbox" /><code>dequeue_buffer</code>
+为什么要用指针带回
+<code>bytesUsed</code>？它存的是帧数据吗？</label></li>
+</ul>
+</body>
+</html>

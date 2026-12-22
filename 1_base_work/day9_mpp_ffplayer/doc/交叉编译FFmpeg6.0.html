@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>交叉编译FFmpeg6.0</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#交叉编译-ffmpeg-60给-rk3588-板子用"
+id="toc-交叉编译-ffmpeg-60给-rk3588-板子用">交叉编译 FFmpeg 6.0（给
+RK3588 板子用）</a>
+<ul>
+<li><a href="#1-为什么要自己编" id="toc-1-为什么要自己编">1.
+为什么要自己编</a></li>
+<li><a href="#2-结果一览" id="toc-2-结果一览">2. 结果一览</a></li>
+<li><a href="#3-整体流程" id="toc-3-整体流程">3. 整体流程</a></li>
+<li><a href="#4-一键编译" id="toc-4-一键编译">4. 一键编译</a>
+<ul>
+<li><a href="#41-导出一份干净的源码" id="toc-41-导出一份干净的源码">4.1
+导出一份干净的源码</a></li>
+<li><a href="#42-在-rk-dev-里-configure"
+id="toc-42-在-rk-dev-里-configure">4.2 在 rk-dev 里 configure</a></li>
+<li><a href="#43-make--install" id="toc-43-make--install">4.3 make +
+install</a></li>
+</ul></li>
+<li><a href="#5-在-mppplayer-的-cmake-里用"
+id="toc-5-在-mppplayer-的-cmake-里用">5. 在 MppPlayer 的 CMake 里用</a>
+<ul>
+<li><a href="#51-find_library-要加-no_cmake_find_root_path"
+id="toc-51-find_library-要加-no_cmake_find_root_path">5.1 find_library
+要加 <code>NO_CMAKE_FIND_ROOT_PATH</code></a></li>
+<li><a href="#52-fftools-的-configh-换成-aarch64-版"
+id="toc-52-fftools-的-configh-换成-aarch64-版">5.2 fftools 的 config.h
+换成 aarch64 版</a></li>
+<li><a href="#53-rpath只写板子上的路径"
+id="toc-53-rpath只写板子上的路径">5.3 rpath：只写板子上的路径</a></li>
+</ul></li>
+<li><a href="#6-推到板子" id="toc-6-推到板子">6. 推到板子</a></li>
+<li><a href="#7-验证" id="toc-7-验证">7. 验证</a></li>
+<li><a href="#8-换电脑--重新编" id="toc-8-换电脑--重新编">8. 换电脑 /
+重新编</a></li>
+<li><a href="#9-踩过的坑" id="toc-9-踩过的坑">9. 踩过的坑</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="交叉编译-ffmpeg-60给-rk3588-板子用">交叉编译 FFmpeg 6.0（给
+RK3588 板子用）</h1>
+<blockquote>
+<p>2026-11-19 · day9_mpp_ffplayer 一键脚本：<a
+href="../build_ffmpeg6_for_board.sh">build_ffmpeg6_for_board.sh</a>；推到板子：<a
+href="../push_ffmpeg6_to_board.sh">push_ffmpeg6_to_board.sh</a></p>
+</blockquote>
+<h2 id="1-为什么要自己编">1. 为什么要自己编</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>版本</th>
+<th>在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子 <code>/usr/lib</code> 和 sysroot 里自带的</td>
+<td><strong>4.4.1</strong>（libavcodec 58）</td>
+<td>正点原子 buildroot 编好的</td>
+</tr>
+<tr>
+<td>MppPlayer 的源码（SimpleFFPlay6.0）</td>
+<td><strong>6.0</strong></td>
+<td>照 FFmpeg 6.0 的 <code>fftools/ffplay.c</code> 拆出来的</td>
+</tr>
+</tbody>
+</table>
+<p>ffplay 6.0 用了不少 4.4 里没有的接口。只算播放器代码（不算
+fftools），一共 <strong>65 处</strong>（2026-11-19 grep
+统计），例如：</p>
+<table>
+<thead>
+<tr>
+<th>6.0 的写法</th>
+<th>4.4 里对应的旧写法</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AVChannelLayout</code>、<code>frame-&gt;ch_layout</code>、<code>av_channel_layout_copy</code></td>
+<td><code>uint64_t channel_layout</code> +
+<code>int channels</code></td>
+<td>音频参数、重采样</td>
+</tr>
+<tr>
+<td><code>swr_alloc_set_opts2</code></td>
+<td><code>swr_alloc_set_opts</code></td>
+<td>音频重采样</td>
+</tr>
+<tr>
+<td><code>av_fifo_alloc2</code> / <code>av_fifo_write</code></td>
+<td><code>av_fifo_alloc</code> / <code>av_fifo_generic_write</code></td>
+<td>包队列</td>
+</tr>
+</tbody>
+</table>
+<p>两条路：把这 65 处改回 4.4 的写法，或者给板子编一份
+6.0。选了后者：<strong>代码和 Mac 上的 SimpleFFPlay6.0
+一模一样</strong>，对照着学方便，以后升级也只要重编库。</p>
+<h2 id="2-结果一览">2. 结果一览</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>版本</td>
+<td>FFmpeg 6.0（<code>ffversion.h</code> 里写的是
+<code>6.0.2</code>），源码是本机
+<code>/Users/dev/Documents/AV/third_lib/FFmpeg-6.0</code> 的
+HEAD（<code>638687b56c</code>，带本地定制补丁）</td>
+</tr>
+<tr>
+<td>编译器</td>
+<td>正点原子工具链 <code>gcc 10.4.0 (Buildroot -g8f917de0)</code>，在
+OrbStack 的 rk-dev 里跑</td>
+</tr>
+<tr>
+<td>源码副本</td>
+<td><code>/Users/dev/rk-toolchain/ffmpeg6-src</code>（编译目录
+<code>build-aarch64/</code>）</td>
+</tr>
+<tr>
+<td>安装目录（Mac 上）</td>
+<td><code>/Users/dev/rk-toolchain/ffmpeg6-rk3588</code>（<code>include/</code>
+1.4 MB，<code>lib/</code> 131 MB）</td>
+</tr>
+<tr>
+<td>板子上的位置</td>
+<td><code>/userdata/ffmpeg6/lib</code>，MppPlayer 用 rpath
+写死了这个目录</td>
+</tr>
+<tr>
+<td>耗时</td>
+<td>make + install 约 5 分钟（实测：configure 写完 <code>config.h</code>
+13:46:56 → <code>libavcodec.so</code> 装好 13:51:46）</td>
+</tr>
+</tbody>
+</table>
+<p>编出来的 8 个库（2026-11-19 实测大小，带调试符号没
+strip，所以比较大）：</p>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>soname（程序运行时按这个名字找）</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>libavcodec</td>
+<td><code>libavcodec.so.60</code></td>
+<td>80.9 MB</td>
+</tr>
+<tr>
+<td>libavfilter</td>
+<td><code>libavfilter.so.9</code></td>
+<td>25.0 MB</td>
+</tr>
+<tr>
+<td>libavformat</td>
+<td><code>libavformat.so.60</code></td>
+<td>22.5 MB</td>
+</tr>
+<tr>
+<td>libavutil</td>
+<td><code>libavutil.so.58</code></td>
+<td>3.8 MB</td>
+</tr>
+<tr>
+<td>libswscale</td>
+<td><code>libswscale.so.7</code></td>
+<td>3.4 MB</td>
+</tr>
+<tr>
+<td>libswresample</td>
+<td><code>libswresample.so.4</code></td>
+<td>0.6 MB</td>
+</tr>
+<tr>
+<td>libavdevice</td>
+<td><code>libavdevice.so.60</code></td>
+<td>0.4 MB</td>
+</tr>
+<tr>
+<td>libpostproc</td>
+<td><code>libpostproc.so.57</code></td>
+<td>0.4 MB</td>
+</tr>
+</tbody>
+</table>
+<p>依赖（<code>readelf -d</code> 看 NEEDED）：除了 FFmpeg
+自己的几个库，只有
+<code>libc.so.6</code>、<code>libm.so.6</code>、<code>libz.so.1</code>，板子上都有。</p>
+<h2 id="3-整体流程">3. 整体流程</h2>
+<pre><code>Mac                                    rk-dev（OrbStack 里的 x86_64 Ubuntu）           板子
+───────────────────────────────        ──────────────────────────────────────        ─────────────────────
+FFmpeg-6.0 仓库
+  │ git archive HEAD
+  ▼
+~/rk-toolchain/ffmpeg6-src  ────────▶  configure（交叉编译参数）
+  （Mac 和 rk-dev 路径一样）              make -j9
+                                        make install
+                                          │
+~/rk-toolchain/ffmpeg6-rk3588  ◀─────────┘
+  ├─ include/   ──▶ CMake 编译 MppPlayer 时找头文件
+  └─ lib/       ──▶ CMake 链接；push_ffmpeg6_to_board.sh ──adb push──▶ /userdata/ffmpeg6/lib</code></pre>
+<h2 id="4-一键编译">4. 一键编译</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> 1_base_work/day9_mpp_ffplayer</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./build_ffmpeg6_for_board.sh</span></span></code></pre></div>
+<p>脚本做了三件事，下面一件一件说。</p>
+<h3 id="41-导出一份干净的源码">4.1 导出一份干净的源码</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /Users/dev/rk-toolchain/ffmpeg6-src</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> /Users/dev/Documents/AV/third_lib/FFmpeg-6.0 <span class="kw">&amp;&amp;</span> <span class="fu">git</span> archive HEAD<span class="kw">)</span> <span class="kw">|</span> <span class="fu">tar</span> <span class="at">-x</span> <span class="at">-C</span> /Users/dev/rk-toolchain/ffmpeg6-src</span></code></pre></div>
+<p><strong>为什么不直接用原来的源码目录</strong>：那个目录之前给 Mac
+编过（SimpleFFPlay6.0 用的 <code>install_macos</code>），源码目录里留着
+configure 生成的 <code>config.h</code>。FFmpeg 的 configure
+有一条规定：源码目录里有 <code>config.h</code>
+时，不允许在别的目录（out-of-tree）编译，会报</p>
+<pre><code>Out of tree builds are impossible with config.h in source dir.</code></pre>
+<p>在原目录里重新 configure 又会把 Mac 的编译结果冲掉。所以用
+<code>git archive</code> 导出一份只有 git 跟踪文件的副本：没有
+<code>config.h</code>、没有 <code>.o</code>，也不会动原来的目录。</p>
+<blockquote>
+<p><code>git archive</code> 只导出<strong>已提交</strong>的内容。改了
+FFmpeg 源码想让板子版也带上，要先在原仓库提交，再删掉
+<code>ffmpeg6-src</code> 重新跑脚本。</p>
+</blockquote>
+<h3 id="42-在-rk-dev-里-configure">4.2 在 rk-dev 里 configure</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orb</span> <span class="at">-m</span> rk-dev bash <span class="at">-c</span> <span class="st">&quot;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="st">export PATH=/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/bin:</span><span class="dt">\$</span><span class="st">PATH</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="st">mkdir -p /Users/dev/rk-toolchain/ffmpeg6-src/build-aarch64</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="st">cd /Users/dev/rk-toolchain/ffmpeg6-src/build-aarch64</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="st">../configure ...（参数见下表）</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span></span></code></pre></div>
+<p><strong>为什么进 rk-dev 编，不在 Mac
+上用转发脚本</strong>：<code>mac-bin/aarch64-buildroot-linux-gnu-gcc</code>
+是个转发脚本，每调用一次都要 <code>orb -m rk-dev</code>
+进一次虚拟机。CMake 工程只编几十个文件，这点开销无所谓；FFmpeg 的
+configure 要试编译几千次，make 还要编两千多个源文件（实测
+<code>build-aarch64/</code> 里 2035 个
+<code>.o</code>），每次都转发会慢很多。所以干脆整个流程都放到 rk-dev
+里跑。Mac 和 rk-dev 用同一个路径访问
+<code>/Users/dev</code>，路径不用转换。</p>
+<p><strong>为什么在 <code>build-aarch64/</code>
+里编（out-of-tree）</strong>：编出来的
+<code>.o</code>、<code>config.h</code>
+都放在这个子目录里，源码目录保持干净。想从头再编，删掉
+<code>build-aarch64/</code> 就行。</p>
+<p>configure 参数：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--prefix=/Users/dev/rk-toolchain/ffmpeg6-rk3588</code></td>
+<td><code>make install</code> 装到哪。也会写进 <code>.pc</code>
+文件，不影响板子（板子靠 rpath 找库，不看 prefix）</td>
+</tr>
+<tr>
+<td><code>--enable-cross-compile</code></td>
+<td>交叉编译：编出来的程序在别的机器上跑，configure
+不去运行试编译出来的程序</td>
+</tr>
+<tr>
+<td><code>--arch=aarch64</code> <code>--target-os=linux</code></td>
+<td>目标机器：64 位 ARM、Linux。决定打开哪些汇编优化（NEON）</td>
+</tr>
+<tr>
+<td><code>--cross-prefix=aarch64-buildroot-linux-gnu-</code></td>
+<td>工具名前缀：gcc、ar、nm、strip 都在前面加上它，例如
+<code>aarch64-buildroot-linux-gnu-gcc</code></td>
+</tr>
+<tr>
+<td><code>--sysroot=.../aarch64-buildroot-linux-gnu/sysroot</code></td>
+<td>板子根文件系统的副本，头文件（<code>zlib.h</code>）和库（<code>libz.so</code>）从这里找，不会误用
+rk-dev 自己的</td>
+</tr>
+<tr>
+<td><code>--enable-shared --disable-static</code></td>
+<td>编成动态库 <code>.so</code>。板子上和程序分开放，程序只有几百
+KB，改代码后推得快</td>
+</tr>
+<tr>
+<td><code>--enable-gpl</code></td>
+<td>打开 GPL 部分。libpostproc 要求 GPL，SimpleFFPlay 的 CMake
+链接了它</td>
+</tr>
+<tr>
+<td><code>--disable-autodetect</code></td>
+<td><strong>不自动探测</strong>第三方库。不关的话 configure 会在 sysroot
+里找到 SDL、pulse、vaapi、xcb 等，自动链上，库就多了一堆依赖</td>
+</tr>
+<tr>
+<td><code>--enable-zlib</code></td>
+<td>关掉自动探测后，明确打开 zlib：mov/mp4 拆封装遇到压缩的 moov
+头要用</td>
+</tr>
+<tr>
+<td><code>--disable-programs</code></td>
+<td>不编 <code>ffmpeg</code>、<code>ffprobe</code>、<code>ffplay</code>
+命令行工具（我们自己的播放器就是 ffplay）</td>
+</tr>
+<tr>
+<td><code>--disable-doc</code></td>
+<td>不生成文档</td>
+</tr>
+<tr>
+<td><code>--enable-debug=3</code> <code>--disable-stripping</code></td>
+<td>保留完整调试信息，<code>make install</code> 时不 strip。gdb 调
+MppPlayer 时能单步进到 FFmpeg 函数里</td>
+</tr>
+<tr>
+<td><code>--extra-cflags="-include .../glibc237_fmod_compat.h"</code></td>
+<td>每个 <code>.c</code> 最前面先包含这个头文件，把 <code>fmod</code> /
+<code>fmodf</code> 绑到老的符号版本，板子的 glibc 2.37 才能加载（见第 9
+节第 1 行，2026-11-19 上板踩坑后加的）</td>
+</tr>
+</tbody>
+</table>
+<p>没加 <code>--disable-optimizations</code>：保留
+<code>-O3</code>（<code>ffbuild/config.mak</code> 的 CFLAGS 里核对过）和
+NEON 汇编，音频重采样、滤镜在板子上跑得快一些。代价是在 FFmpeg
+函数里单步时，有些变量会显示 <code>&lt;optimized out&gt;</code>。</p>
+<p>configure 跑完会打印配置摘要，确认这几行：</p>
+<pre><code>External libraries:
+iconv                   zlib</code></pre>
+<p><code>iconv</code> 是 glibc
+自带的字符集转换函数（不是额外的库），<code>--disable-autodetect</code>
+不管它。</p>
+<h3 id="43-make--install">4.3 make + install</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> <span class="at">-j</span><span class="va">$(</span><span class="fu">nproc</span><span class="va">)</span>    <span class="co"># rk-dev 有 9 个核</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> install</span></code></pre></div>
+<p>装好后 <code>ffmpeg6-rk3588/</code> 下有
+<code>include/</code>（头文件）、<code>lib/</code>（<code>.so</code> 和
+<code>pkgconfig/*.pc</code>）、<code>share/</code>（示例代码，用不到）。</p>
+<p>检查编出来的是不是 ARM 的：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> /Users/dev/rk-toolchain/ffmpeg6-rk3588/lib/libavcodec.so.60.3.100</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ELF 64-bit LSB shared object, ARM aarch64, ..., with debug_info, not stripped</span></span></code></pre></div>
+<h2 id="5-在-mppplayer-的-cmake-里用">5. 在 MppPlayer 的 CMake 里用</h2>
+<p>见 <a
+href="../CMakeLists.txt">CMakeLists.txt</a>。有三个要注意的地方。</p>
+<h3 id="51-find_library-要加-no_cmake_find_root_path">5.1 find_library
+要加 <code>NO_CMAKE_FIND_ROOT_PATH</code></h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">find_library</span>(FFMPEG_avcodec_LIBRARY <span class="ot">NAMES</span> avcodec</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>        <span class="ot">PATHS</span> <span class="st">&quot;</span><span class="dv">${FFMPEG_PREFIX}</span><span class="st">/lib&quot;</span> <span class="ot">NO_DEFAULT_PATH</span> <span class="ot">NO_CMAKE_FIND_ROOT_PATH</span>)</span></code></pre></div>
+<p>工具链文件 <code>rk3588-toolchain.cmake</code> 里有
+<code>CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY</code>：所有
+<code>find_library</code> 的搜索路径都会被加上 sysroot 前缀，变成
+<code>sysroot/Users/dev/rk-toolchain/ffmpeg6-rk3588/lib</code>，当然找不到。我们的库不在
+sysroot 里，所以加 <code>NO_CMAKE_FIND_ROOT_PATH</code>
+关掉这个改写。<code>NO_DEFAULT_PATH</code> 则保证不会找到 sysroot 里的
+4.4.1。</p>
+<h3 id="52-fftools-的-configh-换成-aarch64-版">5.2 fftools 的 config.h
+换成 aarch64 版</h3>
+<p>ffplay 的 <code>cmdutils.c</code>、<code>opt_common.c</code> 要包含
+FFmpeg 编译时生成的 <code>config.h</code> 和
+<code>config_components.h</code>（里面是
+<code>ARCH_AARCH64</code>、<code>CONFIG_AVFILTER</code>、<code>HAVE_xxx</code>
+这些开关）。SimpleFFPlay6.0 里那份是 macOS
+编译生成的（<code>CONFIG_AVFOUNDATION 1</code>、<code>CONFIG_APPKIT 1</code>……），换成
+<code>build-aarch64/</code> 里生成的：</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /Users/dev/rk-toolchain/ffmpeg6-src/build-aarch64/config.h <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>   /Users/dev/rk-toolchain/ffmpeg6-src/build-aarch64/config_components.h <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>   src/fftools/</span></code></pre></div>
+<p><strong>重新 configure 了
+FFmpeg（改了参数）之后，这两个文件要重新拷一次。</strong></p>
+<h3 id="53-rpath只写板子上的路径">5.3 rpath：只写板子上的路径</h3>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">set_target_properties</span>(<span class="bn">MppPlayer</span> <span class="ot">PROPERTIES</span> <span class="ot">SKIP_BUILD_RPATH</span> <span class="ot">ON</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_options</span>(<span class="bn">MppPlayer</span> <span class="ot">PRIVATE</span> <span class="st">&quot;-Wl,-rpath,/userdata/ffmpeg6/lib:/userdata/mpp_build/lib&quot;</span>)</span></code></pre></div>
+<ul>
+<li><code>-Wl,-rpath,目录</code>：把“运行时先去这些目录找
+<code>.so</code>”写进程序文件，效果和 <code>LD_LIBRARY_PATH</code>
+一样，但从桌面图标启动时也有效</li>
+<li>程序需要 <code>libavcodec.so.60</code>，板子 <code>/usr/lib</code>
+里是 <code>libavcodec.so.58</code>。soname 不同，不会加载错；就算
+<code>/usr/lib</code> 里有同名文件，rpath 里的目录也会先被找到</li>
+<li><code>SKIP_BUILD_RPATH ON</code>：不加的话，CMake
+会自动把链接用到的库目录（Mac 上的
+<code>/Users/dev/rk-toolchain/ffmpeg6-rk3588/lib</code>）也写进
+rpath。板子上没有这个路径，虽然不会出错，但看着让人疑惑。加上以后：</li>
+</ul>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">aarch64-buildroot-linux-gnu-readelf</span> <span class="at">-d</span> cmake-build-rk3588-debug/MppPlayer <span class="kw">|</span> <span class="fu">grep</span> RPATH</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">#  (RPATH)  Library rpath: [/userdata/ffmpeg6/lib:/userdata/mpp_build/lib]</span></span></code></pre></div>
+<h2 id="6-推到板子">6. 推到板子</h2>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./push_ffmpeg6_to_board.sh</span>   <span class="co"># run_on_board_with_mac.sh、install_app_on_board_with_mac.sh 会自动调用</span></span></code></pre></div>
+<ul>
+<li>只推 8 个
+<code>libxxx.so.&lt;主版本号&gt;</code>（soname）。本地它们是软链接，<code>adb push</code>
+推的是软链接指向的文件内容，板子上得到的是普通文件，名字正好是程序要找的
+soname。<code>libavcodec.so</code>（不带版本号的，编译链接时用）和
+<code>libavcodec.so.60.3.100</code> 不用推</li>
+<li>先比较本地和板子上 <code>libavcodec.so.60</code> 的
+md5，一样就跳过，所以每次运行都调用也不浪费时间</li>
+<li>放 <code>/userdata</code>：重启不会清空（<code>/tmp</code> 会）</li>
+<li>板子的 adbd 不把命令的退出码传回 Mac（day8 实测），所以脚本让板子
+<code>echo</code> 出 md5，再在 Mac 上比较文字</li>
+</ul>
+<h2 id="7-验证">7. 验证</h2>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>库是 aarch64 的</td>
+<td><code>file .../libavcodec.so.60.3.100</code></td>
+<td>✅ ARM aarch64，带 debug_info（2026-11-19）</td>
+</tr>
+<tr>
+<td>依赖只有 libc / libm / libz</td>
+<td><code>readelf -d</code> 看 NEEDED</td>
+<td>✅（2026-11-19）</td>
+</tr>
+<tr>
+<td>MppPlayer 链接的是 6.0</td>
+<td><code>readelf -d MppPlayer</code> 看 NEEDED</td>
+<td>✅
+<code>libavcodec.so.60</code>、<code>libavformat.so.60</code>……（2026-11-19）</td>
+</tr>
+<tr>
+<td>MppPlayer 的 rpath</td>
+<td><code>readelf -d MppPlayer</code> 看 RPATH</td>
+<td>✅ 只有
+<code>/userdata/ffmpeg6/lib:/userdata/mpp_build/lib</code>（2026-11-19）</td>
+</tr>
+<tr>
+<td>没有板子 glibc 2.37 里没有的符号</td>
+<td>脚本最后自动 <code>objdump -T ... | grep GLIBC_2.38</code></td>
+<td>✅ 加了 <code>glibc237_fmod_compat.h</code>
+以后没有（2026-11-19）</td>
+</tr>
+<tr>
+<td>板子上能加载</td>
+<td>板子上 <code>/tmp/CLion/run/MppPlayer -version</code></td>
+<td>✅ 打印
+<code>MppPlayer version 6.0.2</code>、<code>libavutil 58. 2.100</code>（2026-11-19）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-换电脑--重新编">8. 换电脑 / 重新编</h2>
+<ol type="1">
+<li>装好正点原子工具链、OrbStack 的 rk-dev（见
+<code>rk_code/RK3588开发流程_Mac+Ubuntu.md</code>）</li>
+<li>有 FFmpeg-6.0 源码仓库；路径不一样就改
+<code>build_ffmpeg6_for_board.sh</code> 开头的
+<code>FFMPEG_SOURCE_REPO</code></li>
+<li><code>./build_ffmpeg6_for_board.sh</code></li>
+<li>把
+<code>build-aarch64/config.h</code>、<code>config_components.h</code>
+拷到 <code>src/fftools/</code>（见 5.2）。忘了拷也能编过，只是
+<code>-version</code> 打印的 configuration 还是旧参数</li>
+<li>改了 configure
+参数要从头编：<code>rm -rf /Users/dev/rk-toolchain/ffmpeg6-src/build-aarch64</code>
+再跑脚本</li>
+</ol>
+<h2 id="9-踩过的坑">9. 踩过的坑</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子上运行报
+<code>/lib/libm.so.6: version 'GLIBC_2.38' not found (required by /userdata/ffmpeg6/lib/libavutil.so.58)</code></td>
+<td>板子 rootfs 是 glibc <strong>2.37</strong>，工具链 sysroot 是
+2.38。glibc 2.38 给 <code>fmod</code>、<code>fmodf</code>
+加了新的符号版本 <code>@GLIBC_2.38</code>，链接时默认绑到最新的。sysroot
+的 libm 里老版本 <code>@GLIBC_2.17</code> 也在（<code>objdump -T</code>
+看到两个）</td>
+<td><a href="../glibc237_fmod_compat.h">glibc237_fmod_compat.h</a> 里用
+<code>__asm__(".symver fmod,fmod@GLIBC_2.17")</code>
+把引用绑到老版本，<code>--extra-cflags="-include ..."</code>
+加给每个文件；脚本最后检查不能再有
+<code>GLIBC_2.38</code>。工具链目录里的 <code>glibc237_compat.h</code>
+管的是 <code>sscanf</code>/<code>strtol</code> 那一类，管不到
+<code>fmod</code></td>
+</tr>
+<tr>
+<td>out-of-tree configure 报
+<code>Out of tree builds are impossible with config.h in source dir</code></td>
+<td>原源码目录给 Mac 编过，里面有 <code>config.h</code></td>
+<td><code>git archive</code> 导出干净副本（4.1）</td>
+</tr>
+<tr>
+<td>rk-dev 里没有 <code>pkg-config</code></td>
+<td>rk-dev 只装了编 C 的基本工具</td>
+<td><code>--disable-autodetect</code> + 只
+<code>--enable-zlib</code>，zlib 靠 <code>--sysroot</code>
+找头文件和库，不需要 pkg-config</td>
+</tr>
+<tr>
+<td>CMake 找不到 <code>${FFMPEG_PREFIX}/lib</code> 里的库</td>
+<td>工具链文件让 <code>find_library</code> 只在 sysroot 里找</td>
+<td><code>NO_CMAKE_FIND_ROOT_PATH</code>（5.1）</td>
+</tr>
+<tr>
+<td><code>readelf</code> 看到 rpath 里有 Mac 路径</td>
+<td>CMake 自动加了构建时的 rpath</td>
+<td><code>SKIP_BUILD_RPATH ON</code>（5.3）</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

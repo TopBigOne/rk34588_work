@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>3_理解M3的需求和代码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#理解-m3摄像头双码流" id="toc-理解-m3摄像头双码流">理解
+M3：摄像头双码流</a>
+<ul>
+<li><a href="#1-m3-干了什么" id="toc-1-m3-干了什么">1. M3
+干了什么</a></li>
+<li><a href="#2-输入" id="toc-2-输入">2. 输入</a></li>
+<li><a href="#3-输出" id="toc-3-输出">3. 输出</a></li>
+<li><a href="#4-用到的技术点" id="toc-4-用到的技术点">4.
+用到的技术点</a>
+<ul>
+<li><a href="#41-v4l2从摄像头拿画面" id="toc-41-v4l2从摄像头拿画面">4.1
+V4L2：从摄像头拿画面</a></li>
+<li><a href="#42-mppbuffer-和编码" id="toc-42-mppbuffer-和编码">4.2
+MPP：buffer 和编码</a></li>
+<li><a href="#43-rga把-1080p-缩成-720p"
+id="toc-43-rga把-1080p-缩成-720p">4.3 RGA：把 1080p 缩成 720p</a></li>
+<li><a href="#44-linux-基础" id="toc-44-linux-基础">4.4 Linux
+基础</a></li>
+<li><a href="#45-这一次的重点摄像头的-buffer-什么时候能还"
+id="toc-45-这一次的重点摄像头的-buffer-什么时候能还">4.5
+这一次的重点：摄像头的 buffer 什么时候能还</a></li>
+</ul></li>
+<li><a href="#5-实际业务场景" id="toc-5-实际业务场景">5.
+实际业务场景</a></li>
+<li><a href="#6-运行" id="toc-6-运行">6. 运行</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="理解-m3摄像头双码流">理解 M3：摄像头双码流</h1>
+<blockquote>
+<p>2026-11-08 写。代码行号按重构后的
+<code>day4_rga/src/</code>；数字都是 2026-11-08 在板子上实测的。
+入口：<a
+href="../src/app/m3_dual_stream_from_camera.cpp">app/m3_dual_stream_from_camera.cpp</a>
+的 <code>run_m3_dual_stream_from_camera()</code></p>
+</blockquote>
+<h2 id="1-m3-干了什么">1. M3 干了什么</h2>
+<p><strong>摄像头拍 10 秒，同时录成两个 H.264 文件：一个 1080p
+高清的，一个 720p 小的。</strong></p>
+<p>每一帧画面都走两条路：</p>
+<pre><code>摄像头拍到一帧（1920×1080 NV12）
+   ├─► MPP 编码器 #1 ──────────────────────► cam_main_1080p.h264（主码流，4 Mbps）
+   └─► RGA 缩成 1280×720 ─► MPP 编码器 #2 ─► cam_sub_720p.h264 （子码流，1.5 Mbps）</code></pre>
+<p>整个过程 CPU 不碰画面：摄像头写进内存，编码器和 RGA
+直接从同一块内存读，没有复制。</p>
+<p>程序按这 6
+步走（<code>run_m3_dual_stream_from_camera()</code>）：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">步</th>
+<th>行号</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><a
+href="../src/app/m3_dual_stream_from_camera.cpp#L17-L21">17-21</a></td>
+<td>打开摄像头，申请 4 块 buffer，开拍</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><a
+href="../src/app/m3_dual_stream_from_camera.cpp#L23-L28">23-28</a></td>
+<td>记下摄像头画面的宽高和 stride（1920 × 1080）</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><a
+href="../src/app/m3_dual_stream_from_camera.cpp#L30-L52">30-52</a></td>
+<td>配置两个编码器（分辨率、码率、旋转），打开两个输出文件，写入
+SPS/PPS</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><a
+href="../src/app/m3_dual_stream_from_camera.cpp#L54-L59">54-59</a></td>
+<td>丢掉开头 30 帧（摄像头刚开时曝光、白平衡还没稳定）</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td><a
+href="../src/app/m3_dual_stream_from_camera.cpp#L61-L85">61-85</a></td>
+<td>循环 300 帧：取一帧 → 编主码流 + RGA 缩小 → 还给摄像头 →
+编子码流</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><a
+href="../src/app/m3_dual_stream_from_camera.cpp#L87-L97">87-97</a></td>
+<td>两个编码器收尾（送 EOS），打印帧率和文件大小</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-输入">2. 输入</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设备</td>
+<td>摄像头 IMX415，经过 ISP，节点是 <code>/dev/video22</code>（ISP0 的
+mainpath）</td>
+</tr>
+<tr>
+<td>格式</td>
+<td>NV12，1 个 plane（Y 和 UV 在同一块内存里）</td>
+</tr>
+<tr>
+<td>分辨率</td>
+<td>1920 × 1080</td>
+</tr>
+<tr>
+<td>stride</td>
+<td>1920 × <strong>1080</strong>（驱动给的；一帧 3,110,400 字节）</td>
+</tr>
+<tr>
+<td>帧率</td>
+<td>30 fps</td>
+</tr>
+<tr>
+<td>摄像头方向</td>
+<td>侧装，画面要转 270° 才是正的</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-输出">3. 输出</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+<th>实测（2026-11-08）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/userdata/av/cam_main_1080p.h264</code></td>
+<td>主码流：H.264 High，CBR 4 Mbps，GOP 60，转正后 <strong>1080 ×
+1920</strong></td>
+<td>300 帧，4,831,990 字节（实际 3.87 Mbps），level 4.0</td>
+</tr>
+<tr>
+<td><code>/userdata/av/cam_sub_720p.h264</code></td>
+<td>子码流：H.264 High，CBR 1.5 Mbps，GOP 60，转正后 <strong>720 ×
+1280</strong></td>
+<td>300 帧，1,788,490 字节（实际 1.43 Mbps），level 3.1</td>
+</tr>
+</tbody>
+</table>
+<p>两个都是裸 H.264 码流（Annex-B，NAL 单元前面是
+<code>00 00 00 01</code>），没有 MP4 封装，<code>ffplay</code>
+能直接播。每个 I 帧前面都带一份 SPS/PPS，从中间开始播也能解。</p>
+<p>程序打印：</p>
+<pre><code>I Camera: /dev/video22: 1920x1080 NV12，stride 1920x1080，sizeimage 3110400
+I Main: 300 帧，用时 10.01 s，实际 30.0 fps
+I Main: 主码流（转正后 1080x1920）：4831950 字节 -&gt; /userdata/av/cam_main_1080p.h264
+I Main: 子码流（转正后 720x1280）：1788451 字节 -&gt; /userdata/av/cam_sub_720p.h264</code></pre>
+<p>（打印的字节数比文件少 40 和 39 字节：开头那份 SPS/PPS
+没算进统计。日志标签 <code>Main</code> 是重构前的，现在是
+<code>M3</code>）</p>
+<p>验证：ffprobe 两个文件都是 300 帧、宽高正确；ffmpeg
+完整解码无错；两路各抽第 150
+帧看，画面是正的、颜色正常、内容一样。<strong>30.0 fps 说明两路编码 +
+RGA 跟得上摄像头，没有丢帧。</strong></p>
+<h2 id="4-用到的技术点">4. 用到的技术点</h2>
+<h3 id="41-v4l2从摄像头拿画面">4.1 V4L2：从摄像头拿画面</h3>
+<p>代码在 <a
+href="../src/camera/camera_capture.cpp">camera/camera_capture.cpp</a>（<code>CameraCapture</code>
+类）。</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>行号</th>
+<th>在 M3 里做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open("/dev/video22", O_RDWR | O_CLOEXEC)</code></td>
+<td><a href="../src/camera/camera_capture.cpp#L28">28</a></td>
+<td>打开摄像头节点</td>
+</tr>
+<tr>
+<td><code>VIDIOC_S_FMT</code> / <code>VIDIOC_G_FMT</code></td>
+<td><a href="../src/camera/camera_capture.cpp#L42">42</a>、<a
+href="../src/camera/camera_capture.cpp#L47">47</a></td>
+<td>要 1920×1080
+NV12；再读回驱动实际给的宽高、<code>bytesperline</code>（=
+horStride）、<code>sizeimage</code></td>
+</tr>
+<tr>
+<td><code>VIDIOC_REQBUFS</code></td>
+<td><a href="../src/camera/camera_capture.cpp#L71">71</a></td>
+<td>让驱动分配 4 块
+buffer（<code>V4L2_MEMORY_MMAP</code>：内存由驱动分配）</td>
+</tr>
+<tr>
+<td><code>VIDIOC_QUERYBUF</code></td>
+<td><a href="../src/camera/camera_capture.cpp#L92">92</a></td>
+<td>查每块 buffer 多大</td>
+</tr>
+<tr>
+<td><code>VIDIOC_EXPBUF</code></td>
+<td><a href="../src/camera/camera_capture.cpp#L103">103</a></td>
+<td>把每块 buffer 导出成 dma_buf fd，交给 MPP 和
+RGA（零拷贝的关键）</td>
+</tr>
+<tr>
+<td><code>VIDIOC_QBUF</code></td>
+<td><a href="../src/camera/camera_capture.cpp#L147">147</a></td>
+<td>把一块空 buffer 交给驱动，让摄像头往里写</td>
+</tr>
+<tr>
+<td><code>VIDIOC_STREAMON</code> / <code>STREAMOFF</code></td>
+<td><a href="../src/camera/camera_capture.cpp#L131">131</a>、<a
+href="../src/camera/camera_capture.cpp#L175">175</a></td>
+<td>开拍 / 停拍</td>
+</tr>
+<tr>
+<td><code>VIDIOC_DQBUF</code></td>
+<td><a href="../src/camera/camera_capture.cpp#L161">161</a></td>
+<td>取出一块摄像头写好的 buffer（没有就阻塞等，最多约 33 ms）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>多平面类型</strong>：buffer 类型是
+<code>V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE</code>。板子的 rkisp
+节点只支持这种，所以每次都要挂 <code>planes</code> 数组。</li>
+<li><strong>4 块 buffer 轮转</strong>：DQBUF 取一块 → 用完 → QBUF
+还回去。任何时候程序手里最多 1 块，驱动手里至少 3 块，所以摄像头总有空
+buffer 可写。</li>
+<li><strong>verStride 要自己算</strong>：V4L2 只给
+<code>bytesperline</code> 和 <code>sizeimage</code>，没有"Y
+平面占多少行"。用 <code>sizeimage ÷ horStride × 2 ÷ 3</code> 倒推出
+1080（<a href="../src/camera/camera_capture.cpp#L62">第 62
+行</a>）。编码器和 RGA 都必须用这个 1080，填成按 16 对齐的
+1088，它们就会在错的位置找 UV，颜色错位。</li>
+</ul>
+<h3 id="42-mppbuffer-和编码">4.2 MPP：buffer 和编码</h3>
+<p><strong>buffer</strong></p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>位置</th>
+<th>在 M3 里做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_buffer_import</code>（<code>MPP_BUFFER_TYPE_EXT_DMA</code>）</td>
+<td><a
+href="../src/camera/camera_capture.cpp#L117">camera_capture.cpp:117</a></td>
+<td>把摄像头 buffer 的 dma_buf fd 包装成 <code>MppBuffer</code>，编码器
+#1 直接编它</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_group_get_internal</code>（DRM | CACHABLE）+
+<code>mpp_buffer_get</code></td>
+<td><a
+href="../src/encoder/dual_stream_encoder.cpp#L81">dual_stream_encoder.cpp:81</a>、<a
+href="../src/encoder/dual_stream_encoder.cpp#L91">91</a></td>
+<td>申请子码流的 buffer（1280×720，RGA 往里写，编码器 #2 从里读）</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_get_fd</code></td>
+<td><a href="../src/rga/rga_resizer.cpp#L18">rga_resizer.cpp:18</a></td>
+<td>从 <code>MppBuffer</code> 拿回 fd，交给 RGA</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_put</code></td>
+<td>析构函数里</td>
+<td>释放；摄像头那 4 块由 <code>CameraCapture</code> 释放，子码流 buffer
+由 <code>DualStreamEncoder</code> 释放</td>
+</tr>
+</tbody>
+</table>
+<p>画面全程只有硬件读写（摄像头写，编码器、RGA 读），CPU 不碰，所以不用
+<code>mpp_buffer_sync_begin/end</code>，也不用 mmap。</p>
+<p><strong>编码器</strong>（<a
+href="../src/encoder/mpp_encoder.cpp">encoder/mpp_encoder.cpp</a>，两个编码器各一个实例，互不影响）</p>
+<table>
+<thead>
+<tr>
+<th>调用 / 参数</th>
+<th>行号</th>
+<th>在 M3 里做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_create</code> +
+<code>mpp_init(MPP_CTX_ENC, AVC)</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L27">27</a>、<a
+href="../src/encoder/mpp_encoder.cpp#L29">29</a></td>
+<td>创建一个 H.264 编码器</td>
+</tr>
+<tr>
+<td><code>prep:width/height/hor_stride/ver_stride/format</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L41">41</a> 附近</td>
+<td>告诉编码器输入画面多大、内存怎么排；主码流的 stride 必须填摄像头的
+1920 × 1080</td>
+</tr>
+<tr>
+<td><code>prep:rotation = 3</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L44">44</a></td>
+<td>编码前转 270°，码流画面变成竖的</td>
+</tr>
+<tr>
+<td><code>rc:mode = CBR</code>、<code>rc:bps_*</code>、<code>rc:fps_*</code>、<code>rc:gop</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L45">45</a>、<a
+href="../src/encoder/mpp_encoder.cpp#L61">61</a></td>
+<td>码率控制：主码流 4 Mbps、子码流 1.5 Mbps，30 fps，每 60 帧一个 I
+帧</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_SET_CFG</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L78">78</a></td>
+<td>让上面的参数生效</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_HEADER_MODE_EACH_IDR</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L80">80</a></td>
+<td>每个 I 帧前都带 SPS/PPS</td>
+</tr>
+<tr>
+<td><code>MPP_ENC_GET_HDR_SYNC</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L94">94</a></td>
+<td>取 SPS/PPS，写到文件开头</td>
+</tr>
+<tr>
+<td><code>encode_put_frame</code> / <code>encode_get_packet</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L129">129</a>、<a
+href="../src/encoder/mpp_encoder.cpp#L135">135</a></td>
+<td>送一帧进去，取一包码流出来（阻塞，返回时这一帧已经编完）</td>
+</tr>
+<tr>
+<td><code>KEY_OUTPUT_INTRA</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L147">147</a></td>
+<td>看这一包是不是 I 帧</td>
+</tr>
+<tr>
+<td><code>mpp_frame_set_eos</code></td>
+<td><a href="../src/encoder/mpp_encoder.cpp#L123">123</a></td>
+<td>收尾时送一个只带 EOS 标志的空帧，把编码器里剩下的码流取完</td>
+</tr>
+</tbody>
+</table>
+<p><code>prep:width/height</code>
+填的是<strong>转之前</strong>的宽高（和送进去的画面一致：主码流
+1920×1080，子码流 1280×720），编码器自己转。</p>
+<h3 id="43-rga把-1080p-缩成-720p">4.3 RGA：把 1080p 缩成 720p</h3>
+<p>代码在 <a
+href="../src/rga/rga_resizer.cpp">rga/rga_resizer.cpp</a>。</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>行号</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>importbuffer_fd</code></td>
+<td><a href="../src/rga/rga_resizer.cpp#L22">22</a></td>
+<td>把 dma_buf fd 登记给 RGA，拿到一个 handle</td>
+</tr>
+<tr>
+<td><code>wrapbuffer_handle</code></td>
+<td><a href="../src/rga/rga_resizer.cpp#L42">42</a>、<a
+href="../src/rga/rga_resizer.cpp#L44">44</a></td>
+<td>描述画面：宽高、格式（<code>RK_FORMAT_YCbCr_420_SP</code> =
+NV12）、stride</td>
+</tr>
+<tr>
+<td><code>imcheck</code></td>
+<td><a href="../src/rga/rga_resizer.cpp#L48">48</a></td>
+<td>先检查参数合不合法</td>
+</tr>
+<tr>
+<td><code>imresize</code></td>
+<td><a href="../src/rga/rga_resizer.cpp#L56">56</a></td>
+<td>硬件缩放，同步调用，返回时已经缩完</td>
+</tr>
+<tr>
+<td><code>releasebuffer_handle</code></td>
+<td><a href="../src/rga/rga_resizer.cpp#L63-L64">63-64</a></td>
+<td>注销 handle</td>
+</tr>
+</tbody>
+</table>
+<p>RGA 只缩不转，输出还是横的 1280 × 720；旋转交给编码器 #2 的
+<code>prep:rotation</code>。</p>
+<h3 id="44-linux-基础">4.4 Linux 基础</h3>
+<table>
+<thead>
+<tr>
+<th>技术点</th>
+<th>在 M3 里哪里用到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ioctl</code></td>
+<td>所有 V4L2 命令都是
+<code>ioctl(fd, 命令号, 结构体地址)</code>。被信号打断时返回
+-1、<code>errno = EINTR</code>，要重试（<code>xioctl</code>，<a
+href="../src/camera/camera_capture.cpp#L18">camera_capture.cpp:18</a>）</td>
+</tr>
+<tr>
+<td>dma_buf fd</td>
+<td>一块物理内存的"通行证"，同一个 fd 摄像头驱动、MPP、RGA
+都认。这就是零拷贝的基础</td>
+</tr>
+<tr>
+<td>文件描述符要 close</td>
+<td>EXPBUF 拿到的 4 个 fd、<code>/dev/video22</code> 的 fd，析构时都要
+<code>close</code>（<a href="../src/camera/camera_capture.cpp#L182">第
+182、186 行</a>）；<code>mpp_buffer_put</code> 不会替你关</td>
+</tr>
+<tr>
+<td>阻塞 IO</td>
+<td>打开时没加 <code>O_NONBLOCK</code>，所以 DQBUF
+没有新帧就在内核里等</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-这一次的重点摄像头的-buffer-什么时候能还">4.5
+这一次的重点：摄像头的 buffer 什么时候能还</h3>
+<p><img src="img/m3/m3_one_frame_timeline.svg"
+alt="M3 主循环的一圈" /></p>
+<p>一块摄像头 buffer 有两个硬件要读：编码器 #1 和
+RGA。<strong>两个都读完，才能 QBUF
+还给摄像头</strong>；还早了，摄像头可能开始往里写下一帧，读的人就读到半新半旧的画面（推断，没实测）。</p>
+<p>两个调用都是同步的（返回时硬件已经读完），所以代码是这个顺序（<a
+href="../src/app/m3_dual_stream_from_camera.cpp#L74-L82">第 74-82
+行</a>）：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>isAllOk <span class="op">=</span> dualStreamEncoder<span class="op">.</span>encode_main_and_resize_to_sub<span class="op">(</span>mainPicture<span class="op">);</span> <span class="co">// 编码器 #1、RGA 读摄像头 buffer</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>isAllOk <span class="op">=</span> camera<span class="op">.</span>queueBuffer<span class="op">(</span>filledBufIndex<span class="op">)</span> <span class="op">&amp;&amp;</span> isAllOk<span class="op">;</span>              <span class="co">// 都读完了，还给摄像头</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>isAllOk <span class="op">=</span> isAllOk <span class="op">&amp;&amp;</span> dualStreamEncoder<span class="op">.</span>encode_sub<span class="op">();</span>                   <span class="co">// 编码器 #2 读的是 RGA 的输出，不用等它</span></span></code></pre></div>
+<p><code>queueBuffer</code> 写在 <code>&amp;&amp;</code>
+左边：前面失败了也照样还。少还一块，摄像头就少一块可写的 buffer。</p>
+<h2 id="5-实际业务场景">5. 实际业务场景</h2>
+<p>一路摄像头同时出"高清 +
+低清"两路码流，是很常见的做法。高清的用来存、用来看细节；低清的用来实时看、省流量。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>主码流（高清）用来</th>
+<th>子码流（低清）用来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>安防监控摄像头（IPC）+ 录像机（NVR）</strong></td>
+<td>NVR 7×24 小时录像存硬盘，事后回放看车牌、人脸</td>
+<td>监控中心九宫格、十六宫格同时看很多路；手机 App 远程预览</td>
+</tr>
+<tr>
+<td><strong>家用摄像头、智能门铃</strong></td>
+<td>存云端或 SD 卡，看回放</td>
+<td>手机 App 实时看，4G 网络也流畅</td>
+</tr>
+<tr>
+<td><strong>直播推流</strong></td>
+<td>推给直播平台，观众看高清</td>
+<td>主播本地预览，或者给网络差的观众一个低码率档</td>
+</tr>
+<tr>
+<td><strong>行车记录仪、执法记录仪</strong></td>
+<td>本地录高清，事故取证</td>
+<td>实时回传到后台，指挥中心看现场</td>
+</tr>
+<tr>
+<td><strong>无人机、巡检机器人图传</strong></td>
+<td>机上录高清，回来再看</td>
+<td>无线链路带宽小，实时传低清画面给操作员</td>
+</tr>
+<tr>
+<td><strong>视频会议</strong></td>
+<td>发言人大画面</td>
+<td>画廊模式小窗口；对方网络差时自动切过去</td>
+</tr>
+</tbody>
+</table>
+<p>这些场景的共同要求，正好是 M3 做的事：</p>
+<ul>
+<li><strong>两路同时出、实时</strong>：30 fps 不能丢帧（实测 30.0
+fps）</li>
+<li><strong>省 CPU</strong>：缩放用 RGA，编码用
+VPU，全是硬件；画面全程零拷贝，CPU 只负责调度</li>
+<li><strong>码率差得开</strong>：子码流文件只有主码流的 37%（1.5 ÷ 4 =
+37.5%），传输和存储都省</li>
+</ul>
+<h2 id="6-运行">6. 运行</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span> m3</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/av/cam_main_1080p.h264 .</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> pull /userdata/av/cam_sub_720p.h264 .</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-v</span> error <span class="at">-show_entries</span> stream=width,height,profile,level,nb_read_frames <span class="at">-count_frames</span> cam_main_1080p.h264</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> cam_sub_720p.h264</span></code></pre></div>
+<p>输入是摄像头，每次拍到的画面不一样，所以每次跑出来的文件大小都不一样（三次实测主码流
+4,829,805 ～ 4,846,188 字节），不能用 md5
+对比；验证看帧数、宽高、帧率、画面对不对。</p>
+</body>
+</html>

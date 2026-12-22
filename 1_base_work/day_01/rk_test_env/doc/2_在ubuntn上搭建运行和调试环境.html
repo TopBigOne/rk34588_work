@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>2_在ubuntn上搭建运行和调试环境</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#在-ubuntu-上搭建-rk3588-开发调试环境"
+id="toc-在-ubuntu-上搭建-rk3588-开发调试环境">在 Ubuntu 上搭建 RK3588
+开发调试环境</a>
+<ul>
+<li><a href="#一和-mac-版的区别" id="toc-一和-mac-版的区别">一、和 Mac
+版的区别</a></li>
+<li><a href="#二安装交叉编译工具链所有工程共用只做一次"
+id="toc-二安装交叉编译工具链所有工程共用只做一次">二、安装交叉编译工具链（所有工程共用，只做一次）</a></li>
+<li><a href="#三cmake-工具链文件所有工程共用只做一次"
+id="toc-三cmake-工具链文件所有工程共用只做一次">三、CMake
+工具链文件（所有工程共用，只做一次）</a></li>
+<li><a href="#四查板子-ip--ssh-免密登录只做一次"
+id="toc-四查板子-ip--ssh-免密登录只做一次">四、查板子 IP + SSH
+免密登录（只做一次）</a>
+<ul>
+<li><a href="#41-查板子-ip" id="toc-41-查板子-ip">4.1 查板子 IP</a></li>
+<li><a href="#42-ssh-免密登录" id="toc-42-ssh-免密登录">4.2 SSH
+免密登录</a></li>
+</ul></li>
+<li><a href="#五clion配置-cmakewhite_check_mark-已验证"
+id="toc-五clion配置-cmakewhite_check_mark-已验证">五、CLion：配置
+CMake（✅ 已验证）</a></li>
+<li><a href="#六一键运行点--在板子上运行white_check_mark-已验证"
+id="toc-六一键运行点--在板子上运行white_check_mark-已验证">六、一键运行：点
+▶ 在板子上运行（✅ 已验证）</a></li>
+<li><a href="#七断点调试点-lady_beetlewhite_check_mark-已验证"
+id="toc-七断点调试点-lady_beetlewhite_check_mark-已验证">七、断点调试：点
+🐞（✅ 已验证）</a>
+<ul>
+<li><a href="#warning-实际配置时踩的-3-个坑"
+id="toc-warning-实际配置时踩的-3-个坑">⚠️ 实际配置时踩的 3 个坑</a></li>
+</ul></li>
+<li><a href="#八常见问题" id="toc-八常见问题">八、常见问题</a></li>
+<li><a href="#九命令行备用方法不用-clion-的时候"
+id="toc-九命令行备用方法不用-clion-的时候">九、命令行备用方法（不用
+CLion 的时候）</a></li>
+<li><a href="#十新建工程时怎么用"
+id="toc-十新建工程时怎么用">十、新建工程时怎么用</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="在-ubuntu-上搭建-rk3588-开发调试环境">在 Ubuntu 上搭建 RK3588
+开发调试环境</h1>
+<blockquote>
+<p><strong>目标</strong>：在 Ubuntu 上用 CLion 写代码 → 一键交叉编译 →
+自动上传到 RK3588 开发板 → <strong>断点调试</strong>
+<strong>环境</strong>：Ubuntu 20.04（x86_64，<code>devp</code>）+
+正点原子 ATK-DLRK3588（Linux 5.10 Buildroot 出厂系统）+ CLion
+2026.1.2（<code>/home/dev/Documents/IDE/clion-2026.1.2</code>）
+<strong>进度（2026-10-01）</strong>：</p>
+<ul>
+<li>✅ 工具链安装、CMake 工具链文件、SSH 免密、CLion CMake
+配置、命令行一键运行脚本 —— 已验证</li>
+<li>✅ <strong>第七节 断点调试 —— 已验证（2026-10-01
+15:15）</strong>：断点停在 <code>mpp_init</code> 一行，能查看
+<code>raw</code>、<code>mpi</code>、<code>ctx</code></li>
+<li>✅ <strong>第六节 一键运行（▶）—— 已验证（2026-10-01
+15:26）</strong>：Run
+窗口显示板子上的运行结果，<code>exit code 0</code></li>
+<li>🎉 <strong>Ubuntu 上的开发调试环境全部搭好</strong>：写代码 →
+交叉编译 → 上传 → 运行 / 断点调试</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="一和-mac-版的区别">一、和 Mac 版的区别</h2>
+<p>Ubuntu 是 x86 电脑，正点原子的交叉编译器本身就是 x86 Linux
+程序，<strong>可以直接运行</strong>，所以比 Mac 简单很多：</p>
+<table>
+<thead>
+<tr>
+<th>Mac 上要做的</th>
+<th>Ubuntu 上</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OrbStack 的 x86 虚拟机 <code>rk-dev</code></td>
+<td>❌ 不需要</td>
+</tr>
+<tr>
+<td>编译器转发脚本 <code>rk-tool-wrapper</code></td>
+<td>❌ 不需要，工具链文件里直接写编译器路径</td>
+</tr>
+<tr>
+<td>macOS"本地网络"权限</td>
+<td>❌ 没有这个问题</td>
+</tr>
+<tr>
+<td>工具链文件、CLion 的 CMake / SSH / Remote GDB 配置</td>
+<td>✅ 一样要做，路径换成 Ubuntu 的</td>
+</tr>
+</tbody>
+</table>
+<pre><code>┌──────────────────── Ubuntu ────────────────────┐            ┌──────── RK3588 开发板 ────────┐
+│  CLion                                          │            │                                │
+│   ├─ CMake（RK3588-Debug + 工具链文件）          │            │                                │
+│   ├─ /opt/atk-dlrk3588-toolchain 的 gcc 10.4    │  SSH 上传  │  /tmp/CLion/debug/rk_test_env  │
+│   ├─ 生成 aarch64 程序 ──────────────────────────┼───────────►│                                │
+│   └─ Bundled GDB（支持 aarch64）◄────────────────┼── 网络 ────┤  gdbserver :1234（自动启动）    │
+└─────────────────────────────────────────────────┘   :1234    └────────────────────────────────┘</code></pre>
+<hr />
+<h2
+id="二安装交叉编译工具链所有工程共用只做一次">二、安装交叉编译工具链（所有工程共用，只做一次）</h2>
+<p>和 Mac 用的是<strong>同一个工具链</strong>：A 盘
+<code>05、开发工具/03、交叉编译工具/linux5.10/atk-dlrk3588-toolchain-aarch64-buildroot-linux-gnu-x86_64_20260717-v1.2.run</code>（GCC
+10.4）。 它的 sysroot
+对应的是<strong>板子上正在运行的出厂系统</strong>，编出来的程序放到板子上，库版本一定对得上。</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. 先把安装包拷到英文路径（原路径里有中文，安装脚本里读自己路径的地方可能出问题）</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/rk-toolchain</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">&quot;/home/dev/Documents/rk_3588/ATK-DLRK3588开发板网盘A盘_基础资料/05、开发工具/03、交叉编译工具/linux5.10/atk-dlrk3588-toolchain-aarch64-buildroot-linux-gnu-x86_64_20260717-v1.2.run&quot;</span> ~/rk-toolchain/</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. 安装到 /opt（-y：不用确认；-d：安装目录。装完会自动执行 relocate-sdk.sh）</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh ~/rk-toolchain/atk-dlrk3588-toolchain-aarch64-buildroot-linux-gnu-x86_64_20260717-v1.2.run <span class="at">-y</span> <span class="at">-d</span> /opt/atk-dlrk3588-toolchain</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. 验证</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="ex">/opt/atk-dlrk3588-toolchain/bin/aarch64-buildroot-linux-gnu-g++</span> <span class="at">--version</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-1</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># aarch64-buildroot-linux-gnu-g++.br_real (Buildroot -g8f917de0) 10.4.0   ✅</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译器</td>
+<td><code>/opt/atk-dlrk3588-toolchain/bin/aarch64-buildroot-linux-gnu-gcc</code>
+/ <code>g++</code></td>
+</tr>
+<tr>
+<td>sysroot</td>
+<td><code>/opt/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot</code></td>
+</tr>
+<tr>
+<td>MPP 头文件 / 库</td>
+<td><code>sysroot/usr/include/rockchip/rk_mpi.h</code>、<code>sysroot/usr/lib/librockchip_mpp.so</code></td>
+</tr>
+<tr>
+<td>RGA 头文件</td>
+<td><code>sysroot/usr/include/rga/im2d.h</code></td>
+</tr>
+<tr>
+<td>工具链自带的 aarch64 gdb</td>
+<td><code>/opt/atk-dlrk3588-toolchain/bin/aarch64-buildroot-linux-gnu-gdb</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这个工具链和
+<code>~/rk3588/atk_dlrk3588_linux5.10/buildroot/output/.../host</code>（自己编
+SDK 生成的）是同一类东西。区别是：A
+盘这个对应<strong>出厂固件</strong>，自己编的对应<strong>自己编的固件</strong>。板子还在用出厂固件，所以用
+A 盘这个。</p>
+</blockquote>
+<hr />
+<h2 id="三cmake-工具链文件所有工程共用只做一次">三、CMake
+工具链文件（所有工程共用，只做一次）</h2>
+<p>文件：<strong><code>/home/dev/rk-toolchain/rk3588-toolchain.cmake</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>设置项</th>
+<th>值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CMAKE_SYSTEM_NAME</code> /
+<code>CMAKE_SYSTEM_PROCESSOR</code></td>
+<td><code>Linux</code> / <code>aarch64</code></td>
+<td>目标平台（<code>CMakeLists.txt</code> 里靠它判断要不要链接
+MPP）</td>
+</tr>
+<tr>
+<td><code>CMAKE_C_COMPILER</code> / <code>CMAKE_CXX_COMPILER</code></td>
+<td><code>/opt/atk-dlrk3588-toolchain/bin/aarch64-buildroot-linux-gnu-gcc</code>
+/ <code>g++</code></td>
+<td><strong>直接用编译器</strong>，不需要 Mac 那样的转发脚本</td>
+</tr>
+<tr>
+<td><code>CMAKE_SYSROOT</code></td>
+<td><code>/opt/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot</code></td>
+<td>板子系统的头文件和库</td>
+</tr>
+<tr>
+<td><code>CMAKE_FIND_ROOT_PATH_MODE_*</code></td>
+<td>库、头文件、包：<code>ONLY</code>；程序：<code>NEVER</code></td>
+<td>只在 sysroot 里找库，不会误用 Ubuntu 本机的库</td>
+</tr>
+<tr>
+<td><code>PKG_CONFIG_EXECUTABLE</code> +
+<code>PKG_CONFIG_SYSROOT_DIR</code> /
+<code>PKG_CONFIG_LIBDIR</code></td>
+<td>工具链里的 pkg-config + sysroot</td>
+<td><code>pkg_check_modules</code> 也从 sysroot 里查</td>
+</tr>
+</tbody>
+</table>
+<p><strong>命令行验证</strong>（✅ 已通过）：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/cmake</span> <span class="at">-S</span> . <span class="at">-B</span> /tmp/build-test <span class="at">-DCMAKE_TOOLCHAIN_FILE</span><span class="op">=</span><span class="va">$HOME</span>/rk-toolchain/rk3588-toolchain.cmake <span class="at">-DCMAKE_BUILD_TYPE</span><span class="op">=</span>Debug</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/cmake</span> <span class="at">--build</span> /tmp/build-test</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> /tmp/build-test/rk_test_env          <span class="co"># ELF 64-bit LSB shared object, ARM aarch64   ✅</span></span></code></pre></div>
+<blockquote>
+<p>⚠️ 本机 PATH 里有君正 T41 工具链自带的旧 cmake 3.8.2，它不认识
+<code>-S</code> / <code>-B</code>。<code>~/.bashrc</code> 已经改成把 T41
+加在 PATH 后面，新开的终端里 <code>cmake</code> 就是
+3.16.3；拿不准的时候写全路径 <code>/usr/bin/cmake</code>。</p>
+</blockquote>
+<hr />
+<h2 id="四查板子-ip--ssh-免密登录只做一次">四、查板子 IP + SSH
+免密登录（只做一次）</h2>
+<h3 id="41-查板子-ip">4.1 查板子 IP</h3>
+<p>板子用 Wi-Fi，IP
+由路由器分配，<strong>每次开机可能不一样</strong>（出现过
+<code>.5</code> 和 <code>.63</code>）。都是通过 OTG 的 USB 线（插在
+Ubuntu 上）用 adb 查，<strong>不依赖网络</strong>。</p>
+<p><strong>方法 1：用脚本（推荐）</strong></p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_get_board_ip.sh</span>                        <span class="co"># 本工程里的脚本</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 板子 IP  ： 192.168.1.5</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 登录板子 ： ssh root@192.168.1.5</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">../../../common_shell/get_board_ip.sh</span>           <span class="co"># 公共脚本，只输出 IP，给别的脚本用：BOARD_IP=$(.../get_board_ip.sh)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 192.168.1.5</span></span></code></pre></div>
+<p>公共脚本 <code>rk34588_work/common_shell/get_board_ip.sh</code>
+做了这些处理：自动找 adb（Mac 上会去
+<code>~/Documents/Android_Env/sdk/platform-tools/adb</code>
+找）、自动启动 adb 服务（不用执行两次）、按
+<code>wlan0 → eth0 → eth1</code> 的顺序查、去掉 adb 输出里的
+<code>\r</code>；失败时返回 1 并提示原因。</p>
+<p><strong>方法 2：手动查</strong></p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell ip <span class="at">-4</span> addr show wlan0 <span class="kw">|</span> <span class="fu">grep</span> inet</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">#     inet 192.168.1.5/24 brd 192.168.1.255 scope global wlan0     ← 板子的 IP 是 192.168.1.5</span></span></code></pre></div>
+<p><strong>IP 变了以后要改哪里</strong>：</p>
+<ul>
+<li>第六节的一键运行：✅ <strong>不用改</strong>，脚本会自动获取 IP</li>
+<li>第七节的断点调试：❌ <strong>要手动改</strong>，Credentials 的 Host
+和 <code>'target remote' args</code>（这是 CLion
+自己的配置，脚本改不了）</li>
+<li>彻底解决：在路由器里给 <code>ATK-DLRK3588</code> 做 DHCP
+静态绑定</li>
+</ul>
+<h3 id="42-ssh-免密登录">4.2 SSH 免密登录</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ssh-copy-id</span> root@192.168.1.5          <span class="co"># 问 yes/no 时输入 yes，然后输入密码 root</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@192.168.1.5 hostname         <span class="co"># 不用输密码，直接输出 ATK-DLRK3588   ✅</span></span></code></pre></div>
+<ul>
+<li><code>ssh-copy-id</code> 用的是
+<strong><code>~/.ssh/id_ed25519.pub</code></strong>（本机同时有 rsa 和
+ed25519 两种密钥，它优先选 ed25519）→ <strong>CLion 里私钥要填
+<code>/home/dev/.ssh/id_ed25519</code></strong></li>
+<li><strong>不影响 Mac</strong>：板子的
+<code>/root/.ssh/authorized_keys</code>
+是一份名单，<code>ssh-copy-id</code>
+只是<strong>追加</strong>一行。现在里面有两行：Mac
+的（<code>guangya.zhou@...</code>）和 Ubuntu
+的（<code>devMu@gmail.com</code>），各用各的</li>
+<li>重新烧固件后 <code>/root</code> 会被清空，Mac 和 Ubuntu
+都要重新配一次</li>
+</ul>
+<hr />
+<h2 id="五clion配置-cmakewhite_check_mark-已验证">五、CLion：配置
+CMake（✅ 已验证）</h2>
+<p><strong>File → Settings（<code>Ctrl+Alt+S</code>）→ Build, Execution,
+Deployment → CMake → 点 <code>+</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>RK3588-Debug</code></td>
+</tr>
+<tr>
+<td>Build type</td>
+<td><code>Debug</code></td>
+</tr>
+<tr>
+<td>Toolchain</td>
+<td><code>Default</code></td>
+</tr>
+<tr>
+<td>Generator</td>
+<td><code>Ninja</code>（Use default）</td>
+</tr>
+<tr>
+<td><strong>CMake options</strong></td>
+<td><code>-DCMAKE_TOOLCHAIN_FILE=/home/dev/rk-toolchain/rk3588-toolchain.cmake</code></td>
+</tr>
+<tr>
+<td>Build directory</td>
+<td><code>cmake-build-rk3588-debug</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong>删掉原来的 <code>Debug</code> 配置</strong>（选中它，点
+<code>−</code>），然后 <strong>File → Reload CMake
+Project</strong>。它用的是 Ubuntu 本机的 x86 编译器，留着会导致
+<code>#ifdef RK_TARGET</code> 里的代码变灰、<code>rk_mpi.h</code>
+跳转不了。</p>
+</blockquote>
+<p><strong>确认成功</strong>：</p>
+<ul>
+<li>CMake 日志里有
+<code>The CXX compiler identification is GNU 10.4.0</code></li>
+<li><code>Ctrl+F9</code> 编译，显示
+<code>Linking CXX executable rk_test_env</code></li>
+<li><code>cmake-build-rk3588-debug/CMakeCache.txt</code> 里有
+<code>CMAKE_TOOLCHAIN_FILE=/home/dev/rk-toolchain/rk3588-toolchain.cmake</code></li>
+<li>按住 <code>Ctrl</code> 点 <code>rk_mpi.h</code>，能跳到
+<code>/opt/atk-dlrk3588-toolchain/.../sysroot/usr/include/rockchip/rk_mpi.h</code></li>
+</ul>
+<hr />
+<h2
+id="六一键运行点--在板子上运行white_check_mark-已验证">六、一键运行：点
+▶ 在板子上运行（✅ 已验证）</h2>
+<p>脚本 <a
+href="../run_on_board_with_ubuntu.sh">run_on_board_with_ubuntu.sh</a>：<strong>编译
+→ 上传到板子 → 在板子上运行 → 把输出显示回来</strong>。和 Mac 版只有
+<code>CMAKE=</code> 那一行不一样（用 CLion 自带的
+cmake：<code>/home/dev/Documents/IDE/clion-2026.1.2/bin/cmake/linux/x64/bin/cmake</code>）。</p>
+<p><strong>板子 IP</strong>：没有设置 <code>BOARD_IP</code>
+时，脚本会调用 <code>../../../common_shell/get_board_ip.sh</code>
+<strong>自动获取</strong>；也可以手动指定。</p>
+<p><strong>命令行运行</strong>（✅ 已验证，自动获取 IP 和手动指定 IP
+都试过）：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/Documents/rk_3588/rk34588_work/day_01/rk_test_env</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_ubuntu.sh</span>                          <span class="co"># 自动获取 IP（推荐）</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="va">BOARD_IP</span><span class="op">=</span>192.168.1.5 <span class="ex">./run_on_board_with_ubuntu.sh</span>     <span class="co"># 手动指定 IP</span></span></code></pre></div>
+<pre><code>=== 自动获取到板子 IP：192.168.1.5 ===                 ← 手动指定 IP 时没有这一行
+ninja: no work to do.
+=== 在 192.168.1.5 上运行 /tmp/CLion/run/rk_test_env ===
+Hello from ATK-DLRK3588 (aarch64, kernel 5.10.160)
+C++ standard: 201703
+MPP: H.264 hardware encoder created OK</code></pre>
+<blockquote>
+<p>第一次运行报
+<code>cmake-build-rk3588-debug is not a directory</code>：CLion 里还没配
+<code>RK3588-Debug</code>，编译目录还没生成。配好第五节就好了。</p>
+</blockquote>
+<p><strong>在 CLion 里配置</strong>：<strong>Run → Edit Configurations…
+→ 左上角 <code>+</code> → <code>Shell Script</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>rk_test_env@板子(运行)</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Execute</td>
+<td><code>Script file</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Script path</td>
+<td><code>/home/dev/Documents/rk_3588/rk34588_work/day_01/rk_test_env/run_on_board_with_ubuntu.sh</code></td>
+<td>⚠️ 写完整路径，<code>$PROJECT_DIR$</code> 不认</td>
+</tr>
+<tr>
+<td>Script options</td>
+<td>空</td>
+<td>要给程序传参数就写在这里</td>
+</tr>
+<tr>
+<td>Working directory</td>
+<td><code>/home/dev/Documents/rk_3588/rk34588_work/day_01/rk_test_env</code></td>
+<td>⚠️ 同样写完整路径</td>
+</tr>
+<tr>
+<td><strong>Environment variables</strong></td>
+<td><strong>空</strong>（推荐）</td>
+<td>留空 = 脚本自动获取 IP。⚠️ 如果填了
+<code>BOARD_IP=xxx</code>，就会一直用这个 IP，板子 IP
+变了反而连不上</td>
+</tr>
+<tr>
+<td>Interpreter path</td>
+<td><code>/bin/bash</code>（<code>/bin/sh</code> 也可以）</td>
+<td>实际用的是 bash</td>
+</tr>
+<tr>
+<td><strong>Execute in the terminal</strong></td>
+<td><strong>不勾选</strong> ⚠️</td>
+<td>勾上的话输出会跑到底部 <strong>Terminal</strong> 标签页里，Run
+窗口只看到 <code>ninja: no work to do.</code>，像是没运行完</td>
+</tr>
+<tr>
+<td>Before launch</td>
+<td>不用配置</td>
+<td>编译这一步写在脚本里了</td>
+</tr>
+</tbody>
+</table>
+<p>使用：右上角选 <code>rk_test_env@板子(运行)</code> → 点 ▶</p>
+<p><strong>Run 窗口里的结果</strong>（✅ 2026-10-01 实测）：</p>
+<pre><code>/bin/bash /home/dev/Documents/rk_3588/rk34588_work/day_01/rk_test_env/run_on_board_with_ubuntu.sh
+=== 自动获取到板子 IP：192.168.1.5 ===                         ← ⓪ Environment variables 留空时才有这一行
+ninja: no work to do.                                         ← ① 编译：代码没改，ninja 跳过（不是错误）
+=== 在 192.168.1.5 上运行 /tmp/CLion/run/rk_test_env ===       ← ② 已上传到板子
+Hello from ATK-DLRK3588 (aarch64, kernel 5.10.160)            ← ③ 板子上的运行结果
+C++ standard: 201703
+MPP: H.264 hardware encoder created OK
+
+Process finished with exit code 0</code></pre>
+<blockquote>
+<p><code>ninja: no work to do.</code>
+表示代码自上次编译后没改过，不用重新编。改了代码再点 ▶，这一行会变成
+<code>[1/2] Building CXX object ...</code>、<code>[2/2] Linking CXX executable rk_test_env</code>。</p>
+</blockquote>
+<img src="../img/ubuntu_run_all_code_via_shell.png" alt="在 Ubuntu 上一键运行到开发板" width="600">
+
+<blockquote>
+<p>两个运行配置的分工：<strong><code>rk_test_env@板子</code>
+用来调试（🐞）</strong>，<strong><code>rk_test_env@板子(运行)</code>
+用来运行（▶）</strong></p>
+</blockquote>
+<hr />
+<h2
+id="七断点调试点-lady_beetlewhite_check_mark-已验证">七、断点调试：点
+🐞（✅ 已验证）</h2>
+<p><strong>Run → Edit Configurations… → 左上角 <code>+</code> →
+<code>Remote GDB Server</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>rk_test_env@板子</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Target</td>
+<td><code>rk_test_env</code></td>
+<td>CMake 里的目标</td>
+</tr>
+<tr>
+<td><strong>Executable</strong></td>
+<td><strong>点右边的 <code>…</code>，选
+<code>/home/dev/Documents/rk_3588/rk34588_work/day_01/rk_test_env/cmake-build-rk3588-debug/rk_test_env</code></strong></td>
+<td>⚠️ 坑 2：前面的图标是 <code>?</code> 就说明没关联上，见下面</td>
+</tr>
+<tr>
+<td><strong>GDB</strong></td>
+<td><strong>Bundled GDB</strong></td>
+<td>CLion 自带，已确认支持
+aarch64（<code>set architecture aarch64</code>
+成功）；也可以用工具链自带的
+<code>/opt/atk-dlrk3588-toolchain/bin/aarch64-buildroot-linux-gnu-gdb</code></td>
+</tr>
+<tr>
+<td><strong>Credentials</strong></td>
+<td>点 ⚙️ 新建，见下表</td>
+<td></td>
+</tr>
+<tr>
+<td>Upload Executable</td>
+<td><code>Always</code></td>
+<td>每次都上传最新编译的程序</td>
+</tr>
+<tr>
+<td>Upload path</td>
+<td><code>/tmp/CLion/debug</code></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>'target remote' args</strong></td>
+<td><code>192.168.1.5:1234</code></td>
+<td>IP 变了要改</td>
+</tr>
+<tr>
+<td><strong>GDB Server</strong></td>
+<td><code>/usr/bin/gdbserver</code></td>
+<td>板子出厂系统自带（GDB 11.2）。⚠️ 坑 1、坑 3：要手动输入，开头的
+<code>/</code> 不能少</td>
+</tr>
+<tr>
+<td><strong>GDB Server args</strong></td>
+<td><code>:1234 /tmp/CLion/debug/rk_test_env</code></td>
+<td>端口要和 target remote 一致</td>
+</tr>
+<tr>
+<td>Before launch</td>
+<td><code>Build</code></td>
+<td>调试前自动编译</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Credentials（SSH 连接）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td><code>192.168.1.5</code>（IP 变了要改）</td>
+</tr>
+<tr>
+<td>Port</td>
+<td><code>22</code></td>
+</tr>
+<tr>
+<td>Username</td>
+<td><code>root</code></td>
+</tr>
+<tr>
+<td>Authentication type</td>
+<td><strong>Key pair</strong></td>
+</tr>
+<tr>
+<td><strong>Private key file</strong></td>
+<td><strong><code>/home/dev/.ssh/id_ed25519</code></strong>（⚠️ 不是
+id_rsa，见 4.2）</td>
+</tr>
+<tr>
+<td>Passphrase</td>
+<td>空</td>
+</tr>
+</tbody>
+</table>
+<p>点 <strong>Test Connection</strong>，显示 Successfully connected
+就成功了。</p>
+<h3 id="warning-实际配置时踩的-3-个坑">⚠️ 实际配置时踩的 3 个坑</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>点 Debug 连不上</td>
+<td><strong>GDB Server</strong> 框里的 <code>/usr/bin/gdbserver</code>
+是<strong>灰色文字</strong>，那只是提示，框里其实是空的</td>
+<td>手动输入一遍，文字变成<strong>白色</strong>才算填进去了</td>
+</tr>
+<tr>
+<td>2</td>
+<td>报
+<code>Error running 'rk_test_env@板子'</code><br><code>File /home/dev/rk_test_env: /home/dev/rk_test_env is not a file or directory</code></td>
+<td><strong>Executable</strong> 里的 <code>rk_test_env</code>
+是手动输入的名字（前面的图标是
+<strong><code>?</code></strong>），没有关联到编译出来的程序，CLion
+把它当成相对路径拼到了家目录后面</td>
+<td>点 Executable 最右边的
+<strong><code>…</code></strong>，在路径框里粘贴
+<code>.../cmake-build-rk3588-debug/rk_test_env</code> 回车 → OK</td>
+</tr>
+<tr>
+<td>3</td>
+<td>板子上启动不了 gdbserver</td>
+<td>GDB Server 填成了 <code>usr/bin/gdbserver</code>，<strong>开头少了
+<code>/</code></strong>，变成了相对路径</td>
+<td>改成 <code>/usr/bin/gdbserver</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>检查方法：配置窗口里，<strong>Target 和 Executable
+前面都应该是正常的程序图标</strong>，不能是
+<code>?</code>；所有输入框里的文字都应该是白色的。</p>
+</blockquote>
+<blockquote>
+<p>💡 建议删掉 CLion 自动生成的
+<code>CMake Application → rk_test_env</code> 配置：它在 Ubuntu
+本机直接运行 ARM 程序，会报
+<code>/lib/ld-linux-aarch64.so.1: No such file or directory</code>（实测，exit
+code 255）。为什么不能在 Ubuntu 上运行，见第八节最后一条。</p>
+</blockquote>
+<p><strong>开始调试</strong>：</p>
+<ol type="1">
+<li>在 <code>main.cpp</code> 的 <code>mpp_init</code>
+那一行点行号旁边，打一个断点（红点）</li>
+<li>右上角选 <strong><code>rk_test_env@板子</code></strong></li>
+<li>点 🐞 <strong>Debug</strong></li>
+</ol>
+<p><strong>成功的样子</strong>（✅ 2026-10-01 实测）：</p>
+<ul>
+<li>程序<strong>停在第 29 行 <code>mpp_init</code></strong>（蓝色高亮 +
+箭头）</li>
+<li>代码旁边直接显示变量值：<code>ctx: MppCtxPtr</code></li>
+<li>下方 Debug 窗口：<strong>Threads &amp; Variables</strong>，调用栈是
+<code>test_mpp_encoder main.cpp:29</code> →
+<code>main main.cpp:49</code></li>
+<li>Variables
+里：<code>raw = {MppCtx} 0x555556b6c0</code>、<code>mpi = {MppApi *} 0x7ff7fc1008</code>、<code>ctx = {MppCtxPtr}</code>，都能展开</li>
+<li>有 <strong>GDB</strong> 标签页（不是 LLDB），说明用的是远程 GDB</li>
+<li>F8 单步执行，F7 进入函数，F9 继续运行</li>
+</ul>
+<img src="../img/ubuntu_debug_开发板.png" alt="在 Ubuntu 上断点调试开发板" width="700">
+
+<blockquote>
+<p>Remote GDB Server 配置只能 Debug，▶ Run
+是灰色的。只想运行就用第六节的配置。</p>
+</blockquote>
+<hr />
+<h2 id="八常见问题">八、常见问题</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cmake -S ... -B ...</code> 报
+<code>The source directory ... does not exist</code></td>
+<td>用到了 T41 工具链里的旧 cmake 3.8.2</td>
+<td>新开一个终端，或者写全路径 <code>/usr/bin/cmake</code></td>
+</tr>
+<tr>
+<td>运行脚本报
+<code>cmake-build-rk3588-debug is not a directory</code></td>
+<td>CLion 里还没配 <code>RK3588-Debug</code></td>
+<td>按第五节配置，<code>Ctrl+F9</code> 编译一次</td>
+</tr>
+<tr>
+<td>突然连不上板子</td>
+<td>板子重启后 IP 变了</td>
+<td><code>./run_get_board_ip.sh</code> 查新 IP。▶ 一键运行会自动适应；🐞
+调试要改 Credentials 的 Host 和 target remote；Shell Script
+配置里如果填了 <code>BOARD_IP</code> 也要改（或者清空）</td>
+</tr>
+<tr>
+<td>Test Connection 失败（Auth fail）</td>
+<td>私钥填成了 <code>id_rsa</code></td>
+<td>改成 <code>/home/dev/.ssh/id_ed25519</code></td>
+</tr>
+<tr>
+<td>Debug 报
+<code>File /home/dev/rk_test_env ... is not a file or directory</code></td>
+<td>Executable 没关联到编译出来的程序（图标是 <code>?</code>）</td>
+<td>点 <code>…</code> 选
+<code>cmake-build-rk3588-debug/rk_test_env</code>（见第七节坑 2）</td>
+</tr>
+<tr>
+<td>Debug 连不上 gdbserver</td>
+<td>GDB Server 框是灰色提示文字，或者少了开头的 <code>/</code></td>
+<td>手动输入 <code>/usr/bin/gdbserver</code>（见第七节坑 1、3）</td>
+</tr>
+<tr>
+<td>点 ▶ 后 Run 窗口只有
+<code>ninja: no work to do.</code>，后面没有输出</td>
+<td>Shell Script 配置勾了 <strong>Execute in the
+terminal</strong>，输出跑到 Terminal 标签页了</td>
+<td>去掉这个勾</td>
+</tr>
+<tr>
+<td><code>rk_mpi.h</code> 跳转不了，<code>#ifdef RK_TARGET</code>
+里的代码变灰</td>
+<td>CLion 在用本机的 <code>Debug</code> 配置分析代码</td>
+<td>删掉 <code>Debug</code> 配置，或者在编辑器右下角切换到
+<code>RK3588-Debug</code></td>
+</tr>
+<tr>
+<td><code>get_board_ip: adb 没找到板子</code></td>
+<td>板子没开机，或 OTG 线（TypeC0 口）没插</td>
+<td><code>adb devices</code> 看看有没有设备</td>
+</tr>
+<tr>
+<td>为什么不能在 Ubuntu 上直接运行编出来的程序？</td>
+<td>① 程序是 <strong>ARM aarch64</strong> 的，Ubuntu 是 x86_64；② 就算用
+qemu 模拟
+ARM（<code>qemu-aarch64-static -L &lt;sysroot&gt; ./rk_test_env</code>），前面的
+Hello 能打印，但 <strong><code>mpp_init</code> 会失败</strong>：Ubuntu
+上没有 RK3588 的 VPU 硬件（<code>/dev/mpp_service</code>）</td>
+<td>用到 MPP / RGA /
+摄像头的代码必须在板子上跑；协议、封装这类纯软件代码可以用 qemu 或编 x86
+版在 Ubuntu 上调</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="九命令行备用方法不用-clion-的时候">九、命令行备用方法（不用
+CLion 的时候）</h2>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 编译</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build <span class="at">-DCMAKE_TOOLCHAIN_FILE</span><span class="op">=</span><span class="va">$HOME</span>/rk-toolchain/rk3588-toolchain.cmake <span class="at">-DCMAKE_BUILD_TYPE</span><span class="op">=</span>Debug</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/cmake</span> <span class="at">--build</span> build <span class="at">-j</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 获取板子 IP</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="va">BOARD_IP</span><span class="op">=</span><span class="va">$(</span><span class="ex">../../../common_shell/get_board_ip.sh</span><span class="va">)</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 上传并运行</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> build/rk_test_env root@<span class="va">$BOARD_IP</span>:/tmp/ <span class="kw">&amp;&amp;</span> <span class="fu">ssh</span> root@<span class="va">$BOARD_IP</span> /tmp/rk_test_env</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 手动远程调试</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@<span class="va">$BOARD_IP</span> <span class="st">&#39;gdbserver :1234 /tmp/rk_test_env&#39;</span> <span class="kw">&amp;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="ex">gdb-multiarch</span> <span class="dt">\</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">-ex</span> <span class="st">&quot;set sysroot /opt/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">-ex</span> <span class="st">&quot;file build/rk_test_env&quot;</span> <span class="at">-ex</span> <span class="st">&quot;target remote </span><span class="va">$BOARD_IP</span><span class="st">:1234&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">-ex</span> <span class="st">&quot;break main&quot;</span> <span class="at">-ex</span> <span class="st">&quot;continue&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="十新建工程时怎么用">十、新建工程时怎么用</h2>
+<p>工具链（第二节）、工具链文件（第三节）、SSH
+免密（第四节）<strong>所有工程共用，不用再做</strong>。新工程只需要：</p>
+<ol type="1">
+<li><strong>CMake 配置</strong>：按第五节新建
+<code>RK3588-Debug</code>，CMake options 填
+<code>-DCMAKE_TOOLCHAIN_FILE=/home/dev/rk-toolchain/rk3588-toolchain.cmake</code>；删掉
+<code>Debug</code> 配置</li>
+<li><strong>一键运行</strong>：把
+<code>run_on_board_with_ubuntu.sh</code> 复制过去，改
+<code>BIN_NAME=</code>；如果新工程不在
+<code>rk34588_work/day_xx/工程名/</code> 这一层，还要改调用
+<code>common_shell/get_board_ip.sh</code> 的相对路径；再按第六节建 Shell
+Script 配置</li>
+<li><strong>断点调试</strong>：按第七节新建 Remote GDB Server，Target /
+Executable 选新工程的；Upload path 不变，GDB Server args
+里的程序名改成新的</li>
+</ol>
+<p><code>CMakeLists.txt</code> 里链接 RK 的库：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(<span class="dv">CMAKE_SYSTEM_PROCESSOR</span> <span class="ot">STREQUAL</span> <span class="st">&quot;aarch64&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">target_link_libraries</span>(你的目标 <span class="ot">PRIVATE</span> rockchip_mpp)    <span class="co"># MPP 编解码</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># target_link_libraries(你的目标 PRIVATE rga)           # RGA</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">endif</span>()</span></code></pre></div>
+<p>头文件：<code>#include &lt;rockchip/rk_mpi.h&gt;</code>、<code>#include &lt;rga/im2d.h&gt;</code></p>
+<blockquote>
+<p>两台电脑之间同步代码用 <strong>git</strong>（commit + push /
+pull），不要用 rsync，不然会把 <code>cmake-build-*</code>
+这些编译产物也带过去。</p>
+</blockquote>
+</body>
+</html>

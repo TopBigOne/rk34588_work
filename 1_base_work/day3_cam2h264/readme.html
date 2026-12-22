@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>readme</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#day-3--摄像头实时编码day3_cam2h264"
+id="toc-day-3--摄像头实时编码day3_cam2h264">Day 3 ·
+摄像头实时编码：<code>day3_cam2h264</code></a>
+<ul>
+<li><a href="#1-这个程序在做什么" id="toc-1-这个程序在做什么">1.
+这个程序在做什么</a></li>
+<li><a href="#2-maincpp-要做的-6-件事"
+id="toc-2-maincpp-要做的-6-件事">2. <code>main.cpp</code> 要做的 6
+件事</a></li>
+<li><a href="#3-进度" id="toc-3-进度">3. 进度</a></li>
+<li><a href="#4-文档导航" id="toc-4-文档导航">4. 文档导航</a>
+<ul>
+<li><a href="#验证代码运行结果验证代码运行结果每个里程碑一篇"
+id="toc-验证代码运行结果验证代码运行结果每个里程碑一篇">验证代码运行结果（<code>验证代码运行结果/</code>，每个里程碑一篇）</a></li>
+<li><a href="#知识点doc一个技术点一篇"
+id="toc-知识点doc一个技术点一篇">知识点（<code>doc/</code>，一个技术点一篇）</a></li>
+<li><a href="#写代码时对照着看"
+id="toc-写代码时对照着看">写代码时对照着看</a></li>
+<li><a href="#外部资料" id="toc-外部资料">外部资料</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="day-3--摄像头实时编码day3_cam2h264">Day 3 ·
+摄像头实时编码：<code>day3_cam2h264</code></h1>
+<blockquote>
+<p><strong>一句话目标</strong>：IMX415 摄像头实时采集 →
+<strong>不拷贝数据</strong>，把摄像头的缓冲区直接交给 MPP 硬件编码 → 录
+10 秒 H.264 → 在 Mac 上能正常播放，方向是正的
+<strong>总时间</strong>：约 8 小时（读代码 3h + 写代码 4h + 实验 1h）
+<strong>前提</strong>：摄像头已经装好并通过 <a
+href="guide/01_环境准备.html">guide/01_环境准备.md</a> 第 2 节的 3
+条检查（2026-10-15 查过，板子上还没有检测到摄像头）</p>
+</blockquote>
+<hr />
+<h2 id="1-这个程序在做什么">1. 这个程序在做什么</h2>
+<pre><code> RK3588 开发板
+ ──────────────────────────────────────────────────────────────────────────────────────
+ IMX415 ──MIPI──→ CSI ──→ ISP（rkisp，3A 服务调曝光、白平衡）──→ /dev/video22（ISP0 的 rkisp_mainpath，摄像头装在 MIPI CSI3）
+                                                                      │
+             启动时一次：REQBUFS 要 4 块缓冲区 → EXPBUF 拿到每块的 dma_buf fd   │
+                        → mpp_buffer_import 把 fd 包装成 MppBuffer           │
+                                                                      ▼
+   ┌─────────── 循环 300 次 ───────────────────────────────────────────────────────┐
+   │ ① VIDIOC_DQBUF：取出一块装好画面的缓冲区，得到序号 idx                           │
+   │ ② encoder.encode(mppBuf[idx])：硬件编码器直接读这块内存（零拷贝）                 │
+   │ ③ fwrite 码流 → /userdata/av/out.h264                                         │
+   │ ④ VIDIOC_QBUF(idx)：编码完了，把缓冲区还给摄像头，让它接着往里写下一帧              │
+   └──────────────────────────────────────────────────────────────────────────────┘
+                                                                      │ adb pull
+ Mac：ffplay / VLC 播放 out.h264  ←────────────────────────────────────┘</code></pre>
+<p>和前两天比：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Day 1</th>
+<th><strong>Day 3</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>NV12 文件，CPU 用 fread <strong>逐行拷进</strong> MppBuffer</td>
+<td>摄像头缓冲区，<strong>一个字节都不拷</strong>，fd 直接导入成
+MppBuffer</td>
+</tr>
+<tr>
+<td>输入缓冲区谁申请</td>
+<td>MPP（<code>mpp_buffer_get</code>）</td>
+<td>摄像头驱动（<code>VIDIOC_REQBUFS</code>），MPP 只是借用</td>
+</tr>
+<tr>
+<td>stride 谁定</td>
+<td>自己算（按 16 对齐：1080 → 1088）</td>
+<td><strong>摄像头驱动定</strong>（<code>bytesperline</code>，UV
+从第几行开始），编码器必须跟着它</td>
+</tr>
+<tr>
+<td>编码器</td>
+<td><code>MppEncoder</code></td>
+<td><strong>直接复用 Day 1 的 <code>MppEncoder</code></strong>，只改
+stride 的来源</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-maincpp-要做的-6-件事">2. <code>main.cpp</code> 要做的 6
+件事</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>在干什么</th>
+<th>比喻</th>
+<th>关键调用</th>
+<th style="text-align: center;">里程碑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">①</td>
+<td><strong>打开摄像头，说好要什么格式</strong></td>
+<td>跟照相馆说：1920×1080、NV12</td>
+<td><code>open("/dev/video22")</code> → <code>VIDIOC_QUERYCAP</code> →
+<code>VIDIOC_S_FMT</code> → <code>VIDIOC_G_FMT</code>（读回
+<code>bytesperline</code>）</td>
+<td style="text-align: center;">M2</td>
+</tr>
+<tr>
+<td style="text-align: center;">②</td>
+<td><strong>要几块缓冲区，拿到 CPU 地址和 fd</strong></td>
+<td>租 4 个托盘，每个托盘有地址也有钥匙</td>
+<td><code>VIDIOC_REQBUFS(4, MMAP)</code> → <code>VIDIOC_QUERYBUF</code>
++ <code>mmap</code> → <code>VIDIOC_EXPBUF</code></td>
+<td style="text-align: center;">M2 / M3</td>
+</tr>
+<tr>
+<td style="text-align: center;">③</td>
+<td><strong>开始拍</strong></td>
+<td>托盘全交给照相馆，开机</td>
+<td><code>VIDIOC_QBUF</code> × 4 → <code>VIDIOC_STREAMON</code></td>
+<td style="text-align: center;">M2</td>
+</tr>
+<tr>
+<td style="text-align: center;">④</td>
+<td><strong>把摄像头的缓冲区交给编码器</strong></td>
+<td>把托盘钥匙复印一把给印刷厂</td>
+<td><code>mpp_buffer_import(info.fd = expbuf.fd)</code> → Day 1 的
+<code>MppEncoder::init</code>（stride 用 ① 读回来的）</td>
+<td style="text-align: center;">M3</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑤</td>
+<td><strong>取一帧 → 编码 → 还回去</strong></td>
+<td>拿托盘 → 印 → 还托盘</td>
+<td><code>VIDIOC_DQBUF</code> → <code>encoder.encode</code> →
+<code>fwrite</code> → <code>VIDIOC_QBUF</code></td>
+<td style="text-align: center;">M3 / M4</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑥</td>
+<td><strong>收拾干净</strong></td>
+<td>关机、还托盘、还钥匙</td>
+<td><code>VIDIOC_STREAMOFF</code> → <code>mpp_buffer_put</code> →
+<code>munmap</code> → <code>close(dma_buf fd)</code> →
+<code>close(video fd)</code></td>
+<td style="text-align: center;">每一步</td>
+</tr>
+</tbody>
+</table>
+<p>几个看着很怪的东西，各自解决什么问题：</p>
+<table>
+<thead>
+<tr>
+<th>东西</th>
+<th>为什么非要它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 块缓冲区轮流用</td>
+<td>只有 1
+块的话，编码器在读的时候摄像头没地方写，就会丢帧；多块缓冲区让"采集"和"编码"同时进行</td>
+</tr>
+<tr>
+<td><code>VIDIOC_EXPBUF</code></td>
+<td>MMAP 方式拿到的只是 CPU 地址，编码器（另一个硬件）用不了；导出成
+dma_buf fd，别的硬件才能直接访问同一块内存，这就是零拷贝</td>
+</tr>
+<tr>
+<td><code>mpp_buffer_import</code>（不是
+<code>mpp_buffer_get</code>）</td>
+<td>内存是摄像头驱动的，MPP 只是借用：import 只包装 fd，不分配内存</td>
+</tr>
+<tr>
+<td>按 <code>bytesperline</code> 设置 stride</td>
+<td>摄像头缓冲区的排布由驱动决定，编码器按自己算的 stride 去读会花屏（见
+<a href="guide/03_写代码_M1到M6.html">guide/03</a> 第 3
+节，板子实测）</td>
+</tr>
+<tr>
+<td><code>encode()</code> 返回以后才 QBUF</td>
+<td>QBUF
+以后摄像头马上会往这块内存写下一帧；编码器还在读的时候就还回去，画面会撕裂</td>
+</tr>
+<tr>
+<td>跳过前几十帧</td>
+<td>刚开机时自动曝光还没稳定，前几帧很暗或者颜色不对</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-进度">3. 进度</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">里程碑</th>
+<th>内容</th>
+<th style="text-align: center;">状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">M0</td>
+<td>装摄像头，通过 3 条检查；官方
+<code>mpi_enc_test -i /dev/video22</code> 能录出画面</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M1</td>
+<td>不写代码：<code>v4l2-ctl</code> 抓一帧 NV12，在 Mac 上看画面</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M2</td>
+<td>自己写 V4L2：打开 → S_FMT → REQBUFS → mmap → STREAMON →
+DQBUF，存一帧 NV12</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M3</td>
+<td>EXPBUF → <code>mpp_buffer_import</code> → 编码 1 帧（stride
+跟摄像头一致）</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M4</td>
+<td>循环 300 帧，跳过前 30 帧，写出 10 秒 <code>.h264</code></td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M5</td>
+<td>命令行参数 +
+统计（实际帧率、每帧编码耗时）；<code>prep:rotation</code>
+把画面转正</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">M6</td>
+<td>拷贝版本对比（memcpy 到 MppBuffer 再编码），<code>top</code> 看 CPU
+占用</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">—</td>
+<td>整理成 <code>V4l2Camera</code> 类（<code>src/source/</code>），和
+Day 1 的结构一样</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr>
+<td style="text-align: center;">—</td>
+<td>实验</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-文档导航">4. 文档导航</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">顺序</th>
+<th>文档</th>
+<th>什么时候看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">01</td>
+<td><a href="guide/01_环境准备.html">环境准备</a></td>
+<td><strong>装摄像头</strong>（周六）、3 条检查、3A 服务、用
+<code>v4l2-ctl</code> 和官方 <code>mpi_enc_test</code> 先跑通</td>
+</tr>
+<tr>
+<td style="text-align: center;">02</td>
+<td><a href="guide/02_读源码.html">读源码</a></td>
+<td>写代码前：按顺序读 <code>camera_source.c</code> 和
+<code>mpi_enc_test.c</code> 的摄像头部分，读完自测</td>
+</tr>
+<tr>
+<td style="text-align: center;">03</td>
+<td><a href="guide/03_写代码_M1到M6.html">写代码 M1～M6</a></td>
+<td>写代码时：里程碑、每一步怎么验证、<strong>stride
+的坑</strong>、怎么复用 Day 1 的编码器</td>
+</tr>
+<tr>
+<td style="text-align: center;">04</td>
+<td><a href="guide/04_摄像头和V4L2知识.html">摄像头和 V4L2 知识</a></td>
+<td>读源码、写 M2
+遇到概念时查：采集链路、<strong><code>/dev/video31</code>
+是什么（mainpath / selfpath、两个
+ISP）</strong>、<strong>单平面和多平面</strong>、像素格式、MMAP /
+DMABUF、缓冲区轮转、3A</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="验证代码运行结果验证代码运行结果每个里程碑一篇">验证代码运行结果（<code>验证代码运行结果/</code>，每个里程碑一篇）</h3>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="验证代码运行结果/验证M2代码.html">验证M2代码.md</a></td>
+<td>M2 怎么自己测：正常流程 6 项（日志、退出码、文件大小、看画面、和
+v4l2-ctl 对比、动起来测）、故意制造错误 4 项、资源泄漏；测试记录</td>
+</tr>
+<tr>
+<td><a
+href="验证代码运行结果/验证M3代码_零copy导入.html">验证M3代码_零copy导入.md</a></td>
+<td>M3 怎么测：日志（dma_buf fd、stride 1080、header 40 字节、I
+帧）、xxd 看
+SPS/PPS、ffprobe、解码看画面；零拷贝怎么确认；故意制造错误（stride 1088
+→ 绿条、不 QBUF → 卡死，都实测）；资源释放；review 发现的问题</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="知识点doc一个技术点一篇">知识点（<code>doc/</code>，一个技术点一篇）</h3>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a
+href="doc/v4l2-ctl和media-ctl用法.html">v4l2-ctl和media-ctl用法.md</a></td>
+<td>两个摄像头调试命令：查能力、设格式、抓帧、测帧率、看链路、按名字找节点；参数和
+ioctl / M2 代码对照；常见报错。全部板子实测</td>
+</tr>
+<tr>
+<td><a
+href="doc/程序里怎么找到摄像头节点.html">程序里怎么找到摄像头节点.md</a></td>
+<td>自己写相机程序时不写死 <code>/dev/videoN</code>：video32
+是怎么知道的、为什么光看名字不够、用 Media Controller API
+从摄像头顺着连线找到 ISP 的 mainpath（完整代码，板子实测找到
+/dev/video22）</td>
+</tr>
+<tr>
+<td><a
+href="doc/FindCamera输出的每个字段是什么.html">FindCamera输出的每个字段是什么.md</a></td>
+<td>子设备 <code>/dev/v4l-subdev2</code>（摄像头的旋钮）、链路
+<code>media1 → media2</code>、video22 / video23
+一个摄像头同时出两路（实测都是
+30fps）：是什么、解决什么问题、怎么用</td>
+</tr>
+<tr>
+<td><a
+href="doc/链接错误undefined_reference.html">链接错误undefined_reference.md</a></td>
+<td>写 FindCamera
+时遇到的真实报错：编译和链接两步、为什么声明了构造函数不写实现会报错、三种改法、怎么区分编译错误和链接错误</td>
+</tr>
+<tr>
+<td><a
+href="doc/终端彩色输出_ANSI颜色码.html">终端彩色输出_ANSI颜色码.md</a></td>
+<td>像 logcat 一样分级别着色：ANSI
+颜色码原理、<code>src/common/log.h</code> 的 <code>LOGV/D/I/W/E</code>
+用法、<code>NO_COLOR</code> 关颜色、为什么要 fflush、为什么不用
+isatty</td>
+</tr>
+<tr>
+<td><a
+href="doc/videodev2.h是从哪来的_内核uapi头文件.html">videodev2.h是从哪来的_内核uapi头文件.md</a></td>
+<td><code>&lt;linux/videodev2.h&gt;</code> 是 Linux
+内核自带的（不是正点原子的）：文件开头的证据、uapi 头文件怎么到
+sysroot、Rockchip 私有的
+<code>rk-*.h</code>、头文件和内核版本不一致有没有关系</td>
+</tr>
+<tr>
+<td><a
+href="doc/V4L2这个名字是什么意思.html">V4L2这个名字是什么意思.md</a></td>
+<td>V4L2 = Video for Linux 2（4 是 for 的谐音）、为什么有个
+2、<code>VIDIOC_</code> / <code>v4l2_</code> / <code>V4L2_</code>
+这些名字怎么拆、V4L2 还管哪些设备</td>
+</tr>
+<tr>
+<td><a href="doc/C++小坑和常见写法.html">C++小坑和常见写法.md</a></td>
+<td>写 M2 时真实踩过的 9
+个坑（<code>if (fd)</code>、宏分号、CAP_/BUF_TYPE_、<code>g_bufs-&gt;start</code>、range-for
+拷贝、mmap 参数放错、没
+return、reinterpret_cast、<code>vector{0}</code>）+
+输出参数的写法，都配当时的代码</td>
+</tr>
+<tr>
+<td><a href="doc/重定向和_dev_null.html">重定向和_dev_null.md</a></td>
+<td><code>&gt;/dev/null 2&gt;&amp;1</code> 是什么意思：程序的 0/1/2
+号口、<code>&gt;</code> <code>2&gt;</code> <code>2&gt;&amp;1</code>
+<code>&lt;</code>、/dev/null 黑洞、为什么 <code>2&gt;&amp;1</code>
+要写在后面（实测）、脚本里每种写法的含义</td>
+</tr>
+<tr>
+<td><a
+href="doc/adb_shell会吃掉终端输入.html">adb_shell会吃掉终端输入.md</a></td>
+<td>一次粘贴多行命令时后面的行消失了：现象、原因、复现方法、<code>&lt; /dev/null</code>
+修法和验证、什么时候不能加</td>
+</tr>
+<tr>
+<td><a
+href="doc/板载麦克风录音_ALSA.html">板载麦克风录音_ALSA.md</a></td>
+<td>板子能录音：ES8388 + 板载麦克风（card 3）、ALSA 和 V4L2
+对照、arecord / aplay / amixer
+用法、"自己放自己录"证明麦克风在收声（实测 +43
+dB）、和音视频录像的关系</td>
+</tr>
+<tr>
+<td><a
+href="doc/画面旋转_prep_rotation和sensor翻转.html">画面旋转_prep_rotation和sensor翻转.md</a></td>
+<td>把画面转正的两种方法：编码器 <code>prep:rotation</code>（0～3
+实测，90°/270° 时 MPP 自动输出 1080×1920）和摄像头 flip（只能镜像 /
+180°，影响所有出口）；这块板子摄像头是侧着装的，要用
+<code>rotation = 3</code></td>
+</tr>
+<tr>
+<td><a href="doc/面试会问的问题.html">面试会问的问题.md</a></td>
+<td>面试会问的 6 个问题（零拷贝、stride、为什么 4 个 buffer、忘了
+QBUF、侧装旋转、编码跟不上），每题 30 秒版 + 展开讲；丢帧实测：1 块
+buffer 只有 10fps、每帧处理 50 ms → 20fps</td>
+</tr>
+<tr>
+<td><a
+href="doc/dma_buf_fd给了谁_从EXPBUF到编码器.html">dma_buf_fd给了谁_从EXPBUF到编码器.md</a></td>
+<td>EXPBUF 导出的 fd 走过的 4 站：EXPBUF → mpp_buffer_import（EXT_DMA
+只检查 fd）→ MPP 把 fd 写进 VEPU580 输入地址寄存器（UV 偏移 = hor_stride
+× ver_stride）→ 内核换成硬件地址；板子实测 <code>/proc/pid/fd</code> 和
+dma_buf bufinfo：摄像头的 4 块 buffer 上挂着
+<code>rkvenc-core</code></td>
+</tr>
+<tr>
+<td><a
+href="doc/M6拷贝版本_CPU拷贝的5个步骤.html">M6拷贝版本_CPU拷贝的5个步骤.md</a></td>
+<td>M6 拷贝版本怎么写：① kUseZeroCopy 开关 ② 内存池和副本 ③ 申请（DRM +
+CACHABLE，实测来自 system 堆）④ sync_begin → memcpy → sync_end → 提前
+QBUF → encode 副本 ⑤ 释放；两个版本 buffer 时间线；实测：拷贝版本仍
+30fps、编码器不再挂在摄像头 buffer 上</td>
+</tr>
+<tr>
+<td><a
+href="../day3_camera_cache_test/doc/open_ioctl_mmap是什么.html">open_ioctl_mmap是什么.md</a></td>
+<td>（在 day3_camera_cache_test 工程里）open / ioctl / mmap
+从头讲：虚拟地址和页表、fd 表、三种打交道方式、ioctl
+命令号拆解和内核调用链、mmap 的 6 个参数、懒分配和缺页（Mac 实测 1 GB
+只占 0 MB）、fd 背后是谁指针就指向谁、零拷贝里谁用什么找到同一块内存；9
+张图</td>
+</tr>
+</tbody>
+</table>
+<h3 id="写代码时对照着看">写代码时对照着看</h3>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a
+href="具体编码day3_cam2h264的流程.html">具体编码day3_cam2h264的流程.md</a></td>
+<td>M2～M6
+每一步的调用顺序、对照行号、<strong>完整代码（可以直接抄）</strong>，代码都交叉编译过、在板子上跑到了
+STREAMON</td>
+</tr>
+</tbody>
+</table>
+<h3 id="外部资料">外部资料</h3>
+<ul>
+<li>总计划：<code>/Users/dev/Documents/AV/rk_work/1_base_work/国庆5天的学习计划/README.md</code>
+的 Day 3 一节</li>
+<li>参考源码（MPP 官方源码，读源码以它为准）：
+<ul>
+<li><code>rk_code/external/mpp/utils/camera_source.c</code>（V4L2
+采集，441 行）</li>
+<li><code>rk_code/external/mpp/test/mpi_enc_test.c</code>（摄像头作为编码输入）</li>
+</ul></li>
+<li>复用的代码：<code>day1_yuv2h264/src/encoder/mpp_encoder.*</code>、<code>day1_yuv2h264/src/common/mpp_utils.h</code></li>
+<li>相关知识点：<code>day1_yuv2h264/doc/DRM缓冲区.md</code>（dma_buf、CACHABLE
+和 sync、零拷贝）、<code>day1_yuv2h264/doc/stride.md</code></li>
+</ul>
+</body>
+</html>

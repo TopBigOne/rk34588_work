@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>程序里怎么找到摄像头节点</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#程序里怎么找到摄像头节点不写死-devvideon"
+id="toc-程序里怎么找到摄像头节点不写死-devvideon">程序里怎么找到摄像头节点（不写死
+/dev/videoN）</a>
+<ul>
+<li><a href="#1-先回答video32-是怎么知道的"
+id="toc-1-先回答video32-是怎么知道的">1. 先回答：video32
+是怎么知道的</a></li>
+<li><a href="#2-光看名字为什么不够" id="toc-2-光看名字为什么不够">2.
+光看名字为什么不够</a></li>
+<li><a href="#3-思路在程序里做-media-ctl-做的事"
+id="toc-3-思路在程序里做-media-ctl-做的事">3. 思路：在程序里做 media-ctl
+做的事</a>
+<ul>
+<li><a href="#31-关键两张图是怎么接起来的"
+id="toc-31-关键两张图是怎么接起来的">3.1
+关键：两张图是怎么接起来的</a></li>
+<li><a href="#32-设备号怎么换成-devvideon"
+id="toc-32-设备号怎么换成-devvideon">3.2 设备号怎么换成
+<code>/dev/videoN</code></a></li>
+</ul></li>
+<li><a href="#4-完整代码" id="toc-4-完整代码">4. 完整代码</a>
+<ul>
+<li><a href="#41-运行结果2026-10-17-实测"
+id="toc-41-运行结果2026-10-17-实测">4.1 运行结果（2026-10-17
+实测）</a></li>
+</ul></li>
+<li><a href="#5-在自己的相机程序里怎么用"
+id="toc-5-在自己的相机程序里怎么用">5. 在自己的相机程序里怎么用</a></li>
+<li><a href="#6-三种做法对比" id="toc-6-三种做法对比">6.
+三种做法对比</a></li>
+<li><a href="#7-自测" id="toc-7-自测">7. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="程序里怎么找到摄像头节点不写死-devvideon">程序里怎么找到摄像头节点（不写死
+/dev/videoN）</h1>
+<blockquote>
+<p>自己写相机程序时，<code>open("/dev/video31")</code>
+这种写死号码的写法，换个系统版本、换个摄像头接口就失效了。这一篇讲<strong>程序怎么自己找出该打开哪个节点</strong>。
+本文的程序和输出都是 2026-10-17 在板子上实测的（IMX415 装在 MIPI
+CSI3）。 前置：<a
+href="v4l2-ctl和media-ctl用法.html">v4l2-ctl和media-ctl用法.md</a>（entity、pad、link、<code>media-ctl -p</code>）、<a
+href="../guide/04_摄像头和V4L2知识.html">guide/04</a> 第 2
+节（mainpath、selfpath）</p>
+</blockquote>
+<hr />
+<h2 id="1-先回答video32-是怎么知道的">1. 先回答：video32
+是怎么知道的</h2>
+<p>**问它本人。**每个 video 节点都知道自己叫什么，两种问法：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">v4l2-ctl</span> <span class="at">-d</span> /dev/video32 <span class="at">--info</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="st">&quot;Card type&quot;</span>    <span class="co"># Card type : rkisp_selfpath</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /sys/class/video4linux/video32/name               <span class="co"># rkisp_selfpath</span></span></code></pre></div>
+<p>所以"主出口还是副出口"看<strong>名字</strong>就知道：<code>rkisp_mainpath</code>
+是主出口，<code>rkisp_selfpath</code> 是副出口。</p>
+<h2 id="2-光看名字为什么不够">2. 光看名字为什么不够</h2>
+<p>板子上有两个 ISP，所以<strong>同名的节点有两个</strong>（实测）：</p>
+<table>
+<thead>
+<tr>
+<th>名字</th>
+<th>节点</th>
+<th>属于</th>
+<th>能不能出图（摄像头装在 CSI3 时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rkisp_mainpath</code></td>
+<td><code>/dev/video22</code></td>
+<td>ISP0</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>rkisp_selfpath</code></td>
+<td><code>/dev/video23</code></td>
+<td>ISP0</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>rkisp_mainpath</code></td>
+<td><code>/dev/video31</code></td>
+<td>ISP1</td>
+<td>❌ <code>STREAMON</code> 报
+<code>Operation not permitted</code></td>
+</tr>
+<tr>
+<td><code>rkisp_selfpath</code></td>
+<td><code>/dev/video32</code></td>
+<td>ISP1</td>
+<td>❌</td>
+</tr>
+</tbody>
+</table>
+<p>只有<strong>接了摄像头的那个 ISP</strong>
+能出图。所以程序要回答两个问题：</p>
+<ol type="1">
+<li><strong>哪个 ISP 接了摄像头？</strong></li>
+<li><strong>这个 ISP 的 mainpath 是几号？</strong></li>
+</ol>
+<h2 id="3-思路在程序里做-media-ctl-做的事">3. 思路：在程序里做 media-ctl
+做的事</h2>
+<p>我们手动排查时是这样查的（<a
+href="v4l2-ctl和media-ctl用法.html">v4l2-ctl和media-ctl用法.md</a> 第 3
+节）：</p>
+<ol type="1">
+<li><code>media-ctl -p</code> 找到哪张图里有摄像头 →
+<code>/dev/media1</code></li>
+<li>看哪个 ISP 的输入连着这张图的 CIF →
+<code>/dev/media2</code>（ISP0）</li>
+<li><code>media-ctl -e rkisp_mainpath</code> 查它的节点 →
+<code>/dev/video22</code></li>
+</ol>
+<p>程序里把这三步改成调用 <strong>Media Controller API</strong>，也就是
+<code>media-ctl</code> 底层用的那几个
+ioctl（<code>&lt;linux/media.h&gt;</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>ioctl</th>
+<th>干什么</th>
+<th>对应 media-ctl</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MEDIA_IOC_DEVICE_INFO</code></td>
+<td>读这张图的基本信息（driver、model）</td>
+<td><code>-p</code> 开头那几行</td>
+</tr>
+<tr>
+<td><code>MEDIA_IOC_ENUM_ENTITIES</code></td>
+<td>一个一个列出图里的实体：名字、类型、设备号</td>
+<td><code>-p</code> 里的 <code>- entity N: ...</code></td>
+</tr>
+<tr>
+<td><code>MEDIA_IOC_ENUM_LINKS</code></td>
+<td>列出某个实体"出去"的连线，以及有没有接通</td>
+<td><code>-p</code> 里的 <code>-&gt; "xxx":0 [ENABLED]</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-关键两张图是怎么接起来的">3.1 关键：两张图是怎么接起来的</h3>
+<p>摄像头和 ISP <strong>不在同一张图里</strong>（实测）：</p>
+<table>
+<thead>
+<tr>
+<th>图</th>
+<th>model</th>
+<th>里面有</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/dev/media1</code></td>
+<td><code>rkcif-mipi-lvds2</code></td>
+<td>摄像头 <code>m00_b_imx415 3-001a</code>、CSI 接收</td>
+</tr>
+<tr>
+<td><code>/dev/media2</code></td>
+<td><code>rkisp0</code></td>
+<td><strong>一个名字叫 <code>rkcif-mipi-lvds2</code> 的实体</strong> →
+ISP → mainpath</td>
+</tr>
+</tbody>
+</table>
+<p>ISP 那张图里有一个实体，<strong>名字正好等于 CIF 那张图的
+model</strong>，它就是两张图之间的"桥"。它连到 ISP
+的线是接通的（<code>[ENABLED]</code>），就说明这个 ISP
+在处理这个摄像头的数据。</p>
+<blockquote>
+<p>注意：两个 ISP 图的 model <strong>都叫
+<code>rkisp0</code></strong>（实测），所以不能靠 model 区分是哪个
+ISP，要靠"桥"。</p>
+</blockquote>
+<h3 id="32-设备号怎么换成-devvideon">3.2 设备号怎么换成
+<code>/dev/videoN</code></h3>
+<p><code>MEDIA_IOC_ENUM_ENTITIES</code>
+返回的是<strong>设备号</strong>（主设备号:次设备号，比如
+81:22），不是文件名。内核在 sysfs 里写着它们的对应关系（实测）：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /sys/dev/char/81:22/uevent</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># MAJOR=81</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># MINOR=22</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># DEVNAME=video22        ← 前面加上 /dev/ 就是设备文件</span></span></code></pre></div>
+<h2 id="4-完整代码">4. 完整代码</h2>
+<p>一个独立的小程序，复制成 <code>find_camera.cpp</code>
+就能编译（不依赖 MPP）。</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// find_camera：不写死 /dev/videoN，自动找出&quot;接了摄像头的那个 ISP 的 mainpath&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 思路（和 media-ctl 看到的接线图一样，只是改成在程序里用 ioctl 查）：</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">//   ① 打开每一个 /dev/mediaN，列出里面所有的实体（MEDIA_IOC_DEVICE_INFO + MEDIA_IOC_ENUM_ENTITIES）</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">//   ② 找到含有&quot;摄像头&quot;实体（类型 MEDIA_ENT_F_CAM_SENSOR）的那张图，记下这张图的 model（例如 rkcif-mipi-lvds2）</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">//   ③ 找到同时含有&quot;同名实体&quot;和 rkisp_mainpath 的那张 ISP 图，并确认这个实体到 ISP 的连线是接通的</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">//   ④ 把 rkisp_mainpath 的设备号（主设备号:次设备号）换成设备文件名：读 /sys/dev/char/主:次/uevent 里的 DEVNAME</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstdio&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstring&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;fcntl.h&gt;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;linux/media.h&gt;</span><span class="pp"> </span><span class="co">// Media Controller API：media-ctl 底层用的就是它</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;sys/ioctl.h&gt;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;unistd.h&gt;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Entity <span class="op">{</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> id<span class="op">;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> type<span class="op">;</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> major<span class="op">,</span> minor<span class="op">;</span> <span class="co">// 有设备文件的实体才有（video 节点、子设备）</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> pads<span class="op">,</span> links<span class="op">;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Graph <span class="op">{</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string path<span class="op">;</span>  <span class="co">// /dev/mediaN</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string model<span class="op">;</span> <span class="co">// MEDIA_IOC_DEVICE_INFO 里的 model</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Entity<span class="op">&gt;</span> entities<span class="op">;</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> Entity<span class="op">*</span> find<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Entity<span class="op">&amp;</span> e <span class="op">:</span> entities<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>e<span class="op">.</span>name <span class="op">==</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="op">&amp;</span>e<span class="op">;</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="co">// 设备号 → /dev/xxx：内核在 /sys/dev/char/主:次/uevent 里写着 DEVNAME=video22</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="bu">std::</span>string devnode<span class="op">(</span><span class="dt">unsigned</span> major<span class="op">,</span> <span class="dt">unsigned</span> minor<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> path<span class="op">[</span><span class="dv">64</span><span class="op">];</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    snprintf<span class="op">(</span>path<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>path<span class="op">),</span> <span class="st">&quot;/sys/dev/char/</span><span class="sc">%u</span><span class="st">:</span><span class="sc">%u</span><span class="st">/uevent&quot;</span><span class="op">,</span> major<span class="op">,</span> minor<span class="op">);</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span><span class="op">*</span> fp <span class="op">=</span> fopen<span class="op">(</span>path<span class="op">,</span> <span class="st">&quot;r&quot;</span><span class="op">);</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>fp<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">128</span><span class="op">];</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>line<span class="op">),</span> fp<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>strncmp<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;DEVNAME=&quot;</span><span class="op">,</span> <span class="dv">8</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>            name <span class="op">=</span> <span class="bu">std::</span>string<span class="op">(</span><span class="st">&quot;/dev/&quot;</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span>line <span class="op">+</span> <span class="dv">8</span><span class="op">);</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>            name<span class="op">.</span>erase<span class="op">(</span>name<span class="op">.</span>find_last_not_of<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>    fclose<span class="op">(</span>fp<span class="op">);</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> name<span class="op">;</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="co">// ① 读一张图：基本信息 + 所有实体</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="dt">bool</span> load_graph<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> path<span class="op">,</span> Graph<span class="op">&amp;</span> g<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> fd <span class="op">=</span> open<span class="op">(</span>path<span class="op">.</span>c_str<span class="op">(),</span> O_RDONLY <span class="op">|</span> O_CLOEXEC<span class="op">);</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fd <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>    media_device_info info <span class="op">=</span> <span class="op">{};</span></span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ioctl<span class="op">(</span>fd<span class="op">,</span> MEDIA_IOC_DEVICE_INFO<span class="op">,</span> <span class="op">&amp;</span>info<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>        g<span class="op">.</span>path  <span class="op">=</span> path<span class="op">;</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>        g<span class="op">.</span>model <span class="op">=</span> info<span class="op">.</span>model<span class="op">;</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 遍历实体：id 填&quot;上一个 id | NEXT 标志&quot;，内核就返回下一个实体，直到返回失败</span></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> lastId <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>        media_entity_desc desc <span class="op">=</span> <span class="op">{};</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>        desc<span class="op">.</span>id <span class="op">=</span> lastId <span class="op">|</span> MEDIA_ENT_ID_FLAG_NEXT<span class="op">;</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>ioctl<span class="op">(</span>fd<span class="op">,</span> MEDIA_IOC_ENUM_ENTITIES<span class="op">,</span> <span class="op">&amp;</span>desc<span class="op">)</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>        g<span class="op">.</span>entities<span class="op">.</span>push_back<span class="op">({</span>desc<span class="op">.</span>id<span class="op">,</span> desc<span class="op">.</span>name<span class="op">,</span> desc<span class="op">.</span>type<span class="op">,</span> desc<span class="op">.</span>dev<span class="op">.</span>major<span class="op">,</span> desc<span class="op">.</span>dev<span class="op">.</span>minor<span class="op">,</span> desc<span class="op">.</span>pads<span class="op">,</span> desc<span class="op">.</span>links<span class="op">});</span></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>        lastId <span class="op">=</span> desc<span class="op">.</span>id<span class="op">;</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>    close<span class="op">(</span>fd<span class="op">);</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">!</span>g<span class="op">.</span>path<span class="op">.</span>empty<span class="op">();</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a><span class="co">// ③ 在图 g 里，实体 from 有没有一条&quot;接通的&quot;连线连到实体 to</span></span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="dt">bool</span> has_enabled_link<span class="op">(</span><span class="at">const</span> Graph<span class="op">&amp;</span> g<span class="op">,</span> <span class="at">const</span> Entity<span class="op">&amp;</span> from<span class="op">,</span> <span class="at">const</span> Entity<span class="op">&amp;</span> to<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> fd <span class="op">=</span> open<span class="op">(</span>g<span class="op">.</span>path<span class="op">.</span>c_str<span class="op">(),</span> O_RDONLY <span class="op">|</span> O_CLOEXEC<span class="op">);</span></span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fd <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>media_pad_desc<span class="op">&gt;</span> pads<span class="op">(</span>from<span class="op">.</span>pads<span class="op">);</span></span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>media_link_desc<span class="op">&gt;</span> links<span class="op">(</span>from<span class="op">.</span>links<span class="op">);</span></span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>    media_links_enum req <span class="op">=</span> <span class="op">{};</span></span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>    req<span class="op">.</span>entity <span class="op">=</span> from<span class="op">.</span>id<span class="op">;</span></span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>    req<span class="op">.</span>pads   <span class="op">=</span> pads<span class="op">.</span>data<span class="op">();</span></span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a>    req<span class="op">.</span>links  <span class="op">=</span> links<span class="op">.</span>data<span class="op">();</span> <span class="co">// 内核只返回从这个实体&quot;出去&quot;的连线</span></span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> found <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ioctl<span class="op">(</span>fd<span class="op">,</span> MEDIA_IOC_ENUM_LINKS<span class="op">,</span> <span class="op">&amp;</span>req<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> media_link_desc<span class="op">&amp;</span> l <span class="op">:</span> links<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>l<span class="op">.</span>sink<span class="op">.</span>entity <span class="op">==</span> to<span class="op">.</span>id <span class="op">&amp;&amp;</span> <span class="op">(</span>l<span class="op">.</span>flags <span class="op">&amp;</span> MEDIA_LNK_FL_ENABLED<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>                found <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a>    close<span class="op">(</span>fd<span class="op">);</span></span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> found<span class="op">;</span></span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a>    <span class="co">// ① 读出所有的图</span></span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Graph<span class="op">&gt;</span> graphs<span class="op">;</span></span>
+<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> n <span class="op">&lt;</span> <span class="dv">64</span><span class="op">;</span> n<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a>        Graph g<span class="op">;</span></span>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>load_graph<span class="op">(</span><span class="st">&quot;/dev/media&quot;</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>n<span class="op">),</span> g<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-12s</span><span class="st"> model=</span><span class="sc">%-18s</span><span class="st"> </span><span class="sc">%zu</span><span class="st"> 个实体</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> g<span class="op">.</span>path<span class="op">.</span>c_str<span class="op">(),</span> g<span class="op">.</span>model<span class="op">.</span>c_str<span class="op">(),</span> g<span class="op">.</span>entities<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>            graphs<span class="op">.</span>push_back<span class="op">(</span>g<span class="op">);</span></span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>    <span class="co">// ② 找摄像头：类型是 MEDIA_ENT_F_CAM_SENSOR 的实体</span></span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> found <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Graph<span class="op">&amp;</span> cifGraph <span class="op">:</span> graphs<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Entity<span class="op">&amp;</span> sensor <span class="op">:</span> cifGraph<span class="op">.</span>entities<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>sensor<span class="op">.</span>type <span class="op">!=</span> MEDIA_ENT_F_CAM_SENSOR<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>                <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">摄像头：</span><span class="sc">\&quot;%s\&quot;</span><span class="st">  在 </span><span class="sc">%s</span><span class="st">（model=</span><span class="sc">%s</span><span class="st">）  子设备 </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> sensor<span class="op">.</span>name<span class="op">.</span>c_str<span class="op">(),</span> cifGraph<span class="op">.</span>path<span class="op">.</span>c_str<span class="op">(),</span></span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>                cifGraph<span class="op">.</span>model<span class="op">.</span>c_str<span class="op">(),</span> devnode<span class="op">(</span>sensor<span class="op">.</span>major<span class="op">,</span> sensor<span class="op">.</span>minor<span class="op">).</span>c_str<span class="op">());</span></span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>            <span class="co">// ③ 找 ISP：这张 ISP 图里有一个和 CIF 图 model 同名的实体，而且它连到 ISP 的线是接通的</span></span>
+<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Graph<span class="op">&amp;</span> ispGraph <span class="op">:</span> graphs<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>                <span class="at">const</span> Entity<span class="op">*</span> bridge <span class="op">=</span> ispGraph<span class="op">.</span>find<span class="op">(</span>cifGraph<span class="op">.</span>model<span class="op">);</span>         <span class="co">// 例如 rkcif-mipi-lvds2</span></span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>                <span class="at">const</span> Entity<span class="op">*</span> isp    <span class="op">=</span> ispGraph<span class="op">.</span>find<span class="op">(</span><span class="st">&quot;rkisp-isp-subdev&quot;</span><span class="op">);</span></span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>                <span class="at">const</span> Entity<span class="op">*</span> mainp  <span class="op">=</span> ispGraph<span class="op">.</span>find<span class="op">(</span><span class="st">&quot;rkisp_mainpath&quot;</span><span class="op">);</span></span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a>                <span class="at">const</span> Entity<span class="op">*</span> selfp  <span class="op">=</span> ispGraph<span class="op">.</span>find<span class="op">(</span><span class="st">&quot;rkisp_selfpath&quot;</span><span class="op">);</span></span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> <span class="op">(!</span>bridge <span class="op">||</span> <span class="op">!</span>isp <span class="op">||</span> <span class="op">!</span>mainp <span class="op">||</span> <span class="op">!</span>has_enabled_link<span class="op">(</span>ispGraph<span class="op">,</span> <span class="op">*</span>bridge<span class="op">,</span> <span class="op">*</span>isp<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a>                <span class="op">}</span></span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>                <span class="co">// ④ 设备号 → 设备文件名</span></span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a>                printf<span class="op">(</span><span class="st">&quot;  → 接到了 </span><span class="sc">%s</span><span class="st">（model=</span><span class="sc">%s</span><span class="st">）</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> ispGraph<span class="op">.</span>path<span class="op">.</span>c_str<span class="op">(),</span> ispGraph<span class="op">.</span>model<span class="op">.</span>c_str<span class="op">());</span></span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a>                printf<span class="op">(</span><span class="st">&quot;  → mainpath：</span><span class="sc">%s</span><span class="st">   selfpath：</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> devnode<span class="op">(</span>mainp<span class="op">-&gt;</span>major<span class="op">,</span> mainp<span class="op">-&gt;</span>minor<span class="op">).</span>c_str<span class="op">(),</span></span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a>                    selfp <span class="op">?</span> devnode<span class="op">(</span>selfp<span class="op">-&gt;</span>major<span class="op">,</span> selfp<span class="op">-&gt;</span>minor<span class="op">).</span>c_str<span class="op">()</span> <span class="op">:</span> <span class="st">&quot;-&quot;</span><span class="op">);</span></span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a>                found<span class="op">++;</span></span>
+<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>found<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">没有找到接了摄像头的 ISP（摄像头没装好？先看 dmesg | grep imx415）</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="41-运行结果2026-10-17-实测">4.1 运行结果（2026-10-17 实测）</h3>
+<pre><code>/dev/media0  model=rkcif-mipi-lvds    13 个实体
+/dev/media1  model=rkcif-mipi-lvds2   14 个实体
+/dev/media2  model=rkisp0             11 个实体
+/dev/media3  model=rkisp0             10 个实体
+
+摄像头：&quot;m00_b_imx415 3-001a&quot;  在 /dev/media1（model=rkcif-mipi-lvds2）  子设备 /dev/v4l-subdev2
+  → 接到了 /dev/media2（model=rkisp0）
+  → mainpath：/dev/video22   selfpath：/dev/video23</code></pre>
+<p>和手动用 <code>media-ctl</code>
+查的结果完全一样，而且<strong>代码里没有写任何号码</strong>。换系统版本、换摄像头接口，它都能自己找对。</p>
+<blockquote>
+<p>交叉编译（单独编这一个文件）：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/Users/dev/rk-toolchain/mac-bin/aarch64-buildroot-linux-gnu-g++</span> <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">--sysroot</span><span class="op">=</span>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-Wall</span> <span class="at">-Wextra</span> find_camera.cpp <span class="at">-o</span> find_camera</span></code></pre></div>
+<p>注意编译器要用 <code>mac-bin/</code>
+下面那个（<code>rk3588-toolchain.cmake</code> 里的
+<code>RK_WRAPPER_DIR</code>），<code>atk-dlrk3588-toolchain/bin/</code>
+下面的是 Linux 程序，在 Mac 上运行会报
+<code>exec format error</code>（实测）。</p>
+</blockquote>
+<h2 id="5-在自己的相机程序里怎么用">5. 在自己的相机程序里怎么用</h2>
+<p>第 4 节的查找逻辑已经整理成类
+<strong><code>CameraFinder</code></strong>，在
+<code>src/camera/camera_finder.h/.cpp</code>（2026-10-22 按
+rk_work/coding_style.md 从 <code>FindCamera</code> /
+<code>find_camera.h</code> 改名；2026-10-17 用 day3
+工程编译、<code>run_on_board_with_mac.sh</code> 上板运行，找到
+<code>/dev/video22</code>）：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;camera/camera_finder.h&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>CameraFinder cameraFinder<span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>CameraNode<span class="op">&gt;</span> cameras<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>cameraFinder<span class="op">.</span>find<span class="op">(</span>cameras<span class="op">))</span> <span class="op">{</span>             <span class="co">// 第二个参数传 true 会打印查找过程</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;没找到摄像头</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fd <span class="op">=</span> open<span class="op">(</span>cameras<span class="op">[</span><span class="dv">0</span><span class="op">].</span>mainPath<span class="op">.</span>c_str<span class="op">(),</span> O_RDWR <span class="op">|</span> O_CLOEXEC<span class="op">);</span>   <span class="co">// &quot;/dev/video22&quot;</span></span></code></pre></div>
+<p><code>CameraNode</code> 里除了 <code>mainPath</code>，还有
+<code>selfPath</code>（副出口）、<code>sensorSubdev</code>（摄像头子设备，调翻转用）、<code>cifMedia</code>
+/ <code>ispMedia</code>（链路经过的两张图）。</p>
+<p>同时保留命令行参数
+<code>-d</code>：自动找的结果不对时（比如以后接了两个摄像头），可以手动指定。</p>
+<p><strong>Rockchip 自己的 3A
+服务就是这么做的</strong>：它启动时也是遍历所有
+<code>/dev/mediaN</code>、按名字找节点，它的日志里能看到
+<code>get rkisp_mainpath devname: /dev/video22</code> 这样的行。</p>
+<h2 id="6-三种做法对比">6. 三种做法对比</h2>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>例子</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写死号码</td>
+<td><code>open("/dev/video22")</code></td>
+<td>最简单</td>
+<td>换系统、换接口就错</td>
+</tr>
+<tr>
+<td>按名字找</td>
+<td>遍历 <code>/sys/class/video4linux/*/name</code> 找
+<code>rkisp_mainpath</code></td>
+<td>简单，不怕号码变</td>
+<td><strong>有两个同名节点</strong>，分不出哪个接了摄像头</td>
+</tr>
+<tr>
+<td>⭐ 按链路找</td>
+<td>本文的程序：从摄像头出发，顺着连线找到 ISP 的 mainpath</td>
+<td>换系统、换接口都能找对</td>
+<td>代码多一点（100 多行）</td>
+</tr>
+</tbody>
+</table>
+<p>学习阶段写死 + <code>-d</code>
+参数就够用；做成真正的产品时用第三种。</p>
+<h2 id="7-自测">7. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />怎么知道一个 video 节点是 mainpath
+还是 selfpath？</label></li>
+<li><label><input
+type="checkbox" />为什么光按名字找还不够？</label></li>
+<li><label><input type="checkbox" />摄像头和 ISP
+在不在同一张图里？两张图是靠什么接起来的？</label></li>
+<li><label><input type="checkbox" /><code>MEDIA_IOC_ENUM_ENTITIES</code>
+返回的是设备号，怎么换成 <code>/dev/videoN</code>？</label></li>
+<li><label><input type="checkbox" />两个 ISP 图的 model 都叫
+<code>rkisp0</code>，程序是怎么区分的？</label></li>
+</ul>
+</body>
+</html>

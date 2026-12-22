@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>01_环境准备</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#01--环境准备装摄像头检查先用现成工具跑通"
+id="toc-01--环境准备装摄像头检查先用现成工具跑通">01 ·
+环境准备：装摄像头、检查、先用现成工具跑通</a>
+<ul>
+<li><a href="#1-现在的状况板子上没有检测到摄像头2026-10-15-实测"
+id="toc-1-现在的状况板子上没有检测到摄像头2026-10-15-实测">1.
+现在的状况：板子上没有检测到摄像头（2026-10-15 实测）</a></li>
+<li><a href="#2-装摄像头然后跑-3-条检查"
+id="toc-2-装摄像头然后跑-3-条检查">2. 装摄像头，然后跑 3 条检查</a>
+<ul>
+<li><a href="#21-安装" id="toc-21-安装">2.1 安装</a></li>
+<li><a href="#22-3-条检查三条都对才算装好"
+id="toc-22-3-条检查三条都对才算装好">2.2 3
+条检查（三条都对才算装好）</a></li>
+<li><a href="#23-找到要用的-video-节点"
+id="toc-23-找到要用的-video-节点">2.3 找到要用的 video 节点</a></li>
+<li><a href="#24-3a-服务没起来怎么办"
+id="toc-24-3a-服务没起来怎么办">2.4 3A 服务没起来怎么办</a></li>
+</ul></li>
+<li><a href="#3-m0先用官方-mpi_enc_test-录一段不写代码"
+id="toc-3-m0先用官方-mpi_enc_test-录一段不写代码">3. M0：先用官方
+<code>mpi_enc_test</code> 录一段（不写代码）</a></li>
+<li><a href="#4-m1用-v4l2-ctl-抓一帧-nv12不写代码"
+id="toc-4-m1用-v4l2-ctl-抓一帧-nv12不写代码">4. M1：用
+<code>v4l2-ctl</code> 抓一帧 NV12（不写代码）</a></li>
+<li><a href="#5-clion-和脚本" id="toc-5-clion-和脚本">5. CLion
+和脚本</a>
+<ul>
+<li><a href="#51-cmake-profile" id="toc-51-cmake-profile">5.1 CMake
+profile</a></li>
+<li><a href="#52-脚本都走-usbadb不用板子-ip"
+id="toc-52-脚本都走-usbadb不用板子-ip">5.2 脚本（都走 USB/adb，不用板子
+IP）</a></li>
+<li><a href="#53-磁盘空间" id="toc-53-磁盘空间">5.3 磁盘空间</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="01--环境准备装摄像头检查先用现成工具跑通">01 ·
+环境准备：装摄像头、检查、先用现成工具跑通</h1>
+<blockquote>
+<p>写代码之前，先确认"摄像头 → ISP → video
+节点"这条链路是通的。链路不通时写的代码怎么调都出不来画面。 返回总览：<a
+href="../readme.html">../readme.md</a></p>
+</blockquote>
+<blockquote>
+<p>本文分两类内容：</p>
+<ul>
+<li><strong>板子实测</strong>（2026-10-15，<strong>还没装摄像头</strong>）：第
+1 节的诊断、第 4 节的 <code>--try-fmt-video</code> 结果</li>
+<li><strong>装好摄像头以后才能验证</strong>：其余命令的"应该看到"，是按驱动和源码推断的，<strong>未实测</strong>，周六装好后照着跑一遍，把实际输出补进来</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="1-现在的状况板子上没有检测到摄像头2026-10-15-实测">1.
+现在的状况：板子上没有检测到摄像头（2026-10-15 实测）</h2>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dmesg | grep imx415</code></td>
+<td><code>imx415 3-001a: Unexpected sensor id(000000), ret(-5)</code><br><code>imx415 7-001a: Unexpected sensor id(000000), ret(-5)</code></td>
+<td>设备树里配了两个 IMX415（I2C 总线 3 和 7，地址都是
+0x1a）。驱动开机时通过 I2C 读芯片 ID，<code>ret(-5)</code> 是
+<code>-EIO</code>：<strong>那个地址上没有芯片应答</strong></td>
+</tr>
+<tr>
+<td><code>media-ctl -p</code></td>
+<td>所有 <code>/dev/media*</code> 里都<strong>没有 imx415
+实体</strong></td>
+<td>正常的链路是 sensor → CSI → ISP，现在最前面那一环缺了</td>
+</tr>
+<tr>
+<td><code>pidof rkaiq_3A_server</code></td>
+<td>没有输出</td>
+<td>开机时 <code>/etc/init.d/S40rkaiq_3A</code> 启动过它，因为每个 media
+设备都报 <code>Bad media topology</code>（找不到
+sensor），它自己退出了</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong><code>/dev/video31</code> 存在 ≠
+摄像头存在</strong>。<code>video31</code> 是 ISP
+驱动创建的节点，不接摄像头它也在。<code>v4l2-ctl --list-devices</code>
+能看到 <code>rkisp_mainpath</code>
+也说明不了什么。判断摄像头在不在，看的是下面第 2 节的 3 条检查。</p>
+</blockquote>
+<hr />
+<h2 id="2-装摄像头然后跑-3-条检查">2. 装摄像头，然后跑 3 条检查</h2>
+<h3 id="21-安装">2.1 安装</h3>
+<ol type="1">
+<li><strong>断电</strong>（拔掉电源，不只是关机）。带电插拔排线可能烧坏摄像头或者板子</li>
+<li>排线插到板子的 MIPI CSI
+摄像头接口，<strong>注意金手指朝向</strong>，卡扣压紧</li>
+<li>板子有两个摄像头接口，设备树里两个都配了（就是上面的 I2C 3 和
+7），插哪个都行，但<strong>不同接口对应的 video 节点不一样</strong>（见
+2.3）</li>
+<li>上电开机</li>
+</ol>
+<h3 id="22-3-条检查三条都对才算装好">2.2 3
+条检查（三条都对才算装好）</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ① 驱动读到芯片了：不应该再有 &quot;Unexpected sensor id&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;dmesg | grep imx415 | grep -i unexpected&#39;</span>          <span class="co"># 期望：什么都不输出（只剩没插的那个接口会报）</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ② 链路里有 sensor 了：能看到 imx415 实体</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;for m in /dev/media*; do media-ctl -d $m -p 2&gt;/dev/null | grep -q imx415 &amp;&amp; echo $m; done&#39;</span>   <span class="co"># 期望：打印出一个 /dev/mediaX</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># ③ 3A 服务在运行：能打印出 pid</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;pidof rkaiq_3A_server&#39;</span></span></code></pre></div>
+<blockquote>
+<p>注意第 ① 条：两个接口只插了一个的话，<strong>没插的那个照样会报
+<code>Unexpected sensor id</code></strong>。所以准确的判断是"插的那个接口不再报"，并且第
+② 条能找到 imx415。</p>
+</blockquote>
+<h3 id="23-找到要用的-video-节点">2.3 找到要用的 video 节点</h3>
+<p>板子上有两个 ISP 实例，各自有一个 <code>rkisp_mainpath</code>
+节点（2026-10-15 实测）：</p>
+<table>
+<thead>
+<tr>
+<th>ISP</th>
+<th><code>v4l2-ctl --list-devices</code> 里的名字</th>
+<th>mainpath 节点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISP 0</td>
+<td><code>rkisp_mainpath (platform:rkisp0-vir0)</code></td>
+<td><code>/dev/video22</code></td>
+</tr>
+<tr>
+<td>ISP 1</td>
+<td><code>rkisp_mainpath (platform:rkisp1-vir0)</code></td>
+<td><code>/dev/video31</code></td>
+</tr>
+</tbody>
+</table>
+<p>摄像头插在哪个接口，就接到哪个 ISP 上。总计划里写的是
+<code>video31</code>，但<strong>以实际为准</strong>：用第 ② 条找到的
+<code>/dev/mediaX</code>，看它里面的 <code>rkisp_mainpath</code>
+是哪个节点：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;media-ctl -d /dev/mediaX -p | grep -A2 &quot;rkisp_mainpath&quot;&#39;</span>   <span class="co"># 把 X 换成第 ② 条打印的数字，看 &quot;device node name /dev/videoNN&quot;</span></span></code></pre></div>
+<p>后面的命令都按 <strong>2026-10-17 实测的
+<code>/dev/video22</code></strong>（摄像头装在 MIPI CSI3 →
+ISP0）写；装在别的接口上，换成你查到的节点。设备节点编号是开机时按顺序分配的，更新系统、换接口后可能会变，<strong>每次开始前都查一遍</strong>。</p>
+<h3 id="24-3a-服务没起来怎么办">2.4 3A 服务没起来怎么办</h3>
+<p>3A（自动曝光 AE、自动白平衡 AWB、自动对焦 AF）由
+<code>rkaiq_3A_server</code> 负责。它不运行，ISP
+就不调曝光和白平衡，画面会很暗、发绿或者发紫。</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;grep rkaiq_3A /var/log/messages | tail -20&#39;</span>   <span class="co"># 看它为什么退出（没摄像头时是 &quot;Bad media topology&quot;）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;/etc/init.d/S40rkaiq_3A start&#39;</span>                 <span class="co"># 摄像头装好以后，手动再启动一次</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;pidof rkaiq_3A_server&#39;</span></span></code></pre></div>
+<blockquote>
+<p>正常情况下装好摄像头重新开机，它会自己启动，不用手动起。</p>
+</blockquote>
+<hr />
+<h2 id="3-m0先用官方-mpi_enc_test-录一段不写代码">3. M0：先用官方
+<code>mpi_enc_test</code> 录一段（不写代码）</h2>
+<p>板子上已经有编好的官方测试程序
+<code>/userdata/mpp_build/bin/mpi_enc_test</code>。它支持直接把
+<code>/dev/videoN</code> 当输入（源码 <code>mpi_enc_test.c</code> 第
+188～190 行：输入路径以 <code>/dev/video</code> 开头就调用
+<code>camera_source_init</code>）。</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;LD_LIBRARY_PATH=/userdata/mpp_build/lib /userdata/mpp_build/bin/mpi_enc_test \</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">    -i /dev/video22 -w 1920 -h 1080 -t 7 -n 300 -o /userdata/av/cam_official.h264&#39;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/cam_official.h264</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> result_from_board/cam_official.h264</span></code></pre></div>
+<ul>
+<li><code>-t 7</code> 是
+H.264（<code>MPP_VIDEO_CodingAVC = 7</code>），不给 <code>-f</code> 就是
+NV12</li>
+<li>它自己会先跳过 50 帧（第 629 行
+<code>cap_num++ &lt; 50</code>），所以录出来的是第 51 帧以后的画面</li>
+<li><strong>这一段能正常播放，说明摄像头、ISP、3A、编码器这条链路全是通的</strong>。后面自己的程序出问题时，拿它来对比</li>
+</ul>
+<hr />
+<h2 id="4-m1用-v4l2-ctl-抓一帧-nv12不写代码">4. M1：用
+<code>v4l2-ctl</code> 抓一帧 NV12（不写代码）</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 设格式 → 用 4 块 MMAP 缓冲区 → 跳过前 30 帧 → 存 1 帧</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;v4l2-ctl -d /dev/video22 --set-fmt-video=width=1920,height=1080,pixelformat=NV12 \</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="st">    --stream-mmap=4 --stream-skip=30 --stream-count=1 --stream-to=/userdata/av/cam_1frame.nv12&#39;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_move_file_from_board_via_usb.sh</span> /userdata/av/cam_1frame.nv12</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ffplay</span> <span class="at">-f</span> rawvideo <span class="at">-pixel_format</span> nv12 <span class="at">-video_size</span> 1920x1080 result_from_board/cam_1frame.nv12</span></code></pre></div>
+<p><strong>抓之前先看格式</strong>：不用接摄像头也能问驱动"1920×1080 的
+NV12，你会怎么排布"（<code>--try-fmt-video</code>
+只是试探，不改设置）。2026-10-15 板子实测：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;v4l2-ctl -d /dev/video22 --try-fmt-video=width=1920,height=1080,pixelformat=NV12&#39;</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>请求</th>
+<th>节点类型</th>
+<th style="text-align: right;"><code>Bytes per Line</code></th>
+<th style="text-align: right;"><code>Size Image</code></th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1920×1080 NV12</td>
+<td>Video Capture <strong>Multiplanar</strong>，1 个 plane</td>
+<td style="text-align: right;">1920</td>
+<td style="text-align: right;">3,110,400</td>
+<td>= 1920 × 1080 × 3/2，<strong>UV 紧跟在第 1080 行后面，没有补到
+1088</strong></td>
+</tr>
+<tr>
+<td>1280×720 NV12</td>
+<td>同上</td>
+<td style="text-align: right;">1280</td>
+<td style="text-align: right;">1,382,400</td>
+<td>= 1280 × 720 × 3/2</td>
+</tr>
+</tbody>
+</table>
+<p>所以抓下来的文件应该正好 3,110,400
+字节，<code>-video_size 1920x1080</code>
+就能正确播放。装好摄像头以后，用
+<code>v4l2-ctl -d /dev/video22 --get-fmt-video</code>
+再确认一次实际值（未实测）。</p>
+<blockquote>
+<p>这个"UV 从第 1080 行开始"非常重要，Day 1 的编码器默认按 1088
+行算，直接复用会花屏，见 <a
+href="03_写代码_M1到M6.html">03_写代码_M1到M6.md</a> 第 3 节。</p>
+</blockquote>
+<p>另外 <code>--list-formats</code> 能看到 mainpath
+支持的格式（实测）：<code>UYVY</code>、<code>NV16</code>、<code>NV61</code>、<code>NV21</code>、<code>NV12</code>、<code>NM21</code>、<code>NM12</code>。我们用
+<code>NV12</code>。</p>
+<hr />
+<h2 id="5-clion-和脚本">5. CLion 和脚本</h2>
+<h3 id="51-cmake-profile">5.1 CMake profile</h3>
+<p>和 Day 1 一样，要加一个交叉编译的 profile：Settings → Build,
+Execution, Deployment → CMake → <strong>+</strong></p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>RK3588-Debug</code></td>
+</tr>
+<tr>
+<td>CMake options</td>
+<td><code>-DCMAKE_TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code></td>
+</tr>
+<tr>
+<td>Build directory</td>
+<td><code>cmake-build-rk3588-debug</code>（脚本按这个目录找程序）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-脚本都走-usbadb不用板子-ip">5.2 脚本（都走 USB/adb，不用板子
+IP）</h3>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_on_board_with_mac.sh [参数...]</code></td>
+<td>编译 → <code>adb push</code> 到 <code>/tmp/CLion/run</code> →
+在板子上运行</td>
+</tr>
+<tr>
+<td><code>run_debug_on_board_via_usb.sh [参数...]</code></td>
+<td>编译 → 推到板子 → <code>gdbserver :1234</code>；然后在 CLion 里启动
+Remote Debug（<code>localhost:1234</code>，GDB profile 选
+RK3588-GDB）</td>
+</tr>
+<tr>
+<td><code>run_move_file_from_board_via_usb.sh [板子上的文件]</code></td>
+<td>把文件拉回
+<code>result_from_board/</code>，核对大小后删掉板子上那份（<code>KEEP=1</code>
+只拷贝不删）。默认拉 <code>/userdata/av/out.h264</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-磁盘空间">5.3 磁盘空间</h3>
+<p><code>/userdata</code> 还有 98G（2026-10-15 实测）。1080p NV12 每帧
+3MB，存原始帧的时候别存太多；<code>.h264</code> 10 秒只有几 MB。</p>
+</body>
+</html>

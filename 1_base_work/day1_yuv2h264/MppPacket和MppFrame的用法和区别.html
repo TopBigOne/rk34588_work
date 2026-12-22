@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>MppPacket和MppFrame的用法和区别</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#mpppacket-和-mppframe-的用法和区别"
+id="toc-mpppacket-和-mppframe-的用法和区别">MppPacket 和 MppFrame
+的用法和区别</a>
+<ul>
+<li><a href="#1-一句话区别" id="toc-1-一句话区别">1. 一句话区别</a></li>
+<li><a href="#2-对比表" id="toc-2-对比表">2. 对比表</a></li>
+<li><a href="#3-两者的共同点" id="toc-3-两者的共同点">3.
+两者的共同点</a>
+<ul>
+<li><a href="#31-都是不透明句柄" id="toc-31-都是不透明句柄">3.1
+都是"不透明句柄"</a></li>
+<li><a href="#32-本身都不存数据数据在-mppbuffer-里"
+id="toc-32-本身都不存数据数据在-mppbuffer-里">3.2 本身都不存数据，数据在
+MppBuffer 里</a></li>
+<li><a href="#33-挂-buffer-时都会加引用计数"
+id="toc-33-挂-buffer-时都会加引用计数">3.3 挂 buffer
+时都会加引用计数</a></li>
+<li><a href="#34-deinit-之后句柄会被置成-null"
+id="toc-34-deinit-之后句柄会被置成-null">3.4 deinit 之后句柄会被置成
+NULL</a></li>
+</ul></li>
+<li><a href="#4-mppframe-详解" id="toc-4-mppframe-详解">4. MppFrame
+详解</a>
+<ul>
+<li><a href="#41-常用字段" id="toc-41-常用字段">4.1 常用字段</a></li>
+<li><a href="#42-编码时的用法m3--m4" id="toc-42-编码时的用法m3--m4">4.2
+编码时的用法（M3 / M4）</a></li>
+<li><a href="#43-最后一帧只带-eos不带图像"
+id="toc-43-最后一帧只带-eos不带图像">4.3 最后一帧：只带
+EOS、不带图像</a></li>
+<li><a href="#44-解码时的用法day-2-预习"
+id="toc-44-解码时的用法day-2-预习">4.4 解码时的用法（Day 2
+预习）</a></li>
+</ul></li>
+<li><a href="#5-mpppacket-详解" id="toc-5-mpppacket-详解">5. MppPacket
+详解</a>
+<ul>
+<li><a href="#51-四个关键字段data--size--pos--length"
+id="toc-51-四个关键字段data--size--pos--length">5.1 四个关键字段：data /
+size / pos / length</a></li>
+<li><a href="#52-四种创建方式" id="toc-52-四种创建方式">5.2
+四种创建方式</a></li>
+<li><a href="#53-为什么-m2-里一定要-set_length0"
+id="toc-53-为什么-m2-里一定要-set_length0">5.3 为什么 M2 里一定要
+<code>set_length(0)</code></a></li>
+<li><a href="#54-编码时拿到的-packetm3--m4"
+id="toc-54-编码时拿到的-packetm3--m4">5.4 编码时拿到的 packet（M3 /
+M4）</a></li>
+<li><a href="#55-packet-的其他标志了解"
+id="toc-55-packet-的其他标志了解">5.5 packet 的其他标志（了解）</a></li>
+</ul></li>
+<li><a href="#6-完整的一帧编码过程两者怎么配合"
+id="toc-6-完整的一帧编码过程两者怎么配合">6.
+完整的一帧编码过程：两者怎么配合</a></li>
+<li><a href="#7-常见错误" id="toc-7-常见错误">7. 常见错误</a></li>
+<li><a href="#8-一张表记住" id="toc-8-一张表记住">8. 一张表记住</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="mpppacket-和-mppframe-的用法和区别">MppPacket 和 MppFrame
+的用法和区别</h1>
+<blockquote>
+<p>源码依据：<code>rk_code/external/mpp/inc/mpp_frame.h</code>、<code>inc/mpp_packet.h</code>、<code>mpp/base/mpp_frame.cpp</code>、<code>mpp/base/mpp_packet.cpp</code>、<code>mpp/mpp.cpp</code>。
+下文的行号都对应 <code>rk_code/external/mpp</code> 里的源码。</p>
+</blockquote>
+<hr />
+<h2 id="1-一句话区别">1. 一句话区别</h2>
+<ul>
+<li><strong>MppFrame = 一张没压缩的图</strong>（YUV / RGB
+像素），描述"多宽多高、stride 多少、什么格式、像素在哪块内存"</li>
+<li><strong>MppPacket = 一段压缩后的码流</strong>（H.264 / H.265
+字节），描述"数据从哪开始、有多长"</li>
+</ul>
+<pre><code>              编码（今天）                            解码（Day 2）
+  MppFrame ──encode_put_frame──────→┌────────┐     MppPacket ──decode_put_packet───→ ────────┐
+  （NV12 图像）                     │ 编码器 │     （H.264 码流）                   │ 解码器 │
+  MppPacket ←─encode_get_packet─────└────────┘     MppFrame ←──decode_get_frame─────└────────┘
+  （H.264 码流）                                （NV12 图像）</code></pre>
+<p><strong>编码：Frame 进、Packet 出；解码：Packet 进、Frame
+出。</strong> 两者正好反过来。</p>
+<hr />
+<h2 id="2-对比表">2. 对比表</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MppFrame</th>
+<th>MppPacket</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>装的是什么</td>
+<td>未压缩的像素（YUV、RGB）</td>
+<td>压缩后的码流（H.264、H.265、JPEG）</td>
+</tr>
+<tr>
+<td>大小</td>
+<td>固定：<code>hor_stride × ver_stride × 3/2</code>（NV12）</td>
+<td>不固定：每帧都不一样，I 帧大、P 帧小</td>
+</tr>
+<tr>
+<td>关键描述信息</td>
+<td>宽、高、<code>hor_stride</code>、<code>ver_stride</code>、像素格式</td>
+<td>起始地址 <code>pos</code>、长度 <code>length</code></td>
+</tr>
+<tr>
+<td>数据放在哪</td>
+<td><strong>必须</strong>挂一个 <code>MppBuffer</code>（硬件内存）</td>
+<td>可以是 <code>MppBuffer</code>，也可以是普通内存指针</td>
+</tr>
+<tr>
+<td>创建</td>
+<td><code>mpp_frame_init(&amp;frame)</code></td>
+<td><code>mpp_packet_init</code> / <code>init_with_buffer</code> /
+<code>new</code> / <code>copy_init</code></td>
+</tr>
+<tr>
+<td>释放</td>
+<td><code>mpp_frame_deinit(&amp;frame)</code></td>
+<td><code>mpp_packet_deinit(&amp;packet)</code></td>
+</tr>
+<tr>
+<td>编码时</td>
+<td><strong>输入</strong>：你创建 → <code>encode_put_frame</code></td>
+<td><strong>输出</strong>：<code>encode_get_packet</code> 拿到 →
+你释放</td>
+</tr>
+<tr>
+<td>解码时</td>
+<td><strong>输出</strong>：<code>decode_get_frame</code> 拿到 →
+你释放</td>
+<td><strong>输入</strong>：你创建 → <code>decode_put_packet</code></td>
+</tr>
+<tr>
+<td>结束标志</td>
+<td><code>mpp_frame_set_eos</code> / <code>get_eos</code></td>
+<td><code>mpp_packet_set_eos</code> / <code>get_eos</code></td>
+</tr>
+<tr>
+<td>附加信息</td>
+<td><code>mpp_frame_get_meta</code>（ROI、OSD 等）</td>
+<td><code>mpp_packet_get_meta</code>（是否 I 帧、平均 QP 等）</td>
+</tr>
+<tr>
+<td>在 FFmpeg 里对应</td>
+<td><code>AVFrame</code></td>
+<td><code>AVPacket</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-两者的共同点">3. 两者的共同点</h2>
+<h3 id="31-都是不透明句柄">3.1 都是"不透明句柄"</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">void</span><span class="op">*</span> MppFrame<span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">void</span><span class="op">*</span> MppPacket<span class="op">;</span></span></code></pre></div>
+<p>外部看不到内部结构，只能通过 <code>mpp_frame_get_xxx</code> /
+<code>set_xxx</code>
+读写。这些函数大部分是用宏批量生成的（<code>mpp_frame.cpp</code> 270
+行的 <code>MPP_FRAME_ACCESSORS</code>），所以 grep 搜不到函数体。</p>
+<h3 id="32-本身都不存数据数据在-mppbuffer-里">3.2 本身都不存数据，数据在
+MppBuffer 里</h3>
+<p>Frame / Packet 只是一张<strong>说明书</strong>，真正的字节在挂着的
+<code>MppBuffer</code> 里：</p>
+<pre><code>MppFrame  ──┬── width / height / stride / fmt / eos / pts ...
+            └── buffer ──→ MppBuffer（DRM 内存里的 NV12 像素）
+
+MppPacket ──┬── data / size / pos / length / eos / pts ...
+            └── buffer ──→ MppBuffer（DRM 内存里的码流）   ← 也可以没有，直接指向普通内存</code></pre>
+<h3 id="33-挂-buffer-时都会加引用计数">3.3 挂 buffer
+时都会加引用计数</h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>对 buffer 的引用计数</th>
+<th>源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_frame_set_buffer(frame, buf)</code></td>
+<td>+1</td>
+<td><code>mpp_frame.cpp</code> 107～122 行</td>
+</tr>
+<tr>
+<td><code>mpp_frame_deinit(&amp;frame)</code></td>
+<td>-1</td>
+<td><code>mpp_frame.cpp</code> 76～95 行</td>
+</tr>
+<tr>
+<td><code>mpp_packet_init_with_buffer(&amp;pkt, buf)</code></td>
+<td>+1</td>
+<td><code>mpp_packet.cpp</code> 96 行</td>
+</tr>
+<tr>
+<td><code>mpp_packet_deinit(&amp;pkt)</code></td>
+<td>-1</td>
+<td><code>mpp_packet.cpp</code> 170～171 行</td>
+</tr>
+</tbody>
+</table>
+<p>所以 <strong>deinit frame / packet 不会把你自己
+<code>mpp_buffer_get</code> 来的 buffer
+释放掉</strong>，你自己申请的还要自己
+<code>mpp_buffer_put</code>。这就是 CLEANUP 里既有
+<code>mpp_frame_deinit</code> 又有 <code>mpp_buffer_put(frmBuf)</code>
+的原因，不会重复释放。</p>
+<h3 id="34-deinit-之后句柄会被置成-null">3.4 deinit 之后句柄会被置成
+NULL</h3>
+<p><code>mpp_frame_deinit(&amp;frame)</code>、<code>mpp_packet_deinit(&amp;packet)</code>
+最后都有 <code>*frame = NULL</code> / <code>*packet = NULL</code>。所以
+CLEANUP 里 <code>if (packet) mpp_packet_deinit(&amp;packet);</code>
+这种写法是安全的，不会二次释放。</p>
+<hr />
+<h2 id="4-mppframe-详解">4. MppFrame 详解</h2>
+<h3 id="41-常用字段">4.1 常用字段</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>set / get</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code> / <code>height</code></td>
+<td><code>mpp_frame_set_width</code> / <code>set_height</code></td>
+<td>有效图像的宽高（1920 × 1080）</td>
+</tr>
+<tr>
+<td><code>hor_stride</code> / <code>ver_stride</code></td>
+<td><code>mpp_frame_set_hor_stride</code> /
+<code>set_ver_stride</code></td>
+<td>内存里每行的字节数 / Y 平面的行数（1920 × 1088）</td>
+</tr>
+<tr>
+<td><code>fmt</code></td>
+<td><code>mpp_frame_set_fmt</code></td>
+<td>像素格式，<code>MPP_FMT_YUV420SP</code> 就是 NV12</td>
+</tr>
+<tr>
+<td><code>buffer</code></td>
+<td><code>mpp_frame_set_buffer</code> / <code>get_buffer</code></td>
+<td>像素数据所在的 <code>MppBuffer</code></td>
+</tr>
+<tr>
+<td><code>eos</code></td>
+<td><code>mpp_frame_set_eos</code> / <code>get_eos</code></td>
+<td>是不是最后一帧</td>
+</tr>
+<tr>
+<td><code>pts</code> / <code>dts</code></td>
+<td><code>mpp_frame_set_pts</code> / <code>get_pts</code></td>
+<td>时间戳（推流、封装 MP4 时需要）</td>
+</tr>
+<tr>
+<td><code>meta</code></td>
+<td><code>mpp_frame_get_meta</code></td>
+<td>附加信息：输出 packet、ROI、OSD 等</td>
+</tr>
+<tr>
+<td><code>info_change</code></td>
+<td><code>mpp_frame_get_info_change</code></td>
+<td><strong>解码用</strong>：分辨率等信息变了</td>
+</tr>
+<tr>
+<td><code>errinfo</code> / <code>discard</code></td>
+<td><code>mpp_frame_get_errinfo</code> / <code>get_discard</code></td>
+<td><strong>解码用</strong>：这一帧有错误 / 应该丢弃</td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ <strong>编码时 frame 的宽、高、stride、格式必须和
+<code>prep:*</code>
+配置一致</strong>，不一致编码器可能报错或者出花屏。</p>
+<h3 id="42-编码时的用法m3--m4">4.2 编码时的用法（M3 / M4）</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>MppFrame frame <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 1. 创建</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpp_frame_init<span class="op">(&amp;</span>frame<span class="op">));</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">// 2. 填写&quot;说明书&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_width<span class="op">(</span>frame<span class="op">,</span> <span class="dv">1920</span><span class="op">);</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_height<span class="op">(</span>frame<span class="op">,</span> <span class="dv">1080</span><span class="op">);</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_hor_stride<span class="op">(</span>frame<span class="op">,</span> <span class="dv">1920</span><span class="op">);</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_ver_stride<span class="op">(</span>frame<span class="op">,</span> <span class="dv">1088</span><span class="op">);</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_fmt<span class="op">(</span>frame<span class="op">,</span> MPP_FMT_YUV420SP<span class="op">);</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_eos<span class="op">(</span>frame<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co">// 3. 挂上像素数据（frmBuf 里已经按 stride 逐行读好了，并且 sync_end 过）</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_buffer<span class="op">(</span>frame<span class="op">,</span> frmBuf<span class="op">);</span>         <span class="co">// frmBuf 引用计数 +1</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co">// 4. 送进编码器</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpi<span class="op">-&gt;</span>encode_put_frame<span class="op">(</span>ctx<span class="op">,</span> frame<span class="op">));</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co">// 5. 马上释放 frame</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span>                    <span class="co">// frmBuf 引用计数 -1，frmBuf 本身还在，下一帧继续用</span></span></code></pre></div>
+<p><strong>为什么 put 完就能马上 deinit、马上往 frmBuf
+里写下一帧？</strong>
+因为设置了阻塞模式（<code>MPP_POLL_BLOCK</code>）。<code>Mpp::put_frame</code>
+把任务交给编码器后，会<strong>一直等到编码器把这个任务还回来</strong>才返回（<code>mpp/mpp.cpp</code>
+723～746 行）。返回时编码器已经用完这一帧了。
+<code>mpi_enc_test.c</code> 840
+行的注释也说了：谁创建的资源谁负责释放（resource creator must be the
+resource destroyer）。</p>
+<h3 id="43-最后一帧只带-eos不带图像">4.3 最后一帧：只带
+EOS、不带图像</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpp_frame_init<span class="op">(&amp;</span>frame<span class="op">));</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// ... 宽高 stride 格式照样设 ...</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_eos<span class="op">(</span>frame<span class="op">,</span> <span class="dv">1</span><span class="op">);</span>           <span class="co">// 告诉编码器：没有了</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>mpp_frame_set_buffer<span class="op">(</span>frame<span class="op">,</span> <span class="kw">nullptr</span><span class="op">);</span>  <span class="co">// 不挂图像（mpi_enc_test.c 736～737 行）</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpi<span class="op">-&gt;</span>encode_put_frame<span class="op">(</span>ctx<span class="op">,</span> frame<span class="op">));</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span></span></code></pre></div>
+<p>编码器收到后会把手里剩下的码流都吐出来，最后一个 packet 带
+<code>eos</code> 标志。</p>
+<h3 id="44-解码时的用法day-2-预习">4.4 解码时的用法（Day 2 预习）</h3>
+<p>解码时 frame 是<strong>解码器给你的</strong>，你负责读和释放：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>MppFrame frame <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpi<span class="op">-&gt;</span>decode_get_frame<span class="op">(</span>ctx<span class="op">,</span> <span class="op">&amp;</span>frame<span class="op">));</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>frame<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>mpp_frame_get_info_change<span class="op">(</span>frame<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="co">// 第一次拿到 frame 通常是这个：解码器解析出了分辨率，告诉你&quot;该准备缓冲区了&quot;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        RK_U32 w  <span class="op">=</span> mpp_frame_get_width<span class="op">(</span>frame<span class="op">);</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        RK_U32 h  <span class="op">=</span> mpp_frame_get_height<span class="op">(</span>frame<span class="op">);</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        RK_U32 hs <span class="op">=</span> mpp_frame_get_hor_stride<span class="op">(</span>frame<span class="op">);</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        RK_U32 vs <span class="op">=</span> mpp_frame_get_ver_stride<span class="op">(</span>frame<span class="op">);</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="co">// ... 按需要设置缓冲区 ...</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        mpi<span class="op">-&gt;</span>control<span class="op">(</span>ctx<span class="op">,</span> MPP_DEC_SET_INFO_CHANGE_READY<span class="op">,</span> NULL<span class="op">);</span>   <span class="co">// mpi_dec_test.c 162 行</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(!</span>mpp_frame_get_errinfo<span class="op">(</span>frame<span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="op">!</span>mpp_frame_get_discard<span class="op">(</span>frame<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        MppBuffer buf <span class="op">=</span> mpp_frame_get_buffer<span class="op">(</span>frame<span class="op">);</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="dt">uint8_t</span><span class="op">*</span> yuv  <span class="op">=</span> <span class="op">(</span><span class="dt">uint8_t</span><span class="op">*)</span>mpp_buffer_get_ptr<span class="op">(</span>buf<span class="op">);</span>   <span class="co">// 解码出来的 NV12，带 stride</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="co">// ... 按 stride 逐行写到文件 / 送去显示 ...</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>mpp_frame_get_eos<span class="op">(</span>frame<span class="op">))</span> <span class="op">{</span> <span class="co">/* 解码结束 */</span> <span class="op">}</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    mpp_frame_deinit<span class="op">(&amp;</span>frame<span class="op">);</span>    <span class="co">// 用完一定要释放，否则解码器的缓冲区会被占满</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>解码出来的 NV12 也是<strong>带 stride
+的</strong>，写到文件时要逐行写（<code>fwrite</code> 每行写
+<code>width</code> 字节，源地址每行跳
+<code>hor_stride</code>），和今天的 <code>read_nv12_frame</code>
+正好反过来。</p>
+<hr />
+<h2 id="5-mpppacket-详解">5. MppPacket 详解</h2>
+<h3 id="51-四个关键字段data--size--pos--length">5.1 四个关键字段：data /
+size / pos / length</h3>
+<p><code>mpp_packet.h</code> 38～44 行的说明：</p>
+<pre><code>data                                                  data + size
+ │                                                         │
+ ▼                                                         ▼
+ ┌─────────────────────────────────────────────────────────┐
+ │ ░░░░░░ 已处理 ░░░░░░│▓▓▓▓▓▓▓▓▓ 有效数据 ▓▓▓▓▓▓▓▓│       │
+ └─────────────────────────────────────────────────────────┘
+                       ▲                            ▲
+                      pos                    pos + length</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>意思</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data</code></td>
+<td>整块内存的起点</td>
+<td>一般不用管</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>整块内存的总大小（容量）</td>
+<td>一般不用管</td>
+</tr>
+<tr>
+<td><strong><code>pos</code></strong></td>
+<td><strong>有效数据从哪开始</strong></td>
+<td><code>fwrite</code> 的源地址：<code>mpp_packet_get_pos</code></td>
+</tr>
+<tr>
+<td><strong><code>length</code></strong></td>
+<td><strong>有效数据有多长</strong></td>
+<td><code>fwrite</code> 的长度：<code>mpp_packet_get_length</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>读码流永远用 <code>pos</code> +
+<code>length</code></strong>，不要用 <code>data</code> +
+<code>size</code>：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fwrite<span class="op">(</span>mpp_packet_get_pos<span class="op">(</span>packet<span class="op">),</span> <span class="dv">1</span><span class="op">,</span> mpp_packet_get_length<span class="op">(</span>packet<span class="op">),</span> fpOut<span class="op">);</span></span></code></pre></div>
+<h3 id="52-四种创建方式">5.2 四种创建方式</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>做了什么</th>
+<th>数据拷贝吗</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_packet_new(&amp;pkt)</code></td>
+<td>创建一个空 packet，什么都没指向</td>
+<td>—</td>
+<td>很少直接用</td>
+</tr>
+<tr>
+<td><code>mpp_packet_init(&amp;pkt, ptr, size)</code></td>
+<td>包装一块<strong>普通内存</strong>：<code>data = pos = ptr</code>，<code>size = length = size</code></td>
+<td><strong>不拷贝</strong>，只是指过去</td>
+<td>解码：把从文件读到的码流包一下送进解码器</td>
+</tr>
+<tr>
+<td><code>mpp_packet_init_with_buffer(&amp;pkt, buf)</code></td>
+<td>包装一个
+<strong>MppBuffer</strong>：<code>data = pos = buffer 地址</code>，<code>size = length = buffer 大小</code>，buffer
+引用 +1</td>
+<td>不拷贝</td>
+<td>编码：给编码器准备一个装码流的"空容器"</td>
+</tr>
+<tr>
+<td><code>mpp_packet_copy_init(&amp;pkt, src)</code></td>
+<td>新建一个 packet，把 <code>src</code>
+的数据<strong>拷贝</strong>一份</td>
+<td><strong>拷贝</strong></td>
+<td>需要保留一份副本时</td>
+</tr>
+</tbody>
+</table>
+<p><code>mpp_packet.h</code> 28～29 行的注释：</p>
+<pre><code>mpp_packet_init      = mpp_packet_new + mpp_packet_set_data + mpp_packet_set_size
+mpp_packet_copy_init = mpp_packet_init + memcpy</code></pre>
+<p>⚠️ <code>mpp_packet_init(&amp;pkt, ptr, size)</code>
+<strong>不拷贝</strong>：packet 用完之前，<code>ptr</code>
+指向的内存不能释放或者被覆盖。</p>
+<h3 id="53-为什么-m2-里一定要-set_length0">5.3 为什么 M2 里一定要
+<code>set_length(0)</code></h3>
+<p>看 <code>mpp_packet_init_with_buffer</code>
+的实现（<code>mpp_packet.cpp</code> 93～94 行）：</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>p<span class="op">-&gt;</span>data <span class="op">=</span> p<span class="op">-&gt;</span>pos    <span class="op">=</span> mpp_buffer_get_ptr<span class="op">(</span>buffer<span class="op">);</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>p<span class="op">-&gt;</span>size <span class="op">=</span> p<span class="op">-&gt;</span>length <span class="op">=</span> mpp_buffer_get_size<span class="op">(</span>buffer<span class="op">);</span>   <span class="co">// ← length 被设成了整个 buffer 的大小！</span></span></code></pre></div>
+<p>刚创建出来的 packet，<code>length</code> 等于 <strong>整个 buffer
+的大小</strong>（3,133,440），意思是"里面已经有 3MB 有效数据了"。
+拿它当<strong>输出容器</strong>交给编码器时，编码器会以为里面已经有数据，结果出错。所以要先清零，告诉编码器"这是个空容器"：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpp_packet_init_with_buffer<span class="op">(&amp;</span>packet<span class="op">,</span> pktBuf<span class="op">));</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>mpp_packet_set_length<span class="op">(</span>packet<span class="op">,</span> <span class="dv">0</span><span class="op">);</span>                       <span class="co">// mpi_enc_test.c 646 行：It is important to clear output packet length!!</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpi<span class="op">-&gt;</span>control<span class="op">(</span>ctx<span class="op">,</span> MPP_ENC_GET_HDR_SYNC<span class="op">,</span> packet<span class="op">));</span> <span class="co">// 编码器往里写 SPS/PPS，length 变成 40</span></span></code></pre></div>
+<h3 id="54-编码时拿到的-packetm3--m4">5.4 编码时拿到的 packet（M3 /
+M4）</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>MppPacket packet <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpi<span class="op">-&gt;</span>encode_get_packet<span class="op">(</span>ctx<span class="op">,</span> <span class="op">&amp;</span>packet<span class="op">));</span>   <span class="co">// 编码器给你一个 packet</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>packet<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span><span class="op">*</span>  ptr <span class="op">=</span> mpp_packet_get_pos<span class="op">(</span>packet<span class="op">);</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> len <span class="op">=</span> mpp_packet_get_length<span class="op">(</span>packet<span class="op">);</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    fwrite<span class="op">(</span>ptr<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> len<span class="op">,</span> fpOut<span class="op">);</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    RK_U32 eos <span class="op">=</span> mpp_packet_get_eos<span class="op">(</span>packet<span class="op">);</span>   <span class="co">// 编码器说&quot;这是最后一个&quot;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 是不是 I 帧：从 packet 的 meta 里取（编码器在 mpp_enc_impl.cpp 里设置的）</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    RK_S32 is_intra <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>mpp_packet_has_meta<span class="op">(</span>packet<span class="op">))</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        mpp_meta_get_s32<span class="op">(</span>mpp_packet_get_meta<span class="op">(</span>packet<span class="op">),</span> KEY_OUTPUT_INTRA<span class="op">,</span> <span class="op">&amp;</span>is_intra<span class="op">);</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    mpp_packet_deinit<span class="op">(&amp;</span>packet<span class="op">);</span>                <span class="co">// 用完你负责释放</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>这个 packet 的内存是谁的？</strong> 两种情况： | 情况 |
+packet 的内存 | |---|---| | 没给 frame 挂输出 packet（我们的简单写法） |
+编码器自己分配的（<code>mpp/codec/mpp_enc_impl.cpp</code> 1400～1443
+行） | | 用
+<code>mpp_meta_set_packet(meta, KEY_OUTPUT_PACKET, packet)</code>
+挂了自己的 packet（<code>mpi_enc_test.c</code> 745～747 行的写法） |
+你自己的 <code>pktBuf</code> |</p>
+<p>两种情况下，拿到 packet 后都要 <code>mpp_packet_deinit</code>。</p>
+<h3 id="55-packet-的其他标志了解">5.5 packet 的其他标志（了解）</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpp_packet_get_eos</code></td>
+<td>最后一个 packet</td>
+</tr>
+<tr>
+<td><code>mpp_packet_is_partition</code></td>
+<td>这个 packet 只是一帧的一部分（slice 分片输出，低延迟编码用）</td>
+</tr>
+<tr>
+<td><code>mpp_packet_is_soi</code> / <code>is_eoi</code></td>
+<td>一帧的第一片 / 最后一片（Start / End Of Image）</td>
+</tr>
+<tr>
+<td><code>mpp_packet_get_pts</code> / <code>get_dts</code></td>
+<td>时间戳</td>
+</tr>
+</tbody>
+</table>
+<p>我们没有开分片输出，<strong>一帧就是一个 packet</strong>，所以不用管
+partition。</p>
+<hr />
+<h2 id="6-完整的一帧编码过程两者怎么配合">6.
+完整的一帧编码过程：两者怎么配合</h2>
+<pre><code>                     你的程序                                 MPP 编码器
+                        │
+ ① mpp_buffer_get       │  frmBuf（DRM 内存，3,133,440 字节）
+ ② read_nv12_frame      │  按 stride 逐行写入 NV12
+ ③ sync_end             │  刷缓存
+                        │
+ ④ mpp_frame_init       │  frame（说明书）
+ ⑤ set 宽高/stride/fmt   │
+ ⑥ set_buffer(frmBuf)   │  frame ──→ frmBuf
+                        │
+ ⑦ encode_put_frame ────┼──────────────────────────→  硬件通过 DMA 读 frmBuf
+                        │                            压缩成 H.264
+                        │ ←── 任务还回来（阻塞结束）
+ ⑧ mpp_frame_deinit     │  frame 没了，frmBuf 还在
+                        │
+ ⑨ encode_get_packet ←──┼───────────────────────────  packet ──→ 码流内存
+ ⑩ fwrite(pos, length)  │  写进 out.h264
+ ⑪ mpp_packet_deinit    │
+                        │
+   下一帧回到 ②，frmBuf 重复使用</code></pre>
+<hr />
+<h2 id="7-常见错误">7. 常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>frame 的宽高 / stride / 格式和 <code>prep:*</code> 不一致</td>
+<td>编码报错，或者画面错位、花屏</td>
+</tr>
+<tr>
+<td>用 <code>malloc</code> 的内存当 frame 的 buffer</td>
+<td><code>set_buffer</code> 只收
+<code>MppBuffer</code>；硬件也访问不了普通内存</td>
+</tr>
+<tr>
+<td>往 frmBuf 写完没 <code>sync_end</code> 就 put_frame</td>
+<td>硬件读到缓存里还没刷下去的旧数据，花屏 / 残影</td>
+</tr>
+<tr>
+<td><code>init_with_buffer</code> 做输出容器时忘了
+<code>set_length(0)</code></td>
+<td>编码器以为容器已满，输出出错（源码注释特别强调）</td>
+</tr>
+<tr>
+<td>写码流用 <code>get_data</code> + <code>get_size</code></td>
+<td>写出整个容量（3MB 垃圾），而不是实际码流</td>
+</tr>
+<tr>
+<td><code>mpp_packet_init(&amp;pkt, ptr, size)</code> 后马上释放
+<code>ptr</code></td>
+<td>packet 指向的内存失效（init 不拷贝）</td>
+</tr>
+<tr>
+<td><code>encode_get_packet</code> / <code>decode_get_frame</code>
+拿到后不 deinit</td>
+<td>内存一直涨；解码时内部缓冲区被占满，解码卡住</td>
+</tr>
+<tr>
+<td>以为 <code>mpp_frame_deinit</code> 会释放 frmBuf，就不
+<code>mpp_buffer_put</code> 了</td>
+<td>frmBuf 泄漏（deinit 只是引用 -1）</td>
+</tr>
+<tr>
+<td>解码时忽略 <code>info_change</code>，没回
+<code>MPP_DEC_SET_INFO_CHANGE_READY</code></td>
+<td>解码器一直等，拿不到真正的图像</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-一张表记住">8. 一张表记住</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>编码</th>
+<th>解码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>你<strong>创建</strong>的</td>
+<td>MppFrame（装 NV12）</td>
+<td>MppPacket（装码流）</td>
+</tr>
+<tr>
+<td>送进去</td>
+<td><code>encode_put_frame(ctx, frame)</code></td>
+<td><code>decode_put_packet(ctx, packet)</code></td>
+</tr>
+<tr>
+<td>你<strong>拿到</strong>的</td>
+<td>MppPacket（码流）</td>
+<td>MppFrame（NV12，带 stride）</td>
+</tr>
+<tr>
+<td>取出来</td>
+<td><code>encode_get_packet(ctx, &amp;packet)</code></td>
+<td><code>decode_get_frame(ctx, &amp;frame)</code></td>
+</tr>
+<tr>
+<td>拿到后要做</td>
+<td><code>fwrite(pos, length)</code> →
+<code>mpp_packet_deinit</code></td>
+<td>按 stride 逐行写 → <code>mpp_frame_deinit</code></td>
+</tr>
+<tr>
+<td>结束</td>
+<td>送 <code>eos=1</code> 的空 frame，等 <code>packet</code> 的 eos</td>
+<td>送 <code>eos=1</code> 的 packet，等 <code>frame</code> 的 eos</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

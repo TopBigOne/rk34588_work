@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>1_在mac上搭建调试环境</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#在-macm-系列芯片上搭建-rk3588-开发调试环境"
+id="toc-在-macm-系列芯片上搭建-rk3588-开发调试环境">在 Mac（M
+系列芯片）上搭建 RK3588 开发调试环境</a>
+<ul>
+<li><a href="#一整体原理" id="toc-一整体原理">一、整体原理</a></li>
+<li><a href="#二准备工作" id="toc-二准备工作">二、准备工作</a>
+<ul>
+<li><a href="#21-mac-上需要有的东西" id="toc-21-mac-上需要有的东西">2.1
+Mac 上需要有的东西</a></li>
+<li><a href="#22-开发板上需要有的东西"
+id="toc-22-开发板上需要有的东西">2.2 开发板上需要有的东西</a></li>
+</ul></li>
+<li><a href="#三如何查看板子的-ip"
+id="toc-三如何查看板子的-ip">三、如何查看板子的 IP</a>
+<ul>
+<li><a href="#配置-ssh-免密登录只需要做一次"
+id="toc-配置-ssh-免密登录只需要做一次">配置 SSH
+免密登录（只需要做一次）</a></li>
+</ul></li>
+<li><a href="#四工具链配置所有-rk3588-工程共用只需要做一次"
+id="toc-四工具链配置所有-rk3588-工程共用只需要做一次">四、工具链配置（所有
+RK3588 工程共用，只需要做一次）</a>
+<ul>
+<li><a href="#41-复制工具链到-mac-能访问的路径"
+id="toc-41-复制工具链到-mac-能访问的路径">4.1 复制工具链到 Mac
+能访问的路径</a></li>
+<li><a href="#42-编译器转发脚本" id="toc-42-编译器转发脚本">4.2
+编译器转发脚本</a></li>
+<li><a href="#43-cmake-工具链文件" id="toc-43-cmake-工具链文件">4.3
+CMake 工具链文件</a></li>
+</ul></li>
+<li><a href="#五clion配置-cmake"
+id="toc-五clion配置-cmake">五、CLion：配置 CMake</a></li>
+<li><a href="#六clion配置-ssh-连接credentials"
+id="toc-六clion配置-ssh-连接credentials">六、CLion：配置 SSH
+连接（Credentials）</a></li>
+<li><a href="#七clion配置远程运行和调试remote-gdb-server"
+id="toc-七clion配置远程运行和调试remote-gdb-server">七、CLion：配置远程运行和调试（Remote
+GDB Server）</a></li>
+<li><a href="#八开始调试" id="toc-八开始调试">八、开始调试</a></li>
+<li><a href="#八补充一键运行点--在板子上运行"
+id="toc-八补充一键运行点--在板子上运行">八（补充）、一键运行：点 ▶
+在板子上运行</a></li>
+<li><a href="#九常见问题" id="toc-九常见问题">九、常见问题</a></li>
+<li><a href="#十新建工程时怎么用"
+id="toc-十新建工程时怎么用">十、新建工程时怎么用</a></li>
+<li><a href="#十一命令行备用方法不用-clion-的时候"
+id="toc-十一命令行备用方法不用-clion-的时候">十一、命令行备用方法（不用
+CLion 的时候）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="在-macm-系列芯片上搭建-rk3588-开发调试环境">在 Mac（M
+系列芯片）上搭建 RK3588 开发调试环境</h1>
+<blockquote>
+<p><strong>目标</strong>：在 Mac 上用 CLion 写代码 → 一键交叉编译 →
+自动上传到 RK3588 开发板 → <strong>断点调试</strong>
+<strong>环境</strong>：MacBook（Apple M4，macOS 15）+ 正点原子
+ATK-DLRK3588（Linux 5.10 Buildroot）+ CLion 2026.2.1
+<strong>完成日期</strong>：2026-10-01 ✅ 已验证：断点停在
+<code>mpp_init</code> 一行，能查看 MPP 变量</p>
+</blockquote>
+<hr />
+<h2 id="一整体原理">一、整体原理</h2>
+<pre><code>┌──────────────────────── Mac ────────────────────────┐            ┌──────── RK3588 开发板 ────────┐
+│                                                      │            │                                │
+│  CLion                                               │            │                                │
+│   ├─ CMake（RK3588-Debug 配置 + 工具链文件）           │            │                                │
+│   ├─ 编译器转发脚本 ──► OrbStack 的 rk-dev ──► gcc 10.4│            │                                │
+│   │                    （x86 Ubuntu，Rosetta 运行）    │  SSH 上传  │  /tmp/CLion/debug/rk_test_env  │
+│   ├─ 生成 aarch64 程序 ───────────────────────────────┼───────────►│                                │
+│   │                                                  │            │  gdbserver :1234（自动启动）    │
+│   └─ Bundled GDB（multiarch）◄────────────────────────┼── 网络 ────┤                                │
+│        断点 / 单步 / 查看变量                          │  :1234     │                                │
+└──────────────────────────────────────────────────────┘            └────────────────────────────────┘</code></pre>
+<p><strong>几个关键点</strong>：</p>
+<ol type="1">
+<li>正点原子的交叉编译器是 <strong>x86_64 Linux
+程序</strong>，Mac（ARM）不能直接运行，所以放在 OrbStack 的 x86 Ubuntu
+虚拟机（<code>rk-dev</code>）里运行。</li>
+<li>工具链放在 <code>/Users/dev/rk-toolchain/</code>，<strong>Mac 和
+rk-dev 用同一个路径都能访问</strong>，所以：
+<ul>
+<li>CLion 能直接读取 sysroot 里的头文件，代码补全和跳转都正常</li>
+<li>编译命令、源码路径不需要做任何转换</li>
+</ul></li>
+<li>调试用 <strong>CLion 自带的 GDB（multiarch 版）</strong>，它支持
+aarch64，板子上运行<strong>自带的 gdbserver</strong>。</li>
+</ol>
+<hr />
+<h2 id="二准备工作">二、准备工作</h2>
+<h3 id="21-mac-上需要有的东西">2.1 Mac 上需要有的东西</h3>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>位置 / 版本</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OrbStack + 虚拟机 <code>rk-dev</code></td>
+<td>amd64 Ubuntu 22.04</td>
+<td>运行 x86 的交叉编译器</td>
+</tr>
+<tr>
+<td>交叉编译工具链</td>
+<td><code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/</code>（gcc
+10.4，3.7GB）</td>
+<td>来自 A 盘
+<code>05、开发工具/03、交叉编译工具/linux5.10/*.run</code></td>
+</tr>
+<tr>
+<td>编译器转发脚本</td>
+<td><code>/Users/dev/rk-toolchain/mac-bin/aarch64-buildroot-linux-gnu-*</code></td>
+<td>Mac 上调用 → 转到 rk-dev 里执行</td>
+</tr>
+<tr>
+<td><strong>CMake 工具链文件</strong></td>
+<td><code>/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code></td>
+<td>告诉 CMake 目标平台、编译器、sysroot</td>
+</tr>
+<tr>
+<td>CLion</td>
+<td>2026.2.1</td>
+<td>IDE（自带 CMake 4.3、Ninja、GDB multiarch）</td>
+</tr>
+<tr>
+<td>adb</td>
+<td><code>~/Documents/Android_Env/sdk/platform-tools/adb</code></td>
+<td>通过 USB 连板子</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-开发板上需要有的东西">2.2 开发板上需要有的东西</h3>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gdbserver</td>
+<td>✅ 出厂系统<strong>自带</strong>
+<code>/usr/bin/gdbserver</code></td>
+</tr>
+<tr>
+<td>SSH 服务</td>
+<td>✅ 出厂自带，root 密码 <code>root</code></td>
+</tr>
+<tr>
+<td>网络</td>
+<td>板子连 Wi-Fi（和 Mac 在同一个局域网）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="三如何查看板子的-ip">三、如何查看板子的 IP</h2>
+<p>板子用 Wi-Fi，<strong>IP 由路由器 DHCP
+分配，每次开机可能不一样</strong>（实测出现过 <code>.5</code> 和
+<code>.63</code>）。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>命令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>adb（推荐）</strong></td>
+<td><code>adb shell ip -4 addr | grep inet</code></td>
+<td>USB 线接 OTG 口，不依赖网络</td>
+</tr>
+<tr>
+<td>串口</td>
+<td><code>tio -b 1500000 /dev/cu.usbmodem*</code>，登录后执行
+<code>ip -4 addr</code></td>
+<td>调试串口接 UART 口</td>
+</tr>
+<tr>
+<td>路由器后台</td>
+<td>在已连接设备列表里找 <code>ATK-DLRK3588</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>输出示例：</p>
+<pre><code>inet 192.168.1.63/24 brd 192.168.1.255 scope global wlan0     ← 板子的 IP</code></pre>
+<blockquote>
+<p>💡 <strong>建议</strong>：在路由器里给板子<strong>绑定固定
+IP</strong>（按 MAC 地址做 DHCP 静态分配），这样 CLion
+里的配置就不用反复改。 IP 变了以后，要改两个地方：<strong>SSH
+Credentials 的 Host</strong>，以及 <strong>'target remote'
+args</strong>。（一键运行脚本会自动获取 IP，不用改）</p>
+</blockquote>
+<p><strong>用脚本查（2026-10-01
+新增）</strong>：<code>./run_get_board_ip.sh</code>，或者公共脚本
+<code>../../../common_shell/get_board_ip.sh</code>（只输出
+IP）。脚本会自动去
+<code>~/Documents/Android_Env/sdk/platform-tools/adb</code> 找 adb，Mac
+上不用把 adb 加进 PATH。</p>
+<blockquote>
+<p>⏳ 这两个脚本是在 Ubuntu 上写和测试的，用的是 POSIX sh 语法，Mac
+上理论上能直接用，<strong>还没在 Mac 上实测</strong></p>
+</blockquote>
+<h3 id="配置-ssh-免密登录只需要做一次">配置 SSH
+免密登录（只需要做一次）</h3>
+<p>通过 adb 把 Mac 的公钥放到板子上：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> push ~/.ssh/id_rsa.pub /tmp/mac_key.pub</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;mkdir -p /root/.ssh &amp;&amp; chmod 700 /root/.ssh &amp;&amp; cat /tmp/mac_key.pub &gt;&gt; /root/.ssh/authorized_keys &amp;&amp; chmod 600 /root/.ssh/authorized_keys&#39;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@192.168.1.63 hostname      <span class="co"># 不需要输密码，输出 ATK-DLRK3588 就成功了</span></span></code></pre></div>
+<hr />
+<h2
+id="四工具链配置所有-rk3588-工程共用只需要做一次">四、工具链配置（所有
+RK3588 工程共用，只需要做一次）</h2>
+<h3 id="41-复制工具链到-mac-能访问的路径">4.1 复制工具链到 Mac
+能访问的路径</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orb</span> <span class="at">-m</span> rk-dev <span class="at">-u</span> root bash <span class="at">-c</span> <span class="st">&#39;mkdir -p /Users/dev/rk-toolchain &amp;&amp; cp -a /opt/atk-dlrk3588-toolchain /Users/dev/rk-toolchain/&#39;</span></span></code></pre></div>
+<blockquote>
+<p>复制时会报几条 <code>terminfo/M: File exists</code>：Mac
+的磁盘不区分大小写，<code>M</code> 和 <code>m</code>
+冲突了。这些是终端配置文件，<strong>不影响编译</strong>。</p>
+</blockquote>
+<h3 id="42-编译器转发脚本">4.2 编译器转发脚本</h3>
+<p><code>/Users/dev/rk-toolchain/mac-bin/rk-tool-wrapper</code>：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/sh</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="va">RK_TOOLCHAIN</span><span class="op">=</span>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="va">ORB</span><span class="op">=</span>/Applications/OrbStack.app/Contents/MacOS/bin/orb</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">exec</span> <span class="st">&quot;</span><span class="va">$ORB</span><span class="st">&quot;</span> <span class="at">-m</span> rk-dev <span class="st">&quot;</span><span class="va">$RK_TOOLCHAIN</span><span class="st">/bin/</span><span class="va">$(</span><span class="fu">basename</span> <span class="st">&quot;</span><span class="va">$0</span><span class="st">&quot;</span><span class="va">)</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$@</span><span class="st">&quot;</span></span></code></pre></div>
+<p>再给它建一批软链接，名字就是工具名（gcc、g++、ar、strip、objdump……）：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/rk-toolchain/mac-bin <span class="kw">&amp;&amp;</span> <span class="fu">chmod</span> +x rk-tool-wrapper</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> gcc g++ cpp ar ranlib strip nm objcopy objdump readelf ld addr2line size<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln</span> <span class="at">-sf</span> rk-tool-wrapper aarch64-buildroot-linux-gnu-<span class="va">$t</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./aarch64-buildroot-linux-gnu-g++</span> <span class="at">--version</span>    <span class="co"># 显示 10.4.0 就成功了</span></span></code></pre></div>
+<h3 id="43-cmake-工具链文件">4.3 CMake 工具链文件</h3>
+<p><code>/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code>
+的关键内容：</p>
+<table>
+<thead>
+<tr>
+<th>设置项</th>
+<th>值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CMAKE_SYSTEM_NAME</code></td>
+<td><code>Linux</code></td>
+<td>目标系统</td>
+</tr>
+<tr>
+<td><code>CMAKE_SYSTEM_PROCESSOR</code></td>
+<td><code>aarch64</code></td>
+<td>目标 CPU 架构</td>
+</tr>
+<tr>
+<td><code>CMAKE_C_COMPILER</code> / <code>CMAKE_CXX_COMPILER</code></td>
+<td><code>mac-bin/aarch64-buildroot-linux-gnu-gcc</code> /
+<code>g++</code></td>
+<td>转发脚本</td>
+</tr>
+<tr>
+<td><code>CMAKE_SYSROOT</code></td>
+<td><code>.../atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot</code></td>
+<td>板子系统的头文件和库（MPP、RGA、FFmpeg……）</td>
+</tr>
+<tr>
+<td><code>CMAKE_FIND_ROOT_PATH_MODE_*</code></td>
+<td>库、头文件、包：<code>ONLY</code>；程序：<code>NEVER</code></td>
+<td>只在 sysroot 里找库，不会误用 Mac 本机的库</td>
+</tr>
+<tr>
+<td><code>PKG_CONFIG_SYSROOT_DIR</code> /
+<code>PKG_CONFIG_LIBDIR</code></td>
+<td>指向 sysroot</td>
+<td><code>pkg_check_modules</code> 也从 sysroot 里查</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="五clion配置-cmake">五、CLion：配置 CMake</h2>
+<p><strong>菜单 CLion → Settings（<code>Cmd + ,</code>）→ Build,
+Execution, Deployment → CMake → 点 <code>+</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>RK3588-Debug</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Build type</td>
+<td><code>Debug</code></td>
+<td>带调试信息（<code>-g</code>）</td>
+</tr>
+<tr>
+<td>Toolchain</td>
+<td><code>Default</code></td>
+<td>保持不变，交叉编译器由下面的工具链文件指定</td>
+</tr>
+<tr>
+<td>Generator</td>
+<td><code>Ninja</code>（Use default）</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>CMake options</strong></td>
+<td><code>-DCMAKE_TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code></td>
+<td>★ 关键</td>
+</tr>
+<tr>
+<td>Build directory</td>
+<td><code>cmake-build-rk3588-debug</code></td>
+<td>默认值就行</td>
+</tr>
+</tbody>
+</table>
+<img src="../img/mac_clion_config_cmake.png" alt="CLion CMake 配置" width="600">
+
+<blockquote>
+<p>⚠️ <strong>删掉原来的 <code>Debug</code> 配置</strong>（选中它，点
+<code>−</code>）。它用的是 Mac 本机编译器，留着的话 CLion
+可能会用它来分析代码，导致 <code>#ifdef RK_TARGET</code>
+里的代码变灰、<strong><code>rk_mpi.h</code> 跳转不了</strong>。 删完执行
+<strong>File → Reload CMake Project</strong>。</p>
+</blockquote>
+<p><strong>确认配置成功</strong>：</p>
+<ul>
+<li><code>Cmd + F9</code> 编译，Build 窗口显示
+<code>Linking CXX executable rk_test_env</code></li>
+<li>CMake 日志里有
+<code>The CXX compiler identification is GNU 10.4.0</code></li>
+<li>按住 Cmd 点击 <code>rk_mpi.h</code>，能跳到
+<code>/Users/dev/rk-toolchain/.../sysroot/usr/include/rockchip/rk_mpi.h</code></li>
+</ul>
+<hr />
+<h2 id="六clion配置-ssh-连接credentials">六、CLion：配置 SSH
+连接（Credentials）</h2>
+<p>在下一节的 Remote GDB Server 配置里，点 <strong>Credentials</strong>
+右边的 ⚙️ 进入：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td><code>192.168.1.63</code>（板子当前的 IP）</td>
+</tr>
+<tr>
+<td>Port</td>
+<td><code>22</code></td>
+</tr>
+<tr>
+<td>Username</td>
+<td><code>root</code></td>
+</tr>
+<tr>
+<td>Authentication type</td>
+<td><strong>Key pair</strong>（OpenSSH or PuTTY）</td>
+</tr>
+<tr>
+<td>Private key file</td>
+<td><code>/Users/dev/.ssh/id_rsa</code></td>
+</tr>
+<tr>
+<td>Passphrase</td>
+<td>空</td>
+</tr>
+</tbody>
+</table>
+<p>点 <strong>Test Connection</strong>，显示 Successfully connected
+就成功了。</p>
+<img src="../img/mac_config_ssh.png" alt="SSH 配置" width="450">
+
+<blockquote>
+<p>⚠️ <strong>如果报
+<code>java.net.NoRouteToHostException: No route to host</code></strong>：
+这是 <strong>macOS 15 的"本地网络"权限</strong>拦截了连接。终端里
+<code>ssh</code> 能连上，但 CLion 连不上。
+<strong>解决</strong>：系统设置 → 隐私与安全性 →
+<strong>本地网络</strong> → 打开 <strong>CLion</strong> 的开关 →
+<strong>Cmd + Q 彻底退出 CLion 再重新打开</strong>。</p>
+</blockquote>
+<hr />
+<h2
+id="七clion配置远程运行和调试remote-gdb-server">七、CLion：配置远程运行和调试（Remote
+GDB Server）</h2>
+<p><strong>菜单 Run → Edit Configurations… → 左上角 <code>+</code> → 选
+<code>Remote GDB Server</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>rk_test_env@板子</code></td>
+<td>随便取</td>
+</tr>
+<tr>
+<td>Target</td>
+<td><code>rk_test_env</code></td>
+<td>CMake 里的目标</td>
+</tr>
+<tr>
+<td>Executable</td>
+<td><code>rk_test_env</code></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>GDB</strong></td>
+<td><strong>Bundled GDB multiarch</strong></td>
+<td>CLion 自带，支持 aarch64</td>
+</tr>
+<tr>
+<td><strong>Credentials</strong></td>
+<td><code>root@192.168.1.63:22</code>（key）</td>
+<td>上一节配置的 SSH，下方显示 ✓ Connected</td>
+</tr>
+<tr>
+<td>Upload Executable</td>
+<td><code>Always</code></td>
+<td>每次都上传最新编译的程序</td>
+</tr>
+<tr>
+<td>Upload path</td>
+<td><code>/tmp/CLion/debug</code></td>
+<td>程序上传到板子上的这个目录</td>
+</tr>
+<tr>
+<td><strong>'target remote' args</strong></td>
+<td><code>192.168.1.63:1234</code></td>
+<td>GDB 连接板子的地址和端口</td>
+</tr>
+<tr>
+<td><strong>GDB Server</strong></td>
+<td><code>/usr/bin/gdbserver</code></td>
+<td>板子上自带的</td>
+</tr>
+<tr>
+<td><strong>GDB Server args</strong></td>
+<td><code>:1234 /tmp/CLion/debug/rk_test_env</code></td>
+<td>端口必须和 target remote 一致</td>
+</tr>
+<tr>
+<td>Before launch</td>
+<td><code>Build</code></td>
+<td>调试前自动编译</td>
+</tr>
+</tbody>
+</table>
+<img src="../img/mac_config_gdb_server.png" alt="Remote GDB Server 配置" width="600">
+
+<blockquote>
+<p>⚠️ GDB Server 和 GDB Server args
+这两个框，如果显示的是<strong>灰色文字</strong>，那只是提示文字，<strong>要手动输入一遍</strong>，变成白色才算填进去了。</p>
+</blockquote>
+<blockquote>
+<p>💡 <strong>建议删掉 CLion 自动生成的
+<code>CMake Application → rk_test_env</code> 配置</strong>。它在 Mac
+本机运行，选错的话会报 <code>exit code 127</code> 或
+<code>failed to launch or debug process</code>。</p>
+</blockquote>
+<hr />
+<h2 id="八开始调试">八、开始调试</h2>
+<ol type="1">
+<li>在代码行号旁边点一下，打上断点（红点）</li>
+<li>右上角的运行配置选
+<strong><code>rk_test_env@板子</code></strong>（带绿色小虫图标）</li>
+<li>点 🐞 <strong>Debug</strong></li>
+</ol>
+<blockquote>
+<p>⚠️ <strong>Remote GDB Server 配置只能 Debug，▶ Run
+按钮是灰色的</strong>（它的原理就是用 gdbserver 调试）。
+只想运行、不想停在断点上：点 Debug 窗口左边的"静音断点"按钮再
+Debug；或者用下一节的<strong>一键运行</strong>配置。</p>
+</blockquote>
+<p><strong>成功的样子</strong>：</p>
+<ul>
+<li>程序<strong>停在断点所在的行</strong>（蓝色高亮，旁边有箭头）</li>
+<li>代码旁边直接显示变量值，比如 <code>raw: 0x555556b6c0</code></li>
+<li>下方是 <strong>GDB</strong> 标签页（<strong>不是
+LLDB</strong>），Variables 里能展开
+<code>raw</code>、<code>mpi</code>、<code>ctx</code></li>
+<li>F8 单步执行，F7 进入函数，F9 继续运行</li>
+</ul>
+<img src="../img/mac_debug_开发板.png" alt="在开发板上断点调试" width="700">
+
+<hr />
+<h2 id="八补充一键运行点--在板子上运行">八（补充）、一键运行：点 ▶
+在板子上运行</h2>
+<p>工程根目录下的 <a
+href="../run_on_board_with_mac.sh">run_on_board_with_mac.sh</a>
+会做四件事：<strong>编译 → 上传程序到板子 → 在板子上运行 →
+把输出显示回来</strong>。</p>
+<p><strong>配置方法</strong>：菜单 Run → Edit Configurations… → 左上角
+<code>+</code> → 选 <strong><code>Shell Script</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>rk_test_env@板子(运行)</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Execute</td>
+<td><code>Script file</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Script path</td>
+<td><code>/Users/dev/Documents/AV/rk_work/day_01/rk_test_env/run_on_board_with_mac.sh</code></td>
+<td>⚠️ <strong>必须写完整路径</strong>，写
+<code>$PROJECT_DIR$/...</code> 会报
+<code>Shell script not found</code>（这个配置不认识这个宏）</td>
+</tr>
+<tr>
+<td>Script options</td>
+<td>空</td>
+<td>要给程序传参数就写在这里</td>
+</tr>
+<tr>
+<td>Working directory</td>
+<td><code>/Users/dev/Documents/AV/rk_work/day_01/rk_test_env</code></td>
+<td>⚠️ 同样<strong>必须写完整路径</strong>，写
+<code>$PROJECT_DIR$</code> 会报
+<code>Working directory not found</code>。也可以留空，因为脚本会自己
+<code>cd</code> 到所在目录</td>
+</tr>
+<tr>
+<td>Interpreter path</td>
+<td><code>/bin/zsh</code>（默认值）</td>
+<td></td>
+</tr>
+<tr>
+<td>Execute in the terminal</td>
+<td><strong>不勾选</strong></td>
+<td>不勾选的话，输出显示在 Run 窗口里</td>
+</tr>
+<tr>
+<td>Before launch</td>
+<td><strong>不用配置</strong></td>
+<td>Shell Script 配置的 Before launch 里没有 Build
+选项，所以编译这一步写在脚本里了（调用 CLion 自带的 cmake 编译
+<code>cmake-build-rk3588-debug</code>）</td>
+</tr>
+</tbody>
+</table>
+<img src="../img/mac_run_all_code_via_shell.png" alt="在mac上通过脚本直接运行代码" width="600">
+
+<p>使用：右上角选 <code>rk_test_env@板子(运行)</code> → 点 ▶，Run
+窗口里显示：</p>
+<pre><code>[1/2] Building CXX object CMakeFiles/rk_test_env.dir/main.cpp.o
+[2/2] Linking CXX executable rk_test_env
+=== 在 192.168.1.63 上运行 /tmp/CLion/run/rk_test_env ===
+Hello from ATK-DLRK3588 (aarch64, kernel 5.10.160)
+C++ standard: 201703
+MPP: H.264 hardware encoder created OK</code></pre>
+<blockquote>
+<p>板子 IP：脚本默认通过 adb <strong>自动获取</strong>（调用
+<code>../../../common_shell/get_board_ip.sh</code>，OTG 线要插在 Mac
+上），IP
+变了不用改；也可以手动指定：<code>BOARD_IP=192.168.1.xx ./run_on_board_with_mac.sh</code>。⏳
+自动获取 IP 在 Mac 上还没实测。
+两个运行配置的分工：<strong><code>rk_test_env@板子</code>
+用来调试（🐞）</strong>，<strong><code>rk_test_env@板子(运行)</code>
+用来运行（▶）</strong>。</p>
+</blockquote>
+<hr />
+<h2 id="九常见问题">九、常见问题</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run 输出 <code>Process finished with exit code 127</code></td>
+<td>选的是 <strong>CMake Application</strong> 配置，在 Mac 上直接运行了
+ARM 程序</td>
+<td>右上角改选 <code>rk_test_env@板子</code></td>
+</tr>
+<tr>
+<td>Debug 报 <code>failed to launch or debug process</code>，下方是
+<strong>LLDB</strong> 标签页</td>
+<td>同上，用的是 Mac 本机的 LLDB</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>rk_mpi.h</code> 跳转不了，<code>#ifdef RK_TARGET</code>
+里的代码是灰色的</td>
+<td>CLion 在用 Mac 的 <code>Debug</code> 配置分析代码</td>
+<td>删掉 <code>Debug</code> 配置；或者在编辑器右下角把分析配置切换成
+<code>RK3588-Debug</code></td>
+</tr>
+<tr>
+<td>Test Connection 报 <code>No route to host</code></td>
+<td>macOS 15 本地网络权限</td>
+<td>系统设置 → 隐私与安全性 → 本地网络 → 打开 CLion → 重启 CLion</td>
+</tr>
+<tr>
+<td><code>rk_test_env@板子</code> 的 ▶ Run 是灰色的</td>
+<td>Remote GDB Server 配置只支持 Debug</td>
+<td>用 🐞 Debug；或者用"八（补充）"的一键运行配置</td>
+</tr>
+<tr>
+<td>突然连不上板子了</td>
+<td>板子重启后 <strong>IP 变了</strong></td>
+<td>用 <code>./run_get_board_ip.sh</code>（或
+<code>adb shell ip -4 addr</code>）查新 IP，改 Credentials 的 Host 和
+target remote；一键运行会自动获取，不用改</td>
+</tr>
+<tr>
+<td>CLion 提示 <code>Included header memory is not used</code></td>
+<td>用了 Mac 的配置来分析代码，误报</td>
+<td>同"跳转不了"的处理方法</td>
+</tr>
+<tr>
+<td>编译特别慢，或者报 <code>orb</code> 相关的错误</td>
+<td>OrbStack 没有运行</td>
+<td>打开 OrbStack；文件共享出问题时执行
+<code>orb stop &amp;&amp; orb start</code></td>
+</tr>
+<tr>
+<td>Mac 上 <code>~/OrbStack/</code> 目录变空了</td>
+<td>OrbStack 的文件共享服务掉线了</td>
+<td><code>orb stop &amp;&amp; orb start</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="十新建工程时怎么用">十、新建工程时怎么用</h2>
+<p>新工程只需要做两件事：</p>
+<ol type="1">
+<li><strong>CMake 配置</strong>：按第五节新建
+<code>RK3588-Debug</code>，CMake options 填工具链文件</li>
+<li><strong>运行配置</strong>：按第七节新建 Remote GDB Server，Target 和
+Executable 改成新工程的目标，Upload path 和 GDB Server args
+里的程序名也要跟着改</li>
+</ol>
+<p><code>CMakeLists.txt</code> 里链接 RK 的库，直接写库名就行：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(<span class="dv">CMAKE_SYSTEM_PROCESSOR</span> <span class="ot">STREQUAL</span> <span class="st">&quot;aarch64&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">target_link_libraries</span>(你的目标 <span class="ot">PRIVATE</span> rockchip_mpp)    <span class="co"># MPP 编解码</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># target_link_libraries(你的目标 PRIVATE rga)           # RGA</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">endif</span>()</span></code></pre></div>
+<p>头文件这样写：<code>#include &lt;rockchip/rk_mpi.h&gt;</code>、<code>#include &lt;rga/im2d.h&gt;</code></p>
+<hr />
+<h2 id="十一命令行备用方法不用-clion-的时候">十一、命令行备用方法（不用
+CLion 的时候）</h2>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 编译（在工程目录下）</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build <span class="at">-G</span> Ninja <span class="at">-DCMAKE_TOOLCHAIN_FILE</span><span class="op">=</span>/Users/dev/rk-toolchain/rk3588-toolchain.cmake</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 上传并运行</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> build/rk_test_env root@192.168.1.63:/tmp/ <span class="kw">&amp;&amp;</span> <span class="fu">ssh</span> root@192.168.1.63 /tmp/rk_test_env</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 手动远程调试</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@192.168.1.63 <span class="st">&#39;gdbserver :1234 /tmp/rk_test_env&#39;</span> <span class="kw">&amp;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="ex">/Applications/CLion.app/Contents/bin/gdb/mac/aarch64/bin/gdb</span> <span class="dt">\</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">-ex</span> <span class="st">&quot;set sysroot /Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot&quot;</span> <span class="dt">\</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">-ex</span> <span class="st">&quot;file build/rk_test_env&quot;</span> <span class="at">-ex</span> <span class="st">&quot;target remote 192.168.1.63:1234&quot;</span> <span class="dt">\</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">-ex</span> <span class="st">&quot;break main&quot;</span> <span class="at">-ex</span> <span class="st">&quot;continue&quot;</span></span></code></pre></div>
+</body>
+</html>

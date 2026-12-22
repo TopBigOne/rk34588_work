@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>05_验收清单和踩坑</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#05--验收清单和踩坑记录" id="toc-05--验收清单和踩坑记录">05
+· 验收清单和踩坑记录</a>
+<ul>
+<li><a href="#1-验收清单" id="toc-1-验收清单">1. 验收清单</a></li>
+<li><a href="#2-环境和编译的坑" id="toc-2-环境和编译的坑">2.
+环境和编译的坑</a></li>
+<li><a href="#3-编码和画面的坑" id="toc-3-编码和画面的坑">3.
+编码和画面的坑</a></li>
+<li><a href="#4-资源释放的坑" id="toc-4-资源释放的坑">4.
+资源释放的坑</a></li>
+<li><a href="#5-今天的笔记模板写在-doc-目录下例如-doc笔记_10_02md"
+id="toc-5-今天的笔记模板写在-doc-目录下例如-doc笔记_10_02md">5.
+今天的笔记模板（写在 <code>doc/</code> 目录下，例如
+doc/笔记_10_02.md）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="05--验收清单和踩坑记录">05 · 验收清单和踩坑记录</h1>
+<blockquote>
+<p>返回总览：<a href="../readme.html">../readme.md</a></p>
+</blockquote>
+<hr />
+<h2 id="1-验收清单">1. 验收清单</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><code>out.h264</code> 在 Mac 上用
+VLC 能流畅播放，画面没有花屏、没有绿边，颜色正常</label></li>
+<li><label><input type="checkbox" />ffprobe
+能看到正确的分辨率（1920x1080）、帧率和 GOP</label></li>
+<li><label><input type="checkbox" /><code>-t h265</code>
+输出的文件也能正常播放</label></li>
+<li><label><input type="checkbox" />能用断点在
+<code>encode_put_frame</code> 停下来，查看 <code>frame</code>
+的宽、高、stride</label></li>
+<li><label><input type="checkbox" />实验记录表填完了（<a
+href="04_实验.html">04_实验.md</a>）</label></li>
+<li><label><input
+type="checkbox" /><strong>能用自己的话讲清楚</strong>：stride、SPS/PPS、GOP、I/P
+帧、CBR/VBR/AVBR</label></li>
+</ul>
+<hr />
+<h2 id="2-环境和编译的坑">2. 环境和编译的坑</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'rockchip/rk_mpi.h' file not found</code>，编译命令里是
+<code>/usr/bin/c++</code></td>
+<td>CLion 的 <code>RK3588-Debug</code> 没配交叉编译工具链</td>
+<td>CMake options 填 <code>-DCMAKE_TOOLCHAIN_FILE=...</code>，Reset
+Cache and Reload（<a href="01_环境准备.html">01_环境准备.md</a> 第 2
+节）</td>
+</tr>
+<tr>
+<td>板子上运行报
+<code>undefined symbol: mpp_buffer_sync_begin_f</code></td>
+<td>板子 <code>/usr/lib</code> 里出厂的 MPP 库太旧</td>
+<td>运行时加 <code>LD_LIBRARY_PATH=/userdata/mpp_build/lib</code>（<a
+href="01_环境准备.html">01_环境准备.md</a> 第 4 节）</td>
+</tr>
+<tr>
+<td>CMake 报
+<code>Cannot specify link libraries for target "xxx"</code></td>
+<td><code>target_link_libraries</code> 里写的目标名和
+<code>add_executable</code> 里的不一致</td>
+<td>保持一致（本工程是 <code>day1_yuv2h264</code>）</td>
+</tr>
+<tr>
+<td>编译报
+<code>jump to label 'CLEANUP' crosses initialization</code></td>
+<td>C++ 的 goto 不能跳过带初始化的变量声明</td>
+<td>变量都声明在 <code>main()</code> 开头、第一个 <code>CHECK</code>
+之前</td>
+</tr>
+<tr>
+<td>用了 <code>MPP_ALIGN</code> 编译不过</td>
+<td>它在 MPP 内部头文件 <code>mpp_common.h</code> 里，不对外提供</td>
+<td>自己定义 <code>#define ALIGN(x, a) ...</code></td>
+</tr>
+<tr>
+<td>adb 找不到板子</td>
+<td>板子没开机，或者 OTG 线没插在 TypeC0 口</td>
+<td><code>adb devices</code> 检查</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-编码和画面的坑">3. 编码和画面的坑</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encode_put_frame</code> 返回错误</td>
+<td>输入缓冲区是 <code>malloc</code> 出来的</td>
+<td>必须用 <code>mpp_buffer_get</code> 从 DRM 内存池申请</td>
+</tr>
+<tr>
+<td>画面斜着错位</td>
+<td>整块 <code>fread</code> 进缓冲区，没有按 stride 逐行拷贝</td>
+<td>参考 <code>read_image</code> 逐行拷贝</td>
+</tr>
+<tr>
+<td>画面底部有绿条，或者颜色不对</td>
+<td>UV 的起始位置算成了 <code>width × height</code>，应该是
+<code>hor_stride × ver_stride</code></td>
+<td><code>buf_uv = buf_y + hor_stride * ver_stride</code></td>
+</tr>
+<tr>
+<td>画面花屏、有残影，像是上一帧的数据</td>
+<td>写完数据<strong>没有调用
+<code>mpp_buffer_sync_end</code></strong>，硬件读到的是缓存刷新之前的旧数据</td>
+<td>CPU 写完后调用 <code>mpp_buffer_sync_end(frm_buf)</code></td>
+</tr>
+<tr>
+<td>VLC 打不开，或者开头几秒是黑的</td>
+<td>文件开头没有 SPS/PPS</td>
+<td>先写 <code>GET_HDR_SYNC</code> 拿到的头信息，或者设置
+<code>EACH_IDR</code></td>
+</tr>
+<tr>
+<td>取 SPS/PPS 出错</td>
+<td><code>mpp_packet_init_with_buffer</code> 后 <code>length</code>
+等于整个 buffer 大小</td>
+<td>先 <code>mpp_packet_set_length(packet, 0)</code> 再
+<code>GET_HDR_SYNC</code></td>
+</tr>
+<tr>
+<td>程序最后卡住不退出</td>
+<td>最后一帧没有设置 EOS，或者没有把剩下的 packet 取完</td>
+<td><code>mpp_frame_set_eos(frame, 1)</code>，循环取到
+<code>mpp_packet_get_eos(packet)</code> 为真</td>
+</tr>
+<tr>
+<td>改了 <code>prep:*</code> 参数不生效</td>
+<td>改完没有再调用 <code>MPP_ENC_SET_CFG</code></td>
+<td>每次修改参数都要 SET_CFG</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-资源释放的坑">4. 资源释放的坑</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内存一直涨</td>
+<td><code>mpp_packet_deinit</code> / <code>mpp_frame_deinit</code>
+没有调用</td>
+<td>每个 frame 和 packet 用完都要 deinit</td>
+</tr>
+<tr>
+<td>中途失败时程序仍然返回 0</td>
+<td><code>ret_code = 0</code> 放得太早</td>
+<td><code>ret_code = 0</code> 永远放在 <code>CLEANUP:</code>
+的前一行</td>
+</tr>
+<tr>
+<td>同一个 buffer <code>mpp_buffer_put</code> 两次</td>
+<td>CLEANUP 里重复写了释放</td>
+<td>每个资源只释放一次；deinit frame/packet 不会释放你自己的
+buffer（只是引用计数 -1）</td>
+</tr>
+<tr>
+<td>打开了两次输出文件、申请了两次内存池</td>
+<td>往下写新里程碑时，把上一个里程碑的步骤又抄了一遍</td>
+<td>每个里程碑只加新步骤，前面做过的不要重复</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-今天的笔记模板写在-doc-目录下例如-doc笔记_10_02md">5.
+今天的笔记模板（写在 <code>doc/</code> 目录下，例如 <a
+href="../doc/笔记_10_02.html">doc/笔记_10_02.md</a>）</h2>
+<ul>
+<li><strong>今天学会了什么</strong>（用自己的话写）：
+<ul>
+<li>stride 就是……</li>
+<li>SPS/PPS 是……</li>
+<li>GOP 是……</li>
+</ul></li>
+<li><strong>踩了哪些坑，怎么解决的</strong>：</li>
+<li><strong>实验数据和结论</strong>：</li>
+<li><strong>明天（Day 2 解码）要带着的问题</strong>：</li>
+</ul>
+</body>
+</html>

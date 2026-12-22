@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>4-理解v4l2_requestbuffers</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#理解-v4l2_requestbuffers-结构体"
+id="toc-理解-v4l2_requestbuffers-结构体">理解 v4l2_requestbuffers
+结构体</a></li>
+<li><a href="#0-先看结论" id="toc-0-先看结论">0. 先看结论</a></li>
+<li><a href="#1-打个比方去仓库租货架" id="toc-1-打个比方去仓库租货架">1.
+打个比方：去仓库租货架</a></li>
+<li><a href="#2-结构体5-个字段没有嵌套"
+id="toc-2-结构体5-个字段没有嵌套">2. 结构体：5 个字段，没有嵌套</a>
+<ul>
+<li><a href="#21-capabilities--0x57-是什么"
+id="toc-21-capabilities--0x57-是什么">2.1 capabilities = 0x57
+是什么</a></li>
+</ul></li>
+<li><a href="#3-reqbufs-在背后做了什么"
+id="toc-3-reqbufs-在背后做了什么">3. REQBUFS 在背后做了什么</a>
+<ul>
+<li><a href="#31-实测s_fmt-19201080-之后-reqbufs4再逐块-querybuf"
+id="toc-31-实测s_fmt-19201080-之后-reqbufs4再逐块-querybuf">3.1
+实测：S_FMT 1920×1080 之后 REQBUFS(4)，再逐块 QUERYBUF</a></li>
+<li><a href="#32-每块为什么比一帧大一点"
+id="toc-32-每块为什么比一帧大一点">3.2 每块为什么比一帧大一点</a></li>
+<li><a href="#33-不先-s_fmt-会怎样" id="toc-33-不先-s_fmt-会怎样">3.3
+不先 S_FMT 会怎样</a></li>
+</ul></li>
+<li><a href="#4-count要几块给几块0-是释放"
+id="toc-4-count要几块给几块0-是释放">4. count：要几块、给几块、0
+是释放</a>
+<ul>
+<li><a href="#41-要几块给几块" id="toc-41-要几块给几块">4.1
+要几块，给几块</a></li>
+<li><a href="#42-count--0释放" id="toc-42-count--0释放">4.2 count =
+0：释放</a></li>
+</ul></li>
+<li><a href="#5-memory内存从哪来" id="toc-5-memory内存从哪来">5.
+memory：内存从哪来</a></li>
+<li><a href="#6-队列的主人只认第一个-reqbufs-的-fd"
+id="toc-6-队列的主人只认第一个-reqbufs-的-fd">6. 队列的主人：只认第一个
+REQBUFS 的 fd</a></li>
+<li><a href="#7-在-day3_mmap-里怎么写"
+id="toc-7-在-day3_mmap-里怎么写">7. 在 day3_mmap 里怎么写</a></li>
+<li><a href="#8-常见错误" id="toc-8-常见错误">8. 常见错误</a></li>
+<li><a href="#附录-a探针输出2026-10-30devvideo22"
+id="toc-附录-a探针输出2026-10-30devvideo22">附录
+A：探针输出（2026-10-30，/dev/video22）</a></li>
+<li><a href="#附录-b头文件在哪" id="toc-附录-b头文件在哪">附录
+B：头文件在哪</a></li>
+</ul>
+</nav>
+<h3 id="理解-v4l2_requestbuffers-结构体">理解 v4l2_requestbuffers
+结构体</h3>
+<blockquote>
+<p>数据来源：2026-10-30 在 RK3588 上对 <code>/dev/video22</code>
+跑了一个小探针（不在工程里）：先不设格式就 REQBUFS、S_FMT 后 REQBUFS
+再逐块 QUERYBUF、mmap 着的时候重新 REQBUFS、count 从 1 试到 100、4 种
+memory、第二个 fd 来抢。完整输出见附录 A，头文件行号见附录
+B。跑完已经把格式改回 3840×2160。</p>
+<p>上一篇：<a
+href="3-理解v4l2_format.html">3-理解v4l2_format.md</a>。用到它的代码：day3_cam2h264
+<a
+href="../../day3_cam2h264/src/main.cpp#L287-L296">src/main.cpp:287-296</a>，day3_mmap
+的 <code>open_camera_and_map_buffers()</code>（<a
+href="../具体编码day3_mmap的流程.html">具体编码day3_mmap的流程.md</a> 第
+2.6 节）。</p>
+</blockquote>
+<h2 id="0-先看结论">0. 先看结论</h2>
+<p><strong>一句话</strong>：<code>v4l2_requestbuffers</code>
+是第二张申请表。上一张（v4l2_format）说"每一帧长什么样"，这一张说"<strong>给我几块
+buffer，内存用哪种方式来</strong>"。驱动收到以后，<strong>真的去分配内存</strong>。</p>
+<p><strong>和 v4l2_format 比，它简单得多</strong>：5 个
+<code>__u32</code>，20 字节，<strong>没有
+union，没有嵌套</strong>。所以这一篇的重点不是结构体本身，而是<strong>这个
+ioctl 在背后做了什么</strong>。</p>
+<p><strong>只需要会这些：</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>要会的事</th>
+<th>在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>填 3
+个：<code>count = 4</code>、<code>type = CAPTURE_MPLANE</code>、<code>memory = V4L2_MEMORY_MMAP</code></td>
+<td>第 2 节</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>读回
+<code>count</code></strong>：驱动可能给的和你要的不一样</td>
+<td>第 4 节</td>
+</tr>
+<tr>
+<td>3</td>
+<td>REQBUFS 之后，驱动已经分配好了 4 块内存，每块有一个"假偏移"，等你
+QUERYBUF + mmap</td>
+<td>第 3 节</td>
+</tr>
+<tr>
+<td>4</td>
+<td>先 S_FMT 再 REQBUFS；队列只认做了 REQBUFS 的那个 fd</td>
+<td>第 3.2、6 节</td>
+</tr>
+</tbody>
+</table>
+<p>在采集流程里的位置：</p>
+<pre><code>open(&quot;/dev/video22&quot;)
+→ ① VIDIOC_QUERYCAP
+→ ② VIDIOC_S_FMT      上一篇：每帧长什么样
+→ ③ VIDIOC_REQBUFS    ← 本篇：要几块 buffer（驱动这时真的分配内存）
+→ ④ VIDIOC_QUERYBUF + mmap   问每块在哪，映射过来
+→ ⑤ QBUF → STREAMON → DQBUF / QBUF 循环</code></pre>
+<hr />
+<h2 id="1-打个比方去仓库租货架">1. 打个比方：去仓库租货架</h2>
+<ul>
+<li>上一张申请表（S_FMT）说的是："我的货物是 1920×1080 的 NV12，每件
+3,110,400 字节。"</li>
+<li>这一张（REQBUFS）说的是："<strong>给我 4
+个货架</strong>（count），放视频采集的货（type），<strong>货架由仓库出</strong>（memory
+= MMAP）。"</li>
+<li>仓库管理员（驱动）照着货物的尺寸，<strong>真的去搬了 4
+个货架出来</strong>，编好号（0、1、2、3），记下"这 4
+个货架归你这张租单（fd）"，然后在单子上写回："给了你 4
+个；我们仓库还支持哪些租法（capabilities）。"</li>
+<li>你想往货架上看，要先问"3
+号货架在哪"（QUERYBUF），再走过去（mmap）。</li>
+</ul>
+<hr />
+<h2 id="2-结构体5-个字段没有嵌套">2. 结构体：5 个字段，没有嵌套</h2>
+<p><img src="img/v4l2_requestbuffers/01_struct_fields.svg"
+alt="v4l2_requestbuffers 的 5 个字段" /></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> v4l2_requestbuffers <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    __u32 count<span class="op">;</span>          <span class="co">// 要几块（你填），实际给了几块（驱动写回）</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    __u32 type<span class="op">;</span>           <span class="co">// 哪个队列：enum v4l2_buf_type，和 v4l2_format 的 type 是同一个</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    __u32 memory<span class="op">;</span>         <span class="co">// 内存从哪来：enum v4l2_memory</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    __u32 capabilities<span class="op">;</span>   <span class="co">// 驱动写回：它支持哪些方式</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    __u32 reserved<span class="op">[</span><span class="dv">1</span><span class="op">];</span>    <span class="co">// 必须是 0</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>实测：<code>sizeof = 20</code>，<code>VIDIOC_REQBUFS = 0xc0145608</code>（中间的
+<code>0x14</code> = 20，和 S_FMT 命令号里藏着 208 是一个道理）。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>谁填</th>
+<th>我们填 → 实测写回</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>count</code></td>
+<td><strong>你</strong>，驱动也会改</td>
+<td>4 → 4</td>
+<td>要几块；0 = 全部释放（第 4 节）</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><strong>你</strong></td>
+<td>9 → 9</td>
+<td>必须和 S_FMT、QBUF、DQBUF、STREAMON 的 type 一样。填 1 实测
+EINVAL</td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><strong>你</strong></td>
+<td>1（MMAP）→ 1</td>
+<td>必须和后面 QUERYBUF、QBUF、DQBUF 的 memory 一样（第 5 节）</td>
+</tr>
+<tr>
+<td><code>capabilities</code></td>
+<td><strong>驱动</strong></td>
+<td>0 → <strong>0x57</strong></td>
+<td>下面拆开</td>
+</tr>
+<tr>
+<td><code>reserved[1]</code></td>
+<td>不填</td>
+<td>0</td>
+<td>一开始 <code>= {}</code> 清零</td>
+</tr>
+</tbody>
+</table>
+<h3 id="21-capabilities--0x57-是什么">2.1 capabilities = 0x57
+是什么</h3>
+<p><code>capabilities</code> 是一组开关，每一位代表"支持 /
+不支持"某件事（<code>V4L2_BUF_CAP_*</code>）。0x57 写成二进制是
+<code>0101 0111</code>，从右往左第 0、1、2、4、6 位是 1：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">位</th>
+<th>值</th>
+<th>名字</th>
+<th style="text-align: center;">video22</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0</td>
+<td>0x01</td>
+<td><code>SUPPORTS_MMAP</code></td>
+<td style="text-align: center;">✓</td>
+<td>支持 memory = MMAP</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td>0x02</td>
+<td><code>SUPPORTS_USERPTR</code></td>
+<td style="text-align: center;">✓</td>
+<td>支持 USERPTR</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>0x04</td>
+<td><code>SUPPORTS_DMABUF</code></td>
+<td style="text-align: center;">✓</td>
+<td>支持 DMABUF</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>0x08</td>
+<td><code>SUPPORTS_REQUESTS</code></td>
+<td style="text-align: center;">✗</td>
+<td>高级的"请求"接口，不用管</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>0x10</td>
+<td><code>SUPPORTS_ORPHANED_BUFS</code></td>
+<td style="text-align: center;">✓</td>
+<td>buffer 还 mmap 着也能释放队列（第 4.2 节）</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>0x20</td>
+<td><code>SUPPORTS_M2M_HOLD_CAPTURE_BUF</code></td>
+<td style="text-align: center;">✗</td>
+<td>编解码器才用</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>0x40</td>
+<td><code>SUPPORTS_MMAP_CACHE_HINTS</code></td>
+<td style="text-align: center;">✓</td>
+<td>mmap 时可以给 cache 方面的提示</td>
+</tr>
+</tbody>
+</table>
+<p><strong>它有什么用</strong>：程序可以先用 <code>count = 0</code>
+调一次 REQBUFS（什么都不分配），只为了读 capabilities，看看驱动支不支持
+DMABUF 等，再决定用哪种 memory。实测 count = 0 也会写回 0x57。</p>
+<hr />
+<h2 id="3-reqbufs-在背后做了什么">3. REQBUFS 在背后做了什么</h2>
+<p><img src="img/v4l2_requestbuffers/02_what_reqbufs_does.svg"
+alt="REQBUFS 之后驱动做了什么" /></p>
+<h3 id="31-实测s_fmt-19201080-之后-reqbufs4再逐块-querybuf">3.1
+实测：S_FMT 1920×1080 之后 REQBUFS(4)，再逐块 QUERYBUF</h3>
+<pre><code>REQBUFS ask count 4 memory 1 type 9 -&gt; ret 0 count 4 caps 0x57
+  QUERYBUF 0: length 3133440 mem_offset 0x00000000 flags 0x2000
+  QUERYBUF 1: length 3133440 mem_offset 0x002fd000 flags 0x2000
+  QUERYBUF 2: length 3133440 mem_offset 0x005fa000 flags 0x2000
+  QUERYBUF 3: length 3133440 mem_offset 0x008f7000 flags 0x2000
+  QUERYBUF 4: Invalid argument</code></pre>
+<p>驱动（rkisp + 内核的 videobuf2 框架）做了 5 件事：</p>
+<ol type="1">
+<li><strong>记下主人</strong>：这个队列归调用的这个 fd 了（第 6
+节）。</li>
+<li><strong>分配内存</strong>：按当前格式，分配 4
+块物理内存。这时摄像头还没开始拍，内存里没有画面。内存由
+<code>videobuf2_cma_sg</code> 分配，day3_cam2h264 的 dma_buf 文档里用
+bufinfo 实测过。</li>
+<li><strong>编假偏移</strong>：每块给一个
+<code>mem_offset</code>，0、0x2fd000、0x5fa000、0x8f7000，一块接一块，间隔正好等于每块的长度。它<strong>不是物理地址</strong>，只是
+<code>mmap(videoFd, offset)</code> 时用来说"我要第几块"的编号。</li>
+<li><strong>状态</strong>：4 块都"在程序手里"，还没交给驱动去填（QBUF
+以后才交）。<code>flags 0x2000</code> 是
+<code>V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC</code>，只说明以后时间戳用的是哪种时钟，不表示状态。QBUF
+以后会多出 <code>0x2</code>（QUEUED），变成 0x2002，day3_cam2h264 的
+QBUF 探针实测过。</li>
+<li><strong>写回</strong> count = 4、capabilities = 0x57。只有 4
+块，所以 index 4 不存在，QUERYBUF 4 返回 EINVAL。</li>
+</ol>
+<h3 id="32-每块为什么比一帧大一点">3.2 每块为什么比一帧大一点</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>字节</th>
+<th>来自哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一帧有效数据</td>
+<td>3,110,400</td>
+<td>S_FMT 写回的 <code>sizeimage</code> = 1920 × 1080 × 1.5</td>
+</tr>
+<tr>
+<td>每块 buffer</td>
+<td><strong>3,133,440</strong></td>
+<td>QUERYBUF 写回的 <code>length</code></td>
+</tr>
+<tr>
+<td>差</td>
+<td>23,040</td>
+<td>= 1920 × 12</td>
+</tr>
+</tbody>
+</table>
+<p>3,133,440 正好等于
+<code>1920 × 1088 × 1.5</code>。<strong>推断</strong>（按数字算出来的，没看
+rkisp 源码）：驱动分配时把高度 1080 往上补到 1088（16 的倍数），多留了 8
+行，但一帧只写 1080 行。另外 3,133,440 = 765 × 4096，正好是整页，mmap
+要求按页映射。</p>
+<p>所以：</p>
+<ul>
+<li><strong>mmap 的长度</strong>用 QUERYBUF 的
+<code>length</code>（3,133,440）</li>
+<li><strong>一帧多大</strong>用 S_FMT 的
+<code>sizeimage</code>（3,110,400），比如 M6 里 memcpy 一帧</li>
+</ul>
+<p>两个都对，管的事不同。day3_cam2h264 里
+<code>encode_with_cpu_copy</code> 拷的是 <code>sizeImage</code>，mmap
+用的是 QUERYBUF 的 length，就是这个原因。</p>
+<h3 id="33-不先-s_fmt-会怎样">3.3 不先 S_FMT 会怎样</h3>
+<p>实测：开机后不 S_FMT，直接 REQBUFS(4)：</p>
+<pre><code>current format 3840x2160 sizeimage 12441600
+REQBUFS ask count 4 ... -&gt; ret 0 count 4
+  QUERYBUF 0: length 12441600</code></pre>
+<p><strong>不会报错</strong>，但驱动按格式里留着的 3840×2160
+去分配，每块 12,441,600 字节，是 1080p 的 4 倍，4 块白白多占约 37
+MB。而且画面也是 4K 的，和你以为的 1080p 对不上。</p>
+<p><strong>所以顺序必须是：先 S_FMT，再 REQBUFS。</strong> 驱动在
+REQBUFS 这一刻按"当前格式"决定每块多大。</p>
+<hr />
+<h2 id="4-count要几块给几块0-是释放">4. count：要几块、给几块、0
+是释放</h2>
+<p><img src="img/v4l2_requestbuffers/04_count_and_owner.svg"
+alt="count 和队列主人" /></p>
+<h3 id="41-要几块给几块">4.1 要几块，给几块</h3>
+<table>
+<thead>
+<tr>
+<th>要</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>32</th>
+<th>64</th>
+<th><strong>100</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>给</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>32</td>
+<td>64</td>
+<td><strong>64</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>上限 64 = <code>VIDEO_MAX_FRAME</code>（videodev2.h
+里定义的）。</li>
+<li>video22 没有下限，要 1
+块也给。但<strong>别的驱动可能有下限</strong>（比如至少要 3
+块才能连续采集），会给得比你要的多。</li>
+<li>所以一定要<strong>读回 count</strong>。day3_cam2h264 的做法：不等于
+4 就报错退出（<a
+href="../../day3_cam2h264/src/main.cpp#L292">main.cpp:292</a>）。</li>
+</ul>
+<p><strong>为什么我们要 4 块</strong>：day3_cam2h264
+的丢帧探针实测过（2026-10-21），处理 0 ms 时：1 块只有 10 fps，2 块 20
+fps，4 块 30 fps。块太少，驱动拍完一帧没有空 buffer 可写，就只能丢帧。4
+块是常用的平衡点：再多只是多占内存。</p>
+<h3 id="42-count--0释放">4.2 count = 0：释放</h3>
+<p>V4L2 没有单独的"释放 buffer"ioctl，<strong>REQBUFS(0)
+就是释放</strong>。实测：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>什么都没分配，调 REQBUFS(0)</td>
+<td>成功，不报错</td>
+</tr>
+<tr>
+<td>已有 4 块，直接 REQBUFS(6)</td>
+<td>成功，换成 6 块（旧的释放、新的分配）</td>
+</tr>
+<tr>
+<td>第 0 块还 mmap 着，调 REQBUFS(6) 或 REQBUFS(0)</td>
+<td><strong>也成功</strong></td>
+</tr>
+</tbody>
+</table>
+<p>最后一行要解释一下。按理说，内存还被 mmap 着（CPU
+还可能在读写），队列就不能把它收回去。video22 能这么做，是因为它支持
+<code>ORPHANED_BUFS</code>（capabilities 第 4
+位）：队列先放手，这块内存变成"孤儿"，<strong>等你 munmap
+了才真正还给系统</strong>。不支持这一位的驱动，这时会返回 EBUSY。</p>
+<p><strong>好习惯</strong>（顺序和申请相反）：</p>
+<pre><code>munmap 每一块  →  REQBUFS(0)  →  close(videoFd)</code></pre>
+<p>不调 REQBUFS(0) 直接 close，驱动也会释放。day3_mmap 的
+<code>close_camera()</code> 就是 munmap 后直接 close。</p>
+<hr />
+<h2 id="5-memory内存从哪来">5. memory：内存从哪来</h2>
+<p><img src="img/v4l2_requestbuffers/03_memory_types.svg"
+alt="三种 memory" /></p>
+<p><code>enum v4l2_memory</code> 有 4 个值，video22 实测：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">值</th>
+<th>名字</th>
+<th>谁分配内存</th>
+<th>REQBUFS 时分配吗</th>
+<th>QBUF 时填什么</th>
+<th>video22</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><strong>MMAP</strong></td>
+<td><strong>驱动</strong></td>
+<td><strong>分配</strong></td>
+<td>只填 index</td>
+<td>✓ ← 我们用</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>USERPTR</td>
+<td>你（malloc）</td>
+<td>不分配，只准备空位</td>
+<td><code>m.userptr</code> = 指针</td>
+<td>✓</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>OVERLAY</td>
+<td>叠加窗口</td>
+<td>—</td>
+<td>—</td>
+<td>✗ EINVAL</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>DMABUF</td>
+<td>第三方（dma_heap、DRM、MPP）</td>
+<td>不分配，只准备空位</td>
+<td><code>m.fd</code> = dma_buf fd</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>我们为什么用
+MMAP</strong>：内存由驱动按摄像头的要求（大小、对齐、物理连续）去分配，最省心。CPU
+要看就 mmap，编码器要用就 EXPBUF 导出 dma_buf fd。</p>
+<p><strong>DMABUF 和 MMAP + EXPBUF 的区别</strong>：方向相反。</p>
+<ul>
+<li>MMAP + EXPBUF：<strong>摄像头</strong>分配，再把 fd
+<strong>导出</strong>给编码器（day3_cam2h264 的零拷贝就是这样）</li>
+<li>DMABUF：<strong>别人</strong>（比如 MPP）分配好，把 fd
+<strong>导入</strong>给摄像头，让摄像头直接往里写</li>
+</ul>
+<p>两种都能零拷贝。以后如果要"摄像头直接写进显示用的显存"，就会用到
+DMABUF。</p>
+<p><strong>规则</strong>：memory 在 REQBUFS 里定了以后，后面
+QUERYBUF、QBUF、DQBUF 里 <code>v4l2_buffer.memory</code>
+都要填同一个值。</p>
+<hr />
+<h2 id="6-队列的主人只认第一个-reqbufs-的-fd">6. 队列的主人：只认第一个
+REQBUFS 的 fd</h2>
+<p>实测（同一个程序里开两个 fd）：</p>
+<pre><code>fd1 REQBUFS(4)              -&gt; ret 0 count 4
+fd2 REQBUFS(4)              -&gt; ret -1 errno 16 Device or resource busy
+fd2 REQBUFS(0)              -&gt; ret -1 errno 16 Device or resource busy   ← 连释放都不行
+fd2 G_FMT                   -&gt; ok（只读的查询可以）
+fd1 REQBUFS(0)              -&gt; ret 0
+fd2 REQBUFS(4)              -&gt; ret 0 count 4                             ← fd1 放手后，fd2 成了新主人</code></pre>
+<p><strong>规则：哪个 fd 做的 REQBUFS，队列就归哪个 fd。</strong> 之后的
+QUERYBUF、QBUF、DQBUF、STREAMON 都必须用这个 fd，别的 fd 来就是
+EBUSY。</p>
+<p>这解释了两件以前遇到的事：</p>
+<ul>
+<li><strong>相机 App 开着时，我们的程序报 EBUSY</strong>：队列被相机 App
+的 fd 占着。查谁占着：<code>adb shell 'fuser /dev/video22'</code>。</li>
+<li><strong>day3_cam2h264 里所有 ioctl 都用同一个
+<code>g_videoFd</code></strong>：main.cpp 第 140～142
+行的注释写过这条（2026-10-21 实测）。</li>
+</ul>
+<hr />
+<h2 id="7-在-day3_mmap-里怎么写">7. 在 day3_mmap 里怎么写</h2>
+<p>接在 S_FMT 后面（完整代码见 <a
+href="../具体编码day3_mmap的流程.html">具体编码day3_mmap的流程.md</a> 第
+2.6 节）：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>v4l2_requestbuffers requestBufs <span class="op">=</span> <span class="op">{};</span>                  <span class="co">// 先全部清零：reserved 必须是 0</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>requestBufs<span class="op">.</span>count <span class="op">=</span> kBufCount<span class="op">;</span>                         <span class="co">// 要 4 块</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>requestBufs<span class="op">.</span>type <span class="op">=</span> V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE<span class="op">;</span> <span class="co">// 和 S_FMT 的 type 一样</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>requestBufs<span class="op">.</span>memory <span class="op">=</span> V4L2_MEMORY_MMAP<span class="op">;</span>                 <span class="co">// 驱动分配，我们 mmap 过来</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>ioctl<span class="op">(</span>camera<span class="op">.</span>videoFd<span class="op">,</span> VIDIOC_REQBUFS<span class="op">,</span> <span class="op">&amp;</span>requestBufs<span class="op">)</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// EBUSY：队列被别的 fd 占着；EINVAL：type 或 memory 填错</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">// 读回 count：不一定等于 4</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">// 这时驱动已经分配好内存，接下来对 0～count-1 每块 QUERYBUF 拿 length 和 mem_offset，再 mmap</span></span></code></pre></div>
+<p><strong>和 M1 第 2 步的关系</strong>：M1 要看的"摄像头 buffer 在 maps
+里是哪几行"，那 4 块内存就是在 REQBUFS 这一刻分配出来的。mmap 时传的
+<code>mem_offset</code> 就是第 3.1 节那 4 个编号。到时候可以对一对：maps
+里摄像头那几行的"偏移"列，是不是 0、2fd000、5fa000、8f7000。</p>
+<hr />
+<h2 id="8-常见错误">8. 常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REQBUFS 返回 EBUSY</td>
+<td>队列被别的 fd 占着（相机 App、另一个程序、自己开的第二个 fd）</td>
+</tr>
+<tr>
+<td>REQBUFS 返回 EINVAL</td>
+<td>type 填了 1（单平面）；memory 填了 3（OVERLAY）</td>
+</tr>
+<tr>
+<td>拿到的 count 和要的不一样</td>
+<td>驱动有上下限（video22：最多 64）</td>
+</tr>
+<tr>
+<td>每块 buffer 大得离谱（12 MB）</td>
+<td>没先 S_FMT，驱动按留着的 4K 格式分配</td>
+</tr>
+<tr>
+<td>QUERYBUF 返回 EINVAL</td>
+<td>index ≥ count；或者 memory、type 和 REQBUFS 的不一样</td>
+</tr>
+<tr>
+<td>mmap 长度不对</td>
+<td>用了 sizeimage，应该用 QUERYBUF 的 length</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附录-a探针输出2026-10-30devvideo22">附录
+A：探针输出（2026-10-30，/dev/video22）</h2>
+<pre><code>sizeof(v4l2_requestbuffers) 20, VIDIOC_REQBUFS 0xc0145608
+current format 3840x2160 sizeimage 12441600
+
+--- 1. REQBUFS without S_FMT (uses current format)
+REQBUFS ask count   4 memory 1 type 9 (no S_FMT) -&gt; ret 0 count 4 caps 0x57 [MMAP USERPTR DMABUF ORPHANED CACHE_HINTS]
+  QUERYBUF 0: length 12441600 mem_offset 0x00000000 flags 0x2000
+REQBUFS ask count   0 memory 1 type 9 (free) -&gt; ret 0 count 0 caps 0x57
+
+--- 2. S_FMT 1920x1080 then REQBUFS 4
+S_FMT 1920x1080 -&gt; ok (sizeimage 3110400)
+REQBUFS ask count   4 memory 1 type 9 (normal) -&gt; ret 0 count 4 caps 0x57
+  QUERYBUF 0: length 3133440 mem_offset 0x00000000 flags 0x2000
+  QUERYBUF 1: length 3133440 mem_offset 0x002fd000 flags 0x2000
+  QUERYBUF 2: length 3133440 mem_offset 0x005fa000 flags 0x2000
+  QUERYBUF 3: length 3133440 mem_offset 0x008f7000 flags 0x2000
+  QUERYBUF 4: Invalid argument
+
+--- 3. change things while buffers exist
+S_FMT 1280x720 -&gt; ok (sizeimage 1382400)
+mmap buffer 0 -&gt; ok
+REQBUFS ask count   6 memory 1 type 9 (realloc while mmapped) -&gt; ret 0 count 6 caps 0x57
+REQBUFS ask count   0 memory 1 type 9 (free while mmapped) -&gt; ret 0 count 0 caps 0x57
+munmap buffer 0
+REQBUFS ask count   6 memory 1 type 9 (realloc after munmap) -&gt; ret 0 count 6 caps 0x57
+REQBUFS ask count   0 memory 1 type 9 (free) -&gt; ret 0 count 0 caps 0x57
+
+--- 4. different counts（这时格式是 1280x720）
+REQBUFS ask count   1 -&gt; count 1
+REQBUFS ask count   2 -&gt; count 2
+REQBUFS ask count   3 -&gt; count 3
+REQBUFS ask count  32 -&gt; count 32
+REQBUFS ask count  33 -&gt; count 33
+REQBUFS ask count  64 -&gt; count 64
+REQBUFS ask count 100 -&gt; count 64
+（每次之后都 REQBUFS(0) 释放）
+
+--- 5. memory types / wrong type
+REQBUFS ask count   4 memory 2 type 9 (USERPTR) -&gt; ret 0 count 4
+REQBUFS ask count   4 memory 4 type 9 (DMABUF) -&gt; ret 0 count 4
+REQBUFS ask count   4 memory 3 type 9 (OVERLAY) -&gt; ret -1 errno 22 Invalid argument
+REQBUFS ask count   4 memory 1 type 1 (single-plane type) -&gt; ret -1 errno 22 Invalid argument
+REQBUFS ask count   0 memory 1 type 9 (count 0 when nothing allocated) -&gt; ret 0 count 0 caps 0x57
+
+--- 6. second fd while first fd owns the queue
+REQBUFS ask count   4 (fd1 owns) -&gt; ret 0 count 4
+REQBUFS ask count   4 (fd2 tries) -&gt; ret -1 errno 16 Device or resource busy
+REQBUFS ask count   0 (fd2 tries free) -&gt; ret -1 errno 16 Device or resource busy
+fd2 G_FMT -&gt; ok (reading is allowed)
+REQBUFS ask count   0 (fd1 free) -&gt; ret 0 count 0
+REQBUFS ask count   4 (fd2 after fd1 freed) -&gt; ret 0 count 4
+REQBUFS ask count   0 (fd2 free) -&gt; ret 0 count 0
+
+--- restore
+S_FMT 3840x2160 -&gt; ok (sizeimage 12441600)</code></pre>
+<p>有一个顺手发现的现象：第 3 段里，<strong>buffer 已经分配着，S_FMT
+1280×720 也成功了</strong>。也就是说 rkisp 允许在有 buffer
+的时候改格式，但已经分配的 buffer 不会跟着变。所以改格式以后要重新
+REQBUFS，不能接着用旧的 buffer。</p>
+<h2 id="附录-b头文件在哪">附录 B：头文件在哪</h2>
+<p><code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot/usr/include/linux/videodev2.h</code>（加了中文注释，原版是同目录的
+<code>videodev2.h.orig</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>定义</th>
+<th>加了注释的 videodev2.h</th>
+<th>原版 .orig</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enum v4l2_memory</code></td>
+<td>364</td>
+<td>185</td>
+</tr>
+<tr>
+<td><code>struct v4l2_requestbuffers</code></td>
+<td>2065</td>
+<td>928</td>
+</tr>
+<tr>
+<td><code>V4L2_BUF_CAP_SUPPORTS_MMAP</code> 等 7 个</td>
+<td>2092 起</td>
+<td>937～943</td>
+</tr>
+<tr>
+<td><code>VIDEO_MAX_FRAME</code>（64）</td>
+<td>111</td>
+<td>71</td>
+</tr>
+<tr>
+<td><code>V4L2_BUF_FLAG_QUEUED</code>（0x2）</td>
+<td>2338</td>
+<td>1053</td>
+</tr>
+<tr>
+<td><code>V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC</code>（0x2000）</td>
+<td>2395</td>
+<td>1078</td>
+</tr>
+<tr>
+<td><code>VIDIOC_REQBUFS</code></td>
+<td>5115</td>
+<td>2456</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

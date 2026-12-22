@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>readme</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#day3_camera_cache_test摄像头的-buffer-是-cached-还是-uncached"
+id="toc-day3_camera_cache_test摄像头的-buffer-是-cached-还是-uncached">day3_camera_cache_test：摄像头的
+buffer 是 cached 还是 uncached？</a>
+<ul>
+<li><a href="#1-cached-和-uncached" id="toc-1-cached-和-uncached">1.
+cached 和 uncached</a></li>
+<li><a href="#2-怎么测" id="toc-2-怎么测">2. 怎么测</a></li>
+<li><a href="#3-怎么运行" id="toc-3-怎么运行">3. 怎么运行</a></li>
+<li><a href="#4-结果2026-10-23" id="toc-4-结果2026-10-23">4.
+结果（2026-10-23）</a></li>
+<li><a href="#5-和-m6-的-212-ms-怎么对上"
+id="toc-5-和-m6-的-212-ms-怎么对上">5. 和 M6 的 2.12 ms
+怎么对上</a></li>
+<li><a href="#6-对以后写代码的意义" id="toc-6-对以后写代码的意义">6.
+对以后写代码的意义</a></li>
+<li><a href="#7-代码结构讲解maincpp" id="toc-7-代码结构讲解maincpp">7.
+代码结构讲解（<code>main.cpp</code>）</a>
+<ul>
+<li><a href="#71-一句话它要干什么" id="toc-71-一句话它要干什么">7.1
+一句话：它要干什么</a></li>
+<li><a href="#72-main-只有-5-步每一步调一个函数"
+id="toc-72-main-只有-5-步每一步调一个函数">7.2 main() 只有 5
+步，每一步调一个函数</a></li>
+<li><a href="#73-第-1-步alloc_touched_malloc"
+id="toc-73-第-1-步alloc_touched_malloc">7.3 第 1
+步：<code>alloc_touched_malloc()</code></a></li>
+<li><a href="#74-第-2-步alloc_dma_heap"
+id="toc-74-第-2-步alloc_dma_heap">7.4 第 2
+步：<code>alloc_dma_heap()</code></a></li>
+<li><a href="#75-第-3-步摄像头的两个函数"
+id="toc-75-第-3-步摄像头的两个函数">7.5 第 3
+步：摄像头的两个函数</a></li>
+<li><a href="#76-第-4-步测速" id="toc-76-第-4-步测速">7.6 第 4
+步：测速</a></li>
+<li><a href="#77-第-5-步收尾" id="toc-77-第-5-步收尾">7.7 第 5
+步：收尾</a></li>
+</ul></li>
+<li><a href="#8-自测" id="toc-8-自测">8. 自测</a></li>
+<li><a href="#9-star-heapfdallocdatafdmmap-是什么关系"
+id="toc-9-star-heapfdallocdatafdmmap-是什么关系">9. ⭐
+heapFd、allocData.fd、mmap 是什么关系</a>
+<ul>
+<li><a href="#91-先说结论" id="toc-91-先说结论">9.1 先说结论</a></li>
+<li><a href="#92-一张图看完-3-步" id="toc-92-一张图看完-3-步">9.2
+一张图看完 3 步</a></li>
+<li><a href="#93-为什么-mmap-要传-fd这是什么操作方式"
+id="toc-93-为什么-mmap-要传-fd这是什么操作方式">9.3 为什么 mmap 要传
+fd？这是什么操作方式？</a></li>
+<li><a href="#94-和-m2m3-对比你其实已经用过-3-次-mmap--fd-了"
+id="toc-94-和-m2m3-对比你其实已经用过-3-次-mmap--fd-了">9.4 和 M2、M3
+对比：你其实已经用过 3 次 mmap / fd 了</a></li>
+<li><a href="#95-在板子上亲眼看程序会打印每个-fd-背后是什么"
+id="toc-95-在板子上亲眼看程序会打印每个-fd-背后是什么">9.5
+在板子上亲眼看：程序会打印每个 fd 背后是什么</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="day3_camera_cache_test摄像头的-buffer-是-cached-还是-uncached">day3_camera_cache_test：摄像头的
+buffer 是 cached 还是 uncached？</h1>
+<blockquote>
+<p>M6 里有一个猜测："摄像头的 buffer 是 uncached 的，CPU 用 memcpy
+读它会特别慢"。这个探针用来验证它。 结论（2026-10-23
+实测）：<strong>猜错了，摄像头的 buffer 是 cached 的</strong>，CPU
+读它和读普通内存一样快。 📖 看不懂 open / ioctl / mmap 的，先读 <a
+href="doc/open_ioctl_mmap是什么.html">doc/open_ioctl_mmap是什么.md</a>（9
+张图，两个 Mac 上就能跑的实验在 <code>demo/</code>）。</p>
+</blockquote>
+<h2 id="1-cached-和-uncached">1. cached 和 uncached</h2>
+<p>CPU 旁边有一块很小但很快的存储，叫缓存（cache）。</p>
+<ul>
+<li><strong>cached 内存</strong>：CPU
+读的时候，会顺便把附近的数据搬进缓存，下次读附近的数据直接从缓存拿，快。</li>
+<li><strong>uncached 内存</strong>：CPU
+每次都直接读内存，不经过缓存，慢。好处是硬件写进内存的新数据，CPU
+一定能马上看到，不用做缓存同步。</li>
+</ul>
+<p>打个比方：内存是图书馆书库，缓存是你的书桌。cached =
+借书时顺手把旁边几本也抱回书桌；uncached =
+每次都亲自跑一趟书库，一次只拿一本。</p>
+<h2 id="2-怎么测">2. 怎么测</h2>
+<p>同样读 3,110,400 字节（一帧 1080p NV12），只换"从哪块内存读"：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>内存</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><code>malloc</code> 的普通内存</td>
+<td>一定是 cached，当"快"的标准</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>dma_heap <code>/dev/dma_heap/system</code></td>
+<td>cached 的 dma_buf，和 M6 里 MPP 申请的 <code>g_copyBuf</code>
+是同一种（M6 实测它来自 system 堆）</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>dma_heap <code>/dev/dma_heap/system-uncached</code></td>
+<td>一定是 uncached，当"慢"的标准</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>摄像头的 buffer（<code>/dev/video22</code> mmap 出来的地址）</td>
+<td><strong>要测的</strong></td>
+</tr>
+</tbody>
+</table>
+<p>每块内存测两种读法，各重复 30 次取平均：</p>
+<ul>
+<li><strong>memcpy</strong>：整块拷到 malloc 内存（M6
+拷贝版本的读法）</li>
+<li><strong>逐 8 字节读求和</strong>：模拟 CPU
+自己一个一个处理像素（以后做 OSD、图像分析时的读法）</li>
+</ul>
+<p>摄像头那块：STREAMON 后跳过 10 帧，第 11 帧 DQBUF
+出来<strong>先不还</strong>，测完再
+QBUF，这样测试期间摄像头不会往里写。</p>
+<p>两轮测试，第二轮倒过来测：排除"第一个测的吃亏"（CPU
+刚开始干活时频率还低）。</p>
+<h2 id="3-怎么运行">3. 怎么运行</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day3_camera_cache_test</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./run_on_board_with_mac.sh</span></span></code></pre></div>
+<p>和 day3_cam2h264
+一样：交叉编译（<code>cmake-build-rk3588-debug/</code>）→
+<code>adb push</code> → 板子上运行。运行前确认没有别的程序占着
+<code>/dev/video22</code>（相机 App、day3_cam2h264）。</p>
+<h2 id="4-结果2026-10-23">4. 结果（2026-10-23）</h2>
+<pre><code>read 3110400 bytes, average of 30 runs:
+round 1:
+  1 malloc (cached, reference)       memcpy   1.23 ms ( 2.53 GB/s)   read-sum    0.89 ms ( 3.50 GB/s)
+  2 dma_heap system (cached)         memcpy   0.45 ms ( 6.91 GB/s)   read-sum    0.46 ms ( 6.69 GB/s)
+  3 dma_heap system-uncached         memcpy   3.02 ms ( 1.03 GB/s)   read-sum    5.30 ms ( 0.59 GB/s)
+  4 camera buffer (video22 mmap)     memcpy   0.32 ms ( 9.78 GB/s)   read-sum    0.29 ms (10.71 GB/s)
+round 2 (reverse order):
+  4 camera buffer (video22 mmap)     memcpy   0.35 ms ( 8.90 GB/s)   read-sum    0.29 ms (10.56 GB/s)
+  3 dma_heap system-uncached         memcpy   3.07 ms ( 1.01 GB/s)   read-sum    5.30 ms ( 0.59 GB/s)
+  2 dma_heap system (cached)         memcpy   0.31 ms ( 9.93 GB/s)   read-sum    0.30 ms (10.53 GB/s)
+  1 malloc (cached, reference)       memcpy   0.35 ms ( 8.94 GB/s)   read-sum    0.30 ms (10.45 GB/s)</code></pre>
+<table>
+<thead>
+<tr>
+<th>看到的</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二轮里 1、2、4 都是 0.3 ms 左右，3 是 3～5 ms</td>
+<td><strong>摄像头的 buffer 和 cached 内存一样快</strong>，比 uncached
+快 9～18 倍 → 是 cached 的</td>
+</tr>
+<tr>
+<td>uncached 的"逐 8 字节读"（5.30 ms）比 memcpy（3.07 ms）还慢</td>
+<td>uncached 内存最怕"一点一点地读"：每次都要跑一趟内存。CPU
+要逐像素处理画面时，千万别直接在 uncached 内存上做</td>
+</tr>
+<tr>
+<td>第一轮 malloc 比第二轮慢 3 倍</td>
+<td>第一个测的吃亏：CPU 频率还没升上去。所以要测两轮、倒序</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-和-m6-的-212-ms-怎么对上">5. 和 M6 的 2.12 ms 怎么对上</h2>
+<p>探针里拷一帧只要 0.35 ms，M6 拷贝版本却要 2.12
+ms，原因（按原理推断，未单独测量）：</p>
+<ul>
+<li>探针把<strong>同一块</strong>内存反复读 30 次，数据大多已经在 CPU
+缓存里（RK3588 的 L3 缓存 3 MB，一帧刚好放得下）</li>
+<li>M6 每一帧都是 ISP
+<strong>刚写进内存的新画面</strong>，缓存里没有，必须真的从内存读；还要写
+<code>g_copyBuf</code>，再 <code>sync_end</code> 把 3 MB
+缓存刷回内存</li>
+</ul>
+<p>所以探针说明的是"这块内存是不是 cached"，而"拷一帧新画面要多久"要看
+M6 的 2.12 ms。</p>
+<h2 id="6-对以后写代码的意义">6. 对以后写代码的意义</h2>
+<ul>
+<li>摄像头的 buffer 是 cached 的：以后 CPU
+要直接读画面（叠加水印、简单分析），可以直接在 <code>mmap</code>
+出来的地址上读，不用先拷出来</li>
+<li>但 CPU <strong>写</strong>了摄像头的
+buffer，再交给硬件（编码器）之前，要记得做缓存同步，道理和 M6 的
+<code>sync_end</code> 一样</li>
+<li>遇到 uncached 内存（比如 MPP 内部的 buffer，M3 时 bufinfo 里看到的
+<code>system-uncached</code>），不要让 CPU 逐像素处理，先整块拷到 cached
+内存再处理，或者交给 RGA（Day 4）</li>
+</ul>
+<hr />
+<h2 id="7-代码结构讲解maincpp">7.
+代码结构讲解（<code>main.cpp</code>）</h2>
+<blockquote>
+<p>2026-10-23 按用户要求把 <code>main()</code>
+拆成了小函数。行号是拆分后的 <code>main.cpp</code>。</p>
+</blockquote>
+<h3 id="71-一句话它要干什么">7.1 一句话：它要干什么</h3>
+<p><strong>准备 4
+块内存，用同一种方法各读一遍，看谁快谁慢。</strong></p>
+<p>就像测 4 个人的跑步速度：跑<strong>同样的距离</strong>（3,110,400
+字节），用<strong>同一块秒表</strong>（<code>now_ms()</code>），看谁用时短。</p>
+<table>
+<thead>
+<tr>
+<th>选手</th>
+<th>是什么</th>
+<th>为什么要它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① malloc 的内存</td>
+<td>普通内存</td>
+<td><strong>已知是快的</strong>（cached），当"快"的标准</td>
+</tr>
+<tr>
+<td>② dma_heap <code>system</code></td>
+<td>硬件能用的内存，cached</td>
+<td>也是已知快的，而且和 M6 的 <code>g_copyBuf</code> 是同一种</td>
+</tr>
+<tr>
+<td>③ dma_heap <code>system-uncached</code></td>
+<td>硬件能用的内存，uncached</td>
+<td><strong>已知是慢的</strong>，当"慢"的标准</td>
+</tr>
+<tr>
+<td>④ 摄像头的 buffer</td>
+<td>就是 day3_cam2h264 里 mmap 出来的 <code>start</code></td>
+<td><strong>不知道快慢，这就是要测的</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么一定要 ① 和 ③ 两个"标准"</strong>：只测 ④
+得到一个数（比如 0.35 毫秒），不知道算快还是慢。有了 ①（0.33）和
+③（3.05）做对比，一眼就看出来了。这叫<strong>对照实验</strong>。</p>
+<h3 id="72-main-只有-5-步每一步调一个函数">7.2 main() 只有 5
+步，每一步调一个函数</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span>                                                   <span class="co">// 第 363 行</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 1 步：准备 ①，以及 memcpy 的目的地</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    dstAddr    <span class="op">=</span> alloc_touched_malloc<span class="op">(...);</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    mallocAddr <span class="op">=</span> alloc_touched_malloc<span class="op">(...);</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 2 步：准备 ②③</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    alloc_dma_heap<span class="op">(</span><span class="st">&quot;/dev/dma_heap/system&quot;</span><span class="op">,</span> <span class="op">...,</span> cachedHeapBuf<span class="op">);</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    alloc_dma_heap<span class="op">(</span><span class="st">&quot;/dev/dma_heap/system-uncached&quot;</span><span class="op">,</span> <span class="op">...,</span> uncachedHeapBuf<span class="op">);</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 3 步：准备 ④</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    open_camera_and_map_buffers<span class="op">(</span>camera<span class="op">);</span>   <span class="co">// 打开摄像头，4 块 buffer mmap + QBUF</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    start_and_hold_one_frame<span class="op">(</span>camera<span class="op">);</span>      <span class="co">// STREAMON，取一帧拿在手里不还</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 4 步：测速</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    run_all_measurements<span class="op">(...);</span>             <span class="co">// 4 块内存 × 2 种读法 × 2 轮</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 5 步：收尾（和申请的顺序相反）</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    close_camera<span class="op">(</span>camera<span class="op">);</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    free_dma_heap<span class="op">(...);</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(...);</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>所有函数一览（从上到下）：</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>行号</th>
+<th>干什么</th>
+<th>属于第几步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>now_ms()</code></td>
+<td>67</td>
+<td>秒表：取当前时间（毫秒）</td>
+<td>测速用</td>
+</tr>
+<tr>
+<td><code>print_fd_target()</code></td>
+<td>79</td>
+<td>打印"这个 fd 背后是什么"（读 <code>/proc/self/fd/N</code>）</td>
+<td>帮你看懂 fd</td>
+</tr>
+<tr>
+<td><code>alloc_touched_malloc()</code></td>
+<td>95</td>
+<td>malloc + 先写一遍</td>
+<td>第 1 步</td>
+</tr>
+<tr>
+<td><code>alloc_dma_heap()</code></td>
+<td>118</td>
+<td>⭐ 从 dma_heap 申请内存并 mmap（见第 9 节）</td>
+<td>第 2 步</td>
+</tr>
+<tr>
+<td><code>free_dma_heap()</code></td>
+<td>165</td>
+<td>munmap + close</td>
+<td>第 5 步</td>
+</tr>
+<tr>
+<td><code>open_camera_and_map_buffers()</code></td>
+<td>183</td>
+<td>open → S_FMT → REQBUFS → QUERYBUF + mmap → QBUF</td>
+<td>第 3 步</td>
+</tr>
+<tr>
+<td><code>start_and_hold_one_frame()</code></td>
+<td>248</td>
+<td>STREAMON → 跳 10 帧 → 第 11 帧拿着不还</td>
+<td>第 3 步</td>
+</tr>
+<tr>
+<td><code>close_camera()</code></td>
+<td>280</td>
+<td>还帧 → STREAMOFF → munmap → close</td>
+<td>第 5 步</td>
+</tr>
+<tr>
+<td><code>measure_read_speed()</code></td>
+<td>308</td>
+<td>⭐ 对一块内存测 2 种读法</td>
+<td>第 4 步</td>
+</tr>
+<tr>
+<td><code>run_all_measurements()</code></td>
+<td>348</td>
+<td>4 块内存各测一遍，测两轮</td>
+<td>第 4 步</td>
+</tr>
+</tbody>
+</table>
+<p>还有两个结构体，把相关的东西装在一起，函数之间传起来方便：</p>
+<table>
+<thead>
+<tr>
+<th>结构体</th>
+<th>行号</th>
+<th>装了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DmaHeapBuffer</code></td>
+<td>46</td>
+<td>一块 dma_heap 内存的钥匙 <code>dmaBufFd</code> + CPU 地址
+<code>cpuAddr</code> + 大小</td>
+</tr>
+<tr>
+<td><code>CameraSession</code></td>
+<td>53</td>
+<td>摄像头的 <code>videoFd</code>、4 块 buffer
+的地址和长度、手里拿着的那一帧 <code>heldBuf</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="73-第-1-步alloc_touched_malloc">7.3 第 1
+步：<code>alloc_touched_malloc()</code></h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span><span class="op">*</span> addr <span class="op">=</span> malloc<span class="op">(</span>sizeBytes<span class="op">);</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>memset<span class="op">(</span>addr<span class="op">,</span> fillByte<span class="op">,</span> sizeBytes<span class="op">);</span>    <span class="co">// 先写一遍</span></span></code></pre></div>
+<p><strong>为什么先写一遍</strong>：Linux 在 <code>malloc</code>
+时只是"答应"给你内存，<strong>第一次真正写进去时才分配</strong>。不先写一遍，第一次测速会把"分配内存"的时间也算进去。</p>
+<p><code>dstAddr</code> 是 memcpy 的目的地：4
+个选手都往这同一块里拷，公平。</p>
+<h3 id="74-第-2-步alloc_dma_heap">7.4 第 2
+步：<code>alloc_dma_heap()</code></h3>
+<p>这是你问得最多的地方，单独放在<strong>第 9
+节</strong>，配了两张图。</p>
+<h3 id="75-第-3-步摄像头的两个函数">7.5 第 3 步：摄像头的两个函数</h3>
+<p><strong><code>open_camera_and_map_buffers()</code>（第 183
+行）</strong> 基本就是 day3_cam2h264 main.cpp 的前半段：open → S_FMT →
+REQBUFS 4 → QUERYBUF + mmap → QBUF
+×4，没有新东西。多了一行打印，让你看到每块 buffer 的
+<code>mem_offset</code> 和映射出来的地址（第 9.4 节会用到）。</p>
+<p><strong><code>start_and_hold_one_frame()</code>（第 248 行）</strong>
+先 STREAMON，然后：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> frameIndex <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> frameIndex <span class="op">&lt;=</span> kSkipFrameCount<span class="op">;</span> <span class="op">++</span>frameIndex<span class="op">)</span> <span class="op">{</span>   <span class="co">// 0～10，一共 11 次</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    DQBUF 取一帧</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">bool</span> isLastFrame <span class="op">=</span> <span class="op">(</span>frameIndex <span class="op">==</span> kSkipFrameCount<span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>isLastFrame<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        QBUF 还回去          <span class="co">// 前 10 帧：取到就还（跳过）</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">// 第 11 帧：拿着不还</span></span></code></pre></div>
+<ul>
+<li><strong>为什么第 11
+帧不还</strong>：还回去的话，摄像头会往这块里写新画面，我们一边读、它一边写，测速不准。<strong>拿在手里，摄像头就碰不到它</strong>。<code>close_camera()</code>
+里再还。</li>
+<li><strong>为什么先跳过 10 帧</strong>：刚开始几帧
+3A（自动曝光等）还没调好，画面可能是黑的。</li>
+</ul>
+<h3 id="76-第-4-步测速">7.6 第 4 步：测速</h3>
+<p><code>run_all_measurements()</code>（第 348 行）让 4
+个选手<strong>依次上场</strong>，再倒过来测一轮（4、3、2、1）：第一个上场的总吃亏，因为
+CPU 刚开始干活时频率还没升上去（第 4 节的结果里，第一轮 malloc 慢了 2～3
+倍）。</p>
+<p>每个选手上场就调一次 <code>measure_read_speed()</code>（第 308
+行），测<strong>两种读法</strong>，每种重复 30 次取平均：</p>
+<p><strong>读法 1：memcpy</strong></p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> startMs <span class="op">=</span> now_ms<span class="op">();</span>                         <span class="co">// 按下秒表</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dv">30</span> 次<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    memcpy<span class="op">(</span>dstAddr<span class="op">,</span> srcAddr<span class="op">,</span> <span class="dv">3110400</span><span class="op">);</span>             <span class="co">// 整块拷走</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">g_sink</span> <span class="op">=</span> <span class="va">g_sink</span> <span class="op">+</span> dstAddr<span class="op">[</span>repeatIndex<span class="op">];</span>        <span class="co">// 防止被编译器优化掉，见下面</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">double</span> memcpyMs <span class="op">=</span> <span class="op">(</span>now_ms<span class="op">()</span> <span class="op">-</span> startMs<span class="op">)</span> <span class="op">/</span> <span class="dv">30</span><span class="op">;</span> <span class="co">// 停表，除以 30 = 平均一次多久</span></span></code></pre></div>
+<p>这就是 M6 拷贝版本的读法：整块搬。</p>
+<p><strong>读法 2：逐 8 字节读，加起来</strong></p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">uint64_t</span><span class="op">*</span> words <span class="op">=</span> srcAddr<span class="op">;</span>          <span class="co">// 把内存看成&quot;一串 8 字节的数&quot;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dv">30</span> 次<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint64_t</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>每一个 <span class="dv">8</span> 字节<span class="op">)</span> <span class="op">{</span>                  <span class="co">// 3110400 ÷ 8 = 388,800 个</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> words<span class="op">[</span>wordIndex<span class="op">];</span>           <span class="co">// 读一个，加进去</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">g_sink</span> <span class="op">=</span> <span class="va">g_sink</span> <span class="op">+</span> sum<span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>模拟"CPU
+自己一个一个处理像素"（加水印、做图像分析时的读法）。uncached
+内存最怕这种读法：每读一小块都要跑一趟内存，实测 5.30 ms，比 memcpy 的
+3.05 ms 还慢。</p>
+<p><strong><code>g_sink</code> 是干什么的</strong>（第 43 行
+<code>static volatile uint64_t g_sink</code>）：编译器开了优化（<code>-O2</code>）以后，看到你读了一大堆内存、算出的
+<code>sum</code>
+谁也没用，就会认为这段代码白干了，<strong>直接删掉</strong>，测出来就是
+0 毫秒。把结果倒进 <code>g_sink</code>（sink =
+水槽），编译器就认为"结果有人用"，不敢删。<code>volatile</code>
+的意思是"这个变量可能被外面改动，别自作聪明地优化它"。这是写测速程序的常用技巧。</p>
+<p><strong>GB/s 怎么算</strong>（第 334
+行）：<code>字节数 ÷ (毫秒 × 100 万)</code>。例：3,110,400 ÷ (0.33 ×
+1,000,000) ≈ 9.4 GB/秒。</p>
+<h3 id="77-第-5-步收尾">7.7 第 5 步：收尾</h3>
+<p>和申请的顺序相反：先 <code>close_camera()</code>（还帧 → STREAMOFF →
+munmap → close），再 <code>free_dma_heap()</code>（munmap → close
+钥匙），最后 <code>free()</code>。跟 day3_cam2h264 的
+<code>release_resources()</code> 一个道理。</p>
+<hr />
+<h2 id="8-自测">8. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />这个程序为什么要测 4
+块内存，而不是只测摄像头那一块？</label></li>
+<li><label><input type="checkbox" />为什么 malloc 之后要先
+<code>memset</code> 一遍再测？</label></li>
+<li><label><input
+type="checkbox" />摄像头那一帧为什么取出来不还？什么时候还？</label></li>
+<li><label><input
+type="checkbox" />为什么要测两轮、第二轮倒过来？</label></li>
+<li><label><input type="checkbox" />"逐 8
+字节读求和"模拟的是什么场景？uncached 内存为什么最怕它？</label></li>
+<li><label><input type="checkbox" /><code>g_sink</code>
+不写会怎样？</label></li>
+<li><label><input type="checkbox" />heapFd 和 allocData.fd
+分别代表什么？为什么申请完可以 close(heapFd)？</label></li>
+<li><label><input type="checkbox" />mmap 为什么要传 allocData.fd，不传
+heapFd？</label></li>
+<li><label><input type="checkbox" />摄像头的 mmap 用
+<code>videoFd + mem_offset</code>，dma_heap 的 mmap 用
+<code>allocData.fd + 0</code>，为什么一个要
+offset、一个不要？</label></li>
+</ul>
+<hr />
+<h2 id="9-star-heapfdallocdatafdmmap-是什么关系">9. ⭐
+heapFd、allocData.fd、mmap 是什么关系</h2>
+<blockquote>
+<p>用户的问题（2026-10-23）："<code>ioctl()</code> 用到的 heapFd 和
+allocData.fd 是什么关系？调用 mmap 的时候居然用到
+allocData.fd，这是什么操作方式？"</p>
+</blockquote>
+<h3 id="91-先说结论">9.1 先说结论</h3>
+<table>
+<thead>
+<tr>
+<th>东西</th>
+<th>代表什么</th>
+<th>打个比方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heapFd</code></td>
+<td><strong>分配器</strong>（<code>/dev/dma_heap/system</code>
+这个"窗口"）</td>
+<td>银行的<strong>服务窗口</strong></td>
+</tr>
+<tr>
+<td><code>ioctl(heapFd, ALLOC, &amp;allocData)</code></td>
+<td>对窗口提申请："给我 3 MB"</td>
+<td>在窗口<strong>递申请单</strong></td>
+</tr>
+<tr>
+<td><code>allocData.fd</code></td>
+<td><strong>分到的那一块内存</strong></td>
+<td>窗口发给你的<strong>保险箱钥匙</strong></td>
+</tr>
+<tr>
+<td><code>close(heapFd)</code></td>
+<td>离开窗口</td>
+<td>办完事离开窗口，钥匙还在你手里，保险箱也还在</td>
+</tr>
+<tr>
+<td><code>mmap(allocData.fd)</code></td>
+<td>把这块内存放进本进程的地址空间</td>
+<td>按钥匙<strong>在你家开一扇门，直通保险箱</strong></td>
+</tr>
+<tr>
+<td><code>cpuAddr</code></td>
+<td>mmap 返回的地址</td>
+<td>那扇门的<strong>门牌号</strong>，CPU 按门牌号进出</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键</strong>：heapFd 和 allocData.fd
+是<strong>两个不同的东西</strong>。heapFd 是"问谁要"，allocData.fd
+是"要到了什么"。</p>
+<h3 id="92-一张图看完-3-步">9.2 一张图看完 3 步</h3>
+<p><img src="img/01_dma_heap_fd_and_mmap.svg"
+alt="alloc_dma_heap 的 3 步" /></p>
+<p>图分三层：上面是你的程序，中间是 Linux
+内核，下面是物理内存条。按编号看：</p>
+<p><strong>①
+<code>heapFd = open("/dev/dma_heap/system")</code></strong></p>
+<ul>
+<li>程序的 fd 表里多了一个号码（图里举例是 3），它指向内核里的"dma_heap
+system 分配器"。</li>
+<li>分配器<strong>只会做一件事：分内存</strong>。它自己不是内存，背后也没有可以给你看的内存。</li>
+</ul>
+<p><strong>②
+<code>ioctl(heapFd, DMA_HEAP_IOCTL_ALLOC, &amp;allocData)</code></strong></p>
+<p>还是"填表 → 交表 → 看回执"的套路（和 V4L2 一样）：</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>dma_heap_allocation_data allocData <span class="op">=</span> <span class="op">{};</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>allocData<span class="op">.</span>len      <span class="op">=</span> <span class="dv">3110400</span><span class="op">;</span>                <span class="co">// 填表：我要多大</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>allocData<span class="op">.</span>fd_flags <span class="op">=</span> O_RDWR <span class="op">|</span> O_CLOEXEC<span class="op">;</span>     <span class="co">// 填表：新 fd 要什么属性</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>ioctl<span class="op">(</span>heapFd<span class="op">,</span> DMA_HEAP_IOCTL_ALLOC<span class="op">,</span> <span class="op">&amp;</span>allocData<span class="op">);</span>   <span class="co">// 交给窗口</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">// 回执：allocData.fd 被内核填上了一个新号码（图里举例是 4）</span></span></code></pre></div>
+<p>内核在这一步做了三件事：</p>
+<ol type="1">
+<li>从物理内存里分出 760 页（每页 4 KB，一共 3,112,960 字节，比要的
+3,110,400 多一点，因为按整页分）</li>
+<li>在内核里建一个 <strong>dma_buf
+对象</strong>，记下"这块内存用了哪些物理页、多大、cached 还是
+uncached"</li>
+<li>在你的 fd 表里<strong>新开一个号码</strong>指向这个 dma_buf
+对象，把号码写进 <code>allocData.fd</code></li>
+</ol>
+<p>所以 <code>allocData.fd</code>
+不是你传进去的，是<strong>内核传回来的</strong>，就像 V4L2 的
+<code>VIDIOC_EXPBUF</code> 把新 fd 写回 <code>exportBuf.fd</code>
+一样。</p>
+<p><strong>③ <code>close(heapFd)</code></strong></p>
+<p>窗口用完就可以关。关掉 heapFd 只是断开"fd 3 → 分配器"这条线（图里的红
+✕），<strong>内存还在</strong>，因为 fd 4 还指着 dma_buf 对象。</p>
+<p>一个窗口可以分出很多块内存，每块都有自己的
+fd。这个程序就是用两个窗口（<code>system</code> 和
+<code>system-uncached</code>）各分了一块。</p>
+<p><strong>④
+<code>cpuAddr = mmap(nullptr, size, ..., allocData.fd, 0)</code></strong></p>
+<p>到这一步，你手里只有一把钥匙（fd 4），还<strong>没有 CPU
+能用的地址</strong>，不能直接 <code>memcpy</code>。mmap 做的是：</p>
+<ol type="1">
+<li>内核顺着 fd 4 找到 dma_buf 对象，知道它用了哪些物理页</li>
+<li>在本进程的地址空间里找一段 3 MB 的空位置（虚拟地址）</li>
+<li>在<strong>页表</strong>里记下"这段虚拟地址 → 这些物理页"</li>
+<li>把这段虚拟地址的开头返回给你，就是 <code>cpuAddr</code></li>
+</ol>
+<p><strong>⑤ <code>memcpy(dst, cpuAddr, ...)</code></strong></p>
+<p>CPU 访问 <code>cpuAddr</code>
+时，硬件自动查页表，找到对应的物理页去读写。你只管用指针，不用关心物理地址。</p>
+<h3 id="93-为什么-mmap-要传-fd这是什么操作方式">9.3 为什么 mmap 要传
+fd？这是什么操作方式？</h3>
+<p><strong>mmap 不认识"内存"，它只认 fd。</strong> 它的意思是：</p>
+<blockquote>
+<p>"把 <strong>这个 fd 代表的东西</strong>，从 <strong>offset</strong>
+开始的 <strong>length</strong> 字节，放进我的地址空间。"</p>
+</blockquote>
+<p>Linux 里几乎所有东西都用 fd
+代表：普通文件、设备（<code>/dev/video22</code>）、分配器（<code>/dev/dma_heap/system</code>）、一块内存（dma_buf）。你给
+mmap 哪个 fd，它就去问那个 fd 背后的驱动："你这里从 offset
+开始的这一段，对应哪些物理内存？"</p>
+<ul>
+<li>传 <code>allocData.fd</code>：背后是 dma_buf，有 3 MB
+物理内存可以映射 ✅</li>
+<li>传
+<code>heapFd</code>：背后是分配器，<strong>没有要映射的内存</strong>，这么做是不对的</li>
+</ul>
+<p><strong>ioctl 和 mmap 的分工</strong>：</p>
+<ul>
+<li><code>ioctl</code>：让驱动<strong>办事</strong>（分内存、发钥匙、取一帧、开始采集……）</li>
+<li><code>mmap</code>：让驱动<strong>把内存给我看</strong>（拿到 CPU
+能用的地址）</li>
+</ul>
+<h3 id="94-和-m2m3-对比你其实已经用过-3-次-mmap--fd-了">9.4 和 M2、M3
+对比：你其实已经用过 3 次 mmap / fd 了</h3>
+<p><img src="img/02_mmap_with_fd_three_ways.svg"
+alt="mmap 用 fd 的三种情况" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A. dma_heap（本探针）</th>
+<th>B. V4L2 MMAP（M2）</th>
+<th>C. V4L2 EXPBUF（M3）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先打开什么</td>
+<td><code>/dev/dma_heap/system</code> → heapFd</td>
+<td><code>/dev/video22</code> → videoFd</td>
+<td>（用 B 的 videoFd）</td>
+</tr>
+<tr>
+<td>谁分配内存</td>
+<td><code>ioctl(heapFd, ALLOC)</code></td>
+<td><code>ioctl(videoFd, REQBUFS)</code>，一次分 4 块</td>
+<td>不分配，用 B 分好的</td>
+</tr>
+<tr>
+<td>拿到什么</td>
+<td>一个<strong>新 fd</strong>（allocData.fd）</td>
+<td><strong>没有新 fd</strong>，只有每块的 <code>mem_offset</code></td>
+<td>一个<strong>新 fd</strong>（exportBuf.fd）</td>
+</tr>
+<tr>
+<td>mmap 怎么写</td>
+<td><code>mmap(allocData.fd, 0)</code></td>
+<td><code>mmap(videoFd, mem_offset)</code></td>
+<td><code>mmap(exportBuf.fd, 0)</code> 也行（我们没用）</td>
+</tr>
+<tr>
+<td>一个 fd 对应</td>
+<td>一块内存</td>
+<td>4 块内存，用 offset 区分</td>
+<td>一块内存（第 i 块）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么 B 要 offset，A 不要</strong>：</p>
+<ul>
+<li>A 的 <code>allocData.fd</code>
+本身就<strong>只代表一块</strong>内存，所以 offset 永远是 0。</li>
+<li>B 的 <code>videoFd</code>
+代表<strong>整个摄像头设备</strong>，背后有 4 块
+buffer。<code>mem_offset</code>
+就像<strong>门牌号</strong>：同一栋楼（videoFd），不同的房间（第几块
+buffer）。驱动在 QUERYBUF 时告诉你每块的门牌号。</li>
+</ul>
+<p><strong>C 和 A 拿到的是同一种东西</strong>：都是 dma_buf
+fd（一块内存的钥匙）。M3 把它交给
+<code>mpp_buffer_import</code>，因为编码器、RGA 这些硬件<strong>只认
+dma_buf fd</strong>，不认"videoFd + offset"。</p>
+<h3 id="95-在板子上亲眼看程序会打印每个-fd-背后是什么">9.5
+在板子上亲眼看：程序会打印每个 fd 背后是什么</h3>
+<p>拆分后的程序在第 2、3 步会打印 fd
+和地址（<code>print_fd_target()</code> 读的是
+<code>/proc/self/fd/&lt;号码&gt;</code>，这个链接指向 fd
+背后的东西）。输出大概是这样：</p>
+<pre><code>step 2: dma_heap
+  /dev/dma_heap/system:
+    step 1 open  -&gt; heapFd     fd 3 -&gt; /dev/dma_heap/system      ← heapFd 指向分配器
+    step 2 ioctl -&gt; allocData.fd fd 4 -&gt; /dmabuf:                ← 新 fd 指向一块 dma_buf
+    step 3 mmap  -&gt; cpuAddr    cpuAddr 0x7f...                   ← CPU 能用的地址
+  /dev/dma_heap/system-uncached:
+    ...（heapFd 关掉后，号码 3 会被重新用掉）
+step 3: camera
+    videoFd                    fd 5 -&gt; /dev/video22
+    camera buffer 0: mmap(videoFd 5, mem_offset 0x...) -&gt; cpuAddr 0x7f...
+    camera buffer 1: mmap(videoFd 5, mem_offset 0x...) -&gt; cpuAddr 0x7f...
+    ...</code></pre>
+<blockquote>
+<p>⬜ 上面的号码和地址是示意。2026-10-23 拆分代码后板子没连上（adb
+连的是一台手机），实测输出等板子连上后补在这里。</p>
+</blockquote>
+<blockquote>
+<p>想更系统地理解 open、ioctl、mmap（虚拟地址、页表、缺页、fd
+表、命令号怎么拼的），见 <a
+href="doc/open_ioctl_mmap是什么.html">doc/open_ioctl_mmap是什么.md</a>。</p>
+</blockquote>
+</body>
+</html>

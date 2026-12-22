@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>DRM缓冲区</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#drm-缓冲区硬件能直接-dma-访问的内存"
+id="toc-drm-缓冲区硬件能直接-dma-访问的内存">DRM 缓冲区：硬件能直接 DMA
+访问的内存</a>
+<ul>
+<li><a href="#1-一句话" id="toc-1-一句话">1. 一句话</a></li>
+<li><a href="#2-为什么不能用-malloc" id="toc-2-为什么不能用-malloc">2.
+为什么不能用 malloc</a></li>
+<li><a href="#3-mpp-支持的几种内存类型"
+id="toc-3-mpp-支持的几种内存类型">3. MPP 支持的几种内存类型</a>
+<ul>
+<li><a href="#标志位和类型用--组合"
+id="toc-标志位和类型用--组合">标志位（和类型用 <code>|</code>
+组合）</a></li>
+</ul></li>
+<li><a href="#4-cachable-和-sync_begin--sync_end"
+id="toc-4-cachable-和-sync_begin--sync_end">4. CACHABLE 和 sync_begin /
+sync_end</a>
+<ul>
+<li><a href="#cpu-缓存带来的问题" id="toc-cpu-缓存带来的问题">CPU
+缓存带来的问题</a></li>
+<li><a href="#不用-cachable-行不行" id="toc-不用-cachable-行不行">不用
+CACHABLE 行不行</a></li>
+</ul></li>
+<li><a href="#5-实测板子上到底是谁分配的"
+id="toc-5-实测板子上到底是谁分配的">5. 实测：板子上到底是谁分配的</a>
+<ul>
+<li><a href="#51-mpp-的选择逻辑" id="toc-51-mpp-的选择逻辑">5.1 MPP
+的选择逻辑</a></li>
+<li><a href="#52-板子上有什么" id="toc-52-板子上有什么">5.2
+板子上有什么</a></li>
+<li><a href="#53-strace-跟踪" id="toc-53-strace-跟踪">5.3 strace
+跟踪</a></li>
+<li><a href="#54-结论" id="toc-54-结论">5.4 结论</a></li>
+</ul></li>
+<li><a href="#6-在本项目里" id="toc-6-在本项目里">6. 在本项目里</a></li>
+<li><a href="#7-和后面几天的关系零拷贝"
+id="toc-7-和后面几天的关系零拷贝">7. 和后面几天的关系：零拷贝</a></li>
+<li><a href="#8-自测" id="toc-8-自测">8. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="drm-缓冲区硬件能直接-dma-访问的内存">DRM 缓冲区：硬件能直接 DMA
+访问的内存</h1>
+<blockquote>
+<p>出处：<a
+href="../src/source/read_yuv.cpp">src/source/read_yuv.cpp</a>
+<code>ReadYUV::prepare</code> 里申请输入帧缓冲：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpp_buffer_group_get_internal<span class="op">(&amp;</span>rawGroup<span class="op">,</span> MPP_BUFFER_TYPE_DRM <span class="op">|</span> MPP_BUFFER_FLAGS_CACHABLE<span class="op">));</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>CHECK<span class="op">(</span>mpp_buffer_get<span class="op">(</span><span class="va">drmBufferGroup_</span><span class="op">.</span>get<span class="op">(),</span> <span class="op">&amp;</span>rawBuffer<span class="op">,</span> mppFrameBufSize<span class="op">));</span></span></code></pre></div>
+<p>相关文档：<a href="stride.html">stride.md</a>（缓冲区多大）、<a
+href="../guide/07_MPP核心数据类型.html">guide/07_MPP核心数据类型.md</a>
+第 8、9 节（MppBufferGroup / MppBuffer）</p>
+</blockquote>
+<hr />
+<h2 id="1-一句话">1. 一句话</h2>
+<p><strong>DRM 缓冲区 = 硬件（编码器、RGA、显示）能直接通过 DMA
+读写的内存。</strong></p>
+<p>名字里的 DRM 是 Linux 内核里管显卡和显示的子系统 <strong>Direct
+Rendering Manager</strong>，和版权保护的 DRM（Digital Rights
+Management）没有关系。</p>
+<blockquote>
+<p>⚠️ 在本项目的板子上（内核 5.10），代码里写的是 <code>DRM</code>，但
+MPP 实际是从 <strong>DMA-HEAP</strong> 分配的 —— 见第 5 节的实测。"DRM
+缓冲区"在这里只是个历史名称，真正的意思是"硬件能访问的内存"。</p>
+</blockquote>
+<hr />
+<h2 id="2-为什么不能用-malloc">2. 为什么不能用 malloc</h2>
+<p>编码器是一块独立的硬件，它不经过 CPU，而是用
+<strong>DMA</strong>（Direct Memory
+Access，直接内存访问）自己去内存里读图像。这对内存有要求：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>malloc</code> 的内存</th>
+<th>DRM / DMA 缓冲区</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁能访问</td>
+<td>只有 CPU（通过虚拟地址）</td>
+<td>CPU 和硬件都能</td>
+</tr>
+<tr>
+<td>物理上</td>
+<td>分散在各处的 4KB 页，硬件不知道在哪</td>
+<td>内核专门为设备分配，并且映射好硬件能用的地址（物理连续的 CMA
+内存，或者通过 IOMMU 映射的分散内存）</td>
+</tr>
+<tr>
+<td>能不能交给别的硬件</td>
+<td>不能</td>
+<td>能：导出成一个 <strong>dma-buf
+fd</strong>，摄像头、RGA、MPP、显示之间直接传，不用拷贝</td>
+</tr>
+<tr>
+<td>怎么申请</td>
+<td><code>malloc</code> / <code>new</code></td>
+<td><code>mpp_buffer_group_get_internal</code> +
+<code>mpp_buffer_get</code></td>
+</tr>
+<tr>
+<td>怎么释放</td>
+<td><code>free</code> / <code>delete</code></td>
+<td><code>mpp_buffer_put</code> +
+<code>mpp_buffer_group_put</code>（本项目交给 <code>MppBufferPtr</code>
+/ <code>MppBufferGroupPtr</code> 自动释放）</td>
+</tr>
+</tbody>
+</table>
+<pre><code>           CPU                                   编码器（VPU）
+            │ 虚拟地址                               │ DMA 地址
+            ▼                                       ▼
+   ┌──────────────────┐                    ┌──────────────────┐
+   │ malloc 的内存     │  ✗ 硬件找不到        │                  │
+   └──────────────────┘                    │                  │
+   ┌──────────────────────────────────────────────────────────┐
+   │              DRM / DMA 缓冲区（同一块物理内存）            │  ✓ 两边都能访问
+   └──────────────────────────────────────────────────────────┘</code></pre>
+<p>所以 readme 自测题"为什么输入缓冲区必须用 <code>mpp_buffer_get</code>
+申请，不能用
+<code>malloc</code>"的答案就是：<strong>硬件只能读这种专门分配的内存</strong>。</p>
+<hr />
+<h2 id="3-mpp-支持的几种内存类型">3. MPP 支持的几种内存类型</h2>
+<p><code>rk_code/external/mpp/inc/mpp_buffer.h</code> 第 118～134
+行：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>来源（设备文件）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MPP_BUFFER_TYPE_NORMAL</code></td>
+<td>malloc</td>
+<td>只给单元测试、软件模拟用，硬件访问不了</td>
+</tr>
+<tr>
+<td><code>MPP_BUFFER_TYPE_ION</code></td>
+<td><code>/dev/ion</code></td>
+<td>Android 早期的分配器，已被 DMA-HEAP 取代</td>
+</tr>
+<tr>
+<td><code>MPP_BUFFER_TYPE_DRM</code></td>
+<td><code>/dev/dri/card0</code></td>
+<td>DRM 子系统的内存分配接口（GEM / dumb
+buffer）。<strong>本项目代码里写的是这个</strong></td>
+</tr>
+<tr>
+<td><code>MPP_BUFFER_TYPE_DMA_HEAP</code></td>
+<td><code>/dev/dma_heap/*</code></td>
+<td>Linux 5.6 之后的新标准，专门用来给设备分配内存</td>
+</tr>
+<tr>
+<td><code>MPP_BUFFER_TYPE_EXT_DMA</code></td>
+<td>外部传进来的 dma-buf fd</td>
+<td>不由 MPP 分配，导入别人的缓冲区。Day 3 摄像头会用到</td>
+</tr>
+</tbody>
+</table>
+<p>头文件里的原话：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a> <span class="op">*</span> MPP <span class="cf">default</span> allocator select priority <span class="cf">for</span> kernel above <span class="fl">5.10</span><span class="op">:</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a> <span class="op">*</span> MPP_BUFFER_TYPE_DMA_HEAP <span class="op">&gt;</span> MPP_BUFFER_TYPE_DRM <span class="op">&gt;</span> MPP_BUFFER_TYPE_ION</span></code></pre></div>
+<h3 id="标志位和类型用--组合">标志位（和类型用 <code>|</code>
+组合）</h3>
+<table>
+<thead>
+<tr>
+<th>标志</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MPP_BUFFER_FLAGS_CACHABLE</code></td>
+<td>CPU 读写走缓存（<strong>本项目用了这个</strong>）</td>
+</tr>
+<tr>
+<td><code>MPP_BUFFER_FLAGS_CONTIG</code></td>
+<td>物理连续（CMA）</td>
+</tr>
+<tr>
+<td><code>MPP_BUFFER_FLAGS_DMA32</code></td>
+<td>分配在 4GB 以下（给只能访问 32 位地址的硬件用）</td>
+</tr>
+<tr>
+<td><code>MPP_BUFFER_FLAGS_SECURE</code></td>
+<td>安全内存（DRM 版权保护视频用，这里才是"数字版权"那个意思）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-cachable-和-sync_begin--sync_end">4. CACHABLE 和 sync_begin /
+sync_end</h2>
+<h3 id="cpu-缓存带来的问题">CPU 缓存带来的问题</h3>
+<pre><code>CPU ──写──→ CPU 缓存（L1/L2/L3） ──（不一定马上）──→ 内存 ←──DMA 读── 编码器
+                     ↑
+           CPU 写的数据可能还停在这里</code></pre>
+<ul>
+<li><strong>CACHABLE</strong>：CPU 读写这块内存走缓存，速度快（逐行
+<code>fread</code> 1620 次，每次都直接写内存会慢很多）。</li>
+<li>但<strong>硬件 DMA 读的是内存，不是 CPU 缓存</strong>。CPU
+刚写完的数据可能还没刷到内存。</li>
+</ul>
+<p>所以 CPU 写完必须
+<code>mpp_buffer_sync_end</code>，把缓存刷到内存：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// src/source/read_yuv.cpp  ReadYUV::read_frame</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>mpp_buffer_sync_begin<span class="op">(</span>frameBuffer<span class="op">);</span>           <span class="co">// CPU 开始访问</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">bool</span> ok <span class="op">=</span> read_nv12_rows<span class="op">(</span>nv12FrameCpuAddr<span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>mpp_buffer_sync_end<span class="op">(</span>frameBuffer<span class="op">);</span>             <span class="co">// CPU 写完：把缓存刷到内存，硬件才看得到</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>不调 sync_end</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>硬件读到内存里的旧数据（上一帧或者垃圾）</td>
+<td>画面花屏、残影、颜色块错乱，而且时有时无，很难排查</td>
+</tr>
+</tbody>
+</table>
+<h3 id="不用-cachable-行不行">不用 CACHABLE 行不行</h3>
+<p>可以（uncached），CPU 每次读写都直接访问内存，不需要 sync。但 CPU
+访问会慢很多，适合"CPU 基本不碰、只有硬件读写"的缓冲区 ——
+编码器内部的缓冲区就是这样（见第 5 节）。</p>
+<hr />
+<h2 id="5-实测板子上到底是谁分配的">5. 实测：板子上到底是谁分配的</h2>
+<h3 id="51-mpp-的选择逻辑">5.1 MPP 的选择逻辑</h3>
+<p><code>rk_code/external/mpp/osal/mpp_allocator.cpp</code> 第 170～175
+行，申请 <code>DRM</code> 类型时：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> MPP_BUFFER_TYPE_DRM <span class="op">:</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>os_api <span class="op">=</span> <span class="op">(</span>mpp_rt_allcator_is_valid<span class="op">(</span>MPP_BUFFER_TYPE_DMA_HEAP<span class="op">))</span> <span class="op">?</span> allocator_dma_heap <span class="op">:</span>   <span class="co">// ← 优先</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                <span class="op">(</span>mpp_rt_allcator_is_valid<span class="op">(</span>MPP_BUFFER_TYPE_DRM<span class="op">))</span> <span class="op">?</span> allocator_drm <span class="op">:</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                <span class="op">(</span>mpp_rt_allcator_is_valid<span class="op">(</span>MPP_BUFFER_TYPE_ION<span class="op">))</span> <span class="op">?</span> allocator_ion <span class="op">:</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                allocator_std<span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">break</span><span class="op">;</span></span></code></pre></div>
+<p>判断 DMA-HEAP 能不能用，只是看 <code>/dev/dma_heap</code>
+在不在（<code>osal/mpp_runtime.cpp</code> 第 91 行）：</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>allocator_valid<span class="op">[</span>MPP_BUFFER_TYPE_DMA_HEAP<span class="op">]</span> <span class="op">=</span> <span class="op">!</span>access<span class="op">(</span><span class="st">&quot;/dev/dma_heap&quot;</span><span class="op">,</span> F_OK <span class="op">|</span> R_OK<span class="op">);</span></span></code></pre></div>
+<p>DMA-HEAP 分配器再根据标志位挑具体的
+heap（<code>osal/allocator/allocator_dma_heap.c</code> 第 77～84
+行）：</p>
+<table>
+<thead>
+<tr>
+<th>heap</th>
+<th style="text-align: center;">CMA（物理连续）</th>
+<th style="text-align: center;">CACHABLE</th>
+<th style="text-align: center;">DMA32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>system-uncached</code></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td><code>system-uncached-dma32</code></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td><strong><code>system</code></strong></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><strong>✓</strong></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td><code>system-dma32</code></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td><code>cma-uncached</code></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td><code>cma</code></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<p><code>DRM | CACHABLE</code> → 不要求连续、要缓存 →
+<strong><code>system</code></strong>。</p>
+<h3 id="52-板子上有什么">5.2 板子上有什么</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&quot;uname -r; ls /dev/dma_heap/ /dev/dri/&quot;</span></span></code></pre></div>
+<pre><code>5.10.160
+/dev/dma_heap/:
+cma  cma-uncached  system  system-dma32  system-uncached  system-uncached-dma32
+/dev/dri/:
+by-path  card0  card1  renderD128  renderD129</code></pre>
+<p>内核 5.10，<code>/dev/dma_heap</code> 存在 → MPP 会优先用
+DMA-HEAP。</p>
+<h3 id="53-strace-跟踪">5.3 strace 跟踪</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> shell <span class="st">&#39;cd /tmp/CLion/run &amp;&amp; strace -f -e trace=openat,ioctl -o /tmp/st.txt ./day1_yuv2h264 -o /userdata/av/x.h264 &gt;/dev/null</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="st">           grep dma_heap /tmp/st.txt | grep openat</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="st">           grep DMA_HEAP_IOCTL_ALLOC /tmp/st.txt | awk &quot;{print \$1, \$2}&quot; | sort | uniq -c&#39;</span></span></code></pre></div>
+<p>打开的设备（节选）：</p>
+<pre><code>openat(&quot;/dev/dma_heap/system-uncached&quot;, ...) = 3
+openat(&quot;/dev/dma_heap/system-uncached-dma32&quot;, ...) = 4
+openat(&quot;/dev/dma_heap/system&quot;, ...) = 5
+openat(&quot;/dev/dma_heap/system-dma32&quot;, ...) = 6
+openat(&quot;/dev/dma_heap/cma-uncached&quot;, ...) = 7
+openat(&quot;/dev/dma_heap/cma&quot;, ...) = 8</code></pre>
+<p>分配次数（第一列是线程号）：</p>
+<pre><code>      1 3272 ioctl(5,      ← 主线程，fd 5 = /dev/dma_heap/system
+      9 3273 ioctl(3,      ← 编码器线程，fd 3 = /dev/dma_heap/system-uncached</code></pre>
+<table>
+<thead>
+<tr>
+<th>谁</th>
+<th>分配几块</th>
+<th>从哪个 heap</th>
+<th>是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主线程</td>
+<td>1</td>
+<td><strong><code>system</code></strong>（带缓存）</td>
+<td><code>ReadYUV::prepare</code> 申请的那块 3,133,440 字节的帧缓冲</td>
+</tr>
+<tr>
+<td>编码器线程</td>
+<td>9</td>
+<td><code>system-uncached</code>（不带缓存）</td>
+<td>编码器内部自己用的缓冲（参考帧、码流输出等），只有硬件读写，不需要
+CPU 缓存</td>
+</tr>
+</tbody>
+</table>
+<p>整个运行过程<strong>没有打开 <code>/dev/dri</code></strong>。</p>
+<h3 id="54-结论">5.4 结论</h3>
+<ul>
+<li>代码写 <code>MPP_BUFFER_TYPE_DRM</code>，在这块板子上实际走的是
+<strong>DMA-HEAP 的 <code>system</code> heap</strong>。</li>
+<li>这不是 bug，是 MPP
+故意设计的：上层只说"我要硬件能访问的内存"，具体用哪个内核接口由 MPP
+按内核版本自动挑。同一份代码在老内核（只有 DRM 或 ION）上也能跑。</li>
+<li>想直接指定，也可以写
+<code>MPP_BUFFER_TYPE_DMA_HEAP | MPP_BUFFER_FLAGS_CACHABLE</code>，在这块板子上效果一样。</li>
+</ul>
+<hr />
+<h2 id="6-在本项目里">6. 在本项目里</h2>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/source/read_yuv.cpp</code>
+<code>ReadYUV::prepare</code></td>
+<td>建内存池（<code>DRM | CACHABLE</code>），申请一块 3,133,440
+字节的帧缓冲，整个循环反复用这一块</td>
+</tr>
+<tr>
+<td><code>src/source/read_yuv.cpp</code>
+<code>ReadYUV::read_frame</code></td>
+<td><code>sync_begin</code> → 逐行 <code>fread</code> →
+<code>sync_end</code></td>
+</tr>
+<tr>
+<td><code>src/encoder/mpp_encoder.cpp</code>
+<code>MppEncoder::encode</code></td>
+<td><code>mpp_frame_set_buffer</code> 把这块缓冲挂到 MppFrame
+上，编码器通过 DMA 读</td>
+</tr>
+<tr>
+<td><code>src/source/read_yuv.h</code> 成员声明顺序</td>
+<td>文件 → 内存池 → 缓冲区：析构时缓冲区先 put，再销毁内存池</td>
+</tr>
+<tr>
+<td><code>src/common/mpp_utils.h</code></td>
+<td><code>MppBufferGroupPtr</code> / <code>MppBufferPtr</code>：RAII
+自动 put</td>
+</tr>
+</tbody>
+</table>
+<p>为什么"申请缓冲区"放在
+<code>ReadYUV</code>（<code>FrameSource</code>）里，不放在编码器里：文件输入要自己申请这块内存；摄像头输入（Day
+3）直接用摄像头驱动给的缓冲区，不需要申请。两种输入差别很大，所以由输入自己管。</p>
+<hr />
+<h2 id="7-和后面几天的关系零拷贝">7. 和后面几天的关系：零拷贝</h2>
+<p>这类内存都能导出成 <strong>dma-buf
+fd</strong>（一个文件描述符，代表"这块硬件内存"）：</p>
+<pre><code>Day 1（现在）：  NV12 文件 ──CPU fread──→ DMA 缓冲区 ──DMA──→ 编码器          （CPU 要搬一次数据）
+
+Day 3：         摄像头 ──DMA──→ 摄像头的缓冲区 ──导出 dma-buf fd──→ MPP（EXT_DMA）──DMA──→ 编码器
+                                                                                        （CPU 一个字节都不碰）</code></pre>
+<p>Day 3 时，摄像头驱动把画面直接写进它自己的 DMA 缓冲区，导出 fd，用
+<code>MPP_BUFFER_TYPE_EXT_DMA</code> 交给 MPP。整个过程不需要
+<code>fread</code>，也不需要
+<code>sync</code>，这就是<strong>零拷贝</strong>。RGA（Day
+4）缩放、格式转换也是同样的方式在硬件之间传递。</p>
+<hr />
+<h2 id="8-自测">8. 自测</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />为什么输入缓冲区必须用
+<code>mpp_buffer_get</code> 申请，不能用
+<code>malloc</code>？</label></li>
+<li><label><input type="checkbox" />DRM 缓冲区的 DRM
+是什么的缩写？和数字版权保护有关系吗？</label></li>
+<li><label><input
+type="checkbox" /><code>MPP_BUFFER_FLAGS_CACHABLE</code>
+带来什么好处、什么代价？</label></li>
+<li><label><input type="checkbox" />不调
+<code>mpp_buffer_sync_end</code> 会怎样？为什么？</label></li>
+<li><label><input type="checkbox" />代码里写
+<code>MPP_BUFFER_TYPE_DRM</code>，在 5.10
+内核的板子上实际是谁分配的？怎么验证？</label></li>
+<li><label><input type="checkbox" />编码器内部的缓冲区为什么用
+uncached？</label></li>
+<li><label><input type="checkbox" />dma-buf fd 是什么？Day 3
+摄像头输入为什么能做到零拷贝？</label></li>
+</ul>
+</body>
+</html>

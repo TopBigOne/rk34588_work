@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>M6拷贝版本_CPU拷贝的5个步骤</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#m6-拷贝版本cpu-拷贝的-5-个步骤"
+id="toc-m6-拷贝版本cpu-拷贝的-5-个步骤">M6 拷贝版本：CPU 拷贝的 5
+个步骤</a>
+<ul>
+<li><a href="#0-先看全局两个版本差在哪"
+id="toc-0-先看全局两个版本差在哪">0. 先看全局：两个版本差在哪</a></li>
+<li><a href="#①-开关常量kusezerocopy" id="toc-①-开关常量kusezerocopy">①
+开关常量：kUseZeroCopy</a></li>
+<li><a href="#②-两个全局变量" id="toc-②-两个全局变量">②
+两个全局变量</a></li>
+<li><a href="#③-申请副本内存" id="toc-③-申请副本内存">③ 申请副本内存</a>
+<ul>
+<li><a href="#为什么要-cachable" id="toc-为什么要-cachable">为什么要
+CACHABLE</a></li>
+<li><a href="#实测这块内存到底是什么"
+id="toc-实测这块内存到底是什么">实测：这块内存到底是什么</a></li>
+</ul></li>
+<li><a href="#④-主循环分成两条路" id="toc-④-主循环分成两条路">④
+主循环：分成两条路</a>
+<ul>
+<li><a href="#第-1-步和第-3-步sync_begin--sync_end"
+id="toc-第-1-步和第-3-步sync_begin--sync_end">第 1 步和第 3
+步：sync_begin / sync_end</a></li>
+<li><a href="#第-2-步memcpy" id="toc-第-2-步memcpy">第 2
+步：memcpy</a></li>
+<li><a href="#第-4-步star-qbuf-提前" id="toc-第-4-步star-qbuf-提前">第 4
+步：⭐ QBUF 提前</a></li>
+<li><a href="#第-5-步encodeg_copybuf" id="toc-第-5-步encodeg_copybuf">第
+5 步：encode(g_copyBuf)</a></li>
+</ul></li>
+<li><a href="#⑤-释放副本内存" id="toc-⑤-释放副本内存">⑤
+释放副本内存</a></li>
+<li><a href="#6-buffer-在谁手里两个版本的时间线"
+id="toc-6-buffer-在谁手里两个版本的时间线">6. buffer
+在谁手里：两个版本的时间线</a></li>
+<li><a href="#7-现在-maincpp-和推荐写法的差别"
+id="toc-7-现在-maincpp-和推荐写法的差别">7. 现在 main.cpp
+和推荐写法的差别</a></li>
+<li><a href="#8-实测结果" id="toc-8-实测结果">8. 实测结果</a>
+<ul>
+<li><a href="#81-拷贝版本能不能用2026-10-22"
+id="toc-81-拷贝版本能不能用2026-10-22">8.1
+拷贝版本能不能用（2026-10-22）</a></li>
+<li><a href="#82-cpu-占用对比2026-10-22--23-实测两个版本各-3-次"
+id="toc-82-cpu-占用对比2026-10-22--23-实测两个版本各-3-次">8.2 CPU
+占用对比（2026-10-22 ～ 23 实测，两个版本各 3 次）</a></li>
+<li><a href="#83-结论" id="toc-83-结论">8.3 结论</a></li>
+<li><a href="#84-一个还没解释的现象零拷贝的-encode-慢-037-ms"
+id="toc-84-一个还没解释的现象零拷贝的-encode-慢-037-ms">8.4
+一个还没解释的现象：零拷贝的 encode 慢 0.37 ms</a></li>
+</ul></li>
+<li><a href="#9-自测" id="toc-9-自测">9. 自测</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="m6-拷贝版本cpu-拷贝的-5-个步骤">M6 拷贝版本：CPU 拷贝的 5
+个步骤</h1>
+<blockquote>
+<p>M6 要回答一个问题：<strong>零拷贝到底省了多少 CPU？</strong>
+做法是写一个"拷贝版本"，让 CPU
+先把每一帧拷到另一块内存，再交给编码器，然后和零拷贝版本比较 CPU 占用。
+本文把拷贝版本要写的 5
+处代码（①～⑤）一步一步讲清楚：写什么、为什么这样写、写错了会怎样。
+代码在 <code>src/main.cpp</code>，用常量 <code>kUseZeroCopy</code>
+切换两个版本（方案 A：两个版本共用其余 95% 的代码，比较才公平）。
+实测数据都是 2026-10-22 在板子上得到的（IMX415 接在 MIPI
+CSI3，<code>/dev/video22</code>）。</p>
+</blockquote>
+<hr />
+<h2 id="0-先看全局两个版本差在哪">0. 先看全局：两个版本差在哪</h2>
+<pre><code>零拷贝版本（kUseZeroCopy = true）：
+    DQBUF ──► encode(摄像头的 buffer) ──► QBUF
+              编码器直接读摄像头那块内存，CPU 不碰画面
+
+拷贝版本（kUseZeroCopy = false）：
+    DQBUF ──► sync_begin ──► memcpy 3,110,400 字节 ──► sync_end ──► QBUF ──► encode(g_copyBuf)
+              └──────────── CPU 搬一整帧 ────────────┘            拷完就还   编码器读副本</code></pre>
+<p><strong>打个比方</strong>：摄像头拍好的一帧画面是一份文件。</p>
+<ul>
+<li>零拷贝：把<strong>原件</strong>直接交给编码器看，看完还给摄像头。</li>
+<li>拷贝：CPU
+先<strong>复印</strong>一份，原件马上还给摄像头，编码器看复印件。复印要花时间和力气，这就是
+CPU 的开销。</li>
+</ul>
+<p>1080p30 时，CPU 每秒要复印 3,110,400 × 30 ≈ <strong>93
+MB</strong>。</p>
+<p>5 处代码在程序里的位置：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>做什么</th>
+<th>放在哪</th>
+<th>main.cpp 现在的行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">①</td>
+<td>开关常量 <code>kUseZeroCopy</code></td>
+<td>文件开头的常量区</td>
+<td>第 26～28 行</td>
+</tr>
+<tr>
+<td style="text-align: center;">②</td>
+<td>两个全局变量：内存池 <code>g_copyBufGroup</code>、副本
+<code>g_copyBuf</code></td>
+<td>全局变量区</td>
+<td>第 43～44 行</td>
+</tr>
+<tr>
+<td style="text-align: center;">③</td>
+<td>申请副本内存（只有拷贝版本才申请）</td>
+<td><code>encoder.init()</code> 之后</td>
+<td>第 327～339 行</td>
+</tr>
+<tr>
+<td style="text-align: center;">④</td>
+<td>主循环里分成两条路：零拷贝 / 拷贝</td>
+<td>主循环第 2、3 步</td>
+<td>第 379～420 行</td>
+</tr>
+<tr>
+<td style="text-align: center;">⑤</td>
+<td>释放副本内存</td>
+<td><code>release_resources()</code></td>
+<td>第 476～481 行</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>下面每一步给的是<strong>按 rk_work/coding_style.md
+写的推荐代码</strong>。现在 main.cpp 里有 4 处名字和推荐写法不一样，见第
+7 节。</p>
+</blockquote>
+<hr />
+<h2 id="①-开关常量kusezerocopy">① 开关常量：kUseZeroCopy</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// true  = 零拷贝（编码器直接读摄像头的 buffer）</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">// false = 拷贝版本（CPU 先 memcpy 到 g_copyBuf，编码器读 g_copyBuf）</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="at">const</span> <span class="dt">bool</span> kUseZeroCopy <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span></code></pre></div>
+<p><strong>为什么用一个常量，而不是复制一份
+main.cpp</strong>：比较的只是"编码器读谁"这一步。其余代码（打开摄像头、设格式、申请
+buffer、写文件……）两个版本应该<strong>完全一样</strong>，不然测出来的差别可能是别的代码造成的。用一个开关，就能保证只有这一处不同。</p>
+<p><strong>为什么要加 <code>const</code></strong>：名字以 <code>k</code>
+开头，表示它是常量（代码规范 2）。不加
+<code>const</code>，编译器不会阻止你在别处不小心写
+<code>kUseZeroCopy = true;</code>。</p>
+<p><strong>怎么切换</strong>：改这一个值，重新编译，再运行。</p>
+<hr />
+<h2 id="②-两个全局变量">② 两个全局变量</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> MppBufferGroup <span class="va">g_copyBufGroup</span> <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span>   <span class="co">// 拷贝版本用的内存池（副本从这里分出来）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> MppBuffer <span class="va">g_copyBuf</span>           <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span>   <span class="co">// 拷贝版本：CPU 把画面拷到这里，编码器读这里</span></span></code></pre></div>
+<p><strong>MppBufferGroup 和 MppBuffer 是什么关系</strong>：</p>
+<ul>
+<li><code>MppBufferGroup</code>
+是一个<strong>内存池</strong>，规定了这里分出来的内存是什么类型（DRM、CACHABLE……）。</li>
+<li><code>MppBuffer</code>
+是从池子里<strong>分出来的一块</strong>。</li>
+<li>打个比方：group 是一个仓库，buffer
+是仓库里的一个货架。要先有仓库，才能分货架。</li>
+</ul>
+<p><strong>为什么放在全局</strong>：和
+<code>g_bufs</code>、<code>g_videoFd</code> 一样。<code>run()</code>
+里任何一步失败都会 <code>return -1</code>，然后由
+<code>release_resources()</code>
+统一释放。变量放在全局，<code>release_resources()</code>
+才找得到它们。</p>
+<p><strong>为什么初始值是
+<code>nullptr</code></strong>：<code>release_resources()</code>
+靠"是不是
+<code>nullptr</code>"判断要不要释放。零拷贝版本根本不申请副本，它们一直是
+<code>nullptr</code>，释放时就会跳过。</p>
+<hr />
+<h2 id="③-申请副本内存">③ 申请副本内存</h2>
+<p>放在 <code>encoder.init()</code>
+之后，<strong>只有拷贝版本才执行</strong>：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>kUseZeroCopy<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 1 步：建内存池。类型 DRM，加上 CACHABLE（CPU 读写走缓存，快）</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    MPP_RET mppRet <span class="op">=</span> mpp_buffer_group_get_internal<span class="op">(&amp;</span><span class="va">g_copyBufGroup</span><span class="op">,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                                                   MPP_BUFFER_TYPE_DRM <span class="op">|</span> MPP_BUFFER_FLAGS_CACHABLE<span class="op">);</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>mppRet <span class="op">!=</span> MPP_OK<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        LOGE<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;      mpp_buffer_group_get_internal failed: </span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> mppRet<span class="op">);</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 2 步：从内存池里分一块，大小 = 一帧 NV12 = sizeImage（3,110,400 字节）</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    mppRet <span class="op">=</span> mpp_buffer_get<span class="op">(</span><span class="va">g_copyBufGroup</span><span class="op">,</span> <span class="op">&amp;</span><span class="va">g_copyBuf</span><span class="op">,</span> sizeImage<span class="op">);</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>mppRet <span class="op">!=</span> MPP_OK<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        LOGE<span class="op">(</span>kTag<span class="op">,</span> <span class="st">&quot;      mpp_buffer_get failed: </span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> mppRet<span class="op">);</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>这两步和 Day 1 读 YUV
+文件时一模一样（<code>day1_yuv2h264/src/source/read_yuv.cpp</code> 第
+41、48 行）。</p>
+<h3 id="为什么要-cachable">为什么要 CACHABLE</h3>
+<p>CPU 要往这块内存里写 3 MB。CACHABLE 表示 CPU 读写会经过 CPU
+缓存（cache），速度快得多。代价是写完要 <code>sync_end</code>，见第 ④
+步。原理见 Day 1 的 <a
+href="../../day1_yuv2h264/doc/DRM缓冲区.html">DRM缓冲区.md</a> 第 4
+节。</p>
+<h3 id="实测这块内存到底是什么">实测：这块内存到底是什么</h3>
+<p>拷贝版本运行时，看内核的 dma_buf 记录（方法见 <a
+href="dma_buf_fd给了谁_从EXPBUF到编码器.html">dma_buf_fd给了谁</a> 第 4
+节）：</p>
+<pre><code>size      ...  exp_name  ...
+03112960  ...  system    ...  2972-day3_cam2h264
+    Attached Devices:
+    fdbd0000.rkvenc-core</code></pre>
+<table>
+<thead>
+<tr>
+<th>看到的</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大小 3,112,960</td>
+<td>要的是 3,110,400，内核按 4 KB 一页向上取整：760 页 × 4096 =
+3,112,960</td>
+</tr>
+<tr>
+<td>exp_name 是 <code>system</code></td>
+<td>来自 dma_heap 的 <code>system</code> 堆。<strong>不是</strong>
+<code>system-uncached</code>，说明 CACHABLE 生效了</td>
+</tr>
+<tr>
+<td>挂着 <code>rkvenc-core</code></td>
+<td>编码器读的是这块副本</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>代码里写的是 <code>MPP_BUFFER_TYPE_DRM</code>，实际却来自
+dma_heap。原因见 <code>rk_code/external/mpp/inc/mpp_buffer.h</code> 第
+124～125 行：内核 5.10 以上，MPP 优先用 DMA_HEAP，其次才是
+DRM。对我们来说没有区别，都是一块能交给硬件的内存。</p>
+</blockquote>
+<hr />
+<h2 id="④-主循环分成两条路">④ 主循环：分成两条路</h2>
+<p>主循环的第 1 步（DQBUF）和最后写文件、打日志都不变，只把中间"编码 +
+还 buffer"分成两条路：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>kUseZeroCopy<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">// ==== 零拷贝版本：和以前完全一样 ====</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>encoder<span class="op">.</span>encode<span class="op">(</span><span class="va">g_bufs</span><span class="op">[</span>filledBufIndex<span class="op">].</span>mppBuf<span class="op">,</span> <span class="kw">false</span><span class="op">,</span> packet<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        queue_buffer<span class="op">(</span>filledBufIndex<span class="op">);</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>queue_buffer<span class="op">(</span>filledBufIndex<span class="op">))</span> <span class="op">{</span>   <span class="co">// encode 返回之后才能还</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">// ==== 拷贝版本 ====</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 1 步：CPU 要开始写 g_copyBuf 了</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    mpp_buffer_sync_begin<span class="op">(</span><span class="va">g_copyBuf</span><span class="op">);</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 2 步：CPU 把一整帧从摄像头的 buffer 拷到 g_copyBuf</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    memcpy<span class="op">(</span>mpp_buffer_get_ptr<span class="op">(</span><span class="va">g_copyBuf</span><span class="op">),</span> <span class="va">g_bufs</span><span class="op">[</span>filledBufIndex<span class="op">].</span>start<span class="op">,</span> sizeImage<span class="op">);</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 3 步：CPU 写完了，把缓存里的数据刷到内存，编码器才看得到</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    mpp_buffer_sync_end<span class="op">(</span><span class="va">g_copyBuf</span><span class="op">);</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 4 步：⭐ 拷完马上把摄像头的 buffer 还回去</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>queue_buffer<span class="op">(</span>filledBufIndex<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 第 5 步：编码副本（失败时不用再 QBUF，第 4 步已经还过了）</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>encoder<span class="op">.</span>encode<span class="op">(</span><span class="va">g_copyBuf</span><span class="op">,</span> <span class="kw">false</span><span class="op">,</span> packet<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>下面一步一步讲。</p>
+<h3 id="第-1-步和第-3-步sync_begin--sync_end">第 1 步和第 3
+步：sync_begin / sync_end</h3>
+<p><strong>先说人话</strong>：CPU 写内存时，数据先写进 CPU
+自己的缓存，不一定马上写到内存。编码器是另一块硬件，<strong>只读内存，看不到
+CPU 的缓存</strong>。<code>sync_end</code> 就是让 CPU
+"把缓存里的东西全部写回内存"。</p>
+<p><strong>打个比方</strong>：你在草稿纸（缓存）上抄好了一份文件，但还没誊到正式的本子（内存）上。编码器只看正式的本子。<code>sync_end</code>
+= 誊写到本子上。</p>
+<pre><code>CPU ──写──► CPU 缓存 ──（sync_end 时才保证写回）──► 内存 ◄──读── 编码器</code></pre>
+<p><strong>为什么 begin 和 end 要成对</strong>：<code>begin</code>
+告诉内核"CPU 要开始访问这块内存了"，<code>end</code> 告诉内核"CPU
+访问完了"。内核在这两个时刻做必要的缓存处理。两个都要写，把 CPU
+的写操作包在中间。</p>
+<p><strong>源码里它们做了什么</strong>：</p>
+<ul>
+<li><code>mpp_buffer_sync_begin</code> /
+<code>sync_end</code>（<code>rk_code/external/mpp/mpp/base/mpp_buffer.cpp</code>
+第 302～324 行）先检查这块内存是不是 uncached（第 293～297
+行：<strong>uncached 的内存直接返回，什么都不做</strong>）</li>
+<li>是 cached 的，就调用 <code>mpp_dmabuf_sync_begin</code> /
+<code>sync_end</code>（<code>osal/mpp_dmabuf.cpp</code> 第 33、49
+行），也就是对 dma_buf fd 调
+<code>ioctl(fd, DMA_BUF_IOCTL_SYNC, ...)</code>，标志分别是
+<code>DMA_BUF_SYNC_START</code> 和
+<code>DMA_BUF_SYNC_END</code>，由内核去刷缓存</li>
+</ul>
+<p><strong>忘了 sync_end
+会怎样</strong>：编码器可能读到内存里的旧数据，画面出现花屏、残影、色块，而且时有时无，很难查（Day
+1 DRM缓冲区.md 第 4 节）。</p>
+<blockquote>
+<p>为什么零拷贝版本不用 sync？因为 CPU 根本没写那块内存，是
+ISP（硬件）写、编码器（硬件）读，两个硬件都直接读写内存，不经过 CPU
+缓存。</p>
+</blockquote>
+<h3 id="第-2-步memcpy">第 2 步：memcpy</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>memcpy<span class="op">(</span>目的地<span class="op">,</span> 来源<span class="op">,</span> 大小<span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>memcpy<span class="op">(</span>mpp_buffer_get_ptr<span class="op">(</span><span class="va">g_copyBuf</span><span class="op">),</span> <span class="va">g_bufs</span><span class="op">[</span>filledBufIndex<span class="op">].</span>start<span class="op">,</span> sizeImage<span class="op">);</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>是什么</th>
+<th>从哪来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的地</td>
+<td><code>mpp_buffer_get_ptr(g_copyBuf)</code></td>
+<td>副本在本程序里的 CPU 地址。第一次调用时 MPP 会自动帮你做
+mmap（<code>mpp/base/mpp_buffer.cpp</code> 第 175～176
+行：<code>info.ptr</code> 为空就先 <code>mpp_buffer_mmap</code>）</td>
+</tr>
+<tr>
+<td>来源</td>
+<td><code>g_bufs[filledBufIndex].start</code></td>
+<td>摄像头 buffer 的 CPU 地址，M2 时 <code>mmap</code>
+得到的。<strong>零拷贝版本一直没用到它，拷贝版本终于用上了</strong></td>
+</tr>
+<tr>
+<td>大小</td>
+<td><code>sizeImage</code> = 3,110,400</td>
+<td>G_FMT 返回的一帧实际大小。<strong>不是</strong> buffer 长度
+3,133,440</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么一次 memcpy 就够，不用像 Day 1
+那样逐行拷</strong>：编码器的 stride 和摄像头的 stride 一样，都是 1920 ×
+1080。两边内存里的排布完全相同：第 0 字节到第 2,073,599 字节是 Y，后面是
+UV。所以整块搬过去就行。</p>
+<blockquote>
+<p>如果两边 stride 不一样（比如编码器要 1088 行），就要逐行拷：Y 拷 1080
+行，然后跳到编码器的 UV 起点，再拷 540 行 UV。Day 1 的
+<code>read_nv12_rows</code> 就是这么做的。</p>
+</blockquote>
+<h3 id="第-4-步star-qbuf-提前">第 4 步：⭐ QBUF 提前</h3>
+<p>这是拷贝版本和零拷贝版本<strong>最本质的区别</strong>。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>什么时候 QBUF</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零拷贝</td>
+<td><strong>encode 返回之后</strong></td>
+<td>编码器读的就是摄像头那块内存。提前还，摄像头可能一边写下一帧、编码器一边读，画面撕裂</td>
+</tr>
+<tr>
+<td>拷贝</td>
+<td><strong>memcpy 完成之后，encode 之前</strong></td>
+<td>画面已经复印到 <code>g_copyBuf</code>
+了。原件马上还给摄像头，摄像头再写什么都不影响复印件</td>
+</tr>
+</tbody>
+</table>
+<p>这说明 <strong>"什么时候能还 buffer" 取决于
+"谁还在用这块内存"</strong>。零拷贝时编码器在用，所以要等；拷贝时只有
+CPU 用了一下，拷完就没人用了。</p>
+<h3 id="第-5-步encodeg_copybuf">第 5 步：encode(g_copyBuf)</h3>
+<p><strong>失败时为什么不用 QBUF</strong>：第 4 步已经把摄像头的 buffer
+还了。同一块再 QBUF 一次，驱动会报 <code>EINVAL</code>（2026-10-21
+用探针实测：同一块重复 QBUF → <code>Invalid argument</code>）。</p>
+<p><strong>为什么一块 <code>g_copyBuf</code> 就够，不用 4
+块</strong>：<code>encode()</code>
+是阻塞的（<code>mpp_encoder.cpp</code> 第 156～158
+行注释），返回时编码器已经读完了这一帧。下一轮再往
+<code>g_copyBuf</code> 里写，不会和编码器抢。</p>
+<blockquote>
+<p>如果以后改成多线程（一个线程拷、一个线程编），编码器读的时候 CPU
+可能已经在写下一帧了，那时就要多块副本轮流用。Day 5 再说。</p>
+</blockquote>
+<hr />
+<h2 id="⑤-释放副本内存">⑤ 释放副本内存</h2>
+<p>在 <code>release_resources()</code> 里，<strong>STREAMOFF 和摄像头
+buffer 都释放之后</strong>：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span><span class="va">g_copyBuf</span> <span class="op">!=</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    mpp_buffer_put<span class="op">(</span><span class="va">g_copyBuf</span><span class="op">);</span>           <span class="co">// 先还货架</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">g_copyBuf</span> <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span><span class="va">g_copyBufGroup</span> <span class="op">!=</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    mpp_buffer_group_put<span class="op">(</span><span class="va">g_copyBufGroup</span><span class="op">);</span> <span class="co">// 再拆仓库</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">g_copyBufGroup</span> <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>为什么先 put buffer，再 put group</strong>：buffer 是从 group
+里分出来的。顺序和申请相反：先申请的 group 后释放，后申请的 buffer
+先释放。</p>
+<p><strong>为什么释放后要置 <code>nullptr</code></strong>：和
+<code>cameraBuf.mppBuf = nullptr</code> 一样。万一以后
+<code>release_resources()</code> 被调用两次，第二次看到
+<code>nullptr</code>
+就会跳过，不会重复释放同一块内存（重复释放可能直接崩溃）。</p>
+<p><strong>零拷贝版本会不会出问题</strong>：不会。零拷贝版本没申请，两个变量一直是
+<code>nullptr</code>，两个 <code>if</code> 都不进去。</p>
+<hr />
+<h2 id="6-buffer-在谁手里两个版本的时间线">6. buffer
+在谁手里：两个版本的时间线</h2>
+<p>一帧的生命周期，看摄像头那块
+buffer（<code>g_bufs[filledBufIndex]</code>）在谁手里：</p>
+<pre><code>零拷贝：
+  驱动 ──DQBUF──► 程序手里 ─────── 编码器在读（约几毫秒）────────► QBUF ──► 驱动
+                  └──────────── 这段时间摄像头不能用这块 ────────────┘
+
+拷贝：
+  驱动 ──DQBUF──► 程序手里 ── CPU 在拷 ──► QBUF ──► 驱动
+                  └─ 这段时间摄像头不能用这块 ─┘
+                                         然后编码器去读 g_copyBuf（和摄像头的 buffer 无关）</code></pre>
+<p>拷贝版本里，摄像头的 buffer 在程序手里的时间 = memcpy 的时间。如果
+memcpy 比编码快，buffer 还得更早；反过来，如果 memcpy
+很慢，就会拖住摄像头。到底哪个快，要实测（第 8 节）。</p>
+<hr />
+<h2 id="7-现在-maincpp-和推荐写法的差别">7. 现在 main.cpp
+和推荐写法的差别</h2>
+<p>2026-10-22 review 用户写的 ①②③⑤：逻辑都对，以下 4
+处名字或写法和代码规范不一致：</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>现在</th>
+<th>推荐</th>
+<th>原因（代码规范）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td><code>static bool kUseZeroCopy</code></td>
+<td><code>static const bool kUseZeroCopy</code></td>
+<td><code>k</code> 开头是常量，要加 <code>const</code>（第 2 节）</td>
+</tr>
+<tr>
+<td>常量区</td>
+<td><code>totalRecordFrameCount</code></td>
+<td><code>kTotalRecordFrameCount</code></td>
+<td>常量要以 <code>k</code> 开头（第 2 节）</td>
+</tr>
+<tr>
+<td>③</td>
+<td><code>mmp_buf_result</code></td>
+<td><code>mppRet</code></td>
+<td>局部变量用 camelCase；<code>mmp</code> 是笔误（第 2 节）</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td><code>mpp_buffer_put</code> 之后没有置 <code>nullptr</code></td>
+<td>加上
+<code>g_copyBuf = nullptr;</code>、<code>g_copyBufGroup = nullptr;</code></td>
+<td>防止重复释放，和其他释放的写法统一</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-实测结果">8. 实测结果</h2>
+<h3 id="81-拷贝版本能不能用2026-10-22">8.1
+拷贝版本能不能用（2026-10-22）</h3>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译</td>
+<td>0 warning</td>
+</tr>
+<tr>
+<td>运行</td>
+<td>500 帧，<code>Done: 500 frames, 8299787 bytes</code></td>
+</tr>
+<tr>
+<td>ffprobe</td>
+<td>1080 × 1920，500 帧，完整解码无错误</td>
+</tr>
+<tr>
+<td>第 100 帧画面</td>
+<td>方向正、颜色正常，没有花屏、绿条（说明 sync 和 memcpy 都对）</td>
+</tr>
+<tr>
+<td>帧率</td>
+<td>frame 0 → frame 480 用了 16.0 秒，仍然是 30fps，和零拷贝一样</td>
+</tr>
+<tr>
+<td>dma_buf 记录</td>
+<td>副本 <code>g_copyBuf</code> 来自 <code>system</code>
+堆（cached），挂着 <code>rkvenc-core</code>；<strong>摄像头的 4 块
+buffer 上没有挂任何设备</strong>（零拷贝时挂的是
+<code>rkvenc-core</code>）→ 编码器确实没碰摄像头的 buffer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-cpu-占用对比2026-10-22--23-实测两个版本各-3-次">8.2 CPU
+占用对比（2026-10-22 ～ 23 实测，两个版本各 3 次）</h3>
+<p><strong>怎么测</strong>：main.cpp
+主循环里加了计时（<code>now_ms()</code> 用
+<code>steady_clock</code>，<code>process_cpu_seconds()</code> 用
+<code>getrusage</code>），循环结束打印 3 行 <code>[M6]</code>：</p>
+<pre><code>[M6] mode cpu-copy: 500 frames in 16.68 s -&gt; 30.0 fps                       ← 哪个版本、实际帧率
+[M6] avg per frame: dqbuf wait 26.51 ms, copy 1.82 ms, encode 4.53 ms        ← 平均每帧各步骤耗时
+[M6] process CPU: 1.49 s in 16.68 s -&gt; 9.0% (100% = one full core)          ← 主循环期间用掉的 CPU</code></pre>
+<p>改 <code>kUseZeroCopy</code>、重新编译、运行
+<code>./run_on_board_with_mac.sh</code>，两个版本各跑 3 次：</p>
+<table>
+<thead>
+<tr>
+<th>每次 500 帧</th>
+<th>拷贝 ①</th>
+<th>拷贝 ②</th>
+<th>拷贝 ③</th>
+<th>零拷贝 ①</th>
+<th>零拷贝 ②</th>
+<th>零拷贝 ③</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fps</td>
+<td>30.0</td>
+<td>30.0</td>
+<td>30.0</td>
+<td>30.0</td>
+<td>30.0</td>
+<td>30.0</td>
+</tr>
+<tr>
+<td>dqbuf wait（ms）</td>
+<td>26.10</td>
+<td>25.91</td>
+<td>26.51</td>
+<td>27.69</td>
+<td>27.70</td>
+<td>27.87</td>
+</tr>
+<tr>
+<td>copy（ms）</td>
+<td>2.21</td>
+<td>2.34</td>
+<td>1.82</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>encode（ms）</td>
+<td>4.52</td>
+<td>4.55</td>
+<td>4.53</td>
+<td>4.94</td>
+<td>4.93</td>
+<td>4.84</td>
+</tr>
+<tr>
+<td>process CPU</td>
+<td>10.2%</td>
+<td>10.8%</td>
+<td>9.0%</td>
+<td>5.1%</td>
+<td>5.1%</td>
+<td>4.5%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>平均：</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>拷贝版本</th>
+<th>零拷贝版本</th>
+<th>差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fps</td>
+<td>30.0</td>
+<td>30.0</td>
+<td>一样</td>
+</tr>
+<tr>
+<td>copy（ms/帧）</td>
+<td><strong>2.12</strong></td>
+<td><strong>0.00</strong></td>
+<td>零拷贝没有这一步</td>
+</tr>
+<tr>
+<td>encode（ms/帧）</td>
+<td>4.53</td>
+<td>4.90</td>
+<td>零拷贝慢 0.37 ms（见 8.4）</td>
+</tr>
+<tr>
+<td><strong>process CPU</strong></td>
+<td><strong>10.0%</strong></td>
+<td><strong>4.9%</strong></td>
+<td><strong>拷贝版本约是零拷贝的 2 倍</strong></td>
+</tr>
+</tbody>
+</table>
+<p>另外用 <code>adb shell top -b -d 1 -w 250 | grep day3</code>
+看零拷贝版本运行时的实时 <code>%CPU</code>：每秒一个值，在 1.9%～5.9%
+之间，大多是 3%～4%，和 <code>[M6]</code> 的结果一致。</p>
+<blockquote>
+<p><code>top</code> 的两个坑（2026-10-22 实测）：① 在
+<code>adb shell</code> 里直接跑交互式 <code>top</code>，屏幕会乱，要用
+<code>-b</code>（batch 模式）；② batch 模式每行默认截到 80
+个字符，<code>run_on_board_with_mac.sh</code> 用完整路径
+<code>/tmp/CLion/run/day3_cam2h264</code> 启动，名字被截成
+<code>/tmp/CLion+</code>，<code>grep day3</code> 什么都找不到，要加
+<code>-w 250</code>。</p>
+</blockquote>
+<h3 id="83-结论">8.3 结论</h3>
+<p><strong>1. 拷贝多花的 CPU，基本就是 memcpy 本身</strong></p>
+<pre><code>每帧拷贝 2.12 ms × 每秒 30 帧 = 每秒 63.6 ms ≈ 一个核的 6.4%
+实测两个版本差：10.0% − 4.9% = 5.1%</code></pre>
+<p>估算和实测在同一个量级。拷贝速度：3,110,400 字节 ÷ 2.12 ms ≈
+<strong>1.5 GB/秒</strong>，每秒要搬 <strong>93 MB</strong>。</p>
+<p><strong>2. 一路 1080p30 时，两个版本都轻松跑满 30fps</strong></p>
+<p>每帧 33 ms 里，程序有 26～28 ms 在 DQBUF 那里等摄像头（等待时不占
+CPU）。拷贝多花的 2 ms 远没有用完余量。</p>
+<p><strong>3. 零拷贝的意义在规模变大时</strong></p>
+<p>按实测的 1.5 GB/秒估算，只算 memcpy 的开销：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>每秒要拷</th>
+<th>拷贝占用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 路 1080p30（现在）</td>
+<td>93 MB</td>
+<td>约 6% 个核</td>
+</tr>
+<tr>
+<td>1 路 4K30（像素 4 倍）</td>
+<td>373 MB</td>
+<td>约 25% 个核</td>
+</tr>
+<tr>
+<td>1 路 4K60 / 8 路 1080p30（NVR）</td>
+<td>746 MB</td>
+<td>约 50% 个核</td>
+</tr>
+</tbody>
+</table>
+<p>再加上：内存带宽翻倍（每个字节读一次、写一次）、每帧多 2 ms
+延迟、多耗电。所以
+4K、多路、低延迟、低功耗的产品里，零拷贝是必需的。</p>
+<p><strong>4. "摄像头 buffer 是 uncached，memcpy
+会特别慢"的猜测：错了，摄像头的 buffer 是 cached 的</strong></p>
+<p>2026-10-23 用探针 <code>day3_camera_cache_test</code> 实测（见它的
+readme.md）：同样读 3,110,400 字节，只换"从哪块内存读"，各 30
+次取平均，测两轮（第二轮倒序）：</p>
+<table>
+<thead>
+<tr>
+<th>内存</th>
+<th>memcpy</th>
+<th>逐 8 字节读求和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>malloc（一定是 cached）</td>
+<td>0.35 ms</td>
+<td>0.30 ms</td>
+</tr>
+<tr>
+<td>dma_heap <code>system</code>（cached，和 g_copyBuf 同一种）</td>
+<td>0.31 ms</td>
+<td>0.30 ms</td>
+</tr>
+<tr>
+<td>dma_heap <code>system-uncached</code>（一定是 uncached）</td>
+<td><strong>3.07 ms</strong></td>
+<td><strong>5.30 ms</strong></td>
+</tr>
+<tr>
+<td><strong>摄像头的 buffer</strong>（video22 mmap）</td>
+<td><strong>0.35 ms</strong></td>
+<td><strong>0.29 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p>（第二轮的数字。第一轮最先测的 malloc 慢了 3 倍，是因为 CPU
+刚开始干活时频率还没升上去，第二轮倒序后就正常了。）</p>
+<p>摄像头的 buffer 和 cached 内存一样快，比 uncached 内存快 9～18 倍 →
+<strong>它是 cached 的</strong>。</p>
+<p><strong>那 M6 里拷一帧为什么要 2.12 ms，探针里只要 0.35 ms？</strong>
+探针是把<strong>同一块</strong>内存反复读 30
+次，第一次读完后数据大多留在 CPU 缓存里（RK3588 的 L3 缓存是 3
+MB，一帧刚好放得下），后面几次读得很快。M6 里每一帧都是 ISP
+<strong>刚写进内存的新画面</strong>，CPU
+缓存里没有，必须真的从内存读；再加上写
+<code>g_copyBuf</code>、<code>sync_end</code> 把 3 MB 缓存刷回内存。所以
+2.12 ms
+才是"拷一帧新画面"的真实代价。（按原理推断，未单独测量每一部分）</p>
+<blockquote>
+<p>摄像头的 buffer 是 cached 的，CPU 为什么还能读到 ISP
+刚写的新数据？因为 V4L2 驱动在 DQBUF 时会替我们做缓存同步（让 CPU
+缓存里的旧数据作废），这和 MPP 的 <code>sync_begin</code>
+是同一类操作，只是驱动自动做了。（按 V4L2 videobuf2
+的机制推断，未看驱动源码）</p>
+</blockquote>
+<h3 id="84-一个还没解释的现象零拷贝的-encode-慢-037-ms">8.4
+一个还没解释的现象：零拷贝的 encode 慢 0.37 ms</h3>
+<p>零拷贝 3 次是 4.94、4.93、4.84 ms，拷贝版本 3 次是 4.52、4.55、4.53
+ms。两边各自都很稳定，所以<strong>不是测量波动</strong>。</p>
+<p>两个版本里，编码器读的是不同的内存：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>编码器读的内存</th>
+<th>谁分配的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零拷贝</td>
+<td>摄像头的 buffer</td>
+<td>摄像头驱动（<code>videobuf2_cma_sg</code>）</td>
+</tr>
+<tr>
+<td>拷贝</td>
+<td><code>g_copyBuf</code></td>
+<td>MPP（dma_heap 的 <code>system</code> 堆）</td>
+</tr>
+</tbody>
+</table>
+<p>推测和内存的来源、分配方式有关（比如物理页是否连续、硬件访问它的映射方式不同），<strong>未验证</strong>。这
+0.37 ms 主要是在等硬件，不怎么占 CPU，对 CPU 对比的结论没有影响。</p>
+<hr />
+<h2 id="9-自测">9. 自测</h2>
+<ul class="task-list">
+<li><label><input
+type="checkbox" />拷贝版本和零拷贝版本，唯一的区别在哪一步？为什么用一个常量切换，而不是复制一份
+main.cpp？</label></li>
+<li><label><input type="checkbox" /><code>MppBufferGroup</code> 和
+<code>MppBuffer</code> 是什么关系？释放时先放哪个？</label></li>
+<li><label><input type="checkbox" />为什么副本要用 CACHABLE？用了
+CACHABLE 以后要多做什么？</label></li>
+<li><label><input type="checkbox" />忘了 <code>sync_end</code>
+会怎样？为什么零拷贝版本不用 sync？</label></li>
+<li><label><input type="checkbox" />memcpy
+的三个参数分别是什么？大小为什么是 3,110,400 而不是
+3,133,440？</label></li>
+<li><label><input type="checkbox" />为什么一次 memcpy
+就够，不用逐行拷？什么情况下必须逐行拷？</label></li>
+<li><label><input type="checkbox" />⭐ 拷贝版本为什么可以在 encode 之前
+QBUF？零拷贝版本为什么不行？</label></li>
+<li><label><input type="checkbox" />拷贝版本 encode 失败时，为什么不用再
+QBUF？</label></li>
+<li><label><input type="checkbox" />为什么一块 <code>g_copyBuf</code>
+就够？什么情况下要多块？</label></li>
+<li><label><input
+type="checkbox" />怎么在板子上证明"拷贝版本里编码器没有碰摄像头的
+buffer"？</label></li>
+</ul>
+</body>
+</html>

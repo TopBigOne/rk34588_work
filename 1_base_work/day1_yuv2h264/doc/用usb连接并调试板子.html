@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>用usb连接并调试板子</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#用-usb-连接并调试板子" id="toc-用-usb-连接并调试板子">用
+USB 连接并调试板子</a>
+<ul>
+<li><a href="#1-原理" id="toc-1-原理">1. 原理</a></li>
+<li><a href="#2-前提条件检查一遍" id="toc-2-前提条件检查一遍">2.
+前提条件（检查一遍）</a></li>
+<li><a href="#3-脚本-debug_on_board_via_usbsh-做了什么"
+id="toc-3-脚本-debug_on_board_via_usbsh-做了什么">3. 脚本
+<code>debug_on_board_via_usb.sh</code> 做了什么</a></li>
+<li><a href="#4-clion-配置只需要做一次"
+id="toc-4-clion-配置只需要做一次">4. CLion 配置（只需要做一次）</a>
+<ul>
+<li><a href="#41-debug-profile-rk3588-gdb让-clion-用-gdb"
+id="toc-41-debug-profile-rk3588-gdb让-clion-用-gdb">4.1 Debug Profile
+<code>RK3588-GDB</code>：让 CLion 用 GDB</a></li>
+<li><a href="#42-shell-script-debug_gdbserver_usb启动-gdbserver"
+id="toc-42-shell-script-debug_gdbserver_usb启动-gdbserver">4.2 Shell
+Script <code>debug_gdbserver_usb</code>：启动 gdbserver</a></li>
+<li><a href="#43-remote-debug-debug_rk_usb用-gdb-连上去调试"
+id="toc-43-remote-debug-debug_rk_usb用-gdb-连上去调试">4.3 Remote Debug
+<code>debug_rk_usb</code>：用 GDB 连上去调试</a></li>
+</ul></li>
+<li><a href="#5-调试步骤每次" id="toc-5-调试步骤每次">5.
+调试步骤（每次）</a>
+<ul>
+<li><a href="#想调试哪里断点打哪里"
+id="toc-想调试哪里断点打哪里">想调试哪里，断点打哪里</a></li>
+</ul></li>
+<li><a href="#6-不用-clion在终端里调试排查问题时很有用"
+id="toc-6-不用-clion在终端里调试排查问题时很有用">6. 不用
+CLion，在终端里调试（排查问题时很有用）</a></li>
+<li><a href="#7-常见问题" id="toc-7-常见问题">7. 常见问题</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="用-usb-连接并调试板子">用 USB 连接并调试板子</h1>
+<blockquote>
+<p>目标：在 CLion 里给 <code>main.cpp</code> 打断点，程序在 RK3588
+板子上跑，停在断点上看变量。<strong>全程走 USB，不需要板子
+IP，不走网络。</strong>
+相关文件：<code>debug_on_board_via_usb.sh</code>（本文的脚本）、<code>run_on_board_with_mac.sh</code>（只运行、不调试）</p>
+</blockquote>
+<hr />
+<h2 id="1-原理">1. 原理</h2>
+<pre><code> Mac（CLion）                                           RK3588 板子
+┌──────────────────────┐                             ┌─────────────────────────────────┐
+│ GDB（CLion 自带）      │                             │ gdbserver :1234                 │
+│ target remote          │  localhost:1234   adb       │   └─ 启动并控制 day1_yuv2h264   │
+│   localhost:1234  ─────┼──→ adb forward ──USB 线──→──┼─→ 板子的 1234 端口              │
+│                        │                             │                                 │
+│ 断点 / 单步 / 看变量    │ ←──── 调试命令和结果 ────── │ 程序的输出打印在 gdbserver 窗口  │
+└──────────────────────┘                             └─────────────────────────────────┘</code></pre>
+<ul>
+<li><strong>gdbserver</strong>：跑在板子上的"调试代理"，负责启动程序、在断点处停下、把寄存器和内存读给
+GDB。板子上自带：<code>/usr/bin/gdbserver</code>。</li>
+<li><strong>GDB</strong>：跑在 Mac 上，CLion 自带一个支持 aarch64
+的（<code>/Applications/CLion.app/Contents/bin/gdb/mac/aarch64/bin/gdb</code>，版本
+17.1），负责显示源码、断点、变量。</li>
+<li><strong><code>adb forward tcp:1234 tcp:1234</code></strong>：把 Mac
+本机的 1234 端口，通过 USB 线转发到板子的 1234 端口。GDB
+以为自己连的是本机，其实连到了板子上。</li>
+</ul>
+<p>和"走网络（SSH）"的方式对比：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>走 USB（本文）</th>
+<th>走网络（SSH，原来的 <code>debug_rk</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需要板子 IP</td>
+<td>❌ 不需要</td>
+<td>✅ 需要，IP 变了就要改配置（之前从 .196 变成 .197，CLion 就卡在
+"Starting run configuration"）</td>
+</tr>
+<tr>
+<td>需要板子联网</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>连线</td>
+<td>OTG 线（TypeC0 口）</td>
+<td>网线 / Wi-Fi</td>
+</tr>
+<tr>
+<td>程序输出</td>
+<td>显示在 gdbserver 脚本窗口</td>
+<td>显示在 CLion 调试窗口</td>
+</tr>
+<tr>
+<td>启动步骤</td>
+<td>两步：先运行脚本，再点调试</td>
+<td>一步</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-前提条件检查一遍">2. 前提条件（检查一遍）</h2>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>怎么检查</th>
+<th>不满足怎么办</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子通过 USB 连上了</td>
+<td><code>adb devices</code> 能看到一个 <code>device</code></td>
+<td>检查 OTG 线是不是插在 TypeC0 口</td>
+</tr>
+<tr>
+<td>板子上有 gdbserver</td>
+<td><code>adb shell ls -l /usr/bin/gdbserver</code></td>
+<td>出厂系统自带；没有的话要从 SDK 里拷一个 aarch64 版的上去</td>
+</tr>
+<tr>
+<td>CLion 的 CMake profile 是交叉编译</td>
+<td><code>RK3588-Debug</code> 的 CMake options 里有
+<code>-DCMAKE_TOOLCHAIN_FILE=/Users/dev/rk-toolchain/rk3588-toolchain.cmake</code></td>
+<td>见 <code>guide/01_环境准备.md</code> 第 2 节</td>
+</tr>
+<tr>
+<td>编出来的程序带调试信息</td>
+<td><code>file cmake-build-rk3588-debug/day1_yuv2h264</code> 输出里有
+<code>with debug_info</code></td>
+<td>确认 profile 是 <strong>Debug</strong> 构建类型（编译命令里会带
+<code>-g</code>），Release 构建打不了断点</td>
+</tr>
+<tr>
+<td>程序能找到新的 MPP 库</td>
+<td><code>CMakeLists.txt</code> 里有
+<code>-Wl,-rpath,/userdata/mpp_build/lib</code></td>
+<td>没有 rpath 的话，gdbserver 启动的程序会加载出厂的旧库，报
+<code>undefined symbol: mpp_buffer_sync_begin_f</code></td>
+</tr>
+<tr>
+<td>测试素材在板子上</td>
+<td><code>adb shell ls -l /userdata/av/in_1080p_60f.nv12</code></td>
+<td>运行 <code>./run_move_file_to_board_via_usb.sh</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-脚本-debug_on_board_via_usbsh-做了什么">3. 脚本
+<code>debug_on_board_via_usb.sh</code> 做了什么</h2>
+<pre><code>① 编译           cmake --build cmake-build-rk3588-debug --target day1_yuv2h264
+② 检查板子        adb get-state
+③ 推程序          adb push → /tmp/CLion/debug/day1_yuv2h264（顺手 pkill 上次没退出的 gdbserver）
+④ 端口转发        adb forward tcp:1234 tcp:1234
+⑤ 启动 gdbserver  adb shell gdbserver :1234 /tmp/CLion/debug/day1_yuv2h264 [程序参数]
+                  → 程序停在第一条指令，等 GDB 连上来；脚本会一直停在这一步</code></pre>
+<ul>
+<li>程序参数原样传给
+<code>day1_yuv2h264</code>：<code>./debug_on_board_via_usb.sh -t h265 -o /userdata/av/out.h265</code></li>
+<li>换端口：<code>GDB_PORT=2345 ./debug_on_board_via_usb.sh</code>（CLion
+里的 <code>localhost:1234</code> 也要跟着改）</li>
+<li>调试用的程序放在 <code>/tmp/CLion/debug/</code>，和运行脚本用的
+<code>/tmp/CLion/run/</code> 分开，互不影响</li>
+</ul>
+<hr />
+<h2 id="4-clion-配置只需要做一次">4. CLion 配置（只需要做一次）</h2>
+<p>一共要配 3 样东西，截图都是实际配好的样子（CLion 2026.2，截图在
+<code>img/debug_by_usb/</code>）：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>配什么</th>
+<th>在哪里</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">4.1</td>
+<td>Debug Profile <code>RK3588-GDB</code></td>
+<td>Settings → Debugger → Debug
+Profiles，再在<strong>主工具栏</strong>选中它</td>
+<td>让 CLion 用 GDB 调试（默认是 Xcode 的 LLDB）</td>
+</tr>
+<tr>
+<td style="text-align: center;">4.2</td>
+<td>Shell Script <code>debug_gdbserver_usb</code></td>
+<td>Run → Edit Configurations</td>
+<td>运行脚本：推程序、端口转发、启动 gdbserver</td>
+</tr>
+<tr>
+<td style="text-align: center;">4.3</td>
+<td>Remote Debug <code>debug_rk_usb</code></td>
+<td>Run → Edit Configurations</td>
+<td>GDB 连到 <code>localhost:1234</code>，打断点调试</td>
+</tr>
+</tbody>
+</table>
+<h3 id="41-debug-profile-rk3588-gdb让-clion-用-gdb">4.1 Debug Profile
+<code>RK3588-GDB</code>：让 CLion 用 GDB</h3>
+<p><strong>为什么要配</strong>：CLion 默认用 Xcode 的
+<strong>LLDB</strong> 调试，而调试板子上的 aarch64 Linux 程序要用
+<strong>GDB</strong>。 CLion 2026.2 里，<strong>用哪个调试器由 Debug
+Profile 决定，并且在主工具栏上切换</strong>。</p>
+<blockquote>
+<p>⚠️ 踩过的坑：一开始是在 <strong>Settings → Toolchains</strong>
+里新建了一个工具链，把 Debugger 设成 GDB（截图
+<code>img/debug_by_usb/Toolchain_RK3588-GDB.png</code>），界面上显示
+<code>Version: 17.1</code>，但<strong>实际调试时用的还是
+LLDB</strong>，报错
+<code>unsupported connection URL: ''</code>。页面上那行黄字 "The
+toolchain Debugger is deprecated. Use Debug Profiles instead."
+说的就是这个：工具链里的 Debugger 设置已经不起作用了。</p>
+</blockquote>
+<p><strong>① 新建 GDB profile</strong>
+<strong>Settings（<code>Cmd + ,</code>）→ Build, Execution, Deployment →
+Debugger → Debug Profiles</strong> → 点 <code>+</code> → 选
+<strong>GDB</strong></p>
+<img src="../img/debug_by_usb/新建_GDB_profile.png" alt="Debug Profiles：新建 RK3588-GDB" width="1024">
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>RK3588-GDB</code></td>
+</tr>
+<tr>
+<td>Executable（GDB 可执行文件）</td>
+<td><code>/Applications/CLion.app/Contents/bin/gdb/mac/aarch64/bin/gdb</code>（CLion
+自带的 GDB 17.1，支持 aarch64）</td>
+</tr>
+<tr>
+<td>Available for all projects</td>
+<td>可选；勾上后其他项目也能用</td>
+</tr>
+</tbody>
+</table>
+<p>列表里另一个 <code>Xcode.app (LLDB)</code> 是 CLion
+原来默认的，<strong>不要删</strong>，Mac 上调试本机程序还要用它。</p>
+<p><strong>② 在主工具栏选中这个 profile</strong> CLion
+顶部，运行配置下拉框（<code>debug_rk_usb</code>）的<strong>左边</strong>，就是
+Debug Profile 的下拉框，切换成
+<strong><code>RK3588-GDB</code></strong>：</p>
+<img src="../img/debug_by_usb/配置debug_profile.png" alt="主工具栏切换 Debug Profile" width="576">
+
+<blockquote>
+<p>这个选择是全局的：之后调试 Mac 本机的程序，要记得切回
+<code>Xcode.app</code>。</p>
+</blockquote>
+<p><strong>（工具链 <code>RK3588-GDB</code>）</strong>：在 Settings →
+Toolchains 里建的那个工具链可以保留，<code>debug_rk_usb</code> 的
+Toolchain 字段选的就是它，实测这样能正常调试。真正决定用 GDB 还是 LLDB
+的，是这里的 Debug Profile。</p>
+<h3 id="42-shell-script-debug_gdbserver_usb启动-gdbserver">4.2 Shell
+Script <code>debug_gdbserver_usb</code>：启动 gdbserver</h3>
+<p><strong>Run → Edit Configurations… → 左上角 <code>+</code> → Shell
+Script</strong></p>
+<img src="../img/debug_by_usb/debug_gdbserver_usb.png" alt="Shell Script 配置 debug_gdbserver_usb" width="1024">
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>debug_gdbserver_usb</code></td>
+</tr>
+<tr>
+<td>Execute</td>
+<td>Script file</td>
+</tr>
+<tr>
+<td>Script path</td>
+<td><code>/Users/dev/Documents/AV/rk_work/day1_yuv2h264/debug_on_board_via_usb.sh</code></td>
+</tr>
+<tr>
+<td>Script options</td>
+<td>程序参数，可以留空；例如
+<code>-t h265 -o /userdata/av/out.h265</code></td>
+</tr>
+<tr>
+<td>Working directory</td>
+<td><code>/Users/dev/Documents/AV/rk_work/day1_yuv2h264</code></td>
+</tr>
+<tr>
+<td>Interpreter path</td>
+<td><code>/bin/zsh</code>（截图里的）或 <code>/bin/sh</code> 都可以</td>
+</tr>
+<tr>
+<td>Execute in the terminal</td>
+<td><strong>勾上</strong>（程序输出显示在终端窗口里）</td>
+</tr>
+<tr>
+<td>Before launch</td>
+<td>留空（脚本自己会先编译）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Interpreter 用 <code>/bin/zsh</code> 时有一个小坑：如果设置了环境变量
+<code>ADB_SERIAL</code>（同时连着好几台 adb 设备），zsh 不会把
+<code>$ADB</code> 里的 <code>adb -s 序列号</code> 拆开，adb
+会报错。只连一块板子、不设 <code>ADB_SERIAL</code> 时没有影响；要用
+<code>ADB_SERIAL</code> 的话，把 Interpreter 改成
+<code>/bin/sh</code>。<code>run_on_board_with_mac</code>
+配置也是同样的情况。</p>
+</blockquote>
+<h3 id="43-remote-debug-debug_rk_usb用-gdb-连上去调试">4.3 Remote Debug
+<code>debug_rk_usb</code>：用 GDB 连上去调试</h3>
+<p><strong>Run → Edit Configurations… → 左上角 <code>+</code> → Remote
+Debug</strong></p>
+<img src="../img/debug_by_usb/debug_rk_usb.png" alt="Remote Debug 配置 debug_rk_usb" width="1024">
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>debug_rk_usb</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Toolchain</td>
+<td><code>RK3588-GDB</code></td>
+<td>选 Settings → Toolchains 里建的那个工具链（实测能用）。决定用 GDB
+的是 4.1 的 Debug Profile，不是这里</td>
+</tr>
+<tr>
+<td><strong>Connection</strong></td>
+<td><strong><code>localhost:1234</code></strong></td>
+<td>用 GDB 时这里填的就是 <code>target remote</code>
+的参数（输入框下面的提示："'target remote' arguments for
+gdb"）。<strong>不是板子 IP</strong>，连的是本机，adb 会转发到板子</td>
+</tr>
+<tr>
+<td>Symbol file</td>
+<td><code>/Users/dev/Documents/AV/rk_work/day1_yuv2h264/cmake-build-rk3588-debug/day1_yuv2h264</code></td>
+<td>Mac 上那份带调试信息的程序，GDB 从它读源码行号和变量名</td>
+</tr>
+<tr>
+<td>Sysroot</td>
+<td><code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot</code></td>
+<td>让 GDB 找到 libc、libstdc++ 等系统库的符号</td>
+</tr>
+<tr>
+<td>Path mappings</td>
+<td><strong>留空</strong>（显示 "No path mappings"）</td>
+<td>编译时的源码路径就是 Mac
+上的路径（<code>/Users/dev/Documents/AV/rk_work/...</code>），不用映射</td>
+</tr>
+<tr>
+<td>Before launch</td>
+<td><strong>留空</strong></td>
+<td>不能把 gdbserver 脚本放这里：它要一直在前台运行，CLion
+会一直等它结束，结果卡住</td>
+</tr>
+<tr>
+<td>Store as project file</td>
+<td>可选</td>
+<td>勾上的话，配置会保存在 <code>.idea/runConfigurations/</code>
+里，可以提交到 git</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>原来那个走 SSH 的 <code>debug_rk</code>（Remote GDB Server
+类型）可以删掉。想留着备用的话，要改三处：SSH 配置的 IP 改成板子现在的
+IP、CMake profile 选 <code>RK3588-Debug</code>（原来选的
+<code>Debug</code> 已经不存在了）、程序参数里 <code>/ tmp</code>
+中间多的空格去掉。</p>
+</blockquote>
+<hr />
+<h2 id="5-调试步骤每次">5. 调试步骤（每次）</h2>
+<ol start="0" type="1">
+<li><p><strong>确认主工具栏的 Debug Profile 是
+<code>RK3588-GDB</code></strong>（见 4.1 第 ②
+步，选一次以后会一直保持）。</p></li>
+<li><p><strong>打断点</strong>：比如在 <code>main.cpp</code> 里
+<code>CHECK(encoderApi-&gt;encode_put_frame(encoderCtx, inputFrame));</code>
+那一行左边点一下，出现红点：</p>
+<img src="../img/debug_by_usb/step1_breakpoint.png" alt="第 1 步：打断点" width="896">
+</li>
+<li><p><strong>启动 gdbserver</strong>：右上角选
+<code>debug_gdbserver_usb</code>，点 ▶。等终端窗口里出现
+<code>Listening on port 1234</code>，<strong>这个窗口不要关</strong>：</p>
+<img src="../img/debug_by_usb/step2_gdbserver_listening.png" alt="第 2 步：gdbserver 在等 GDB 连上来" width="896">
+
+<blockquote>
+<p>这时断点还是普通红点，不会有变化。gdbserver 只是在等，GDB
+还没连上去。</p>
+</blockquote></li>
+<li><p><strong>连上去调试</strong>：右上角切换成
+<code>debug_rk_usb</code>，点 🐞。gdbserver 窗口会多一行
+<code>Remote debugging from host 127.0.0.1</code>，断点上出现
+✓，程序停在断点那一行：</p>
+<img src="../img/debug_by_usb/step3_hit_breakpoint.png" alt="第 3 步：停在断点上，看变量" width="1024">
+</li>
+<li><p><strong>看变量</strong>：Debug 窗口的 <strong>Threads &amp;
+Variables</strong> 里能看到
+<code>horStride = 1920</code>、<code>verStride = 1088</code>、<code>mppFrameBufSize = 3133440</code>、<code>codecName = "h264"</code>……
+<code>F8</code> 单步、<code>F9</code>
+继续到下一个断点（下一帧会再停一次）。</p></li>
+<li><p><strong>结束</strong>：点 Debug 窗口的 ⏹；或者去掉断点按
+<code>F9</code> 让程序跑完。gdbserver 跟着退出，脚本结束。下次调试从第 2
+步重新开始。</p></li>
+</ol>
+<p>程序的 <code>printf</code>
+输出（<code>encoder ready</code>、<code>frame 0 size ...</code>、汇总）显示在<strong>第
+2 步的 gdbserver 终端窗口</strong>里，不在 CLion 的调试窗口里。</p>
+<h3 id="想调试哪里断点打哪里">想调试哪里，断点打哪里</h3>
+<table>
+<thead>
+<tr>
+<th>想看什么</th>
+<th>断点位置</th>
+<th>看哪些变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数解析对不对</td>
+<td><code>src/app/args.cpp</code>：<code>parse_args</code> 最后的
+<code>return true;</code>，或 <code>main</code> 里 <code>Args a;</code>
+下面的 <code>if</code> 之后</td>
+<td><code>a.width</code>、<code>a.type</code>、<code>a.rcMode</code>、<code>a.gop</code></td>
+</tr>
+<tr>
+<td>stride 和缓冲区大小</td>
+<td><code>src/source/read_yuv.cpp</code>：<code>ReadYUV::prepare</code>
+里 <code>mppFrameBufSize</code> 算完之后</td>
+<td><code>horStride</code>、<code>verStride</code>、<code>mppFrameBufSize</code></td>
+</tr>
+<tr>
+<td>编码参数设得对不对</td>
+<td><code>src/encoder/mpp_encoder.cpp</code>：<code>init()</code> 里
+<code>MPP_ENC_SET_CFG</code> 那一行</td>
+<td><code>cfg.bps</code>、<code>cfg.gop</code>、<code>horStride_</code>、<code>verStride_</code></td>
+</tr>
+<tr>
+<td>一帧有没有读进来</td>
+<td><code>src/source/read_yuv.cpp</code>：<code>ReadYUV::read_nv12_rows</code>
+里</td>
+<td><code>row</code>、<code>readSize</code>、<code>dst</code>、<code>width_</code>、<code>height_</code></td>
+</tr>
+<tr>
+<td>每一帧送进编码器前</td>
+<td><code>src/encoder/mpp_encoder.cpp</code>：<code>encode()</code> 里
+<code>encode_put_frame</code> 那一行</td>
+<td><code>inputEos</code>、<code>frameBuffer</code>；<code>bt</code>
+看是第几帧（<code>up</code> 到
+<code>EncodePipeline::encode_all_frames</code> 看
+<code>stats_.encodedFrameCount_</code>）</td>
+</tr>
+<tr>
+<td>每个码流包</td>
+<td><code>src/pipeline/encode_pipeline.cpp</code>：<code>encode_all_frames</code>
+里 <code>outputEos = packet.eos;</code> 那一行</td>
+<td><code>packet.data.size()</code>、<code>packet.isKeyFrame</code>、<code>packet.eos</code></td>
+</tr>
+<tr>
+<td>出错退出时</td>
+<td>打印 <code>[FAIL]</code> 的那个 <code>return</code></td>
+<td>断点停住后 <code>bt</code> 看是哪一步失败；<code>return</code> 之后
+RAII 对象会依次析构，可以 <code>step</code> 进析构函数看释放顺序</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-不用-clion在终端里调试排查问题时很有用">6. 不用
+CLion，在终端里调试（排查问题时很有用）</h2>
+<p>终端 1：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day1_yuv2h264</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./debug_on_board_via_usb.sh</span></span></code></pre></div>
+<p>终端 2：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/dev/Documents/AV/rk_work/day1_yuv2h264</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/Applications/CLion.app/Contents/bin/gdb/mac/aarch64/bin/gdb</span> <span class="dt">\</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-ex</span> <span class="st">&quot;set sysroot /Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot&quot;</span> <span class="dt">\</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-ex</span> <span class="st">&quot;file cmake-build-rk3588-debug/day1_yuv2h264&quot;</span> <span class="dt">\</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-ex</span> <span class="st">&quot;target remote localhost:1234&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="cf">break</span> <span class="ex">mpp_encoder.cpp:154</span>  <span class="co"># 打断点：encode_put_frame 那一行（行号以当前代码为准）</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="cf">continue</span>                  <span class="co"># 运行到断点</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">print</span> cfg_.type           <span class="co"># 看变量（在成员函数里，成员变量直接写名字）</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">print</span> horStride_</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">next</span>                      <span class="co"># 单步（不进入函数）</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">step</span>                      <span class="co"># 单步（进入函数）</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">bt</span>                        <span class="co"># 看调用栈</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="cf">continue</span>                  <span class="co"># 继续运行</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">quit</span></span></code></pre></div>
+<p>实测输出（2026-10-04）：</p>
+<pre><code>Thread 1 &quot;day1_yuv2h264&quot; hit Breakpoint 1, MppEncoder::encode (this=0x7ffffff528, frameBuffer=0x5555585fe8, inputEos=false, packet=...) at .../src/encoder/mpp_encoder.cpp:154
+154     CHECK(encoderApi_-&gt;encode_put_frame(encoderCtx_, inputFrame.get()));
+$1 = MPP_VIDEO_CodingHEVC
+$2 = 1920
+(gdb) bt
+#0  MppEncoder::encode (...) at .../src/encoder/mpp_encoder.cpp:154
+#1  EncodePipeline::encode_all_frames (this=...) at .../src/pipeline/encode_pipeline.cpp:54
+#2  EncodePipeline::run (this=...) at .../src/pipeline/encode_pipeline.cpp:18
+#3  main (argc=5, argv=...) at .../src/main.cpp:77
+[Inferior 1 (process 2333) exited normally]</code></pre>
+<hr />
+<h2 id="7-常见问题">7. 常见问题</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLion 一直卡在 "Starting run configuration"</td>
+<td>用的是走 SSH 的配置，板子 IP 变了 / 网络不通</td>
+<td>改用本文的 USB 方式；或者按第 4 节末尾修 <code>debug_rk</code></td>
+</tr>
+<tr>
+<td>Remote Debug 配置里找不到 "Debugger" 选项</td>
+<td>CLion 2026.2 用 Debug Profile 选调试器，不在运行配置里选</td>
+<td>按 4.1 配 Debug Profile</td>
+</tr>
+<tr>
+<td>报 <code>unsupported connection URL: ''</code>，然后
+<code>Debugger detached</code></td>
+<td>用的是 LLDB：主工具栏的 Debug Profile 还是
+<code>Xcode.app</code>（只在工具链里设 GDB 不管用）</td>
+<td>按 4.1 建 GDB 的 Debug Profile，并在主工具栏选中
+<code>RK3588-GDB</code></td>
+</tr>
+<tr>
+<td><code>Debugger connected to localhost:1234</code> 之后马上
+<code>Debugger disconnected</code>，程序一口气跑完了</td>
+<td>没打断点，或者断点不在程序会执行到的地方。程序跑完调试就结束，这是正常的</td>
+<td>在 <code>encode_put_frame</code> 那一行打断点再试</td>
+</tr>
+<tr>
+<td><code>adb 没找到板子</code></td>
+<td>USB 没连好</td>
+<td><code>adb devices</code> 检查；换根线、换个口</td>
+</tr>
+<tr>
+<td>CLion 连不上：<code>Connection refused</code></td>
+<td>gdbserver 还没启动，或者已经退出了</td>
+<td>先运行 <code>debug_gdbserver_usb</code>，看到
+<code>Listening on port 1234</code> 再点调试</td>
+</tr>
+<tr>
+<td>gdbserver 报
+<code>Can't bind address: Address already in use</code></td>
+<td>上一次的 gdbserver 没退出</td>
+<td>脚本会自动
+<code>pkill gdbserver</code>；手动：<code>adb shell pkill gdbserver</code></td>
+</tr>
+<tr>
+<td>Mac 上 1234 端口被别的程序占了</td>
+<td><code>adb forward</code> 失败</td>
+<td><code>GDB_PORT=2345 ./debug_on_board_via_usb.sh</code>，CLion 里改成
+<code>localhost:2345</code></td>
+</tr>
+<tr>
+<td>断点是空心的 / 不停</td>
+<td>Symbol file 选错了，或者程序没带调试信息</td>
+<td>Symbol file 要选 <code>cmake-build-rk3588-debug/</code>
+下的那个；确认是 Debug 构建</td>
+</tr>
+<tr>
+<td>断点停了但显示汇编、看不到源码</td>
+<td>源码路径对不上</td>
+<td>在 Path mappings 里把编译时的路径映射到 Mac
+上的路径（本项目两边一样，一般不会遇到）</td>
+</tr>
+<tr>
+<td><code>undefined symbol: mpp_buffer_sync_begin_f</code></td>
+<td>程序加载了板子出厂的旧 MPP 库</td>
+<td>确认 <code>CMakeLists.txt</code> 里有 rpath，重新编译</td>
+</tr>
+<tr>
+<td>一大堆 <code>warning: Unable to find libthread_db</code></td>
+<td>GDB 没在 sysroot 里找到线程调试库</td>
+<td>不影响断点和看变量，可以忽略</td>
+</tr>
+<tr>
+<td>改了代码，断点行号对不上</td>
+<td>板子上跑的还是旧程序</td>
+<td>每次重新运行
+<code>debug_gdbserver_usb</code>（脚本会先编译再推送）</td>
+</tr>
+<tr>
+<td>查看/清理端口转发</td>
+<td>—</td>
+<td><code>adb forward --list</code> /
+<code>adb forward --remove tcp:1234</code></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
