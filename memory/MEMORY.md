@@ -38,5 +38,5 @@
 - [Day 10 GStreamer 进度断点](project_day10_gstreamer_status.md) — 2026-12-03：分支 day10_mpp_GStreamer，三步主线都完成并提交（4 个示例上板通过、读 mppvideodec 源码对过板上日志）；2026-12-07 已合并到 master；下一步从“以后再挖”挑
 - [板子屏幕截图](reference_board_screenshot.md) — 2026-12-09：kmsgrab --crtc 137 抓 BGRA → ffmpeg 转 PNG，上屏验收 Claude 自己看；weston-screenshooter 不能用
 - [SVG 只画一个里程碑](feedback_svg_single_milestone.md) — 2026-12-10：画 Mx 的图只画 Mx 自己的完整流程，不写“同 M2”之类，别的里程碑当不存在
-- [N1 进度断点](project_n1_status.md) — 2026-12-18：M1～M3 都已上板并提交（M3 摄像头 H.264/H.265 通过，延迟测量跳过）；下一步 M4
+- [N1 进度断点](project_n1_status.md) — 2026-12-18：M1、M2 已提交；M3 用户验收通过（文件 + 摄像头 h264/h265），未提交，延迟表未测；板上 M2 回归留到 M4 一起做；2026-12-22 定 N1、N2 都用 media-server 库（先会用再挖协议），交叉编译已通过，未上板；知识点总结在 N1_work/RTSP技术知识点总结.html
 - [看源码用 Read 工具](feedback_read_source_with_read_tool.md) — 2026-12-17：rtk 过滤会删掉 cat/head 输出里的注释，改注释前必须用 Read；只改注释的比对要确认输出非空

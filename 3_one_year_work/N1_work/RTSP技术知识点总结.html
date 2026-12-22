@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTSP 技术知识点总结（N1 服务端 + N2 客户端）</title>
+<style>
+  :root {
+    --text: #1f2328; --muted: #59636e; --bg: #ffffff; --panel: #f6f8fa; --line: #d0d7de;
+    --blue: #2f6fdb; --blue-bg: #e6efff; --green: #1a7f37; --green-bg: #e3f6e8;
+    --orange: #bc4c00; --orange-bg: #fff1e5; --purple: #8250df; --purple-bg: #f3eeff;
+    --red: #cf222e; --red-bg: #ffebe9; --gray-bg: #eef1f4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.75 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  .subtitle { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 10px 0; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
+  code { background: var(--gray-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px;
+        overflow-x: auto; font: 14px/1.6 "SF Mono", Menlo, Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  .figure { margin: 16px 0 8px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .caption { color: var(--muted); font-size: 14px; margin: 6px 0 20px; text-align: center; }
+  .note { background: var(--blue-bg); border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .warn { background: var(--orange-bg); border-left: 4px solid var(--orange); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .ok { background: var(--green-bg); border-left: 4px solid var(--green); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .toc { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 20px; }
+  .toc ol { margin: 6px 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: 13px; padding: 0 6px; border-radius: 4px; margin-right: 4px; }
+  .t-done { background: var(--green-bg); color: var(--green); }
+  .t-lib { background: var(--blue-bg); color: var(--blue); }
+  .t-later { background: var(--gray-bg); color: var(--muted); }
+  svg text { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; fill: #1f2328; }
+  svg .m { font-family: "SF Mono", Menlo, Consolas, monospace; }
+  svg .s { font-size: 12px; }
+  svg .mut { fill: #59636e; }
+  svg .b { font-weight: 600; }
+</style>
+</head>
+<body>
+<!-- 全文共用的箭头 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/></marker>
+  </defs>
+</svg>
+<main>
+
+<h1>RTSP 技术知识点总结</h1>
+<p class="subtitle">N1 服务端 + N2 客户端共用 · 2026-12-22 Claude 写</p>
+
+<div class="note">
+<b>学法（用户定）</b>：先用 media-server 库（ireader/media-server 的 librtsp + librtp）把 RTSP 用起来，拿到画面、建立信心；协议细节以后再研究。好比做 Android 时先会用 OkHttp，再去研究 HTTP 的 GET / POST。<br>
+库源码在 <code>/Users/dev/Documents/AV/third_lib/media-server</code>。文中的库函数名都在头文件里核对过（<code>librtsp/include/rtsp-server.h</code>、<code>rtsp-client.h</code>、<code>sdp-payload.h</code>，<code>librtp/include/rtp-payload.h</code>）。
+</div>
+
+<p>标记：<span class="tag t-done">✅ 已手写</span> N1 M1～M3 手写时亲手做过；<span class="tag t-lib">🔧 用库时碰到</span>；<span class="tag t-later">📦 以后再挖</span>。</p>
+
+<div class="toc">
+<b>目录</b>
+<ol>
+  <li><a href="#s0">三层学法</a></li>
+  <li><a href="#s1">第 1 层：会用（media-server 搭起来）</a></li>
+  <li><a href="#s2">第 2 层：能调试（用库时碰到就学）</a></li>
+  <li><a href="#s3">第 3 层：协议细节（以后再挖）</a></li>
+  <li><a href="#s4">和 N1 / N2 计划的关系</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0. 三层学法</h2>
+
+<table>
+<tr><th>层</th><th>目标</th><th>类比 OkHttp</th><th>什么时候学</th></tr>
+<tr><td>第 1 层：会用</td><td>用库搭出服务端、客户端，ffplay 有画面，N2 能收到一帧帧码流</td><td>会写 <code>client.newCall(request).enqueue(...)</code></td><td><b>现在（N1、N2）</b></td></tr>
+<tr><td>第 2 层：能调试</td><td>出问题时看得懂日志、抓包、SDP，知道该查哪一步</td><td>看得懂状态码、请求头、响应体</td><td>用库时碰到哪条学哪条</td></tr>
+<tr><td>第 3 层：协议细节</td><td>不靠库也能写出来，面试能讲清楚原理</td><td>懂 HTTP 报文格式、keep-alive、分块传输</td><td>主线骨架完成后回来挖</td></tr>
+</table>
+
+<p>你在 N1 M1～M3 已经手写过信令、RTP 打包和 H.265 分片，第 3 层有一大半其实已经走过一遍（下文标了 ✅）。换成库以后，这些不会白学：库出了问题，你能看懂它在做什么。</p>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. 第 1 层：会用</h2>
+
+<h3>1.1 一张图说清 RTSP 是干什么的</h3>
+<p>打个比方：<b>RTSP 是遥控器，RTP 是传送带</b>。遥控器只负责说“看哪路、开始、停止”，视频本身走传送带。</p>
+
+<div class="figure">
+<svg viewBox="0 0 900 300">
+  <rect x="0" y="0" width="900" height="300" fill="#fff"/>
+  <rect x="20" y="30" width="170" height="240" rx="10" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="105" y="140" text-anchor="middle" class="b" font-size="18">客户端</text>
+  <text x="105" y="166" text-anchor="middle" class="s mut">ffplay / VLC / N2</text>
+  <rect x="710" y="30" width="170" height="240" rx="10" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="795" y="140" text-anchor="middle" class="b" font-size="18">服务端</text>
+  <text x="795" y="166" text-anchor="middle" class="s mut">N1（板子当 IPC）</text>
+
+  <line x1="198" y1="80" x2="702" y2="80" stroke="#1f2328" stroke-width="2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="450" y="68" text-anchor="middle" font-size="13"><tspan class="b">RTSP（遥控器）</tspan>：OPTIONS / DESCRIBE / SETUP / PLAY / TEARDOWN</text>
+
+  <line x1="702" y1="138" x2="198" y2="138" stroke="#8250df" stroke-width="2" marker-end="url(#arrP)"/>
+  <text x="450" y="126" text-anchor="middle" font-size="13"><tspan class="b">SDP（说明书）</tspan>：在 DESCRIBE 的回复里，写编码、时钟、SPS/PPS</text>
+
+  <line x1="702" y1="196" x2="204" y2="196" stroke="#1a7f37" stroke-width="7" marker-end="url(#arrG)"/>
+  <text x="450" y="180" text-anchor="middle" font-size="13"><tspan class="b">RTP（传送带）</tspan>：视频数据，切成小包，每包带序号和时间戳</text>
+
+  <line x1="198" y1="250" x2="702" y2="250" stroke="#59636e" stroke-width="1.5" stroke-dasharray="6 4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="450" y="238" text-anchor="middle" font-size="13"><tspan class="b">RTCP（回执）</tspan>：双方定期互报发了多少、丢了多少</text>
+</svg>
+</div>
+<p class="caption">图 1　RTSP、SDP、RTP、RTCP 四个东西的分工</p>
+
+<h3>1.2 一次完整的拉流</h3>
+<p>客户端按顺序发 5 个命令。每个命令和回复都是一段文本，长得像 HTTP。</p>
+
+<div class="figure">
+<svg viewBox="0 0 900 540">
+  <rect x="0" y="0" width="900" height="540" fill="#fff"/>
+  <rect x="70" y="10" width="160" height="36" rx="6" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="150" y="34" text-anchor="middle" class="b">客户端</text>
+  <rect x="670" y="10" width="160" height="36" rx="6" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="750" y="34" text-anchor="middle" class="b">服务端</text>
+  <line x1="150" y1="46" x2="150" y2="525" stroke="#d0d7de" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="750" y1="46" x2="750" y2="525" stroke="#d0d7de" stroke-width="2" stroke-dasharray="5 4"/>
+
+  <!-- OPTIONS -->
+  <line x1="152" y1="80" x2="746" y2="80" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="450" y="73" text-anchor="middle" class="m s">OPTIONS rtsp://板子:8554/live   CSeq: 1</text>
+  <line x1="748" y1="110" x2="154" y2="110" stroke="#59636e" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <text x="450" y="103" text-anchor="middle" class="m s mut">200 OK   Public: OPTIONS, DESCRIBE, SETUP, PLAY, TEARDOWN</text>
+  <text x="765" y="85" class="s mut">① 问支持哪些命令</text>
+
+  <!-- DESCRIBE -->
+  <line x1="152" y1="155" x2="746" y2="155" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="450" y="148" text-anchor="middle" class="m s">DESCRIBE …/live   CSeq: 2   Accept: application/sdp</text>
+  <line x1="748" y1="185" x2="154" y2="185" stroke="#8250df" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrP)"/>
+  <text x="450" y="178" text-anchor="middle" class="m s" fill="#8250df">200 OK   Content-Type: application/sdp   + SDP 正文</text>
+  <text x="765" y="160" class="s mut">② 要说明书</text>
+
+  <!-- SETUP -->
+  <line x1="152" y1="230" x2="746" y2="230" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="450" y="223" text-anchor="middle" class="m s">SETUP …/live/track1   CSeq: 3   Transport: RTP/AVP/TCP;interleaved=0-1</text>
+  <line x1="748" y1="260" x2="154" y2="260" stroke="#59636e" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <text x="450" y="253" text-anchor="middle" class="m s mut">200 OK   Session: 12345678;timeout=60   Transport: …</text>
+  <text x="765" y="235" class="s mut">③ 定传输方式</text>
+  <text x="765" y="253" class="s mut">　 拿 Session ID</text>
+
+  <!-- PLAY -->
+  <line x1="152" y1="305" x2="746" y2="305" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="450" y="298" text-anchor="middle" class="m s">PLAY …/live   CSeq: 4   Session: 12345678</text>
+  <line x1="748" y1="335" x2="154" y2="335" stroke="#59636e" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <text x="450" y="328" text-anchor="middle" class="m s mut">200 OK   RTP-Info: url=…/track1;seq=1000;rtptime=0</text>
+  <text x="765" y="310" class="s mut">④ 开始</text>
+
+  <!-- RTP -->
+  <text x="450" y="362" text-anchor="middle" font-size="13" fill="#1a7f37" class="b">$ RTP 包 $ RTP 包 $ RTP 包 ……（同一条 TCP 连接，一直发）</text>
+  <line x1="748" y1="376" x2="158" y2="376" stroke="#1a7f37" stroke-width="4" marker-end="url(#arrG)"/>
+  <line x1="748" y1="394" x2="158" y2="394" stroke="#1a7f37" stroke-width="4" marker-end="url(#arrG)"/>
+  <line x1="748" y1="412" x2="158" y2="412" stroke="#1a7f37" stroke-width="4" marker-end="url(#arrG)"/>
+  <text x="450" y="436" text-anchor="middle" class="s mut">⋮</text>
+  <text x="765" y="398" class="s mut">收视频</text>
+
+  <!-- TEARDOWN -->
+  <line x1="152" y1="470" x2="746" y2="470" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="450" y="463" text-anchor="middle" class="m s">TEARDOWN …/live   CSeq: 5   Session: 12345678</text>
+  <line x1="748" y1="500" x2="154" y2="500" stroke="#59636e" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <text x="450" y="493" text-anchor="middle" class="m s mut">200 OK</text>
+  <text x="765" y="475" class="s mut">⑤ 结束</text>
+</svg>
+</div>
+<p class="caption">图 2　拉流时序：实线是请求，虚线是回复，粗绿线是 RTP 视频包</p>
+
+<h3>1.3 库做什么、你做什么</h3>
+<table>
+<tr><th>事情</th><th>库（media-server）</th><th>你自己</th></tr>
+<tr><td>开 socket、accept、收发字节</td><td>✗ <b>库不碰网络</b></td><td>✓ 自己写（socket / epoll / 线程）</td></tr>
+<tr><td>解析 RTSP 请求、拼回复报文</td><td>✓</td><td>在回调里决定回什么</td></tr>
+<tr><td>生成 SDP</td><td>✓ <code>sdp_h264()</code> / <code>sdp_h265()</code></td><td>把 SPS/PPS 传进去</td></tr>
+<tr><td>H.264/H.265 切成 RTP 包（单 NAL / FU-A）</td><td>✓ <code>rtp_payload_encode_*</code></td><td>按帧送进去、给时间戳</td></tr>
+<tr><td>interleaved 的 4 字节头（<code>$</code> + 通道 + 长度）</td><td>服务端 ✗；客户端 ✓ 解析</td><td>服务端发 RTP 前自己加</td></tr>
+<tr><td>RTP 包还原成 NAL（客户端）</td><td>✓ <code>rtp_payload_decode_*</code></td><td>拼成帧、存文件、送 MPP</td></tr>
+<tr><td>读文件 / 摄像头 / MPP 编码</td><td>✗</td><td>✓ 沿用 N1 M3 的码流源</td></tr>
+<tr><td>多客户端、断线重连</td><td>✗</td><td>✓ 业务逻辑，你敲</td></tr>
+</table>
+
+<h3>1.4 服务端用法（N1）</h3>
+<p>服务端有两条线：<b>信令线</b>处理 RTSP 命令，<b>媒体线</b>不停地发 RTP。橙色是你写的，蓝色是库做的。</p>
+
+<div class="figure">
+<svg viewBox="0 0 900 330">
+  <rect x="0" y="0" width="900" height="330" fill="#fff"/>
+  <text x="10" y="30" class="b">信令线</text>
+  <rect x="10" y="45" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="90" y="70" text-anchor="middle" font-size="13">socket 收到字节</text>
+  <text x="90" y="90" text-anchor="middle" class="m s">recv()</text>
+  <rect x="190" y="45" width="160" height="60" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="270" y="70" text-anchor="middle" class="m s">rtsp_server_input</text>
+  <text x="270" y="90" text-anchor="middle" font-size="13">库解析请求</text>
+  <rect x="370" y="45" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="450" y="70" text-anchor="middle" font-size="13">回调（你决定回什么）</text>
+  <text x="450" y="90" text-anchor="middle" class="m s">ondescribe/onplay…</text>
+  <rect x="550" y="45" width="160" height="60" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="630" y="70" text-anchor="middle" class="m s">rtsp_server_reply_xxx</text>
+  <text x="630" y="90" text-anchor="middle" font-size="13">库拼回复报文</text>
+  <rect x="730" y="45" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="810" y="70" text-anchor="middle" class="m s">handler.send 回调</text>
+  <text x="810" y="90" text-anchor="middle" font-size="13">里面调 send()</text>
+  <line x1="170" y1="75" x2="188" y2="75" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="350" y1="75" x2="368" y2="75" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="530" y1="75" x2="548" y2="75" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="710" y1="75" x2="728" y2="75" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <path d="M450,105 L450,152 L90,152 L90,188" fill="none" stroke="#bc4c00" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrO)"/>
+  <text x="270" y="144" text-anchor="middle" font-size="13" fill="#bc4c00">onplay 里起发送线程（业务，你敲）</text>
+
+  <text x="10" y="180" class="b">媒体线</text>
+  <rect x="10" y="190" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="90" y="215" text-anchor="middle" font-size="13">码流源：文件 /</text>
+  <text x="90" y="235" text-anchor="middle" font-size="13">摄像头 + MPP</text>
+  <rect x="190" y="190" width="160" height="60" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="270" y="213" text-anchor="middle" class="m s">rtp_payload_</text>
+  <text x="270" y="229" text-anchor="middle" class="m s">encode_input</text>
+  <text x="270" y="245" text-anchor="middle" class="s">库切成 RTP 包</text>
+  <rect x="370" y="190" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="450" y="215" text-anchor="middle" class="m s">packet 回调</text>
+  <text x="450" y="235" text-anchor="middle" font-size="13">拿到一个 RTP 包</text>
+  <rect x="550" y="190" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="630" y="215" text-anchor="middle" font-size="13">前面加 4 字节</text>
+  <text x="630" y="235" text-anchor="middle" font-size="13">$ + 通道 + 长度</text>
+  <rect x="730" y="190" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="810" y="213" text-anchor="middle" class="m s">rtsp_server_send_</text>
+  <text x="810" y="229" text-anchor="middle" class="m s">interleaved_data</text>
+  <text x="810" y="245" text-anchor="middle" class="s">→ 你的 send</text>
+  <line x1="170" y1="220" x2="188" y2="220" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="350" y1="220" x2="368" y2="220" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="530" y1="220" x2="548" y2="220" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="710" y1="220" x2="728" y2="220" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="10" y="282" width="18" height="14" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="34" y="294" class="s">你写的代码</text>
+  <rect x="130" y="282" width="18" height="14" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="154" y="294" class="s">库做的事</text>
+  <text x="10" y="320" class="s mut">库不碰网络：两条线的 socket 收发都是你的。两条线最后都走同一条 TCP 连接。</text>
+</svg>
+</div>
+<p class="caption">图 3　服务端：库和你各管哪一段</p>
+
+<table>
+<tr><th>步骤</th><th>调用</th><th>说明</th></tr>
+<tr><td>1. 来了一个 TCP 连接</td><td><code>rtsp_server_create(ip, port, &amp;handler, ptr, ptr2)</code></td><td>一个连接一个 <code>rtsp_server_t</code></td></tr>
+<tr><td>2. 收到字节</td><td><code>rtsp_server_input(rtsp, data, &amp;bytes)</code></td><td>库解析出请求，回调你的 <code>onoptions</code> / <code>ondescribe</code> / …</td></tr>
+<tr><td>3. DESCRIBE</td><td><code>ondescribe</code> 里用 <code>sdp_h264(...)</code> 生成 SDP，再 <code>rtsp_server_reply_describe(rtsp, 200, sdp)</code></td><td></td></tr>
+<tr><td>4. SETUP</td><td><code>onsetup</code> 里看客户端要的传输方式，<code>rtsp_server_reply_setup(rtsp, 200, session, transport)</code></td><td></td></tr>
+<tr><td>5. PLAY</td><td><code>onplay</code> 里 <code>rtsp_server_reply_play(...)</code>，<b>然后起发送线程</b></td><td>起发送线程是业务，你敲</td></tr>
+<tr><td>6. 发 RTP</td><td><code>rtp_payload_encode_create(96, "H264", seq, ssrc, &amp;payloadHandler, param)</code>；每帧调 <code>rtp_payload_encode_input(encoder, frame, bytes, timestamp)</code>；库切好包后回调 <code>packet</code>，你加 4 字节头后调 <code>rtsp_server_send_interleaved_data(...)</code></td><td><code>send_interleaved_data</code> 只是原样调你的 <code>send</code>，<b>不加 <code>$</code> 头</b>（已核对 <code>librtsp/source/server/rtsp-server.c</code> 第 107～110 行）</td></tr>
+<tr><td>7. 回复怎么发出去</td><td>库调 <code>handler.send(ptr2, data, bytes)</code></td><td>你在里面 <code>send()</code> 到 socket</td></tr>
+</table>
+
+<div class="warn">
+<b>已经踩过的坑</b>（2026-12-22 在 Mac 上验证时发现）：
+<ul>
+<li><code>ongetparameter</code> 回调必须给，库不判空（ffplay 用 GET_PARAMETER 保活）</li>
+<li>客户端经 TCP 发来的 <code>$</code> 开头的 RTCP 包，服务端库不处理，要自己跳过（这次 ffmpeg 一个也没发，跳过逻辑还没被触发过）</li>
+<li><code>h264_is_new_access_unit</code> 会把 SPS/PPS 也判成新帧的开头，分帧时要加“当前帧已经有 slice”这个条件</li>
+</ul>
+</div>
+
+<h3>1.5 客户端用法（N2）</h3>
+<p>客户端也分两个方向：上面一行<b>发命令</b>，下面一行<b>收数据</b>。收到的字节里 RTSP 回复和 RTP 包混在一起，库负责分拣。</p>
+
+<div class="figure">
+<svg viewBox="0 0 900 360">
+  <rect x="0" y="0" width="900" height="360" fill="#fff"/>
+  <text x="10" y="30" class="b">发命令</text>
+  <rect x="10" y="45" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="90" y="70" text-anchor="middle" class="m s">connect()</text>
+  <text x="90" y="90" text-anchor="middle" font-size="13">连上服务端</text>
+  <rect x="190" y="45" width="160" height="60" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="270" y="70" text-anchor="middle" class="m s">rtsp_client_play 等</text>
+  <text x="270" y="90" text-anchor="middle" font-size="13">库拼请求报文</text>
+  <rect x="370" y="45" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="450" y="70" text-anchor="middle" class="m s">handler.send 回调</text>
+  <text x="450" y="90" text-anchor="middle" font-size="13">里面调 send()</text>
+  <rect x="730" y="45" width="160" height="60" rx="8" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="810" y="80" text-anchor="middle" class="b">服务端 N1</text>
+  <line x1="170" y1="75" x2="188" y2="75" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="350" y1="75" x2="368" y2="75" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="530" y1="75" x2="728" y2="75" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <path d="M810,105 L810,135 L90,135 L90,198" fill="none" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="450" y="128" text-anchor="middle" font-size="13" fill="#1a7f37">服务端发回的字节：RTSP 回复 + $RTP 混在同一条 TCP 里</text>
+
+  <text x="10" y="190" class="b">收数据</text>
+  <rect x="10" y="200" width="160" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="90" y="225" text-anchor="middle" class="m s">recv()</text>
+  <text x="90" y="245" text-anchor="middle" font-size="13">收到一段字节</text>
+  <rect x="190" y="200" width="160" height="60" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="270" y="225" text-anchor="middle" class="m s">rtsp_client_input</text>
+  <text x="270" y="245" text-anchor="middle" font-size="13">库分拣</text>
+  <line x1="170" y1="230" x2="188" y2="230" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="370" y="160" width="160" height="56" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="450" y="183" text-anchor="middle" font-size="13">是 RTSP 回复 →</text>
+  <text x="450" y="203" text-anchor="middle" class="m s">ondescribe/onplay…</text>
+  <rect x="370" y="250" width="160" height="56" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="450" y="273" text-anchor="middle" font-size="13">是 $ 数据 →</text>
+  <text x="450" y="293" text-anchor="middle" class="m s">onrtp(channel, 包)</text>
+  <line x1="350" y1="222" x2="368" y2="195" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="350" y1="238" x2="368" y2="270" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="550" y="250" width="160" height="56" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="630" y="270" text-anchor="middle" class="m s">rtp_payload_</text>
+  <text x="630" y="285" text-anchor="middle" class="m s">decode_input</text>
+  <text x="630" y="300" text-anchor="middle" class="s">库把包拼回 NAL</text>
+  <rect x="730" y="250" width="160" height="56" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="810" y="273" text-anchor="middle" class="m s">packet 回调</text>
+  <text x="810" y="293" text-anchor="middle" font-size="13">存文件 / 送 MPP</text>
+  <line x1="530" y1="278" x2="548" y2="278" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="710" y1="278" x2="728" y2="278" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="10" y="330" width="18" height="14" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="34" y="342" class="s">你写的代码</text>
+  <rect x="130" y="330" width="18" height="14" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="154" y="342" class="s">库做的事</text>
+</svg>
+</div>
+<p class="caption">图 4　客户端：发命令走上面一行，收到的字节由库分拣成回复和 RTP 两路</p>
+
+<table>
+<tr><th>步骤</th><th>调用</th><th>说明</th></tr>
+<tr><td>1. 创建</td><td><code>rtsp_client_create(uri, usr, pwd, &amp;handler, param)</code></td><td>你先自己 <code>connect()</code> 好 socket</td></tr>
+<tr><td>2. 发命令</td><td><code>rtsp_client_options</code> → <code>rtsp_client_describe</code> → <code>rtsp_client_setup(rtsp, sdp, len)</code> → <code>rtsp_client_play</code></td><td>库拼好请求后回调 <code>handler.send</code></td></tr>
+<tr><td>3. 收到字节</td><td><code>rtsp_client_input(rtsp, data, bytes)</code></td><td>RTSP 回复 → 回调 <code>ondescribe</code> / <code>onsetup</code> / <code>onplay</code>；<code>$</code> 开头的 → 回调 <code>onrtp(param, channel, data, bytes)</code></td></tr>
+<tr><td>4. 媒体信息</td><td><code>rtsp_client_media_count</code>、<code>rtsp_client_get_media_encoding</code>（"H264"）、<code>rtsp_client_get_media_payload</code>（96）、<code>rtsp_client_get_media_rate</code>（90000）</td><td>SETUP 完就能拿</td></tr>
+<tr><td>5. RTP → NAL</td><td><code>rtp_payload_decode_create(96, "H264", &amp;payloadHandler, param)</code>；在 <code>onrtp</code> 里调 <code>rtp_payload_decode_input(decoder, packet, bytes)</code>，库重组好后回调 <code>packet</code></td><td>拿到 NAL / 帧，送 MPP 解码</td></tr>
+<tr><td>6. 结束</td><td><code>rtsp_client_teardown</code>、<code>rtsp_client_destroy</code></td><td></td></tr>
+</table>
+<p>库里还有更省事的 <code>rtsp_demuxer_*</code>：自带抖动缓冲，还有丢包统计 <code>rtsp_demuxer_stats</code>。N2 M4 做丢包统计时可以考虑。</p>
+
+<h3>1.6 第 1 层的验收标准</h3>
+<div class="ok">
+<ul>
+<li><b>N1</b>：<code>ffplay rtsp://127.0.0.1:8554/live</code> 有画面；摄像头 H.264、H.265 都能播</li>
+<li><b>N2</b>：板子上的客户端连 N1，存下的 <code>received.h264</code> 和源文件 framemd5 一致；接上 MPP，解出 1803 帧</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 第 2 层：能调试（用库时碰到就学）</h2>
+
+<h3>2.1 RTSP 报文：URL、CSeq、状态码 <span class="tag t-done">✅ M1</span></h3>
+<ul>
+<li><b>URL</b>：<code>rtsp://ip:port/路径</code>。默认端口是 554，我们用 8554（板子上的 live555 占了 554）</li>
+<li><b>格式</b>：和 HTTP 一样，第一行是请求行，然后是头，空一行，再是正文</li>
+<li><b>CSeq</b>：每个请求带一个序号，回复必须带同一个值，客户端靠它把回复和请求对上</li>
+<li><b>常见状态码</b>：200 成功、401 需要认证、404 路径不对、454 Session 不存在、461 不支持这种传输方式</li>
+</ul>
+<pre>DESCRIBE rtsp://127.0.0.1:8554/live RTSP/1.0     ← 请求行：命令 + URL + 版本
+CSeq: 2                                          ← 序号，回复原样带回
+Accept: application/sdp                          ← 我要 SDP
+                                                 ← 空行：头结束
+RTSP/1.0 200 OK                                  ← 回复行
+CSeq: 2
+Content-Type: application/sdp
+Content-Length: 312                              ← 正文多少字节
+                                                 ← 空行
+v=0 ...                                          ← 正文：SDP</pre>
+
+<h3>2.2 SDP 关键几行 <span class="tag t-done">✅ M1、M3</span></h3>
+<p>播放器报“找不到 SPS”“不支持的编码”时，先看 SDP。</p>
+<div class="figure">
+<svg viewBox="0 0 900 250">
+  <rect x="0" y="0" width="900" height="250" fill="#fff"/>
+  <rect x="10" y="10" width="470" height="230" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="25" y="40" class="m s">m=video 0 RTP/AVP 96</text>
+  <text x="25" y="90" class="m s">a=rtpmap:96 H264/90000</text>
+  <text x="25" y="140" class="m s">a=fmtp:96 packetization-mode=1;</text>
+  <text x="25" y="158" class="m s">  profile-level-id=42C028;</text>
+  <text x="25" y="176" class="m s">  sprop-parameter-sets=Z0LAKN…,aM4…</text>
+  <text x="25" y="220" class="m s">a=control:track1</text>
+
+  <line x1="300" y1="36" x2="508" y2="36" stroke="#8250df" stroke-width="1.4" marker-end="url(#arrP)"/>
+  <text x="515" y="34" font-size="13">视频流，负载类型（PT）96</text>
+  <text x="515" y="52" class="s mut">96～127 是“动态类型”，下一行再说明 96 是什么</text>
+  <line x1="300" y1="86" x2="508" y2="86" stroke="#8250df" stroke-width="1.4" marker-end="url(#arrP)"/>
+  <text x="515" y="84" font-size="13">96 = H.264，时钟 90000 Hz</text>
+  <text x="515" y="102" class="s mut">H.265 写 H265/90000</text>
+  <line x1="380" y1="158" x2="508" y2="146" stroke="#8250df" stroke-width="1.4" marker-end="url(#arrP)"/>
+  <text x="515" y="140" font-size="13">打包方式 1（允许 FU-A）、档次级别</text>
+  <text x="515" y="158" font-size="13">SPS、PPS 的 base64，解码器靠它起步</text>
+  <text x="515" y="176" class="s mut">H.265 是 sprop-vps / sprop-sps / sprop-pps</text>
+  <line x1="200" y1="216" x2="508" y2="216" stroke="#8250df" stroke-width="1.4" marker-end="url(#arrP)"/>
+  <text x="515" y="214" font-size="13">SETUP 时用的子路径：…/live/track1</text>
+</svg>
+</div>
+<p class="caption">图 5　SDP 里和视频有关的 4 行（profile-level-id=42C028 是 aaa.264 的实测值）</p>
+
+<h3>2.3 Transport：TCP 还是 UDP <span class="tag t-done">✅ M1 只做了 TCP</span> <span class="tag t-lib">🔧</span></h3>
+<div class="figure">
+<svg viewBox="0 0 900 260">
+  <rect x="0" y="0" width="900" height="260" fill="#fff"/>
+  <rect x="10" y="10" width="430" height="240" rx="10" fill="#fff" stroke="#d0d7de"/>
+  <text x="225" y="36" text-anchor="middle" class="b">TCP interleaved（我们用的）</text>
+  <rect x="30" y="60" width="80" height="90" rx="6" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="70" y="110" text-anchor="middle" font-size="13">客户端</text>
+  <rect x="340" y="60" width="80" height="90" rx="6" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="380" y="110" text-anchor="middle" font-size="13">服务端</text>
+  <rect x="110" y="95" width="230" height="22" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="225" y="88" text-anchor="middle" class="s">一条 TCP 8554：RTSP + RTP + RTCP</text>
+  <text x="225" y="111" text-anchor="middle" class="s mut">通道 0 = RTP，通道 1 = RTCP</text>
+  <text x="30" y="190" class="s" fill="#1a7f37">✓ 不丢包、能穿过 NAT、adb 能转发</text>
+  <text x="30" y="215" class="s" fill="#cf222e">✗ 网络差时数据积压，延迟越来越大</text>
+  <text x="30" y="238" class="s mut">SETUP 写：RTP/AVP/TCP;unicast;interleaved=0-1</text>
+
+  <rect x="460" y="10" width="430" height="240" rx="10" fill="#fff" stroke="#d0d7de"/>
+  <text x="675" y="36" text-anchor="middle" class="b">UDP</text>
+  <rect x="480" y="60" width="80" height="90" rx="6" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="520" y="110" text-anchor="middle" font-size="13">客户端</text>
+  <rect x="790" y="60" width="80" height="90" rx="6" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="830" y="110" text-anchor="middle" font-size="13">服务端</text>
+  <line x1="562" y1="78" x2="788" y2="78" stroke="#1f2328" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="675" y="73" text-anchor="middle" class="s">TCP 8554：只走 RTSP</text>
+  <line x1="788" y1="110" x2="564" y2="110" stroke="#1a7f37" stroke-width="3" marker-end="url(#arrG)"/>
+  <text x="675" y="104" text-anchor="middle" class="s">UDP 6000 → 5000：RTP</text>
+  <line x1="562" y1="140" x2="788" y2="140" stroke="#59636e" stroke-width="1.4" stroke-dasharray="5 3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="675" y="134" text-anchor="middle" class="s">UDP 6001 ↔ 5001：RTCP</text>
+  <text x="480" y="190" class="s" fill="#1a7f37">✓ 延迟低，丢了就丢了，不积压</text>
+  <text x="480" y="215" class="s" fill="#cf222e">✗ 会丢包、NAT 后面收不到、adb 转不了 UDP</text>
+  <text x="480" y="238" class="s mut">SETUP 写：RTP/AVP;unicast;client_port=5000-5001</text>
+</svg>
+</div>
+<p class="caption">图 6　两种传输方式。端口号 5000/6000 是举例；RTP 用偶数端口，RTCP 用下一个奇数端口</p>
+
+<h3>2.4 Session、超时和保活 <span class="tag t-done">✅ M1</span> <span class="tag t-lib">🔧</span></h3>
+<ul>
+<li>SETUP 的回复里给一个 <b>Session ID</b>，后面的 PLAY、TEARDOWN 都要带上</li>
+<li><code>Session: 12345678;timeout=60</code>：60 秒内客户端没有任何动静，服务端就可以断开</li>
+<li><b>保活</b>：客户端定期发 GET_PARAMETER、OPTIONS 或 RTCP，告诉服务端“我还在”。现象：<b>播了 60 秒左右突然断流</b>，多半是保活没处理好</li>
+</ul>
+
+<h3>2.5 interleaved 帧：RTP 怎么和 RTSP 挤在一条 TCP 里 <span class="tag t-done">✅ M2</span></h3>
+<div class="figure">
+<svg viewBox="0 0 900 260">
+  <rect x="0" y="0" width="900" height="260" fill="#fff"/>
+  <text x="20" y="28" class="b">一个 interleaved 帧</text>
+  <rect x="60" y="40" width="90" height="50" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="105" y="62" text-anchor="middle" class="m s">0x24</text>
+  <text x="105" y="80" text-anchor="middle" class="s">'$'</text>
+  <rect x="150" y="40" width="90" height="50" fill="#f3eeff" stroke="#8250df"/>
+  <text x="195" y="62" text-anchor="middle" class="m s">0x00</text>
+  <text x="195" y="80" text-anchor="middle" class="s">通道 0 = RTP</text>
+  <rect x="240" y="40" width="180" height="50" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="330" y="62" text-anchor="middle" class="m s">0x05 0xD4</text>
+  <text x="330" y="80" text-anchor="middle" class="s">长度 1492（大端）</text>
+  <rect x="420" y="40" width="420" height="50" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="630" y="62" text-anchor="middle" font-size="13">RTP 包（1492 字节）</text>
+  <text x="630" y="80" text-anchor="middle" class="s">12 字节 RTP 头 + 负载</text>
+  <text x="105" y="108" text-anchor="middle" class="s mut">1 字节</text>
+  <text x="195" y="108" text-anchor="middle" class="s mut">1 字节</text>
+  <text x="330" y="108" text-anchor="middle" class="s mut">2 字节</text>
+  <text x="630" y="108" text-anchor="middle" class="s mut">长度字段说的那么多字节</text>
+
+  <text x="20" y="150" class="b">一条 TCP 连接上的字节流</text>
+  <rect x="20" y="165" width="200" height="40" fill="#eef1f4" stroke="#59636e"/>
+  <text x="120" y="190" text-anchor="middle" class="m s">RTSP/1.0 200 OK…</text>
+  <rect x="220" y="165" width="150" height="40" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="295" y="190" text-anchor="middle" class="s">$ 0 RTP</text>
+  <rect x="370" y="165" width="150" height="40" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="445" y="190" text-anchor="middle" class="s">$ 0 RTP</text>
+  <rect x="520" y="165" width="120" height="40" fill="#f3eeff" stroke="#8250df"/>
+  <text x="580" y="190" text-anchor="middle" class="s">$ 1 RTCP</text>
+  <rect x="640" y="165" width="150" height="40" fill="#e3f6e8" stroke="#1a7f37"/>
+  <text x="715" y="190" text-anchor="middle" class="s">$ 0 RTP</text>
+  <text x="815" y="190" class="s mut">……</text>
+  <text x="20" y="240" class="s mut">接收方看第一个字节：是 '$' 就读 4 字节头、按长度切出一个包；不是就当 RTSP 文本解析。</text>
+</svg>
+</div>
+<p class="caption">图 7　interleaved 帧格式（1492 是举例），以及它和 RTSP 报文怎么混在一条连接里</p>
+
+<h3>2.6 RTP 头：调试时看 4 个字段 <span class="tag t-done">✅ M2</span></h3>
+<div class="figure">
+<svg viewBox="0 0 900 250">
+  <rect x="0" y="0" width="900" height="250" fill="#fff"/>
+  <text x="50" y="30" class="m s mut">0</text>
+  <text x="250" y="30" class="m s mut">8</text>
+  <text x="450" y="30" class="m s mut">16</text>
+  <text x="650" y="30" class="m s mut">24</text>
+  <text x="826" y="30" class="m s mut">31 位</text>
+
+  <rect x="50" y="40" width="50" height="50" fill="#f6f8fa" stroke="#59636e"/>
+  <text x="75" y="70" text-anchor="middle" class="s">V=2</text>
+  <rect x="100" y="40" width="25" height="50" fill="#f6f8fa" stroke="#59636e"/>
+  <text x="112" y="70" text-anchor="middle" class="s">P</text>
+  <rect x="125" y="40" width="25" height="50" fill="#f6f8fa" stroke="#59636e"/>
+  <text x="137" y="70" text-anchor="middle" class="s">X</text>
+  <rect x="150" y="40" width="100" height="50" fill="#f6f8fa" stroke="#59636e"/>
+  <text x="200" y="70" text-anchor="middle" class="s">CC</text>
+  <rect x="250" y="40" width="25" height="50" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/>
+  <text x="262" y="70" text-anchor="middle" class="s b">M</text>
+  <rect x="275" y="40" width="175" height="50" fill="#f3eeff" stroke="#8250df" stroke-width="2"/>
+  <text x="362" y="62" text-anchor="middle" class="s b">PT = 96</text>
+  <text x="362" y="80" text-anchor="middle" class="s">负载类型，对上 SDP</text>
+  <rect x="450" y="40" width="400" height="50" fill="#fff1e5" stroke="#bc4c00" stroke-width="2"/>
+  <text x="650" y="62" text-anchor="middle" class="s b">序号 seq（16 位）</text>
+  <text x="650" y="80" text-anchor="middle" class="s">每发一个包 +1，跳了就是丢包</text>
+
+  <rect x="50" y="90" width="800" height="50" fill="#e3f6e8" stroke="#1a7f37" stroke-width="2"/>
+  <text x="450" y="112" text-anchor="middle" class="s b">时间戳 timestamp（32 位）</text>
+  <text x="450" y="130" text-anchor="middle" class="s">视频按 90 kHz 计，同一帧的所有包都一样</text>
+
+  <rect x="50" y="140" width="800" height="50" fill="#f6f8fa" stroke="#59636e"/>
+  <text x="450" y="170" text-anchor="middle" class="s">SSRC（32 位）：这路流的“身份证号”，随机数</text>
+
+  <text x="858" y="70" class="s mut">4 B</text>
+  <text x="858" y="120" class="s mut">4 B</text>
+  <text x="858" y="170" class="s mut">4 B</text>
+  <text x="50" y="222" class="s">红：<tspan class="b">M 位</tspan> = 1 表示这是一帧的最后一个包。　彩色 4 个字段是调试时最常看的；灰色的第 3 层再挖。</text>
+</svg>
+</div>
+<p class="caption">图 8　RTP 头 12 字节，每格宽度按位数画</p>
+
+<h3>2.7 时间戳、M 位和分帧 <span class="tag t-done">✅ M2</span></h3>
+<p>视频时间戳的单位是 1/90000 秒。30 fps 时，每帧时间戳加 90000 ÷ 30 = <b>3000</b>。一帧可能切成好几个包，这几个包时间戳相同、序号连续，最后一个包 M=1。</p>
+<div class="figure">
+<svg viewBox="0 0 900 260">
+  <rect x="0" y="0" width="900" height="260" fill="#fff"/>
+  <rect x="40" y="30" width="325" height="40" rx="6" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="202" y="55" text-anchor="middle" font-size="13">帧 1：IDR，很大，切成 3 个包</text>
+  <rect x="400" y="30" width="215" height="40" rx="6" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="507" y="55" text-anchor="middle" font-size="13">帧 2：P 帧，2 个包</text>
+  <rect x="650" y="30" width="110" height="40" rx="6" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="705" y="55" text-anchor="middle" font-size="13">帧 3：1 个包</text>
+
+  <g class="s">
+  <rect x="40" y="110" width="105" height="64" fill="#f6f8fa" stroke="#59636e"/>
+  <text x="92" y="130" text-anchor="middle" class="m s">seq 100</text><text x="92" y="148" text-anchor="middle" class="m s">ts 0</text><text x="92" y="166" text-anchor="middle" class="m s">M=0</text>
+  <rect x="150" y="110" width="105" height="64" fill="#f6f8fa" stroke="#59636e"/>
+  <text x="202" y="130" text-anchor="middle" class="m s">seq 101</text><text x="202" y="148" text-anchor="middle" class="m s">ts 0</text><text x="202" y="166" text-anchor="middle" class="m s">M=0</text>
+  <rect x="260" y="110" width="105" height="64" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="312" y="130" text-anchor="middle" class="m s">seq 102</text><text x="312" y="148" text-anchor="middle" class="m s">ts 0</text><text x="312" y="166" text-anchor="middle" class="m s b">M=1</text>
+  <rect x="400" y="110" width="105" height="64" fill="#f6f8fa" stroke="#59636e"/>
+  <text x="452" y="130" text-anchor="middle" class="m s">seq 103</text><text x="452" y="148" text-anchor="middle" class="m s">ts 3000</text><text x="452" y="166" text-anchor="middle" class="m s">M=0</text>
+  <rect x="510" y="110" width="105" height="64" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="562" y="130" text-anchor="middle" class="m s">seq 104</text><text x="562" y="148" text-anchor="middle" class="m s">ts 3000</text><text x="562" y="166" text-anchor="middle" class="m s b">M=1</text>
+  <rect x="650" y="110" width="110" height="64" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="705" y="130" text-anchor="middle" class="m s">seq 105</text><text x="705" y="148" text-anchor="middle" class="m s">ts 6000</text><text x="705" y="166" text-anchor="middle" class="m s b">M=1</text>
+  </g>
+  <line x1="202" y1="70" x2="92" y2="108" stroke="#2f6fdb"/><line x1="202" y1="70" x2="202" y2="108" stroke="#2f6fdb"/><line x1="202" y1="70" x2="312" y2="108" stroke="#2f6fdb"/>
+  <line x1="507" y1="70" x2="452" y2="108" stroke="#2f6fdb"/><line x1="507" y1="70" x2="562" y2="108" stroke="#2f6fdb"/>
+  <line x1="705" y1="70" x2="705" y2="108" stroke="#2f6fdb"/>
+
+  <line x1="40" y1="210" x2="870" y2="210" stroke="#1f2328" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="40" y1="204" x2="40" y2="216" stroke="#1f2328"/><text x="40" y="234" class="m s" text-anchor="middle">0</text>
+  <line x1="400" y1="204" x2="400" y2="216" stroke="#1f2328"/><text x="400" y="234" class="m s" text-anchor="middle">3000</text>
+  <line x1="650" y1="204" x2="650" y2="216" stroke="#1f2328"/><text x="650" y="234" class="m s" text-anchor="middle">6000</text>
+  <text x="225" y="252" text-anchor="middle" class="s mut">时间戳每帧 +3000 = 90000 ÷ 30 fps</text>
+  <text x="790" y="234" class="s mut">时间戳</text>
+</svg>
+</div>
+<p class="caption">图 9　三帧、六个包：seq 每包 +1，时间戳每帧 +3000，一帧的最后一个包 M=1（红）</p>
+
+<h3>2.8 单 NAL 包和 FU-A 分片 <span class="tag t-done">✅ M2、M3</span></h3>
+<p>一个 RTP 包最多装约 1400 字节（以太网一帧 1500 字节，还要留给 IP、UDP/TCP、RTP 头）。小 NAL 一个包装下；大 NAL 要切片，H.264 用 FU-A（类型 28），H.265 用 FU（类型 49）。库替你切，你只要知道花屏时可能是分片出了问题。</p>
+<div class="figure">
+<svg viewBox="0 0 900 300">
+  <rect x="0" y="0" width="900" height="300" fill="#fff"/>
+  <text x="40" y="28" class="b">原来的 NAL（5000 字节，一个包装不下）</text>
+  <rect x="40" y="40" width="80" height="44" fill="#fff1e5" stroke="#bc4c00"/>
+  <text x="80" y="60" text-anchor="middle" class="m s">0x65</text>
+  <text x="80" y="76" text-anchor="middle" class="s">NAL 头</text>
+  <rect x="120" y="40" width="720" height="44" fill="#eef1f4" stroke="#59636e"/>
+  <line x1="300" y1="40" x2="300" y2="84" stroke="#59636e" stroke-dasharray="4 3"/>
+  <line x1="480" y1="40" x2="480" y2="84" stroke="#59636e" stroke-dasharray="4 3"/>
+  <line x1="660" y1="40" x2="660" y2="84" stroke="#59636e" stroke-dasharray="4 3"/>
+  <text x="210" y="67" text-anchor="middle" class="s">片 1</text>
+  <text x="390" y="67" text-anchor="middle" class="s">片 2</text>
+  <text x="570" y="67" text-anchor="middle" class="s">片 3</text>
+  <text x="750" y="67" text-anchor="middle" class="s">片 4</text>
+  <line x1="450" y1="92" x2="450" y2="132" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="462" y="118" class="s mut">切成 4 个 RTP 包</text>
+
+  <g>
+  <rect x="40" y="145" width="45" height="50" fill="#e6efff" stroke="#2f6fdb"/><text x="62" y="175" text-anchor="middle" class="m s">7C</text>
+  <rect x="85" y="145" width="45" height="50" fill="#ffebe9" stroke="#cf222e"/><text x="107" y="175" text-anchor="middle" class="m s">85</text>
+  <rect x="130" y="145" width="100" height="50" fill="#eef1f4" stroke="#59636e"/><text x="180" y="175" text-anchor="middle" class="s">片 1</text>
+  <text x="135" y="218" text-anchor="middle" class="s">S=1：开头</text>
+
+  <rect x="255" y="145" width="45" height="50" fill="#e6efff" stroke="#2f6fdb"/><text x="277" y="175" text-anchor="middle" class="m s">7C</text>
+  <rect x="300" y="145" width="45" height="50" fill="#f6f8fa" stroke="#59636e"/><text x="322" y="175" text-anchor="middle" class="m s">05</text>
+  <rect x="345" y="145" width="100" height="50" fill="#eef1f4" stroke="#59636e"/><text x="395" y="175" text-anchor="middle" class="s">片 2</text>
+  <text x="350" y="218" text-anchor="middle" class="s">中间</text>
+
+  <rect x="470" y="145" width="45" height="50" fill="#e6efff" stroke="#2f6fdb"/><text x="492" y="175" text-anchor="middle" class="m s">7C</text>
+  <rect x="515" y="145" width="45" height="50" fill="#f6f8fa" stroke="#59636e"/><text x="537" y="175" text-anchor="middle" class="m s">05</text>
+  <rect x="560" y="145" width="100" height="50" fill="#eef1f4" stroke="#59636e"/><text x="610" y="175" text-anchor="middle" class="s">片 3</text>
+  <text x="565" y="218" text-anchor="middle" class="s">中间</text>
+
+  <rect x="685" y="145" width="45" height="50" fill="#e6efff" stroke="#2f6fdb"/><text x="707" y="175" text-anchor="middle" class="m s">7C</text>
+  <rect x="730" y="145" width="45" height="50" fill="#ffebe9" stroke="#cf222e"/><text x="752" y="175" text-anchor="middle" class="m s">45</text>
+  <rect x="775" y="145" width="100" height="50" fill="#eef1f4" stroke="#59636e"/><text x="825" y="175" text-anchor="middle" class="s">片 4</text>
+  <text x="780" y="218" text-anchor="middle" class="s">E=1：结尾（M=1）</text>
+  </g>
+
+  <text x="40" y="258" class="s"><tspan class="m" fill="#2f6fdb">7C</tspan> = FU indicator：沿用原头的 NRI，类型改成 28（表示“我是 FU-A 分片”）。</text>
+  <text x="40" y="280" class="s"><tspan class="m" fill="#cf222e">85 / 05 / 45</tspan> = FU header：S 位（开头）、E 位（结尾）+ 原类型 5。原 NAL 头 0x65 不单独发，接收方用这两个字节拼回来。</text>
+</svg>
+</div>
+<p class="caption">图 10　一个 5000 字节的 IDR（NAL 头 0x65）按 FU-A 切成 4 个包（每个包前面还有 12 字节 RTP 头，图里省略）</p>
+
+<h3>2.9 SPS / PPS / IDR 和花屏 <span class="tag t-done">✅ Day 1～2、M3</span></h3>
+<p>解码器要先拿到 SPS/PPS 才能开始解；新连上的客户端要从 IDR 帧开始解，否则前几秒是花的（图 14 讲怎么做到秒开）。</p>
+
+<h3>2.10 推流和拉流 <span class="tag t-lib">🔧</span></h3>
+<ul>
+<li><b>拉流</b>：DESCRIBE + SETUP + PLAY。NVR 从 IPC 拉流，就是 N1 + N2 这一对</li>
+<li><b>推流</b>：ANNOUNCE（把 SDP 交给服务器）+ SETUP + RECORD。IPC 主动把流推到流媒体服务器，库里有 <code>onannounce</code> / <code>onrecord</code></li>
+</ul>
+
+<h3>2.11 调试工具 <span class="tag t-done">✅</span></h3>
+<table>
+<tr><th>工具</th><th>用法</th><th>看什么</th></tr>
+<tr><td>ffprobe</td><td><code>ffprobe -rtsp_transport tcp rtsp://127.0.0.1:8554/live</code></td><td>能不能连上、SDP 解析出来的编码和分辨率</td></tr>
+<tr><td>ffplay</td><td><code>ffplay -loglevel debug -rtsp_transport tcp rtsp://…</code></td><td>每条 RTSP 请求和回复、丢包警告</td></tr>
+<tr><td>Wireshark</td><td>过滤 <code>rtsp || rtp</code>；TCP interleaved 要在 RTSP 协议设置里打开“解析 interleaved 数据”</td><td>逐包看 seq、时间戳、M 位</td></tr>
+<tr><td>check_rtp_stream.py</td><td>项目里 <code>tools/check_rtp_stream.py</code></td><td>包数、帧数、时间戳差、NAL 是否逐字节相同</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 第 3 层：协议细节 <span class="tag t-later">📦 以后再挖</span></h2>
+<p>N1、N2 都上板验收并提交以后回来挖。每条先给一句够用线结论；面试“会问”的优先挖。</p>
+
+<h3>3.1 RTSP 状态机</h3>
+<div class="figure">
+<svg viewBox="0 0 900 240">
+  <rect x="0" y="0" width="900" height="240" fill="#fff"/>
+  <rect x="60" y="70" width="140" height="60" rx="30" fill="#eef1f4" stroke="#59636e" stroke-width="2"/>
+  <text x="130" y="96" text-anchor="middle" class="b">Init</text>
+  <text x="130" y="116" text-anchor="middle" class="s mut">刚连上</text>
+  <rect x="380" y="70" width="140" height="60" rx="30" fill="#e6efff" stroke="#2f6fdb" stroke-width="2"/>
+  <text x="450" y="96" text-anchor="middle" class="b">Ready</text>
+  <text x="450" y="116" text-anchor="middle" class="s mut">建好会话，没在发</text>
+  <rect x="700" y="70" width="140" height="60" rx="30" fill="#e3f6e8" stroke="#1a7f37" stroke-width="2"/>
+  <text x="770" y="96" text-anchor="middle" class="b">Playing</text>
+  <text x="770" y="116" text-anchor="middle" class="s mut">正在发 RTP</text>
+
+  <line x1="200" y1="88" x2="378" y2="88" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="289" y="80" text-anchor="middle" class="m s">SETUP</text>
+  <line x1="378" y1="114" x2="202" y2="114" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="289" y="134" text-anchor="middle" class="m s">TEARDOWN</text>
+  <line x1="520" y1="88" x2="698" y2="88" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="609" y="80" text-anchor="middle" class="m s">PLAY</text>
+  <line x1="698" y1="114" x2="522" y2="114" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="609" y="134" text-anchor="middle" class="m s">PAUSE</text>
+  <path d="M770,130 Q770,215 450,215 Q130,215 130,132" fill="none" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="450" y="207" text-anchor="middle" class="m s" fill="#cf222e">TEARDOWN（或超时、断线）</text>
+  <text x="60" y="40" class="s mut">OPTIONS、DESCRIBE、GET_PARAMETER 在任何状态都能发，不改变状态</text>
+</svg>
+</div>
+<p class="caption">图 11　服务端每个会话的三个状态</p>
+
+<h3>3.2 RTCP SR：音画同步靠它</h3>
+<p>视频时间戳按 90 kHz 计，音频按采样率（比如 48 kHz）计，各自从随机值开始，两者没法直接比。发送端定期发 <b>SR（发送端报告）</b>，里面是一对“墙上时钟（NTP）↔ 这路流的 RTP 时间戳”。接收方把两路都换算到同一块墙上时钟，就能对齐音画。和 NA 音频阶段相关。</p>
+<div class="figure">
+<svg viewBox="0 0 900 230">
+  <rect x="0" y="0" width="900" height="230" fill="#fff"/>
+  <text x="10" y="64" font-size="13" class="b">墙上时钟（NTP）</text>
+  <text x="10" y="134" font-size="13" fill="#2f6fdb">视频 RTP 时间戳</text>
+  <text x="10" y="152" class="s mut">90 kHz</text>
+  <text x="10" y="194" font-size="13" fill="#1a7f37">音频 RTP 时间戳</text>
+  <text x="10" y="212" class="s mut">48 kHz</text>
+  <line x1="200" y1="60" x2="880" y2="60" stroke="#1f2328" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="200" y1="130" x2="880" y2="130" stroke="#2f6fdb" stroke-width="2"/>
+  <line x1="200" y1="190" x2="880" y2="190" stroke="#1a7f37" stroke-width="2"/>
+
+  <line x1="400" y1="60" x2="400" y2="130" stroke="#2f6fdb" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <circle cx="400" cy="60" r="5" fill="#2f6fdb"/><circle cx="400" cy="130" r="5" fill="#2f6fdb"/>
+  <text x="400" y="45" text-anchor="middle" class="m s">10.000 s</text>
+  <text x="408" y="118" class="m s" fill="#2f6fdb">900000</text>
+  <text x="408" y="100" class="s" fill="#2f6fdb">视频 SR</text>
+
+  <line x1="650" y1="60" x2="650" y2="190" stroke="#1a7f37" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <circle cx="650" cy="60" r="5" fill="#1a7f37"/><circle cx="650" cy="190" r="5" fill="#1a7f37"/>
+  <text x="650" y="45" text-anchor="middle" class="m s">10.200 s</text>
+  <text x="658" y="178" class="m s" fill="#1a7f37">480000</text>
+  <text x="658" y="160" class="s" fill="#1a7f37">音频 SR</text>
+</svg>
+</div>
+<p class="caption">图 12　两路各自的 SR 把 RTP 时间戳钉到同一块墙上时钟（数字是举例）</p>
+<p>另一种 <b>RR（接收端报告）</b> 是接收方报丢包率和抖动，发送端可以据此降码率。</p>
+
+<h3>3.3 抖动缓冲和丢包判断</h3>
+<div class="figure">
+<svg viewBox="0 0 900 170">
+  <rect x="0" y="0" width="900" height="170" fill="#fff"/>
+  <g class="m s">
+  <rect x="20" y="45" width="50" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="45" y="70" text-anchor="middle">101</text>
+  <rect x="78" y="45" width="50" height="40" fill="#fff1e5" stroke="#bc4c00"/><text x="103" y="70" text-anchor="middle">103</text>
+  <rect x="136" y="45" width="50" height="40" fill="#fff1e5" stroke="#bc4c00"/><text x="161" y="70" text-anchor="middle">102</text>
+  <rect x="194" y="45" width="50" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="219" y="70" text-anchor="middle">104</text>
+  <rect x="252" y="45" width="50" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="277" y="70" text-anchor="middle">106</text>
+  </g>
+  <text x="161" y="112" text-anchor="middle" class="s mut">网络上到达的顺序（乱序，105 没来）</text>
+  <line x1="308" y1="65" x2="338" y2="65" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="340" y="30" width="200" height="70" rx="8" fill="#e6efff" stroke="#2f6fdb"/>
+  <text x="440" y="58" text-anchor="middle" font-size="13" class="b">抖动缓冲</text>
+  <text x="440" y="80" text-anchor="middle" class="s">按 seq 排好，晚到的等一会儿</text>
+  <line x1="540" y1="65" x2="568" y2="65" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <g class="m s">
+  <rect x="570" y="45" width="45" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="592" y="70" text-anchor="middle">101</text>
+  <rect x="622" y="45" width="45" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="644" y="70" text-anchor="middle">102</text>
+  <rect x="674" y="45" width="45" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="696" y="70" text-anchor="middle">103</text>
+  <rect x="726" y="45" width="45" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="748" y="70" text-anchor="middle">104</text>
+  <rect x="778" y="45" width="45" height="40" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="4 3"/><text x="800" y="70" text-anchor="middle" fill="#cf222e">105</text>
+  <rect x="830" y="45" width="45" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="852" y="70" text-anchor="middle">106</text>
+  </g>
+  <text x="722" y="112" text-anchor="middle" class="s mut">排好序交出去</text>
+  <text x="570" y="140" class="s" fill="#cf222e">等不到 105 → 判定丢包 → 丢弃到下一个 IDR（N2 M4 做）</text>
+  <text x="20" y="160" class="s mut">用延迟换流畅：缓冲等得越久，越不容易误判丢包，但画面越晚。</text>
+</svg>
+</div>
+<p class="caption">图 13　抖动缓冲把乱序的包排好；排完发现缺号就是丢包</p>
+
+<h3>3.4 首屏时间和 GOP 缓存</h3>
+<div class="figure">
+<svg viewBox="0 0 900 230">
+  <rect x="0" y="0" width="900" height="230" fill="#fff"/>
+  <g class="s">
+  <rect x="30"  y="60" width="46" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="53"  y="85" text-anchor="middle" class="b">I</text>
+  <rect x="82"  y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="105" y="85" text-anchor="middle">P</text>
+  <rect x="134" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="157" y="85" text-anchor="middle">P</text>
+  <rect x="186" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="209" y="85" text-anchor="middle">P</text>
+  <rect x="238" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="261" y="85" text-anchor="middle">P</text>
+  <rect x="290" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="313" y="85" text-anchor="middle">P</text>
+  <rect x="342" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="365" y="85" text-anchor="middle">P</text>
+  <rect x="394" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="417" y="85" text-anchor="middle">P</text>
+  <rect x="446" y="60" width="46" height="40" fill="#e3f6e8" stroke="#1a7f37"/><text x="469" y="85" text-anchor="middle" class="b">I</text>
+  <rect x="498" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="521" y="85" text-anchor="middle">P</text>
+  <rect x="550" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="573" y="85" text-anchor="middle">P</text>
+  <rect x="602" y="60" width="46" height="40" fill="#f6f8fa" stroke="#59636e"/><text x="625" y="85" text-anchor="middle">P</text>
+  </g>
+  <line x1="209" y1="22" x2="209" y2="56" stroke="#bc4c00" stroke-width="2" marker-end="url(#arrO)"/>
+  <text x="220" y="32" class="s" fill="#bc4c00">新客户端在这里连上</text>
+
+  <line x1="186" y1="130" x2="444" y2="130" stroke="#cf222e" stroke-width="3"/>
+  <text x="186" y="152" class="s" fill="#cf222e">不缓存：这些 P 帧没有参考帧，丢掉（或花屏），等到下一个 I 帧才出画面</text>
+  <line x1="30" y1="185" x2="186" y2="185" stroke="#1a7f37" stroke-width="3" marker-end="url(#arrG)"/>
+  <text x="30" y="208" class="s" fill="#1a7f37">缓存最近一个 GOP：连上就从上一个 I 帧开始补发 → 秒开</text>
+</svg>
+</div>
+<p class="caption">图 14　GOP 越长，“等下一个 I 帧”越久（aaa.264 的 IDR 最大间隔 60 帧，约 2 秒）</p>
+
+<h3>3.5 其余知识点一览</h3>
+<table>
+<tr><th>#</th><th>知识点</th><th>够用线结论（一句话）</th><th>面试</th></tr>
+<tr><td>1</td><td>RTP 头的 P、X、CC</td><td>P = 末尾有填充；X = 后面跟扩展头；CC = 后面跟几个 CSRC（混流时用）</td><td>偶尔</td></tr>
+<tr><td>2</td><td>为什么是 90 kHz</td><td>90000 能被 24、25、30、60 等常见帧率整除，也和 MPEG-2 系统时钟（27 MHz ÷ 300）一致</td><td>偶尔</td></tr>
+<tr><td>3</td><td>H.265 FU 头</td><td>2 字节 payload header（类型 49）+ 1 字节 FU header（S、E + 原类型）</td><td>会</td></tr>
+<tr><td>4</td><td>STAP-A 聚合包</td><td>类型 24，把几个小 NAL（SPS + PPS + SEI）装进一个 RTP 包</td><td>偶尔</td></tr>
+<tr><td>5</td><td>packetization-mode</td><td>0 = 只能单 NAL；1 = 允许 FU-A / STAP-A；2 = 允许乱序（很少用）</td><td>偶尔</td></tr>
+<tr><td>6</td><td>seq 回绕</td><td>16 位序号到 65535 后回到 0，比较新旧要用差值，不能直接比大小</td><td>偶尔</td></tr>
+<tr><td>7</td><td>丢包补救</td><td>最简单是丢到下一个 IDR；进一步是 NACK 重传、FEC 前向纠错（WebRTC 那套）</td><td>会</td></tr>
+<tr><td>8</td><td>组播</td><td><code>Transport: RTP/AVP;multicast</code>，一路流多人看，局域网监控墙用</td><td>偶尔</td></tr>
+<tr><td>9</td><td>认证</td><td>401 + <code>WWW-Authenticate</code>；Basic 是 base64 明文，Digest 是 md5 摘要。海康、大华的摄像头默认要 Digest（N8 接真 IPC 必碰）</td><td>会</td></tr>
+<tr><td>10</td><td>回放控制</td><td><code>Range: npt=10-</code> 从第 10 秒开始，<code>Scale: 2.0</code> 两倍速；NVR 录像回放用（N3）</td><td>会</td></tr>
+<tr><td>11</td><td>RTSP over HTTP</td><td>把 RTSP 包在 HTTP 里穿防火墙，老 IPC 有</td><td>很少</td></tr>
+<tr><td>12</td><td>和其他协议对比</td><td>RTSP：低延迟、监控行业标准；RTMP：推流到 CDN；HLS：延迟高但能走 CDN；WebRTC：延迟最低、浏览器原生（N11、N12 实测对比）</td><td><b>一定会</b></td></tr>
+<tr><td>13</td><td>ONVIF 和 RTSP</td><td>ONVIF 负责发现设备、拿到 RTSP 地址、控制云台；视频本身还是走 RTSP（N8）</td><td>会</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 和 N1 / N2 计划的关系</h2>
+<ul>
+<li><b>N1</b>：手写版 <code>rtsp_server_m1</code>（M1～M3 已提交）保留；用库的新工程是 <code>n1_rtsp_server/rtsp_server_lib/</code>。M4（多客户端 + 故障注入）在库版上做</li>
+<li><b>N2</b>：客户端直接用 <code>rtsp_client_*</code> + <code>rtp_payload_decode_*</code>。原计划里“手写 interleaved 拆包、FU-A 重组”交给库；你敲的是业务部分：收到帧以后存文件 / 送 MPP、断线检测和退避重连、丢包后等 IDR</li>
+<li><b>第 3 层什么时候挖</b>：N1、N2 都上板验收并提交以后，从第 3 节挑面试“会问”的几条</li>
+</ul>
+
+</main>
+</body>
+</html>
