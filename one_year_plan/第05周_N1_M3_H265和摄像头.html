@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第05周_N1_M3_H265和摄像头</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-05-周2026-12-21--12-27n1--m3-h265--摄像头实时源"
+id="toc-第-05-周2026-12-21--12-27n1--m3-h265--摄像头实时源">第 05
+周（2026-12-21 ～ 12-27）：N1 · M3 H.265 + 摄像头实时源</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-05-周2026-12-21--12-27n1--m3-h265--摄像头实时源">第 05
+周（2026-12-21 ～ 12-27）：N1 · M3 H.265 + 摄像头实时源</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N1
+n1_rtsp_server：自己写 RTSP 服务端</a> ｜ <a
+href="第04周_N1_M2_RTP打包.html">← 第 04 周</a> ｜ <a
+href="第06周_N1_M4_多客户端和抓包.html">第 06 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⏳
+未开始（2026-12-10 用户定：恢复手写 N1，不再跳过；11-20
+的“跳过”作废）。参考代码：<code>3_one_year_work/N1_work/n1_rtsp_server/claude_reference/第05周_N1_M3_H265和摄像头/</code>（2026-12-10
+写完，Mac 上测过，未上板）</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>服务端支持 H.265 的 RTP
+打包；输入从"读文件"换成"摄像头实时编码"，板子真正变成一台
+IPC，端到端延迟 &lt; 500 ms。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>H.265 的 NAL 头和 H.264 有什么不同？类型字段在哪几位？</li>
+<li>H.265 的 FU 分片和 H.264 的 FU-A 差在哪？FU 的类型号是多少？</li>
+<li>H.265 的 SDP 要带哪三个参数集？比 H.264
+多了哪一个、它是干什么的？</li>
+<li>文件源和实时源，在"什么时候发下一帧"这件事上有什么区别？实时源还需要节流吗？</li>
+<li>端到端延迟由哪几段组成（采集、编码、网络、播放器缓冲、显示）？你测到的哪一段最大？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 04 周 H.264 文件源已出画面。</li>
+<li>摄像头（IMX415）装好；Day 4 用的设备节点是
+<code>/dev/video22</code>（ISP0 的 mainpath，见
+<code>1_base_work/day4_rga/src/app/app_config.h</code> 第 24 行）。</li>
+<li>一部手机（打开秒表，用来测延迟）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：按 C 方案（待用户确认），<strong>H.265
+打包由你写</strong>；摄像头采集和 MPP 编码直接复用 Day 4 的
+<code>camera_capture</code> 和
+<code>mpp_encoder</code>（复制时按命名规范整理，这部分算样板）。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 RFC 7798 第 1.1.4 节（NAL 头）、第 4.4.1 节（单 NAL 包）、第
+4.4.3 节（FU）；画出 H.265 的 PayloadHdr + FU header 位图，和上周的
+H.264 位图并排比较</td>
+<td style="text-align: center;">2 h</td>
+<td>一张对照图</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>切 NAL 的代码支持 H.265：类型
+<code>(nal[0] &gt;&gt; 1) &amp; 0x3F</code>；打印
+VPS(32)、SPS(33)、PPS(34)、IDR 的顺序</td>
+<td style="text-align: center;">2 h</td>
+<td>用 <code>/userdata/av/out.h265</code> 能打印出正确的类型</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>H.265 的 FU 打包；SDP 改成 <code>H265/90000</code>，带
+<code>sprop-vps</code>、<code>sprop-sps</code>、<code>sprop-pps</code></td>
+<td style="text-align: center;">3 h</td>
+<td>ffplay 播 H.265 文件出画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>输入换成摄像头：Day 4 的 <code>camera_capture</code>（V4L2 +
+DMA-BUF）→ <code>mpp_encoder</code> → 每编出一个包就交给 RTP
+打包；去掉文件源的节流</td>
+<td style="text-align: center;">3 h</td>
+<td>摄像头实时画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>测延迟：手机秒表对着镜头，Mac 屏幕同时显示 ffplay
+画面和手机，拍一张照片，两个读数相减；分别试 ffplay 默认参数和
+<code>-fflags nobuffer -flags low_delay</code></td>
+<td style="text-align: center;">2 h</td>
+<td>一张表：两种参数下的延迟，各测 3 次</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>架构整理：把"码流从哪来"抽成一个接口（文件源、摄像头源），给 M4
+多客户端做准备</td>
+<td style="text-align: center;">1.5 h</td>
+<td>文件源和摄像头源用同一个打包和发送代码</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>review + 填本周记录</td>
+<td style="text-align: center;">1.5 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>读 RFC 6184 第 5.8 节的 FU-A 例子，再读 RFC 7798 第 4.4.3
+节，自己写一段话总结两者的异同（放进 N1 的 doc/）</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Linux
+socket：一个连接一个线程的写法；连接断开时线程怎么退出、资源谁释放</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li><strong>RFC 7798</strong>（H.265 的 RTP 格式）：第 1.1.4 节 NAL
+头，第 4.4.1 节 Single NAL Unit Packets，第 4.4.3 节 Fragmentation
+Units，第 7.1 节 <code>sprop-vps</code> / <code>sprop-sps</code> /
+<code>sprop-pps</code></li>
+<li>摄像头采集（复用）：<code>1_base_work/day4_rga/src/camera/camera_capture.cpp</code>（<code>openAndStart</code>），Day
+4 M3 入口 <code>src/app/m3_dual_stream_from_camera.cpp</code></li>
+<li>编码器（复用）：<code>1_base_work/day5_transcoder/src/encoder/mpp_encoder.cpp</code>（Day
+5 整理过的版本）</li>
+<li>H.265 测试文件：板子上
+<code>/userdata/av/out.h265</code>（1920×1080，60 帧，Day 1
+的输出）、<code>/userdata/av/out_720p.h265</code>（1280×720，1803
+帧）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><code>out_720p.h265</code>
+用你的服务端推给 ffplay，画面正常、约 60 秒播完</label></li>
+<li><label><input
+type="checkbox" />摄像头实时画面，<code>-fflags nobuffer -flags low_delay</code>
+下延迟 &lt; 500 ms（3 次测量的平均值）</label></li>
+<li><label><input type="checkbox" />延迟表记进 N1
+的文档，标上测量日期</label></li>
+<li><label><input
+type="checkbox" />文件源、摄像头源共用同一套打包代码</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>H.265 的 PACI、AP（聚合包）：只用单包和 FU。</li>
+<li>ISP、rkaiq 的 3A：画面暗、偏色先不管，N13 再学。</li>
+<li>降低延迟的编码参数（比如关掉某些缓冲）：先测出现状，N12
+做延迟对比时再优化。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

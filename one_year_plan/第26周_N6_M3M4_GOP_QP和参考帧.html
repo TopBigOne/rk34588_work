@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第26周_N6_M3M4_GOP_QP和参考帧</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-26-周2027-05-17--05-23n6-码控--m3-gop-和存储--m4-qp-和参考帧"
+id="toc-第-26-周2027-05-17--05-23n6-码控--m3-gop-和存储--m4-qp-和参考帧">第
+26 周（2027-05-17 ～ 05-23）：N6 码控 · M3 GOP 和存储 + M4 QP
+和参考帧</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-26-周2027-05-17--05-23n6-码控--m3-gop-和存储--m4-qp-和参考帧">第
+26 周（2027-05-17 ～ 05-23）：N6 码控 · M3 GOP 和存储 + M4 QP
+和参考帧</h1>
+<blockquote>
+<p><strong>所属</strong>：Q3 · <a href="../2_nvr_work/README.html">N6
+码控实验报告</a> ｜ <a href="第25周_N6_M1M2_码控模式和画质.html">← 第 25
+周</a> ｜ <a href="第27周_N6_M5_硬编和x264对比.html">第 27 周 →</a> ｜
+<a href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约
+15 小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>三件事：</p>
+<ol type="1">
+<li>测 GOP 长度对码率和 seek
+速度的影响，并换算成"一路摄像头一天占多少硬盘"。</li>
+<li>在 FIXQP 下扫一组 QP，看 QP、码率、画质三者的关系。</li>
+<li>对比普通 GOP 和 smart GOP，看静止场景下能省多少码率。</li>
+</ol>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>GOP 从 30 加到
+120，码率会怎么变？回放拖动会变快还是变慢，为什么？</li>
+<li>4 路 1080p、每路平均 4 Mbps，录 30 天要多大的硬盘？</li>
+<li>QP 每加 6，码率大约怎么变？画质呢？（先自己测，再看理论）</li>
+<li>smart GOP 和普通 GOP
+的参考关系有什么不同？为什么它特别适合安防的静止画面？</li>
+<li>I 帧、P 帧各自参考谁？丢了一个 P 帧会影响哪些帧？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>面试多的那周主线可以停</strong>，被问倒的问题记下来，回来补。</li>
+<li>第 25 周的编码工具和两段素材。</li>
+<li>代码分工：主干，核心代码你写。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>GOP 30 / 60 / 120 各编一次（同一码控模式、同一码率）</td>
+<td style="text-align: center;">2 h</td>
+<td>码率表</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>在 Mac 上测 seek 速度：对每个文件 seek 到中间某个时间点、解出 1
+帧，记录耗时（命令或脚本可以让 Claude 写）</td>
+<td style="text-align: center;">2 h</td>
+<td>表格：GOP 长度 vs seek 耗时</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>换算存储量：平均码率 × 86400 秒 ÷ 8，算出每路每天、4 路 30
+天的容量</td>
+<td style="text-align: center;">1 h</td>
+<td>存储量表</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>FIXQP 下扫 QP 20 / 24 / 28 / 32 / 36 / 40，记录码率和 PSNR</td>
+<td style="text-align: center;">3 h</td>
+<td>表格 + 曲线：QP vs 码率 vs PSNR</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>读 <code>rk_code/external/mpp/utils/mpi_enc_utils.c</code>：第 676
+行 <code>mpi_enc_gen_ref_cfg</code>（第 687 行起按 <code>gop_mode</code>
+分支，<code>case 3</code> 的注释画了 tsvc4 的参考关系）、第 854 行
+<code>mpi_enc_gen_smart_gop_ref_cfg</code>；再读
+<code>test/mpi_enc_test.c</code> 第 488～499 行怎么把它设进
+<code>rc:ref_cfg</code></td>
+<td style="text-align: center;">3 h</td>
+<td>自己画出普通 GOP 和 smart GOP 的参考关系图</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>编码工具加上 smart GOP 选项，在静态素材上和普通 GOP 比码率</td>
+<td style="text-align: center;">4 h</td>
+<td>表格：smart GOP 省了多少码率，画质有没有变化</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：理论对照：查一下"QP 加
+6，量化步长翻倍"这个说法，和任务 4
+的实测比较。理论没核对之前，只写实测。</li>
+<li><strong>F</strong>：复盘面试；C++
+面试题过一遍（智能指针、移动语义、多线程）。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>《MPP
+开发参考》编码器控制接口一节（<code>Rockchip_Developer_Guide_MPP_CN.md</code>
+第 533 行起），找 <code>rc:gop</code> 和参考帧配置的说明</li>
+<li><code>mpi_enc_test</code> 的 <code>-g gop_mode:gop_len:vi_len</code>
+参数（<code>mpi_enc_utils.c</code> 第 509 行的说明）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>GOP、存储量、QP 三张表 + smart GOP 对比表</li>
+<li>两张参考关系图（手画拍照也行）</li>
+<li>能脱稿回答上面 5 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>tsvc（时域分层）的其他模式，只读懂注释就行</li>
+<li>长期参考帧的内部管理</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

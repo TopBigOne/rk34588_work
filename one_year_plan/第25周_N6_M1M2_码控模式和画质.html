@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第25周_N6_M1M2_码控模式和画质</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-25-周2027-05-10--05-16n6-码控--m1-码控模式--m2-画质"
+id="toc-第-25-周2027-05-10--05-16n6-码控--m1-码控模式--m2-画质">第 25
+周（2027-05-10 ～ 05-16）：N6 码控 · M1 码控模式 + M2 画质</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-25-周2027-05-10--05-16n6-码控--m1-码控模式--m2-画质">第 25
+周（2027-05-10 ～ 05-16）：N6 码控 · M1 码控模式 + M2 画质</h1>
+<blockquote>
+<p><strong>所属</strong>：Q3 · <a href="../2_nvr_work/README.html">N6
+码控实验报告</a> ｜ <a href="第24周_开始投简历.html">← 第 24 周</a> ｜
+<a href="第26周_N6_M3M4_GOP_QP和参考帧.html">第 26 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>同一段画面，分别用 MPP 的 4
+种码控模式（CBR、VBR、AVBR、FIXQP）编码，测出"设定码率 vs
+实际码率"和码率波动；再在 Mac 上算 PSNR/SSIM，画出"码率 vs
+画质"曲线，找到画质不再明显提升的拐点。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>CBR 和 VBR 的区别是什么？安防录像一般选哪个，为什么？</li>
+<li>同样 4 Mbps，为什么运动场景的画质比静态场景差？</li>
+<li>FIXQP 不控码率，它适合用在什么地方？</li>
+<li>PSNR 和 SSIM 分别衡量什么？为什么不能只看 PSNR？</li>
+<li>码率翻倍，画质会不会翻倍？拐点大概在哪？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>面试多的那周主线可以停</strong>，被问倒的问题记下来，回来补。</li>
+<li>第 24 周已经开始投简历，本周起每周留出时间复盘面试。</li>
+<li>代码分工：N6 是主干，<strong>编码工具的核心代码你写</strong>（复用
+Day 1 的编码器），统计脚本可以由 Claude 写。</li>
+<li>Mac 上装好 ffmpeg（算 PSNR/SSIM 用）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 <code>rk_code/external/mpp/inc/rk_venc_rc.h</code> 第 27～30 行 4
+种模式的定义；读 <code>test/mpi_enc_test.c</code> 第 326 行（设置
+<code>rc:mode</code>）到第 400 行附近（各模式怎么设 bps 和 QP）</td>
+<td style="text-align: center;">2 h</td>
+<td>一张表：每种模式要设哪些参数</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>准备素材：用 Day 3/Day 4 的采集代码录两段原始
+NV12，静态场景（对着桌面）、运动场景（手在镜头前晃）各约 10 秒</td>
+<td style="text-align: center;">2 h</td>
+<td>两个 <code>.yuv</code> 文件，记下分辨率和 stride</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>改编码工具：命令行选码控模式、目标码率、QP；输出
+<code>.h264</code></td>
+<td style="text-align: center;">3 h</td>
+<td>一个能批量跑的编码工具</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>4 种模式 × 2 段素材都跑一遍；用 <code>ffprobe -show_packets</code>
+按秒统计码率（统计脚本可以让 Claude 写）</td>
+<td style="text-align: center;">3 h</td>
+<td>表格：设定码率、实际平均码率、每秒最大和最小码率</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Mac 上用 ffmpeg 的 <code>psnr</code>、<code>ssim</code>
+滤镜，拿编码结果和原始 YUV 比</td>
+<td style="text-align: center;">2 h</td>
+<td>每个结果一组 PSNR/SSIM</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>CBR 下扫码率 1/2/4/6/8 Mbps，画"码率 vs PSNR"曲线</td>
+<td style="text-align: center;">3 h</td>
+<td>曲线图 + 一句话结论：拐点在哪</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：读 H.264 码流里和 QP 有关的字段：PPS 的
+<code>pic_init_qp_minus26</code>、slice 头的
+<code>slice_qp_delta</code>。用第 7～9 周写的 SPS
+解析器的思路，看看能不能顺手解出来。</li>
+<li><strong>F</strong>：复盘本周的面试，把被问倒的问题写进面试题清单。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>《MPP 开发参考》3.4～3.6
+编码器章节（<code>rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md</code>
+第 533 行起）</li>
+<li><a href="../2_nvr_work/README.html">2_nvr_work/README.md</a> 的 N6
+一节</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>8 组编码结果（4 种模式 × 2 段素材）的码率表格</li>
+<li>一条"码率 vs PSNR"曲线和拐点结论</li>
+<li>能脱稿回答上面 5 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>码控算法内部怎么实现（MPP 的 rc 模块源码）</li>
+<li>VMAF（需要额外装模型，可选，以后再说）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第15周_N10_M0_RKNN环境</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-15-周2027-03-01--03-07n10--m0-rknn-环境"
+id="toc-第-15-周2027-03-01--03-07n10--m0-rknn-环境">第 15 周（2027-03-01
+～ 03-07）：N10 · M0 RKNN 环境</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-15-周2027-03-01--03-07n10--m0-rknn-环境">第 15 周（2027-03-01
+～ 03-07）：N10 · M0 RKNN 环境</h1>
+<blockquote>
+<p><strong>所属</strong>：Q2 · <a href="../2_nvr_work/README.html">N10
+YOLO 检测 + 事件录像</a> ｜ <a
+href="第14周_N3_M4_循环覆盖和断电保护.html">← 第 14 周</a> ｜ <a
+href="第16周_N10_M1_检测接入流水线.html">第 16 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>把 NPU 这条工具链走通一遍：在 x86 Ubuntu 上把 YOLOv5 的 ONNX 模型转成
+RKNN 模型，再在板子上用它跑出检测框。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>ONNX 模型和 RKNN
+模型有什么区别？模型转换是在哪台机器上做的，推理又是在哪台机器上做的？</li>
+<li>int8
+量化是什么？为什么量化时要给一份校准图片列表（<code>dataset.txt</code>）？</li>
+<li><code>rknn-toolkit2</code> 和 <code>librknnrt.so</code>
+分别是什么，各在哪一端用？</li>
+<li>为什么官方 demo 把 YOLOv5 的后处理放在 CPU 上做，而不是放在 NPU
+上？</li>
+<li>模型输入是 640×640 RGB，摄像头出的是 1920×1080
+NV12，中间要做哪几步？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>x86 Ubuntu</strong>：模型转换工具只有 x86_64 Linux
+的安装包，Mac 上装不了（见"资料"）。用之前编 SDK 的那台（README 第 6
+节标了"待确认"，本周第一件事就是确认它能用）。</li>
+<li><strong>板子</strong>：<code>adb devices</code> 能看到。</li>
+<li><strong>上周产出</strong>：N3 收尾完成（本周不依赖 N3 的代码，N3
+没收完也能先做本周）。</li>
+<li><strong>Claude 提前准备</strong>（按 C 方案，待用户确认）：N10
+的参考实现骨架和 <code>m0流程.md</code>，放在
+<code>2_nvr_work/n10_ai_event/</code> 下。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读资料：demo 的 <code>README_CN.md</code>；《Quick
+Start》PDF（只看和 RK3588 环境安装、模型转换相关的章节，章节名以 PDF
+为准，没有逐页核对）</td>
+<td style="text-align: center;">2 h</td>
+<td>知道整条链路分几步、每步在哪台机器上做</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Ubuntu 上建 Python 虚拟环境，按版本装
+<code>requirements_cp3x-2.0.0b0.txt</code> 和对应的
+<code>.whl</code></td>
+<td style="text-align: center;">2.5 h</td>
+<td><code>python -c "from rknn.api import RKNN"</code> 不报错</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>跑 toolkit2 自带的
+<code>examples/onnx/yolov5/test.py</code>：<strong>先把第 242 行的
+<code>target_platform='rk3566'</code> 改成
+<code>'rk3588'</code></strong>，再转换 + 在电脑上仿真推理
+<code>bus.jpg</code></td>
+<td style="text-align: center;">2 h</td>
+<td>得到 <code>yolov5s_relu.rknn</code>；仿真结果图和
+<code>result_truth.jpg</code> 对得上</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>交叉编译 SDK 的
+<code>rknn_yolov5_demo</code>（<code>build-linux.sh -t rk3588 -a aarch64 -b Release</code>），<code>adb push</code>
+到板子运行，用 demo 自带的
+<code>model/RK3588/yolov5s-640-640.rknn</code> 和
+<code>model/bus.jpg</code></td>
+<td style="text-align: center;">3 h</td>
+<td>板子上打印出检测框和耗时，<code>adb pull</code>
+回结果图能看到框</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>把任务 3 自己转出来的 <code>.rknn</code>
+换进去再跑一次，和自带模型的结果对比</td>
+<td style="text-align: center;">1.5 h</td>
+<td>两个模型的检测结果、耗时记成一张表</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>把 demo 改成用 CLion + <code>rk3588-toolchain.cmake</code>
+编译（toolchain 的 sysroot 里<strong>没有</strong>
+<code>rknn_api.h</code> 和 <code>librknnrt.so</code>，要从 SDK 的
+<code>runtime/Linux/librknn_api/</code> 拿）</td>
+<td style="text-align: center;">2 h</td>
+<td>N10 工程能在 Mac 上一键编译、上板运行</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>写一篇
+<code>doc/RKNN工具链.md</code>：转换、量化、部署三步，每步的输入输出</td>
+<td style="text-align: center;">2 h</td>
+<td>新技术点文档</td>
+</tr>
+</tbody>
+</table>
+<p><strong>合计约 15 小时。</strong></p>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>YOLO 的输出是什么：3 个尺度的特征图、每个格子 3 个 anchor、每个
+anchor 的 <code>x, y, w, h, 置信度, 80 个类别分数</code>。对照
+<code>include/postprocess.h</code> 里的
+<code>OBJ_CLASS_NUM</code>、<code>NMS_THRESH</code>（第 10
+行，0.45）、<code>BOX_THRESH</code>（第 11 行，0.25）</td>
+<td style="text-align: center;">2.5 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>进程和线程的区别：地址空间、切换开销、崩溃影响。写一个
+<code>fork()</code> 小例子，打印父子进程的 pid 和变量地址</td>
+<td style="text-align: center;">2.5 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<table>
+<thead>
+<tr>
+<th>资料</th>
+<th>位置（都已核对存在）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDK 根目录</td>
+<td><code>/Users/dev/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10</code>（下面简称
+<code>SDK/</code>）</td>
+</tr>
+<tr>
+<td>模型转换工具</td>
+<td><code>SDK/external/rknn-toolkit2/rknn-toolkit2/packages/</code>：v2.0.0-beta0，只有
+<code>linux_x86_64</code> 的
+<code>.whl</code>（cp36～cp311），<strong>没有 aarch64、没有
+Mac</strong></td>
+</tr>
+<tr>
+<td>转换示例</td>
+<td><code>SDK/external/rknn-toolkit2/rknn-toolkit2/examples/onnx/yolov5/test.py</code>：第
+11 行 ONNX 文件名，第 16 行 <code>QUANTIZE_ON = True</code>，第 242 行
+<code>rknn.config(...)</code>，第 255 行
+<code>rknn.build(..., dataset=DATASET)</code></td>
+</tr>
+<tr>
+<td>文档</td>
+<td><code>SDK/external/rknn-toolkit2/doc/01_Rockchip_RKNPU_Quick_Start_RKNN_SDK_V2.0.0beta0_CN.pdf</code>、<code>02_..._User_Guide_..._CN.pdf</code>、<code>04_..._API_Reference_RKNNRT_..._CN.pdf</code>（板端
+C API）</td>
+</tr>
+<tr>
+<td>板端 demo</td>
+<td><code>SDK/external/rknpu2/examples/rknn_yolov5_demo/</code>：<code>README_CN.md</code>、<code>build-linux.sh</code>（第
+30 行列出支持的 target，含
+rk3588）、<code>src/main.cc</code>、<code>src/postprocess.cc</code></td>
+</tr>
+<tr>
+<td>板端运行库和头文件</td>
+<td><code>SDK/external/rknpu2/runtime/Linux/librknn_api/aarch64/librknnrt.so</code>、<code>.../include/rknn_api.h</code></td>
+</tr>
+<tr>
+<td>板子的系统里有没有 NPU 运行库</td>
+<td>正点原子默认配置 <code>alientek_rk3588_defconfig</code> 第 20 行
+<code>#include "npu2.config"</code>，<code>rockchip/npu2.config</code>
+里是 <code>BR2_PACKAGE_RKNPU2=y</code>。板子上实际有没有
+<code>librknnrt.so</code>、版本多少，<strong>未实测</strong>，本周任务 4
+顺便确认</td>
+</tr>
+<tr>
+<td>SDK 自带的交叉编译器</td>
+<td><code>SDK/prebuilts/gcc/linux-x86/aarch64/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu</code>（给
+<code>build-linux.sh</code> 的 <code>GCC_COMPILER</code> 用）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Ubuntu 上 <code>test.py</code>
+跑通，生成 <code>.rknn</code> 文件。</label></li>
+<li><label><input type="checkbox" />板子上 <code>rknn_yolov5_demo</code>
+用自带模型和自己转的模型各跑一次，都输出检测框，结果图里 bus.jpg
+上的人和车被框出来。</label></li>
+<li><label><input type="checkbox" />记下：单张推理耗时（ms）、板子上
+<code>librknnrt.so</code> 的版本。</label></li>
+<li><label><input type="checkbox" />N10 工程能用 CLion
+交叉编译。</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>模型训练（直接用官方的 COCO 预训练模型）。</li>
+<li>YOLO 的网络结构（backbone、neck 是什么）。</li>
+<li>量化算法细节（只要知道"用校准图统计数值范围，把 float 映射到
+int8"）。</li>
+<li><code>rknn-toolkit-lite2</code>（板子上跑 Python 推理，我们用 C
+API）。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

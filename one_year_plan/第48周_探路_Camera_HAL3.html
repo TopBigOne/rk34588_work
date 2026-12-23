@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第48周_探路_Camera_HAL3</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-48-周2027-10-18--10-24探路--android-camera-hal3"
+id="toc-第-48-周2027-10-18--10-24探路--android-camera-hal3">第 48
+周（2027-10-18 ～ 10-24）：探路 · Android Camera HAL3</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-48-周2027-10-18--10-24探路--android-camera-hal3">第 48
+周（2027-10-18 ～ 10-24）：探路 · Android Camera HAL3</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a
+href="../av_rd_training_plan.html">总纲</a> ｜ <a
+href="第47周_探路_Android_Codec2和MPP.html">← 第 47 周</a> ｜ <a
+href="第49周_面试专项_音视频.html">第 49 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按第 46
+周的调研结果再细化） <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li><strong>探路，不是正式学</strong>：在 Mac 上读 AOSP 的 Camera HAL3
+接口，跟一次 <code>processCaptureRequest</code> 的完整流程，并和第 35 周
+N13 学过的 V4L2、ISP 对照。</li>
+<li>不给板子刷 Android。</li>
+<li>本周结束时，做出总纲第 2 节里留下的决定：<strong>Camera HAL
+要不要学</strong>。</li>
+<li>本周末顺便做一次第 36～48 周的小结（年度回顾放在第 52 周）。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>从 App 的 Camera2 API 到
+HAL，中间有哪几层（CameraService、CameraProvider……）？</li>
+<li>HAL3 的
+<code>configure_streams</code>、<code>process_capture_request</code>、<code>process_capture_result</code>、<code>notify</code>
+各做什么？</li>
+<li>一次 capture request 里有什么（settings 和 output buffers）？HAL
+什么时候回 result，什么时候回 buffer？</li>
+<li>HAL 底下是怎么调用 V4L2 的？3A 是在哪里算的？（和 N13 里的 rkaiq
+对照）</li>
+<li>Camera HAL 的工作和"音视频"方向差多远？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 46 周的 Camera HAL JD 统计。</li>
+<li>第 35 周 N13 画的摄像头链路图。</li>
+<li>AOSP
+源码：<code>hardware/libhardware/include/hardware/camera3.h</code>（HAL3
+的 C 接口头文件，注释里有很长的流程说明）；新版本用的是
+<code>hardware/interfaces/camera/</code>
+下的接口定义。路径开始前核对。</li>
+<li>RK 的 camera HAL 源码：<strong>位置待找</strong>（本地只有 Linux
+SDK）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>分层图：Camera2 API（你熟悉的）→ CameraService → CameraProvider →
+HAL → V4L2 驱动</td>
+<td style="text-align: center;">2.5 h</td>
+<td>一张分层图</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>读 <code>camera3.h</code>
+的注释：<code>configure_streams</code>、<code>process_capture_request</code>、<code>process_capture_result</code>、<code>notify</code></td>
+<td style="text-align: center;">3 h</td>
+<td>每个接口一句话说明</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>跟一次 capture：request 进来 → HAL 处理 → result（metadata）和
+buffer 分别回调；画时序图</td>
+<td style="text-align: center;">3 h</td>
+<td>时序图</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>对照 N13：HAL 底下的 V4L2 调用（REQBUFS、QBUF、DQBUF）和 Day 3
+的代码对比；3A 在哪里跑。找 RK camera HAL 源码，找不到就写"推断"</td>
+<td style="text-align: center;">2.5 h</td>
+<td>对照表</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td><strong>决定 Camera HAL 要不要学</strong>：对照第 46 周的 JD
+统计、本周读源码的感受、和音视频方向的距离</td>
+<td style="text-align: center;">2 h</td>
+<td>结论写进总纲第 2 节</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>第 36～48 周小结：哪些阶段按时完成，哪些顺延或跳过，原因是什么</td>
+<td style="text-align: center;">2 h</td>
+<td>小结写进概览的进度表</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：无。</li>
+<li><strong>F</strong>：继续第 46 周列出的面试基本功要求。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>AOSP
+<code>hardware/libhardware/include/hardware/camera3.h</code></li>
+<li>AOSP <code>hardware/interfaces/camera/</code></li>
+<li>第 35 周 N13 的流程文档、Day 3 的 V4L2 代码</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>分层图、时序图、对照表都写完；确认过的和推断的分开标。</li>
+<li>"Camera HAL 要不要学"有明确结论，写进总纲。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>编译 AOSP、刷机、真正写一个 HAL</li>
+<li>ISP 图像调优（tuning）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第37周_N9_M3_PS封装推流</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-37-周2027-08-02--08-08n9-gb28181--点播h264-封装成-psrtp-推给平台"
+id="toc-第-37-周2027-08-02--08-08n9-gb28181--点播h264-封装成-psrtp-推给平台">第
+37 周（2027-08-02 ～ 08-08）：N9 GB28181 · 点播：H.264 封装成 PS，RTP
+推给平台</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-37-周2027-08-02--08-08n9-gb28181--点播h264-封装成-psrtp-推给平台">第
+37 周（2027-08-02 ～ 08-08）：N9 GB28181 · 点播：H.264 封装成 PS，RTP
+推给平台</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a href="../2_nvr_work/README.html">N9
+GB28181</a> ｜ <a href="第36周_N9_M1M2_国标平台和注册.html">← 第 36
+周</a> ｜ <a href="第38周_N8_ONVIF.html">第 38 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li>平台网页上点"播放"时，板子收到 INVITE，回复带 SDP 的 200 OK，然后把
+H.264 封装成 <strong>PS 流</strong>，再用 RTP 推给 ZLMediaKit。</li>
+<li>平台网页上能看到板子的画面。点停止时（BYE）推流停下。</li>
+<li>N9 收尾：故障注入、模拟面试、问题案例库。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>点播时 SIP 和 RTP 各干什么？INVITE 里 SDP 的 <code>y=</code> 和
+<code>f=</code> 两行是什么意思？</li>
+<li>PS 流由哪几部分组成：pack header、system header、PSM、PES？为什么 I
+帧前要带 system header 和 PSM？</li>
+<li>一个 PS 包比一个 RTP 包能装的大时，怎么拆？M 位标在哪一个包上？</li>
+<li>和 N1 比：N1 的 RTP 负载是 NAL，这里的 RTP
+负载是什么？两种打包方式各有什么好处？</li>
+<li>PS 和 TS 都是 MPEG-2 系统层的封装，它们的包结构有什么不同？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 36 周已验收：设备在线、心跳正常。</li>
+<li>第 25～35 周 E 线写的 TS 解包器，用来和 PS 对照。</li>
+<li>一段 H.264 测试码流（用 Day 4 摄像头编码出来的就行）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>回复平台的目录查询（Catalog），至少报 1
+个视频通道。（<strong>推断</strong>：WVP-PRO
+要先拿到通道列表才能点播，开始前核对）</td>
+<td style="text-align: center;">2 h</td>
+<td>平台上能看到设备下面的通道</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>处理 INVITE：解析 SDP，拿到平台的 IP、端口、SSRC（<code>y=</code>
+行）；回复 200 OK + 自己的 SDP；收 ACK；收到 BYE 就停止</td>
+<td style="text-align: center;">2.5 h</td>
+<td>Wireshark 里看到 INVITE → 200 OK → ACK，以及最后的 BYE</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>PS 封装：每帧前加 pack header（起始码 <code>00 00 01 BA</code>）；I
+帧前再加 system header（<code>00 00 01 BB</code>）和
+PSM（<code>00 00 01 BC</code>）；帧数据放进视频
+PES（<code>00 00 01 E0</code>）</td>
+<td style="text-align: center;">3 h</td>
+<td>PS 封装函数</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>先写成 <code>.ps</code> 文件在本地验证</td>
+<td style="text-align: center;">2 h</td>
+<td>ffplay 能播这个文件；ffprobe 显示 h264</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>RTP 打包：一帧 PS 拆成多个 RTP 包，最后一个包的 M 位置 1；时间戳
+90kHz；SSRC 用 INVITE 里给的；按 SDP 里的地址和端口用 UDP 发</td>
+<td style="text-align: center;">2.5 h</td>
+<td>ZLMediaKit 日志显示收到流</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>平台网页点播</td>
+<td style="text-align: center;">1 h</td>
+<td>网页上看到板子画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td><strong>收尾</strong>：故障注入（RTP 丢包、平台不回 ACK、重复收到
+INVITE）+ 模拟面试 5 问 + 问题案例库</td>
+<td style="text-align: center;">2 h</td>
+<td>N9 完成；问题案例库新增至少 1 条</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：PS 和 TS 对照：拿自己写的 TS 解包器和本周的 PS
+封装放在一起，列一张"包头、长度、怎么找到视频"的对照表。</li>
+<li><strong>F</strong>：按面试反馈补短板。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>GB/T 28181-2022 里实时点播和媒体封装的章节（章节号开始前核对）</li>
+<li>ISO/IEC 13818-1（MPEG-2 系统层）：只看 PS 的 pack、system
+header、PSM 三部分</li>
+<li>ZLMediaKit 的文档里讲国标收流的部分</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>平台网页点播能看到画面，连续播放 10 分钟不花屏、不断流。</li>
+<li>本地 <code>.ps</code> 文件能用 ffplay 播放。</li>
+<li>点停止后，板子停止推流，Wireshark 里没有 RTP 包了。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>录像回放点播（Playback）、下载</li>
+<li>语音对讲（平台 → 设备的 Broadcast 信令）本周不做。音频放进 PS
+的方法（G.711A stream_type 0x90）见 NA M5 封装对照表，G.711 编码用 NA M2
+手写的；回声消除见 NA M6</li>
+<li>RTP over TCP 的主动、被动模式（先只做 UDP）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

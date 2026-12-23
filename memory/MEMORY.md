@@ -21,7 +21,7 @@
 - [Day 7 Qt 开发环境](project_day7_qt_env.md) — 2026-11-17：用工具链里的 Qt 5.15.8 + CLion，moc 等转发到 rk-dev；上板窗口和按钮 OK，还没提交
 - [Qt 播放器计划](project_qt_player_plan.md) — 界面名 TOnePlayer，MPP 硬解 + AAC 软解走 ALSA，全部由 Claude 写；2026-11-19 上板全部通过并提交（含桌面图标、音量键、systemui 对接）；板子上的坑记在里面
 - [Day 6 进度断点](project_day6_status.md) — 2026-12-09 已删除 1_base_work/day6_nvr_mosaic，并进 N0（代码看 n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/）；以下是 2026-11-17 的历史
-- [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.md + 2_nvr_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时；2026-12-22 加第 53～58 周延伸专项（N13 M3 V4L2、N15 SRS、N16 ZLM、N17 WebRTC）
+- [NVR 阶段（下一阶段主线）](project_nvr_phase.md) — 2026-11-18：总纲 av_rd_training_plan.html + 2_nvr_work/README.md（N0～N14）+ JD分析.md；主干 N1→N2→N3→N10→N5；每周 20 小时；2026-12-22 加第 53～58 周延伸专项（N13 M3 V4L2、N15 SRS、N16 ZLM、N17 WebRTC）
 - [每个能力多种技术实现](feedback_multi_tech_per_capability.md) — 2026-11-18：一深多浅，一种手写其他用库，实测对比；主干够用线提到"追问三层"
 - [板子出声前先问](feedback_ask_before_sound.md) — 2026-11-19：喇叭放任何声音（测试滴滴声、带声音播放、解除静音）前先问用户；默认保持静音，用 PCM 比对代替听；例外：2026-12-05、12-06 两天可以直接放，12-07 起恢复先问
 - [Day 9 进度断点](project_day9_status.md) — 2026-11-25：MppPlayer 上板通过并有控制栏；新增播放器队列文档 + 流水线 SVG、格式化提交；flv 还没上板实测
@@ -40,3 +40,4 @@
 - [SVG 只画一个里程碑](feedback_svg_single_milestone.md) — 2026-12-10：画 Mx 的图只画 Mx 自己的完整流程，不写“同 M2”之类，别的里程碑当不存在
 - [N1 进度断点](project_n1_status.md) — 2026-12-18：M1、M2 已提交；M3 用户验收通过（文件 + 摄像头 h264/h265），未提交，延迟表未测；板上 M2 回归留到 M4 一起做；2026-12-22 定 N1、N2 都用 media-server 库（先会用再挖协议），交叉编译已通过，未上板；知识点总结在 N1_work/RTSP技术知识点总结.html
 - [看源码用 Read 工具](feedback_read_source_with_read_tool.md) — 2026-12-17：rtk 过滤会删掉 cat/head 输出里的注释，改注释前必须用 Read；只改注释的比对要确认输出非空
+- [周计划只用 html](feedback_one_year_plan_html.md) — 2026-12-22：one_year_plan/ 下 md 已删，以后直接改 html

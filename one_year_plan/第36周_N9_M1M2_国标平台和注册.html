@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第36周_N9_M1M2_国标平台和注册</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-36-周2027-07-26--08-01n9-gb28181--搭国标平台设备注册和心跳"
+id="toc-第-36-周2027-07-26--08-01n9-gb28181--搭国标平台设备注册和心跳">第
+36 周（2027-07-26 ～ 08-01）：N9 GB28181 ·
+搭国标平台、设备注册和心跳</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-36-周2027-07-26--08-01n9-gb28181--搭国标平台设备注册和心跳">第 36
+周（2027-07-26 ～ 08-01）：N9 GB28181 · 搭国标平台、设备注册和心跳</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a href="../2_nvr_work/README.html">N9
+GB28181</a> ｜ <a href="第35周_N13_摄像头链路.html">← 第 35 周</a> ｜ <a
+href="第37周_N9_M3_PS封装推流.html">第 37 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li>先做 <strong>Q3 回顾</strong>（概览第 6 节"第 36
+周"那一行），按结果调整 Q4。</li>
+<li>Mac 上搭起开源国标平台（ZLMediaKit + WVP-PRO），网页能打开。</li>
+<li>板子作为 GB28181 <strong>设备</strong>：用 UDP 发 SIP REGISTER（带
+Digest 鉴权），定时发心跳，平台网页上显示"在线"。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>GB28181 里"设备"和"平台"分别是谁？SIP 负责什么，视频走哪条路？</li>
+<li>第一次发 REGISTER 为什么会收到 401？Digest 鉴权的 response
+是用哪几样东西算出来的？</li>
+<li>20 位设备编码各段代表什么？</li>
+<li>心跳用的是哪个 SIP 方法？平台多久收不到心跳就判定设备离线？</li>
+<li>前面的 RTSP 我们走 TCP，GB28181 的 SIP 为什么一般走 UDP？UDP
+丢了包，SIP 自己怎么办？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>定下 N9 的代码由谁写</strong>（概览"代码由谁写"一节里，N9
+写的是"到时再定"）。</li>
+<li>板子用网线接入局域网（第 30 周 N12 起就需要），Mac 和板子能互相
+<code>ping</code> 通。</li>
+<li>Mac 上能跑 docker。OrbStack 自带 docker
+引擎，当前有没有启用<strong>未核对</strong>。</li>
+<li>准备好 GB/T 28181-2022 标准文本。</li>
+<li>打开概览第 6 节，准备 Q3 回顾。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><strong>Q3 回顾</strong>：拿到 offer 了吗？拿到了，Q4
+改成"入职前补短板"；没拿到，按面试反馈调整 Q4 的顺序</td>
+<td style="text-align: center;">1 h</td>
+<td>回顾结论写进概览的进度表</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>读标准里注册、心跳、实时点播三部分的流程（章节号开始前核对）</td>
+<td style="text-align: center;">2.5 h</td>
+<td>三张时序图：注册、心跳、点播</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>用 docker 跑 ZLMediaKit + WVP-PRO。WVP-PRO
+依赖数据库和缓存，按它官方文档的 docker
+部署方式来（当前版本的部署方式<strong>未核对</strong>）</td>
+<td style="text-align: center;">3 h</td>
+<td>平台网页能打开，记下平台的 SIP 服务器 ID、域、端口、密码</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>定架构：工程 <code>n9_gb28181</code> 的目录和分层（例：SIP 收发 /
+SIP 报文拼装和解析 / 设备状态机），你认可后再写</td>
+<td style="text-align: center;">1.5 h</td>
+<td>架构写进流程文档</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>UDP socket 收发 + 拼 SIP REGISTER 报文</td>
+<td style="text-align: center;">2.5 h</td>
+<td>Wireshark 里看到 REGISTER 和平台回的 401</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>Digest 鉴权：解析 401 里的 <code>WWW-Authenticate</code>，用 MD5 算
+response，带 <code>Authorization</code> 重发</td>
+<td style="text-align: center;">2.5 h</td>
+<td>平台回 200 OK，网页显示设备在线</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>心跳：定时发 MESSAGE（XML 里 <code>CmdType</code> 是
+<code>Keepalive</code>）；平台重启后设备重新注册</td>
+<td style="text-align: center;">2 h</td>
+<td>设备持续在线；平台重启后自动恢复</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：Wireshark 用过滤条件 <code>sip</code>
+抓包，对照标准逐个看 SIP
+头：Via、From、To、Call-ID、CSeq、Contact、Expires。</li>
+<li><strong>F</strong>：按 Q3 面试反馈补短板；没有明显短板就复习 UDP 和
+TCP 的区别。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li><a href="../2_nvr_work/README.html">2_nvr_work/README.md</a> 的 N9
+一节</li>
+<li>GB/T 28181-2022</li>
+<li>WVP-PRO、ZLMediaKit 的官方文档</li>
+<li>RFC 3261（SIP）：只看 REGISTER 和鉴权相关部分；RFC 2617（Digest
+鉴权）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>WVP-PRO 网页的设备列表里，板子显示"在线"。</li>
+<li>Wireshark 里的顺序是：REGISTER → 401 → 带 Authorization 的 REGISTER
+→ 200 OK；之后周期性的心跳 MESSAGE 都回了 200。</li>
+<li>平台重启 3 次，设备每次都能重新注册上。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>点播推流（下周做）</li>
+<li>录像查询、云台控制、语音对讲</li>
+<li>SIP over TCP、平台级联</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

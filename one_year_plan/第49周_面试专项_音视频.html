@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第49周_面试专项_音视频</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-49-周2027-10-25--10-31面试专项--音视频"
+id="toc-第-49-周2027-10-25--10-31面试专项--音视频">第 49 周（2027-10-25
+～ 10-31）：面试专项 · 音视频</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-49-周2027-10-25--10-31面试专项--音视频">第 49 周（2027-10-25
+～ 10-31）：面试专项 · 音视频</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a
+href="../av_rd_training_plan.html">总纲</a> ｜ <a
+href="第48周_探路_Camera_HAL3.html">← 第 48 周</a> ｜ <a
+href="第50周_面试专项_基本功.html">第 50 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按最近的面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li>把问题案例库和各阶段"模拟面试追问"的题，整理成一份<strong>面试题库</strong>。</li>
+<li>按六条线（总纲第 5
+节），把音视频常考的知识点各过一遍，每题都能脱稿答出要点。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>I/P/B 帧、IDR、GOP 各是什么？为什么 NVR 录像一般不用 B 帧？</li>
+<li>PTS 和 DTS 什么时候不一样？RTP 时间戳为什么用 90kHz？</li>
+<li>RTSP 一次完整的交互是什么样的？FU-A 是怎么分片和重组的？</li>
+<li>MP4 的 moov 和 mdat 各存什么？fMP4 为什么断电后还能播？</li>
+<li>YOLO 的后处理里 NMS 做什么？int8 量化会带来什么问题？</li>
+<li>音画同步怎么做？两路 RTP
+的时间戳起点都是随机的，接收端靠什么对齐？AEC 为什么要参考信号？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>问题案例库。</li>
+<li>各阶段模拟面试的题目和打分记录。</li>
+<li>最近几次真实面试被问倒的题。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>问题案例库 → 面试题库：每条案例变成"面试官会怎么问 + 答题要点"</td>
+<td style="text-align: center;">3 h</td>
+<td><code>面试题库.md</code> 的第一部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>编解码：I/P/B、GOP、IDR、SPS/PPS、QP、码控（CBR/VBR/AVBR/FIXQP）、参考帧、smart
+GOP</td>
+<td style="text-align: center;">2.5 h</td>
+<td>题库第二部分；每题附上自己的实测数据（N6）</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>封装：MP4 box、fMP4、TS、PS、FLV、Annex-B 和 AVCC、PTS/DTS</td>
+<td style="text-align: center;">2 h</td>
+<td>题库第三部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>传输：RTSP 交互、RTP 头、90kHz、FU-A、RTCP、RTMP 握手、WebRTC 的
+ICE/DTLS/NACK、GB28181 点播流程</td>
+<td style="text-align: center;">3 h</td>
+<td>题库第四部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>系统：dma-buf 零拷贝、MPP buffer group、RGA、多线程流水线和背压、24
+小时稳定性</td>
+<td style="text-align: center;">2 h</td>
+<td>题库第五部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>AI：letterbox、量化、NMS、NPU 多核</td>
+<td style="text-align: center;">1 h</td>
+<td>题库第六部分</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td><strong>音频</strong>（NA）：采样率/位深/声道和字节数计算、ALSA
+period/buffer 和 overrun、G.711/AAC/Opus 的区别和场景、ADTS 和 ASC、音频
+PTS 和时钟漂移、音频 RTP 时间戳和 SDP、RTCP SR
+跨流同步、音画同步的主时钟、3A（AEC/ANS/AGC）、对讲</td>
+<td style="text-align: center;">1.5 h</td>
+<td>题库第七部分；每题附上 NA
+的实测数据（拍手测试偏差、漂移、三种编码对比表）</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td>自测：随机抽 20 题，自己录音作答，回听后标出答得不好的</td>
+<td style="text-align: center;">1.5 h</td>
+<td>一张"还要补"的清单</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：答题时凡是说到数字的（码率、延迟、耗时），都回头核对实测记录，不凭印象。</li>
+<li><strong>F</strong>：让 Claude 按题库随机追问，每题追问三层。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>问题案例库</li>
+<li>各阶段的流程文档和实测报告</li>
+<li><a href="../2_nvr_work/JD分析.html">JD分析.md</a> 第 2
+节（按出现次数决定先复习哪些）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>面试题库覆盖六条线和音频，每部分至少 10 题。</li>
+<li>自测 20 题，答得好的不少于 15 题；没答好的列进第 51 周补。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>新技术。本周只复习和整理。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

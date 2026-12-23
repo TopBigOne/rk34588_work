@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第18周_N10_M3_YOLOv8和NPU多核</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-18-周2027-03-22--03-28n10--m3-yolov8-和-npu-多核n10-收尾"
+id="toc-第-18-周2027-03-22--03-28n10--m3-yolov8-和-npu-多核n10-收尾">第
+18 周（2027-03-22 ～ 03-28）：N10 · M3 YOLOv8 和 NPU 多核（N10
+收尾）</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-18-周2027-03-22--03-28n10--m3-yolov8-和-npu-多核n10-收尾">第
+18 周（2027-03-22 ～ 03-28）：N10 · M3 YOLOv8 和 NPU 多核（N10
+收尾）</h1>
+<blockquote>
+<p><strong>所属</strong>：Q2 · <a href="../2_nvr_work/README.html">N10
+YOLO 检测 + 事件录像</a> ｜ <a
+href="第17周_N10_M2_画框和事件录像.html">← 第 17 周</a> ｜ <a
+href="第19周_N5_M1_整合架构.html">第 19 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>做两组对比，用数据回答两个问题：YOLOv5 和 YOLOv8 在 RK3588
+上哪个更合适？NPU 的 3 个核怎么用最快？然后做 N10
+的收尾：故障注入、模拟面试、问题案例库。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>YOLOv8 和 YOLOv5 的输出有什么不同（有没有
+anchor）？后处理要改哪些地方？</li>
+<li>RK3588 的 NPU 有 3 个核。"一个模型同时用 3 个核"和"3 个模型实例各占
+1 个核、3 个线程并行"，哪个帧率高？为什么？</li>
+<li>模型是用 toolkit2 某个版本转的，板子上的 <code>librknnrt.so</code>
+是另一个版本，会出什么问题？怎么查版本？</li>
+<li>前处理的均值/方差（<code>mean_values</code>、<code>std_values</code>）设错了，检测结果会是什么样子？</li>
+<li>一路 1080p30 的视频，每帧都检测，NPU
+够不够？不够的话有哪些办法？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>上周产出</strong>：画框和事件录像跑通。</li>
+<li><strong>YOLOv8 模型</strong>：SDK 里<strong>没有</strong> YOLOv8
+的示例（<code>SDK/external/rknpu2/examples/</code> 下只有
+<code>rknn_yolov5_demo</code>）。SDK 的 demo README 指向 <a
+href="https://github.com/airockchip/rknn_model_zoo">rknn_model_zoo</a>，那里有没有
+YOLOv8
+的转换脚本和后处理代码，<strong>未核对</strong>，本周第一件事就是去确认。</li>
+<li><strong>x86 Ubuntu</strong>：转 YOLOv8 模型要用（第 15
+周装好的环境）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>确认 YOLOv8 的来源：rknn_model_zoo 里有没有 v8、要求哪个版本的
+toolkit2；和板子上 <code>librknnrt.so</code> 的版本对不对得上</td>
+<td style="text-align: center;">1.5 h</td>
+<td>一张表：模型来源、toolkit2 版本、runtime 版本</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>在 Ubuntu 上转出 YOLOv8 的 <code>.rknn</code>（int8
+量化，<code>target_platform='rk3588'</code>）</td>
+<td style="text-align: center;">2 h</td>
+<td><code>yolov8n.rknn</code> 或同级别的模型文件</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>改后处理支持 v8：读懂 v8 的输出格式，写
+<code>Yolov8PostProcess</code>，和 v5
+的后处理用同一个接口（<code>detect()</code> 返回相同的结果结构）</td>
+<td style="text-align: center;">3 h</td>
+<td>同一段视频，v5、v8 都能出框</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>NPU 多核对比：用 <code>rknn_set_core_mask</code> 分别设
+<code>RKNN_NPU_CORE_0</code>、<code>RKNN_NPU_CORE_0_1_2</code>；再试"3
+个 context、3 个线程、每个绑一个核"</td>
+<td style="text-align: center;">3 h</td>
+<td>表格：三种用法的单帧耗时、每秒能处理多少帧</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td><strong>故障注入</strong>：Claude 改坏 3
+处（例：输出顺序对调、<code>zp/scale</code> 用错、少调一次
+<code>rknn_outputs_release</code>），你只看现象定位</td>
+<td style="text-align: center;">2.5 h</td>
+<td>3 个问题都定位到具体行</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><strong>模拟面试</strong>：Claude 问 5 个问题（N10
+范围），你先答，Claude 打分、补充</td>
+<td style="text-align: center;">1.5 h</td>
+<td>答得不好的问题记下来</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td><strong>问题案例库</strong>：N10 期间碰到的真问题至少写 2 条（现象 →
+定位 → 根因 → 修复 → 依据）；README 第 8 节 N10 标完成</td>
+<td style="text-align: center;">1.5 h</td>
+<td>案例库新增 ≥ 2 条</td>
+</tr>
+</tbody>
+</table>
+<p><strong>合计约 15 小时。</strong></p>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>YOLOv5（有 anchor）和
+YOLOv8（anchor-free）的输出区别，只看到"后处理怎么写"为止</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>进程间通信之三：<strong>消息队列</strong>（POSIX
+<code>mq_open</code>）。三种
+IPC（管道、共享内存、消息队列）各适合什么场景，写一页对比</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<table>
+<thead>
+<tr>
+<th>资料</th>
+<th>位置（都已核对存在）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多核接口</td>
+<td><code>SDK/external/rknpu2/runtime/Linux/librknn_api/include/rknn_api.h</code>
+第 237～247 行 <code>rknn_core_mask</code> 枚举；第 546～565 行
+<code>rknn_set_core_mask</code>，注释写的是 "only supported on RK3588
+now"</td>
+</tr>
+<tr>
+<td>v5 后处理（对照用）</td>
+<td><code>SDK/external/rknpu2/examples/rknn_yolov5_demo/src/postprocess.cc</code></td>
+</tr>
+<tr>
+<td>模型来源</td>
+<td>demo 的 <code>README_CN.md</code> 第 5 行指向
+rknn_model_zoo（GitHub，内容未核对）</td>
+</tr>
+<tr>
+<td>板端 API 文档</td>
+<td><code>SDK/external/rknn-toolkit2/doc/04_Rockchip_RKNPU_API_Reference_RKNNRT_V2.0.0beta0_CN.pdf</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>SDK/</code> =
+<code>/Users/dev/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10</code>。</p>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />对比表 1：YOLOv5s vs
+YOLOv8（同一段视频）的单帧推理耗时、后处理耗时、person
+的检出帧数。</label></li>
+<li><label><input type="checkbox" />对比表 2：单核 / 三核合用 / 三个
+context 并行，每秒处理帧数。</label></li>
+<li><label><input type="checkbox" />结论一句话：mini NVR
+里用哪个模型、哪种多核用法，理由是什么。</label></li>
+<li><label><input type="checkbox" />故障注入 3 个问题全部定位；模拟面试
+5 题做完；问题案例库新增 ≥ 2 条。</label></li>
+<li><label><input type="checkbox" />README 第 8 节 N10 改成
+✅，写上完成日期。</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>自己训练模型、换数据集（例如只检测人的单类模型）：记进"以后再挖"。</li>
+<li>模型剪枝、混合量化、精度分析工具。</li>
+<li>YOLOv8 的网络结构。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

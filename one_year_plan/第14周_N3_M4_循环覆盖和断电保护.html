@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第14周_N3_M4_循环覆盖和断电保护</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-14-周2027-02-22--02-28n3--m4-循环覆盖--断电保护n3-收尾--q1-回顾"
+id="toc-第-14-周2027-02-22--02-28n3--m4-循环覆盖--断电保护n3-收尾--q1-回顾">第
+14 周（2027-02-22 ～ 02-28）：N3 · M4 循环覆盖 + 断电保护（N3 收尾 + Q1
+回顾）</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a>
+<ul>
+<li><a href="#q1-回顾概览第-6-节" id="toc-q1-回顾概览第-6-节">Q1
+回顾（概览第 6 节）</a></li>
+</ul></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-14-周2027-02-22--02-28n3--m4-循环覆盖--断电保护n3-收尾--q1-回顾">第
+14 周（2027-02-22 ～ 02-28）：N3 · M4 循环覆盖 + 断电保护（N3 收尾 + Q1
+回顾）</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N3
+n3_recorder：录像存储</a> ｜ <a href="第13周_N3_M3_录像索引.html">← 第
+13 周</a> ｜ <a href="第15周_N10_M0_RKNN环境.html">第 15 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>硬盘快满时自动删除最早的录像（文件和索引一起删）；改用 fragmented
+MP4，录到一半 <code>kill -9</code> 或断电，已经写下的部分仍然能播。做完
+N3 收尾和 Q1 回顾。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>怎么在程序里查一个分区还剩多少空间？<code>statvfs</code>
+返回的哪几个字段相乘？</li>
+<li>删最早的录像时，先删文件还是先删索引？中间崩溃了，两种顺序各会留下什么问题？</li>
+<li>普通 MP4 录到一半被
+<code>kill -9</code>，为什么整个文件都播不了？fragmented MP4
+为什么能播？</li>
+<li>fMP4 的 moov 和普通 MP4 的 moov 有什么不同？<code>moof</code>
+是什么？</li>
+<li>程序重启时，数据库里"结束时间为空"的那条记录怎么修复？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 13 周的索引已接进录像。</li>
+<li>测试"写满"不要真的把 <code>/userdata</code>
+写满（会影响系统）：用一个<strong>配额</strong>（比如录像总大小上限 200
+MB）来模拟"空间不足"。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：按 C
+方案（待用户确认），<strong>循环覆盖、启动时的修复逻辑由你写</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>空间检查：<code>statvfs</code>
+算剩余空间（<code>f_bavail * f_frsize</code>）；再加一个"录像总大小上限"的配额（从索引里把
+<code>size_bytes</code> 加起来）</td>
+<td style="text-align: center;">2 h</td>
+<td>两种判断都能打日志</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>循环覆盖：每次切文件前检查；不够就从索引里查最早的一条（<code>ORDER BY start_time_ms LIMIT 1</code>），删文件、删记录，直到够为止</td>
+<td style="text-align: center;">2.5 h</td>
+<td>配额 200 MB 时，总大小一直不超过上限</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>改用 fMP4：<code>avformat_write_header</code> 时传
+<code>movflags=frag_keyframe+empty_moov</code>（每个关键帧开一个新片段，moov
+一开始就写好）</td>
+<td style="text-align: center;">2 h</td>
+<td>录到一半 <code>kill -9</code>，文件仍能播</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>启动修复：程序启动时找"结束时间为空"的记录，用文件实际时长或修改时间补上；文件不存在的记录删掉</td>
+<td style="text-align: center;">1.5 h</td>
+<td>反复 <code>kill -9</code> + 重启，数据库里没有残缺记录</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td><strong>故障注入</strong>（Claude
+出题）：例如录像目录被删、数据库文件损坏、磁盘只读、系统时间被往回调</td>
+<td style="text-align: center;">2.5 h</td>
+<td>每个故障：现象 → 定位 → 根因</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><strong>模拟面试</strong> 5 题；<strong>问题案例库</strong>补齐 N3
+的条目；README 第 8 节把 N3 标成 ✅</td>
+<td style="text-align: center;">2 h</td>
+<td>问题案例库新增至少 2 条</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td><strong>Q1 回顾</strong>（见下）</td>
+<td style="text-align: center;">2.5 h</td>
+<td>回顾结果写进本周记录，并按需修改第 15～24 周的计划</td>
+</tr>
+</tbody>
+</table>
+<h3 id="q1-回顾概览第-6-节">Q1 回顾（概览第 6 节）</h3>
+<ol type="1">
+<li>RTSP、RTP、MP4 能不能脱稿讲清？找一个第 03～14
+周的问题，对着空白纸讲 5 分钟试试。</li>
+<li>实际用时比计划多了多少？把第 01～14
+周"本周记录"里的实际用时加起来，和计划的 14 周比。</li>
+<li>后面要不要砍掉 N7、N8？按实际速度，第 24 周前能不能做完 N10 和
+N5？做不完就先砍非主干。</li>
+<li>问题案例库有几条？每条都能讲清"现象 → 定位 → 根因 → 修复"吗？</li>
+</ol>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>MP4 box 遍历器收尾：分别跑普通 MP4 和 fMP4，对比两者的顶层结构（fMP4
+会有一串 <code>moof</code> + <code>mdat</code>）；写进 N3 的 doc/</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>数据结构复习：链表、哈希表、环形缓冲区各挑一道经典题重做（不看之前的代码）</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li><code>statvfs</code>：<code>man 3 statvfs</code>（<code>f_bavail</code>
+是普通用户可用的块数，<code>f_frsize</code> 是块大小）</li>
+<li>FFmpeg mov/mp4 封装器的 <code>movflags</code>
+选项：<code>ffmpeg -h muxer=mp4</code> 能列出所有选项（本机 FFmpeg 4.4
+可以直接跑）</li>
+<li>第 13 周的 <code>RecordIndex</code></li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />配额设 200 MB，连续录 1
+小时：录像总大小始终不超过上限，最早的文件和记录被删掉</label></li>
+<li><label><input type="checkbox" />录到一半
+<code>kill -9</code>：最后一个文件在 Mac
+上能播，时长接近被杀之前录下的时间</label></li>
+<li><label><input
+type="checkbox" />重启后，数据库里没有"结束时间为空"或"文件不存在"的记录</label></li>
+<li><label><input type="checkbox" />故障注入至少 3
+个，都定位出根因</label></li>
+<li><label><input type="checkbox" /><strong>N3 完成</strong>；Q1
+回顾写完</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>真的接 SATA 硬盘或 U 盘：先用 <code>/userdata</code> +
+配额；硬盘管理（格式化、挂载、热插拔）不在主干里。</li>
+<li>文件系统层面的断电保护（<code>fsync</code>
+的代价、日志型文件系统）：知道"写完要 <code>fsync</code>
+才真正落盘"就够。</li>
+<li>RAID、多盘：NVR 产品才需要，计划里不做。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+<li>Q1 回顾结论：</li>
+</ul>
+</body>
+</html>

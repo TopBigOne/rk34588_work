@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第53周_N13_M3_V4L2专项</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-53-周2027-11-22--11-28n13-摄像头链路--m3-v4l2-专项"
+id="toc-第-53-周2027-11-22--11-28n13-摄像头链路--m3-v4l2-专项">第 53
+周（2027-11-22 ～ 11-28）：N13 摄像头链路 · M3 V4L2 专项</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-53-周2027-11-22--11-28n13-摄像头链路--m3-v4l2-专项">第 53
+周（2027-11-22 ～ 11-28）：N13 摄像头链路 · M3 V4L2 专项</h1>
+<blockquote>
+<p><strong>所属</strong>：延伸（第 53 周起，2026-12-22 新增） · <a
+href="../2_nvr_work/README.html">N13 摄像头链路</a> ｜ <a
+href="第52周_年度回顾.html">← 第 52 周</a> ｜ <a
+href="第54周_N15_SRS专项.html">第 54 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>Day 3、Day 4 只用过 V4L2 的一种用法：单路、MMAP、EXPBUF 给
+MPP。本周把 IPC 上常见的另外几种用法走一遍：ISP 同时出两路（主码流 +
+子码流）、反方向的 DMABUF 导入、用 <code>poll</code>
+等帧和出错处理，并用 ioctl 改 sensor 控件。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>MMAP 和 DMABUF 两种内存模式，buffer 分别是谁申请、谁释放？Day 3 的
+EXPBUF 属于哪一种？</li>
+<li>IPC 的主码流、子码流，用 ISP
+的两个出口（mainpath、selfpath）做，和用 RGA
+缩小做，各有什么好处和代价？</li>
+<li><code>VIDIOC_DQBUF</code> 一直不返回时，程序怎么才能不卡死？</li>
+<li><code>v4l2-ctl -c exposure=...</code> 背后调的是哪个 ioctl？</li>
+<li>摄像头支持哪些格式、分辨率、帧率，用哪几个 ioctl 查？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>摄像头装在板子上，N13 M1、M2 的参考工程能跑。</li>
+<li>用 N13 M1 的 <code>find_video_node.sh</code> 按名字查到 mainpath 和
+selfpath 的节点号（Day 3 实测 selfpath 是
+<code>/dev/video23</code>，以实际为准）。</li>
+<li>对照项目：<code>3_one_year_work/99_other_work/cam_dual_stream_push</code>（RGA
+缩小出子码流，2026-12-07 已上板）。</li>
+<li>代码分工：两路采集 + 编码的循环、DMABUF 导入时 buffer
+交给谁管，是业务，用户手敲；枚举能力、打印表格的工具函数由 Claude
+写。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>用
+<code>VIDIOC_ENUM_FMT</code>、<code>VIDIOC_ENUM_FRAMESIZES</code>、<code>VIDIOC_ENUM_FRAMEINTERVALS</code>
+列出 mainpath 和 selfpath 各支持什么；用 <code>VIDIOC_S_CTRL</code> 改
+sensor 的曝光（先停 3A）</td>
+<td style="text-align: center;">3 h</td>
+<td>两个出口的能力表；ioctl 改曝光生效</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>mainpath 1920×1080 + selfpath 640×360 同时 STREAMON，两路各自 DQBUF
+→ MPP 编码，存成两个 <code>.h264</code></td>
+<td style="text-align: center;">4 h</td>
+<td>两个文件分辨率、帧数都对</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>改成 <code>V4L2_MEMORY_DMABUF</code>：MPP 申请 buffer，把 fd 交给
+V4L2（QBUF 时填 <code>m.fd</code>）；和 MMAP + EXPBUF 比 CPU 占用</td>
+<td style="text-align: center;">4 h</td>
+<td>对比表；说清这种模式下 buffer 的所有权</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>用 <code>poll</code> 等帧（超时 1 秒）；故障注入：采集中途停掉 ISP
+出流 / 拔排线，看程序怎么退出</td>
+<td style="text-align: center;">2 h</td>
+<td>出错时打印清楚的原因并退出，不卡死</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>和 <code>cam_dual_stream_push</code>（RGA 缩小）比：子码流的
+CPU、画质、灵活性 + <strong>模拟面试</strong></td>
+<td style="text-align: center;">2 h</td>
+<td>一段话的结论 + 面试打分</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：把 Day 3 的 MMAP + EXPBUF 和本周的 DMABUF
+导入画在一张图上，标清每一步 buffer 在谁手里。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>内核文档
+<code>Documentation/userspace-api/media/v4l/</code>（<code>dmabuf.rst</code>、<code>vidioc-enum-fmt.rst</code>）</li>
+<li>SDK 的
+<code>external/camera_engine_rkaiq/rkisp_demo</code>（多路取流的写法）</li>
+<li><code>1_base_work/day3_cam2h264/doc/v4l2-ctl和media-ctl用法.md</code>（selfpath
+节点的说明）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>两路码流同时出，ffprobe 分辨率和帧数对</li>
+<li>DMABUF 导入和 MMAP + EXPBUF 的 CPU 对比表</li>
+<li>拔排线 / 停流时程序打印原因并退出</li>
+<li>能脱稿回答上面 5 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>videobuf2 的内核实现、写 V4L2 驱动</li>
+<li>request API、media controller 的 ioctl
+编程（<code>MEDIA_IOC_*</code>）</li>
+<li>selfpath 的分辨率上限从驱动里怎么算出来（查到数字即可）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

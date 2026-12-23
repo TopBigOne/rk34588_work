@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第01周_N0_M1到M3上板</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-01-周2026-11-23--11-29n0--m1m3-上板"
+id="toc-第-01-周2026-11-23--11-29n0--m1m3-上板">第 01 周（2026-11-23 ～
+11-29）：N0 · M1～M3 上板</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-01-周2026-11-23--11-29n0--m1m3-上板">第 01 周（2026-11-23 ～
+11-29）：N0 · M1～M3 上板</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N0
+收尾 Day 6、Day 8</a> ｜ ← 无（第一周） ｜ <a
+href="第02周_N0_M4和M5上板.html">第 02 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>读完 Day 6 的 M1、M2 流程文档，手敲 M1 的核心文件，并在板子上跑通
+M3：4 路解码 → RGA 拼 2×2 → 编码成 <code>mosaic.h265</code>。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>一个进程里同时开 4 个 MPP
+解码器，每路各自需要哪些东西（MppCtx、线程、buffer
+group）？为什么不能共用一个？</li>
+<li>同样是 1080p，H.264 解出来 stride 是 1920×1088，H.265 解出来是
+2304×1080，差在哪里？RGA 拼图时为什么必须按 stride
+而不是按宽度来读？</li>
+<li>4 路输入帧数不一样（1803 帧和 60
+帧），短的那一路先结束后，大图里那一格是什么样子？代码是怎么判断"全部结束"的？</li>
+<li>编码器最后为什么要"排空"（drain）？不排空会少什么？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>板子用 OTG 线接 TypeC0 口，<code>adb devices</code>
+能看到板子（规则见 <a href="../CLAUDE.md">CLAUDE.md</a>）。</li>
+<li>板子上 <code>/userdata/av/</code> 下有 4
+个输入文件：<code>aaa.264</code>、<code>out_720p.h265</code>、<code>main_1080p.h264</code>、<code>out.h265</code>（路径来自
+<code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/app/app_config.h</code>）。</li>
+<li>Mac 上有
+ffprobe、ffmpeg（<code>/usr/local/ffmpeg/4.4/bin/</code>，已核对）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写（2026-11-20 定）：N0 是独立的新工程
+<code>3_one_year_work/N0_work/n0_nvr_mosaic/</code>，你把 Day 6
+的代码<strong>全部重写一遍</strong>，写在
+<code>n0_nvr_mosaic/src/</code>。Claude 的参考代码在
+<code>n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/</code>（不提交）：M1、M2
+是 Day 6 上板验证过的那份，M3
+编译通过、<strong>还没上板</strong>。设计和计划见
+<code>n0_nvr_mosaic/doc/0_设计.md</code>、<code>1_计划.md</code>。核心文件照文档手敲，样板代码直接复制。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 <code>n0_nvr_mosaic/doc/m1流程.md</code> 第 1～3
+节：架构、目录、所有权、M1 的步骤和实测数据</td>
+<td style="text-align: center;">3 h</td>
+<td>能画出"4 个解码线程 + 4 个队列"的图</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>手敲 M1
+核心文件：<code>decoder/mpp_decoder.cpp</code>、<code>pipeline/decode_stage.cpp</code>、<code>app/m1_decode_channels.cpp</code>（清单见
+m1流程.md 第 2.7 节）；编译、上板跑 <code>m1</code></td>
+<td style="text-align: center;">4 h</td>
+<td>4 路帧数 1803/1803/60/60，错误帧 0（和文档里的实测对得上）</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>读 <code>m2流程.md</code>：RGA 缩放进目标矩形、为什么用 CPU
+涂黑而不是 <code>imfill</code></td>
+<td style="text-align: center;">3 h</td>
+<td>能说清 m2流程.md 里两张抓图（第 30、300
+张）为什么下面一行停住了</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>和 Claude 一起上板跑参考代码的 M3：在参考目录
+<code>BUILD_DIR=build ./run_on_board_with_mac.sh m3</code>，把
+<code>/userdata/av/mosaic.h265</code> <code>adb pull</code> 回 Mac
+验收（命令见"验收"）</td>
+<td style="text-align: center;">2 h</td>
+<td>M3 跑通；跑两次，比较 md5 是否一致</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>读 Claude 写好的 <code>m3流程.md</code>（M3 跑通后 Claude
+再写，代码和实测数据都来自这次上板）</td>
+<td style="text-align: center;">2 h</td>
+<td>能讲清"拼一张、编一张，最后排空编码器"</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>填本周记录</td>
+<td style="text-align: center;">1 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>新建 <code>问题案例库.md</code>（放在 rk_work 根目录），先写 2 条：①
+RGA <code>imfill</code> 在 RK3588
+上失败（dmesg：<code>rga_policy: invalid function policy</code>，原因见
+<code>Rockchip_FAQ_RGA_CN.md</code> 第 1442 行附近：填色只有 RGA2
+能做，RGA2 只能访问 4GB 以内的内存）；② H.265 解出来 stride 是
+2304。格式：现象 → 怎么定位 → 根因 → 怎么修 → 依据</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>C++：RAII、<code>unique_ptr</code> 加删除器、移动语义。拿 Day 6 的
+<code>MppFramePtr</code>、<code>MppBufferGroupPtr</code>
+当例子，自己解释"为什么 <code>DecodeChannel</code> 里 decodeStage
+要声明在 frameQueue 前面"</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li>n0
+文档：<code>3_one_year_work/N0_work/n0_nvr_mosaic/doc/m1流程.md</code>（手敲清单在"2.7
+哪些要自己敲"）、<code>m2流程.md</code>（底稿是 Day 6 的同名文档）</li>
+<li>n0
+参考代码：<code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/</code>（M3
+入口 <code>src/app/m3_encode_mosaic.cpp</code>）</li>
+<li>多路解码的官方示例：<code>rk_code/external/mpp/test/mpi_dec_multi_test.c</code></li>
+<li>MPP 编码接口：《MPP
+开发参考》<code>rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md</code>
+第 533 行起（3.4～3.6 编码器）</li>
+<li>stride 的来源（已在 Day 6 核对）：H.265 是
+<code>hal_h265d_com.c:88</code> 的 <code>hevc_hor_align</code>；H.264 见
+<code>hal_h264d_vdpu34x.c:1209</code></li>
+</ul>
+<h2 id="验收">验收</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 在 Mac 上，pull 回来以后</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-v</span> error <span class="at">-count_frames</span> <span class="at">-select_streams</span> v:0 <span class="dt">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-show_entries</span> stream=codec_name,width,height,nb_read_frames mosaic.h265</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 期望：codec_name=hevc，width=1920，height=1080，nb_read_frames=1803</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ffmpeg</span> <span class="at">-v</span> error <span class="at">-i</span> mosaic.h265 <span class="at">-f</span> null <span class="at">-</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 期望：没有任何输出（0 个解码错误）</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" />M1 手敲版上板：帧数
+1803/1803/60/60，错误帧 0</label></li>
+<li><label><input
+type="checkbox" />M3：上面两条命令结果符合期望</label></li>
+<li><label><input type="checkbox" />跑两次 M3，记下两次的 md5
+是否一致（不一致也要记下来，写进问题案例库）</label></li>
+<li><label><input type="checkbox" />问题案例库有 2 条</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>MPP 解码器内部怎么调度两个硬件核心（<code>/proc/mpp_service</code>
+里的 rkvdec-core0/1）：知道"有两个核"就够。</li>
+<li>RGA2 和 RGA3 的硬件区别：知道"填色只能 RGA2 做、RGA2 只能访问
+4GB"就够。</li>
+</ul>
+<p>碰到了记进 Day 6 的"以后再挖"清单。</p>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

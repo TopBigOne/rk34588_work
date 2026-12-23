@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第34周_N7_M3M4_HLS</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-34-周2027-07-12--07-18n7-http-flvhls可选-m3-hls--m4-android-端播放"
+id="toc-第-34-周2027-07-12--07-18n7-http-flvhls可选-m3-hls--m4-android-端播放">第
+34 周（2027-07-12 ～ 07-18）：N7 HTTP-FLV/HLS（可选）· M3 HLS + M4
+Android 端播放</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-34-周2027-07-12--07-18n7-http-flvhls可选-m3-hls--m4-android-端播放">第
+34 周（2027-07-12 ～ 07-18）：N7 HTTP-FLV/HLS（可选）· M3 HLS + M4
+Android 端播放</h1>
+<blockquote>
+<p><strong>所属</strong>：Q3 · <a href="../2_nvr_work/README.html">N7
+HTTP-FLV 和 HLS</a> ｜ <a href="第33周_N7_M1M2_FLV和HTTP-FLV.html">← 第
+33 周</a> ｜ <a href="第35周_N13_摄像头链路.html">第 35 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<blockquote>
+<p><strong>N7
+是可选阶段。不做的话，本周就当缓冲周，补面试暴露的短板。</strong></p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ol type="1">
+<li>复用 N3 录像分段的思路，输出 TS 分片 + m3u8 播放列表，Safari
+或手机浏览器能看。</li>
+<li>在 Android 手机上用 ExoPlayer 播 HLS 和
+HTTP-FLV（你的老本行），记录两种协议的延迟。</li>
+<li>用自己写的 TS 解包器检查生成的 TS 文件。</li>
+</ol>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>HLS 的延迟为什么高（通常是秒级）？主要由什么决定？</li>
+<li>TS 里 PAT → PMT → PES 是怎么一步步找到视频数据的？</li>
+<li>m3u8 里
+<code>#EXT-X-TARGETDURATION</code>、<code>#EXT-X-MEDIA-SEQUENCE</code>
+是什么意思？</li>
+<li>为什么每个 TS 分片最好从 I 帧开始？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>面试多的那周主线可以停</strong>，被问倒的问题记下来，回来补。</li>
+<li>代码分工：按 C 方案（<strong>待确认</strong>），TS 封装和 HTTP 由
+Claude 写；ExoPlayer 的 Android 小 demo 你写（老本行）；TS
+解包器是你的并行任务。</li>
+<li>第 33 周的 HTTP 服务。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 Claude 写的 TS 封装：PAT、PMT、PES、PCR，每 188 字节一个包</td>
+<td style="text-align: center;">3 h</td>
+<td>代码读懂</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>按 2 秒在 I 帧处切分 TS，滚动更新 m3u8</td>
+<td style="text-align: center;">2 h</td>
+<td>目录里有滚动的 TS 和 m3u8</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Safari 或手机浏览器播放；用第 29 周的方法测延迟</td>
+<td style="text-align: center;">2 h</td>
+<td>画面 + 延迟数据</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>用你的 TS 解包器解析生成的 TS：打印 PAT、PMT、PES 的关键字段</td>
+<td style="text-align: center;">3 h</td>
+<td>两边的实现互相验证</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Android：ExoPlayer 播 HLS 和 HTTP-FLV（HTTP-FLV
+需要额外的扩展，<strong>未核对</strong>）</td>
+<td style="text-align: center;">3 h</td>
+<td>手机上能看，两个延迟数字</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>改分片时长（1 / 2 / 6 秒），看延迟怎么变</td>
+<td style="text-align: center;">2 h</td>
+<td>表格：分片时长 vs 延迟</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：把 TS 解包器写完：PAT → PMT → PES，能把视频 PES
+里的 H.264 拼回 <code>.h264</code> 文件（第 36～37 周 GB28181 的 PS
+封装和它很像）。</li>
+<li><strong>F</strong>：复盘面试。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>RFC 8216（HLS）</li>
+<li>ISO/IEC 13818-1 中 TS 的部分（只看 PAT、PMT、PES 的表格）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>浏览器或手机能看 HLS；ExoPlayer 能播</li>
+<li>延迟对比表多了 HLS 一行，有"分片时长 vs 延迟"的数据</li>
+<li>TS 解包器能从 TS 里拆出能播的 <code>.h264</code></li>
+<li>能脱稿回答上面 4 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>LL-HLS（低延迟 HLS）、fMP4 版 HLS</li>
+<li>DASH</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

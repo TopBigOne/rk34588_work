@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第41周_N14_M1_Camera2和MediaCodec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-41-周2027-08-30--09-05n14-手机当-ipc--camera2-采集--mediacodec-硬件编码"
+id="toc-第-41-周2027-08-30--09-05n14-手机当-ipc--camera2-采集--mediacodec-硬件编码">第
+41 周（2027-08-30 ～ 09-05）：N14 手机当 IPC · Camera2 采集 + MediaCodec
+硬件编码</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-41-周2027-08-30--09-05n14-手机当-ipc--camera2-采集--mediacodec-硬件编码">第
+41 周（2027-08-30 ～ 09-05）：N14 手机当 IPC · Camera2 采集 + MediaCodec
+硬件编码</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a href="../2_nvr_work/README.html">N14
+手机当 IPC</a> ｜ <a href="第40周_N4_M3M4_倍速和界面.html">← 第 40
+周</a> ｜ <a href="第42周_N14_M2_手机推流进NVR.html">第 42 周 →</a> ｜
+<a href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约
+15 小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li>用<strong>手机</strong>（不给板子刷 Android）：Camera2 采集 →
+MediaCodec 编码 H.264 → 存成 <code>.h264</code> 文件。</li>
+<li>把 MediaCodec 和 MPP
+放在一起对照：都是硬件编码器，接口设计有什么相同和不同。</li>
+<li>代码由谁写：按概览的 C 方案，N14 由 Claude 写。你原来就做 Android
+开发，想自己写也可以，开始前定。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>MediaCodec 的输入、输出 buffer 队列是怎么工作的？和 MPP 的
+<code>encode_put_frame</code> / <code>encode_get_packet</code>
+对照，有什么相同和不同？</li>
+<li>用 Surface 作为编码器输入时，Camera2
+的画面是怎么"直接"进编码器的？有没有经过 CPU 拷贝？</li>
+<li><code>BUFFER_FLAG_CODEC_CONFIG</code> 标记的那个输出 buffer
+里装的是什么？</li>
+<li>MediaCodec 输出的 H.264 是 Annex-B（带起始码）还是
+AVCC？（本周用实测回答）</li>
+<li><code>KEY_I_FRAME_INTERVAL</code> 和 MPP 的 <code>rc:gop</code>
+是一回事吗？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>一台 Android 手机，开发者模式和 USB 调试都打开。</li>
+<li>Android Studio 环境（你原来的开发环境）。</li>
+<li>第 7～9 周 E 线写的 H.264 SPS 解析器。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>定架构：Android
+工程，分采集（camera）、编码（encoder）、输出（sink）三层，和 rk_work
+的分层对应</td>
+<td style="text-align: center;">2 h</td>
+<td>架构写进流程文档</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Camera2 打开后置摄像头，预览</td>
+<td style="text-align: center;">1.5 h</td>
+<td>手机上能看到预览</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>创建 H.264 编码器：MediaFormat 里设宽高、码率、帧率、I
+帧间隔，颜色格式用 Surface 输入；<code>createInputSurface()</code> 交给
+Camera2 作为输出目标</td>
+<td style="text-align: center;">3 h</td>
+<td>编码器启动，日志里能看到输出 buffer</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>输出循环：<code>dequeueOutputBuffer</code> 取码流，处理
+<code>BUFFER_FLAG_CODEC_CONFIG</code>，写成 <code>.h264</code> 文件</td>
+<td style="text-align: center;">2.5 h</td>
+<td><code>adb pull</code> 拿到文件，ffplay 能播</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>分析码流：ffprobe 看格式和帧类型；用自己的 SPS
+解析器解宽、高、profile；确认是不是 Annex-B</td>
+<td style="text-align: center;">2 h</td>
+<td>第 4 个问题的答案（实测）</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>写一页对照：MediaCodec 和 MPP
+的创建、配置、送帧、取码流、释放，各用哪个接口</td>
+<td style="text-align: center;">2 h</td>
+<td>对照表（以后面试讲"两个平台的硬编"用）</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>码控：分别设 <code>BITRATE_MODE_CBR</code> 和
+<code>BITRATE_MODE_VBR</code>，看实际码率，和第 25 周 N6 的结论对照</td>
+<td style="text-align: center;">2 h</td>
+<td>一张码率对比表</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：用 Android Studio 的 Profiler 或
+<code>adb shell top</code> 看编码时的 CPU 占用，和 MPP 硬编对照。</li>
+<li><strong>F</strong>：按面试反馈补短板。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li><a href="../2_nvr_work/README.html">2_nvr_work/README.md</a> 的 N14
+一节</li>
+<li>Android 官方文档：MediaCodec、MediaFormat、Camera2</li>
+<li>Day 1、Day 3 的 MPP 编码代码（用来对照）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>手机录 30 秒，<code>.h264</code> 文件在 Mac 上能用 ffplay
+播放，帧率、分辨率和设置的一致。</li>
+<li>对照表写完，能口头讲清 MediaCodec 和 MPP 编码接口的异同。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>Codec2、OMX 框架层（第 47 周探路时再看）</li>
+<li>Camera HAL（第 48 周探路时再看）</li>
+<li>音频采集和编码（AudioRecord + MediaCodec
+AAC）本周不做；原理和板子上的 ALSA + AAC 一样（NA M1、M3）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

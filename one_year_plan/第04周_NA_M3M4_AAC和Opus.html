@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第04周_NA_M3M4_AAC和Opus</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-04-周2026-12-14--12-20na--m3-aac-编码和-adts--m4-opus-和三种编码对比"
+id="toc-第-04-周2026-12-14--12-20na--m3-aac-编码和-adts--m4-opus-和三种编码对比">第
+04 周（2026-12-14 ～ 12-20）：NA · M3 AAC 编码和 ADTS ＋ M4 Opus
+和三种编码对比</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-04-周2026-12-14--12-20na--m3-aac-编码和-adts--m4-opus-和三种编码对比">第
+04 周（2026-12-14 ～ 12-20）：NA · M3 AAC 编码和 ADTS ＋ M4 Opus
+和三种编码对比</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a
+href="../2_nvr_work/README.html#na-na_audio音频采集编码封装和同步3-周">NA
+na_audio：音频采集、编码、封装和同步</a> ｜ <a
+href="第03周_NA_M1M2_采集PCM和G711.html">← 第 03 周</a> ｜ <a
+href="第05周_NA_M5M6_音视频封装同步和对讲.html">第 05 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>把麦克风采集的 PCM 实时编成 <strong>AAC</strong>（FFmpeg 自带的 aac
+编码器），自己写 ADTS 头，存成 Mac 上能播的 <code>.aac</code>；再用
+<strong>libopus</strong> 编成 Opus。最后用同一段录音比较
+G.711、AAC、Opus 三种编码。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>AAC 一帧固定多少个样本？48 kHz 时一帧多少毫秒？Opus
+一帧通常多长？为什么语音通话要用短帧？</li>
+<li>ADTS 头和 AudioSpecificConfig（ASC）分别是什么？什么时候用
+ADTS（<code>.aac</code> 文件、TS），什么时候用 ASC（MP4 的 esds、FLV 的
+AAC sequence header、SDP 的 <code>config=</code>）？</li>
+<li>这和视频的 Annex-B（每帧带起始码）/ AVCC（参数集放
+extradata）是不是一回事？</li>
+<li>为什么 FFmpeg 的 aac 编码器只收
+<code>FLTP</code>？编码器的"前置填充"（priming /
+initial_padding）是什么，对音画同步有什么影响？</li>
+<li>RK3588 有没有硬件音频编码器？音频为什么都用 CPU 软件编码，CPU
+占用大概多少？</li>
+<li>G.711、AAC、Opus 各适合什么场景？（安防平台、录像/直播、WebRTC
+对讲）</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 03 周完成：能采集、能重采样。</li>
+<li>库（2026-12-05 查过）：sysroot 里有 <code>libavcodec</code>（FFmpeg
+4.4）、<code>libswresample</code>、<code>libopus</code>、<code>libopusenc</code>；板子的
+FFmpeg 有
+<code>aac</code>、<code>libopus</code>、<code>pcm_alaw</code>、<code>pcm_mulaw</code>
+编码器，<strong>没有 libfdk_aac</strong>。板子 <code>/usr/lib</code>
+里有 <code>libopus.so</code>，<strong>没有
+<code>libopusenc.so</code></strong>（要用时从 sysroot 推到
+<code>/userdata</code>）。</li>
+<li>Claude 已写好 <code>m3流程.md</code>、<code>m4流程.md</code>
+和参考实现。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：<strong>AAC 编码循环（送帧、取包、凑满 1024
+个样本）、ADTS 头的写和解析、Opus 编码循环由你写</strong>；对比脚本
+Claude 写。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 FFmpeg 示例 <code>encode_audio.c</code>，画出
+<code>avcodec_send_frame</code> → <code>avcodec_receive_packet</code>
+的顺序；对照 Day 1 的 MPP 编码，看音频和视频的编码接口哪里一样</td>
+<td style="text-align: center;">1.5 h</td>
+<td>一张调用顺序图</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><strong>M3 AAC 编码</strong>：48 kHz FLTP → aac 编码器（AAC-LC，64
+kbit/s）；采集的 period 是 20 ms（960 个样本），编码器要 1024 个 →
+自己写一个小的样本缓冲凑帧；结束时送空帧把编码器冲干净</td>
+<td style="text-align: center;">4 h</td>
+<td>实时编码，不丢样本</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><strong>ADTS 头自己写</strong>（7
+字节：同步字、profile、采样率索引、声道、帧长）；写成
+<code>.aac</code>，Mac 上用 ffplay 播；再写一个 ADTS
+解析器打印每帧的长度；从编码器的 <code>extradata</code> 拿 2 字节
+ASC，和 ADTS 里的字段对照</td>
+<td style="text-align: center;">3 h</td>
+<td><code>.aac</code> 能播；ADTS 和 ASC 能互相换算</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>用 <code>ffprobe -show_streams</code> 看
+<code>initial_padding</code>（前置填充，<strong>推断</strong>是 1024
+个样本，本周核对）；记下编码一帧的耗时和整体 CPU 占用</td>
+<td style="text-align: center;">1 h</td>
+<td>实测数字</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td><strong>M4 Opus 编码</strong>：libopus，48 kHz 单声道、20 ms
+一帧、<code>OPUS_APPLICATION_VOIP</code>，码率 24
+kbit/s；先存成裸帧并自己记长度，再用 libopusenc（或 FFmpeg）存成
+<code>.opus</code> 在 Mac 上播</td>
+<td style="text-align: center;">2.5 h</td>
+<td><code>.opus</code> 能播</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><strong>三种编码对比</strong>：同一段 10
+秒录音（说话、安静各一半），分别用 G.711（第 03 周）、AAC、Opus
+编码，比较码率、每帧时长、算法延迟、编码耗时；拉回 Mac
+听，记下主观感受</td>
+<td style="text-align: center;">2 h</td>
+<td>一张对比表</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>review + 填本周记录</td>
+<td style="text-align: center;">1 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>读 ADTS 头的位定义（ISO 14496-3 第 1.A.2 节），手算一个真实
+<code>.aac</code> 文件头 7 个字节每一位的意思</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>C++：环形缓冲区（音频凑帧刚好用上），写一遍并写测试</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li>FFmpeg
+示例：<code>/usr/local/ffmpeg/4.4/share/ffmpeg/examples/encode_audio.c</code>、<code>transcode_aac.c</code>（重采样
++ 凑帧 + AAC，最接近本周）</li>
+<li>AAC：ISO/IEC 14496-3（ADTS 在 1.A.2，AudioSpecificConfig 在
+1.6.2.1）</li>
+<li>Opus：RFC 6716（编码）、<code>opus/opus.h</code> 的注释；libopusenc
+的 <code>opusenc.h</code></li>
+<li>Day 8 播放器的 AAC
+<strong>解码</strong>（反方向）：<code>1_base_work/day8_qt_player/src/audio/</code></li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />板子上实时采集并 AAC 编码 30
+秒，<code>.aac</code> 在 Mac 上能播，<code>ffprobe</code> 显示 aac
+LC、48000 Hz、时长约 30 秒</label></li>
+<li><label><input type="checkbox" />自己的 ADTS 解析器打印出的帧数 =
+ffprobe 的帧数</label></li>
+<li><label><input type="checkbox" /><code>.opus</code> 能播</label></li>
+<li><label><input
+type="checkbox" />三种编码的对比表（码率、帧长、编码耗时、主观音质）</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>AAC 的编码算法（MDCT、心理声学模型）、HE-AAC 的
+SBR/PS：够用线是"知道 HE-AAC 适合低码率"。</li>
+<li>Opus 内部的 SILK/CELT
+混合结构：够用线是"语音和音乐都能编、延迟低、WebRTC 必须支持"。</li>
+<li>MP3：老格式，安防和 WebRTC 都不用。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第02周_N0_M4和M5上板</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-02-周2026-11-30--12-06n0--m4m5-上板"
+id="toc-第-02-周2026-11-30--12-06n0--m4m5-上板">第 02 周（2026-11-30 ～
+12-06）：N0 · M4、M5 上板</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-02-周2026-11-30--12-06n0--m4m5-上板">第 02 周（2026-11-30 ～
+12-06）：N0 · M4、M5 上板</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N0
+收尾 Day 6、Day 8</a> ｜ <a href="第01周_N0_M1到M3上板.html">← 第 01
+周</a> ｜ <a href="第03周_NA_M1M2_采集PCM和G711.html">第 03 周 →</a> ｜
+<a href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约
+15 小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>把拼好的 2×2 画面显示到板子屏幕上（M4）；新增 M5：4
+路不同帧率按一个主时钟对齐拼图，亲手写一遍“画面追时钟”；读懂 Day 8
+播放器“视频追音频”是怎么做的。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>播放器以哪个时钟为准？为什么通常选音频，而不是视频？</li>
+<li>一帧视频解出来时，如果比时钟"早"，播放器怎么做？如果"晚"了 200
+ms，又怎么做？阈值是多少？</li>
+<li>裸的 H.265
+码流（没有时间戳）交给播放器，播放速度由什么决定？为什么可能播得飞快？</li>
+<li>板子上运行图形程序，为什么要设置
+<code>XDG_RUNTIME_DIR</code>？不设会怎样？</li>
+<li>M5 里 15 fps 那一路为什么每帧要显示两次？60 fps
+那一路丢掉的帧去哪了？主时钟为什么要等 4 路都拿到第一帧才开始走？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 01 周的 M3 已跑通，<code>mosaic.h265</code> 验收通过。</li>
+<li>板子接好屏幕，weston 桌面能显示（Day 7 已经在板子屏幕上跑过
+Qt）。</li>
+<li>Day 8
+测试视频：<code>1_base_work/day8_qt_player/test_media/sync_test_1080p.mp4</code>（已核对存在；生成脚本
+<code>make_test_media.sh</code>）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写（2026-11-20 定）：M4、M5 先由 Claude
+写参考代码（<code>n0_nvr_mosaic/claude_reference/第02周_N0_M4和M5上板/</code>），你照
+<code>m4流程.md</code>、<code>m5流程.md</code> 在
+<code>n0_nvr_mosaic/src/</code> 里重写；Day 8 只读不写。Day 8 播放器
+2026-11-19 已经上板通过，本周不再上板。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>手敲第 01 周剩下的 M2、M3
+核心文件：<code>rga/rga_compositor.cpp</code>、<code>pipeline/mosaic_compose_stage.cpp</code>、<code>encoder/mpp_encoder.cpp</code>、<code>app/m3_encode_mosaic.cpp</code>；自己的版本上板跑
+m2、m3</td>
+<td style="text-align: center;">4 h</td>
+<td>数字和参考代码一样（1803 张大图，mosaic.h265 1803 帧）</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>M4：上板跑 <code>run_m4_on_board_with_mac.sh</code>（板子上
+<code>mkfifo</code>，编码输出写进
+FIFO，<code>gst-launch-1.0 filesrc location=&lt;FIFO&gt; ! h265parse ! mppvideodec ! waylandsink</code>，要
+<code>XDG_RUNTIME_DIR=/var/run</code>）；读 <code>m4流程.md</code></td>
+<td style="text-align: center;">2 h</td>
+<td>屏幕上 2×2
+画面在动；记下是不是播得飞快（裸码流没有时间戳，<strong>这是允许的</strong>，写进问题案例库）</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>读 <code>m5流程.md</code>：主时钟、每帧的时间戳怎么来、每一格“换帧 /
+重复 / 丢弃”的规则</td>
+<td style="text-align: center;">1.5 h</td>
+<td>能在纸上画出“时钟刻度 × 4 路帧”的时间轴</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>M5
+手敲：<code>sync/master_clock.cpp</code>、<code>FrameQueue::tryPopIfDue</code>、<code>MosaicComposeStage::composeAlignedMosaic</code>；先跑
+<code>m5test</code> 自测，再跑 <code>m5</code></td>
+<td style="text-align: center;">4 h</td>
+<td>每路“显示 / 重复 / 丢弃”和 m5
+文档的预期表对得上（误差说得清原因）；<code>m5screen</code>
+上屏速度正常</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>读 Day 8 <code>doc/0_架构设计.md</code> 第 2 节数据流、第 5.3
+节音频时钟；读
+<code>src/sync/media_clock.cpp</code>：<code>reset</code>、<code>updateFromAudio</code>、<code>getPositionUs</code></td>
+<td style="text-align: center;">2 h</td>
+<td>能说清“时钟的位置是谁在更新、怎么往前走”</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>读 Day 8 <code>src/pipeline/video_worker.cpp</code> 第 224～241 行和
+<code>video_worker.h</code> 第 124～125 行的两个常量，和自己写的
+<code>composeAlignedMosaic</code> 对照</td>
+<td style="text-align: center;">1.5 h</td>
+<td>能回答本周问题 2；说清 Day 8 “晚 100 ms 才丢”和 M5
+“同一拍有更新的帧就丢”的区别</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>填本周记录</td>
+<td style="text-align: center;">1 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>问题案例库补 1～2 条（M4 播放速度、M5 实测和预期的差距）</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>C++：继续 RAII 和移动语义；读 Day 8 的
+<code>MediaClock</code>，看它怎么用 <code>mutex</code> 保护共享状态</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li>Day 6 M4
+的命令（上一轮会话定的方案，未实测）：<code>gst-launch-1.0 filesrc location=FIFO ! h265parse ! mppvideodec ! waylandsink</code>，环境变量
+<code>XDG_RUNTIME_DIR=/var/run</code></li>
+<li>GStreamer 的 MPP
+插件源码：<code>/Users/dev/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10/external/gstreamer-rockchip/gst/rockchipmpp/</code></li>
+<li>Day 8 运行脚本连 weston
+用的环境变量：<code>run_on_board_with_mac.sh</code> 第 22～27 行</li>
+<li>Day 8 同步代码（已核对）：
+<ul>
+<li><code>src/sync/media_clock.h</code>（第 37 行
+<code>updateFromAudio</code>，第 60 行 <code>getPositionUs</code>）</li>
+<li><code>src/pipeline/video_worker.cpp</code> 第 224～241
+行：比时钟早就睡（每次最多 10 ms），晚了超过 <code>kMaxLateUs</code>
+就丢帧</li>
+<li><code>src/pipeline/video_worker.h</code> 第 124 行
+<code>kMaxLateUs = 100 * 1000</code>（100 ms），第 125 行
+<code>kMaxWaitSliceUs = 10 * 1000</code></li>
+</ul></li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />屏幕上能看到 2×2
+拼图在动；记下用了哪种方式控制播放速度</label></li>
+<li><label><input type="checkbox" />M5：<code>m5test</code>
+自测通过；<code>m5</code>
+每路数字和预期表对得上；<code>mosaic_m5.h265</code> ffprobe 帧数 =
+打印的大图张数</label></li>
+<li><label><input
+type="checkbox" />不看代码，口头讲清：以音频时钟为准；视频早了等（每次最多睡
+10 ms），晚了超过 100 ms 就丢</label></li>
+<li><label><input
+type="checkbox" /><code>m4流程.md</code>、<code>m5流程.md</code>
+已写（Claude）</label></li>
+<li><label><input type="checkbox" /><strong>N0 完成</strong>：在 <a
+href="../2_nvr_work/README.html">2_nvr_work/README.md</a> 第 8 节把 N0
+标成 ✅</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>GStreamer 的插件机制、caps 协商：只要会用
+<code>gst-launch-1.0</code> 拼一条管道。</li>
+<li>weston/Wayland 的协议：知道"图形程序要连上 weston 的 socket，socket
+在 <code>XDG_RUNTIME_DIR</code> 下"就够。</li>
+<li>播放器的 seek 实现（<code>0_架构设计.md</code> 第 5.5 节）：N4
+回放时再看。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

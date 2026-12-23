@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第13周_N3_M3_录像索引</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-13-周2027-02-15--02-21n3--m3-录像索引"
+id="toc-第-13-周2027-02-15--02-21n3--m3-录像索引">第 13 周（2027-02-15
+～ 02-21）：N3 · M3 录像索引</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-13-周2027-02-15--02-21n3--m3-录像索引">第 13 周（2027-02-15
+～ 02-21）：N3 · M3 录像索引</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N3
+n3_recorder：录像存储</a> ｜ <a href="第12周_春节缓冲.html">← 第 12
+周</a> ｜ <a href="第14周_N3_M4_循环覆盖和断电保护.html">第 14 周 →</a>
+｜ <a href="../one_year_plan.html">概览</a>
+<strong>投入</strong>：主线约 15 小时，并行约 5 小时（20
+小时是上限，不是指标） <strong>细化程度</strong>：详细
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>每段录像写一条 SQLite
+记录（通道、开始时间、结束时间、路径、大小），能按"某个通道 +
+某个时间段"查出要播哪些文件。回放（N4）和循环覆盖（下周）都靠这个索引。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>为什么不直接遍历录像目录找文件，而要单独建一个索引数据库？</li>
+<li>"查 14:00～14:30 的录像"，SQL 的条件怎么写？为什么不能只写
+<code>start_time &gt;= 14:00 AND end_time &lt;= 14:30</code>？</li>
+<li>记录是在文件<strong>开始</strong>时插入，还是<strong>结束</strong>时插入？如果正在录的时候断电了，两种做法各会留下什么问题？</li>
+<li>查询条件里的字段为什么要建索引（<code>CREATE INDEX</code>）？录了一年以后不建会怎样？</li>
+<li>录像线程写数据库，回放线程同时查数据库，会不会冲突？SQLite
+怎么处理？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 11 周的分段录像已跑通。</li>
+<li>SQLite 库：交叉编译工具链的 sysroot
+里已经有（<code>/Users/dev/rk-toolchain/atk-dlrk3588-toolchain/aarch64-buildroot-linux-gnu/sysroot/usr/include/sqlite3.h</code>，版本
+3.39.2；<code>usr/lib/libsqlite3.so</code>），已核对。<strong>板子上有没有
+<code>libsqlite3.so</code>
+还没确认</strong>，开工前先查：<code>adb shell "ls /usr/lib/libsqlite3*"</code>。sysroot
+和板子系统是同一个 Buildroot 编出来的，大概率有（推断）。</li>
+<li>Mac 上有 <code>sqlite3</code>
+命令（<code>/usr/bin/sqlite3</code>），可以把数据库
+<code>adb pull</code> 回来直接查。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：按 C
+方案（待用户确认），<strong>表结构设计、索引的增删查由你写</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>在 Mac 上用 <code>sqlite3</code>
+命令行练习：建表、插入、按时间段查询、建索引、<code>EXPLAIN QUERY PLAN</code>
+看有没有用上索引</td>
+<td style="text-align: center;">2 h</td>
+<td>一份调好的 SQL</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>设计表：<code>recordings(id, channel_index, start_time_ms, end_time_ms, file_path, size_bytes)</code>；在
+<code>(channel_index, start_time_ms)</code> 上建索引。写进 N3
+的架构文档，和 Claude 确认</td>
+<td style="text-align: center;">1.5 h</td>
+<td>表结构定稿</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>写一个 <code>RecordIndex</code>
+类：打开数据库（不存在就建表）、插入一条、更新结束时间和大小、按时间段查询；用
+<code>sqlite3_prepare_v2</code> + 绑定参数，不拼 SQL 字符串</td>
+<td style="text-align: center;">4 h</td>
+<td>单独的测试程序能增删查</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>接进分段录像：开始一个新文件时插入一条（结束时间先空着）；切文件时补上结束时间和大小</td>
+<td style="text-align: center;">2.5 h</td>
+<td>录 10 分钟后，数据库里有 10 条记录</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>查询测试：按"ch0 + 某个 3
+分钟的时间段"查，结果应包括和这段时间<strong>有重叠</strong>的所有文件</td>
+<td style="text-align: center;">2 h</td>
+<td>见"验收"</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>review + 填本周记录</td>
+<td style="text-align: center;">3 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>MP4 box 遍历器：找到 <code>mvhd</code> 或
+<code>mdhd</code>，打印出时长（duration / timescale），和 ffprobe
+显示的时长对比</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>数据结构：环形缓冲区（固定容量、读写指针、满和空怎么区分），写完对比
+Day 5 <code>frame_queue</code> 的实现</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li>SQLite C
+接口：<code>sqlite3_open</code>、<code>sqlite3_exec</code>、<code>sqlite3_prepare_v2</code>、<code>sqlite3_bind_*</code>、<code>sqlite3_step</code>、<code>sqlite3_finalize</code>（头文件就是上面
+sysroot 里的 <code>sqlite3.h</code>）</li>
+<li>SQLite 官方文档"An Introduction To The SQLite C/C++
+Interface"（在线）</li>
+<li>时间段重叠的判断：两段 [a1, a2) 和 [b1, b2) 重叠的条件是
+<code>a1 &lt; b2 AND b1 &lt; a2</code></li>
+<li>第 11 周的分段录像代码</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />录 10 分钟，数据库里有 10
+条记录，开始/结束时间和文件名对得上，<code>size_bytes</code> 和
+<code>ls -l</code> 一致</label></li>
+<li><label><input type="checkbox" />查"ch0 + 跨两个文件的 3
+分钟"，返回正好那几个文件</label></li>
+<li><label><input type="checkbox" /><code>EXPLAIN QUERY PLAN</code>
+显示查询用上了索引</label></li>
+<li><label><input type="checkbox" />录到一半 Ctrl+C
+停掉，最后一条记录的结束时间是空的；想清楚下周怎么修复它（断电保护）</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>ORM、数据库连接池：直接用 SQLite C 接口。</li>
+<li>SQLite 的 WAL
+模式、事务隔离的细节：知道"同一时间只有一个写者"就够，下周碰到性能问题再看。</li>
+<li>多通道：表里有 <code>channel_index</code> 字段，但本周只测
+ch0。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

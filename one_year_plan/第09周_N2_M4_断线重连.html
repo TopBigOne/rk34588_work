@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第09周_N2_M4_断线重连</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-09-周2027-01-18--01-24n2--m4-断线重连--丢包恢复n2-收尾"
+id="toc-第-09-周2027-01-18--01-24n2--m4-断线重连--丢包恢复n2-收尾">第 09
+周（2027-01-18 ～ 01-24）：N2 · M4 断线重连 + 丢包恢复（N2 收尾）</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-09-周2027-01-18--01-24n2--m4-断线重连--丢包恢复n2-收尾">第 09
+周（2027-01-18 ～ 01-24）：N2 · M4 断线重连 + 丢包恢复（N2 收尾）</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N2
+n2_rtsp_client：自己写 RTSP 客户端</a> ｜ <a
+href="第08周_N2_M2M3_解包和解码.html">← 第 08 周</a> ｜ <a
+href="第10周_N3_M1_转封装MP4.html">第 10 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⏭
+跳过（2026-11-20 用户定：RTSP 只要会用，不手写
+N1、N2）。这一周空出来，补前面落下的或提前做后面的阶段</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>真实的 NVR 要 7×24
+小时运行，摄像头会重启、网络会断。客户端要能自动重连；发现丢包（seq
+跳变）时，丢掉数据直到下一个 IDR 再继续解码，不花屏。做完 N2 收尾。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>RTP 的 seq 是 16 位的，到 65535 以后回到 0。怎么判断"seq
+跳变"而不把正常的回绕当成丢包？</li>
+<li>丢了一个 P 帧的一部分，为什么后面的画面会一直花，直到下一个
+IDR？</li>
+<li>丢包后"等 IDR"会让画面停多久？GOP
+越长影响越大还是越小？有没有办法让摄像头立刻发一个 IDR？</li>
+<li>重连时为什么要"退避"（每次失败后等更久再试），而不是一直立刻重试？</li>
+<li>服务端已经死了，客户端怎么尽快发现？<code>recv</code>
+一直阻塞怎么办？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 08 周解包和解码都已跑通。</li>
+<li>故障注入需要服务端配合：Claude 在 N1 服务端加一个"每 N 个包丢 1
+个"的调试开关（走 TCP 不会真丢包，所以在服务端模拟）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：按 C 方案（待用户确认），<strong>seq 跳变检测、等 IDR
+的逻辑、重连状态机由你写</strong>；服务端的丢包开关由 Claude 加。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>seq 检查：记下上一个 seq，用 16 位无符号减法算差值，差值不是 1
+就算丢包（参考 RFC 3550 附录 A.1 的思路）</td>
+<td style="text-align: center;">2 h</td>
+<td>打开丢包开关后，日志能报出每次丢了几个包</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>丢包后进入"等 IDR"状态：丢弃后面的数据，直到收到 IDR（H.264 类型
+5；H.265 类型 19/20）再恢复送解码器</td>
+<td style="text-align: center;">2.5 h</td>
+<td>丢包后画面不花，只是短暂停住</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>H.265 源也测一遍重组和等 IDR（用 <code>out_720p.h265</code>）</td>
+<td style="text-align: center;">1.5 h</td>
+<td>两种编码都正常</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>断线检测：<code>recv</code> 返回 0 或出错；再加一个超时（比如 5
+秒收不到数据就认为断了，用 <code>SO_RCVTIMEO</code> 或
+<code>poll</code>）</td>
+<td style="text-align: center;">2 h</td>
+<td>服务端被 <code>kill</code> 后，客户端几秒内发现</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>重连：关掉旧连接、清掉重组缓存和解码器状态，重新走
+OPTIONS…PLAY；失败时按 1、2、4、8 秒退避，上限 10 秒左右</td>
+<td style="text-align: center;">2 h</td>
+<td>服务端重启后，客户端自动恢复出画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><strong>故障注入</strong>（Claude 出题）：例如重连后 SPS
+变了（分辨率变化）、seq 回绕、服务端只回一半的 RTSP 回复就断开</td>
+<td style="text-align: center;">2 h</td>
+<td>每个故障：现象 → 定位 → 根因</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td><strong>模拟面试</strong> 5 题；<strong>问题案例库</strong>补齐 N2
+的条目；README 第 8 节把 N2 标成 ✅</td>
+<td style="text-align: center;">2 h</td>
+<td>问题案例库新增至少 2 条</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td>填本周记录</td>
+<td style="text-align: center;">1 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>SPS
+解析器收尾：处理裁剪（<code>frame_cropping_flag</code>），算出真正的宽高（比如
+1920×1080，而不是宏块对齐后的 1920×1088）；用 aaa.264 和 Day 4 的
+<code>main_1080p.h264</code> 测</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>C++ 多线程收尾：怎么安全地让一个阻塞在 <code>recv</code>
+里的线程退出（关 socket、超时、标志位），对比 Day 6 的
+<code>abortAllChannels</code> 做法</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li><strong>RFC 3550</strong>：附录 A.1 RTP Data Header Validity
+Checks（seq 回绕和跳变的判断方法）</li>
+<li>H.264 NAL 类型表：H.264 标准第 7.4.1 节（Table 7-1）；H.265 NAL
+类型表：H.265 标准第 7.4.2.2 节（Table 7-1）</li>
+<li>Day 6
+的中止传播：<code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/app/channel_helpers.cpp</code>（<code>abortAllChannels</code>）</li>
+<li><code>SO_RCVTIMEO</code>：<code>man 7 socket</code></li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />打开"每 100 个包丢 1
+个"：日志报出丢包次数和服务端统计的一致；画面不花（丢包后停住，下一个
+IDR 恢复）</label></li>
+<li><label><input type="checkbox" />服务端重启 10
+次，客户端每次都能自动恢复出画面</label></li>
+<li><label><input type="checkbox" />服务端 <code>kill -9</code>
+后，客户端 10 秒内发现并开始重连</label></li>
+<li><label><input type="checkbox" />SPS 解析器：aaa.264 解出
+1920×1080（不是 1920×1088）</label></li>
+<li><label><input type="checkbox" />故障注入至少 3
+个都定位出根因</label></li>
+<li><label><input type="checkbox" /><strong>N2
+完成</strong></label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>抖动缓冲（Jitter Buffer）、包重排：TCP 不乱序，用不上；UDP
+时再学（N12 WebRTC 会碰到）。</li>
+<li>NACK 重传、FEC：N12 再学。</li>
+<li>让摄像头立刻发 IDR 的协议手段（RTCP 的
+PLI/FIR）：知道"有这个办法"即可，N12 再学。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

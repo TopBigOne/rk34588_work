@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>av_rd_training_plan</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#音视频研发培养计划总纲"
+id="toc-音视频研发培养计划总纲">音视频研发培养计划（总纲）</a>
+<ul>
+<li><a href="#1-先说清楚的两件事" id="toc-1-先说清楚的两件事">1.
+先说清楚的两件事</a></li>
+<li><a href="#2-用户定下的事2026-11-18"
+id="toc-2-用户定下的事2026-11-18">2. 用户定下的事（2026-11-18）</a></li>
+<li><a href="#3-原则" id="toc-3-原则">3. 原则</a></li>
+<li><a href="#4-把经验练出来的五个办法"
+id="toc-4-把经验练出来的五个办法">4. 把"经验"练出来的五个办法</a></li>
+<li><a href="#5-六条线" id="toc-5-六条线">5. 六条线</a></li>
+<li><a href="#6-时间安排每周-20-小时估算仅供参考"
+id="toc-6-时间安排每周-20-小时估算仅供参考">6. 时间安排（每周 20
+小时估算，仅供参考）</a></li>
+<li><a href="#7-状态不好想放弃的时候先看这一节"
+id="toc-7-状态不好想放弃的时候先看这一节">7.
+状态不好、想放弃的时候，先看这一节</a></li>
+<li><a href="#8-进度" id="toc-8-进度">8. 进度</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="音视频研发培养计划总纲">音视频研发培养计划（总纲）</h1>
+<blockquote>
+<p><strong>制定日期</strong>：2026-11-18 <strong>目标</strong>：从
+Android 应用开发转到音视频研发。用一年左右，把能力和作品练到"3～5
+年音视频研发"的水平，面试经得起深挖。
+<strong>这份文档管什么</strong>：方向、原则、六条线、时间安排。<strong>按周的安排见
+<a
+href="one_year_plan.html">one_year_plan.html</a></strong>。具体每个阶段做什么，见
+<a
+href="2_nvr_work/README.html">2_nvr_work/README.md</a>。凭什么这样排，见
+<a href="2_nvr_work/JD分析.html">2_nvr_work/JD分析.md</a>（18 份真实 JD
+的统计）。</p>
+</blockquote>
+<hr />
+<h2 id="1-先说清楚的两件事">1. 先说清楚的两件事</h2>
+<p><strong>1. 年限省不掉，能做到的是"能力和作品达到这个水平"。</strong>
+招聘时，3～5 年工程师和新人的区别不在于 API 会得多，主要是三样：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>具体是什么</th>
+<th>这份计划怎么练</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原理吃得透</td>
+<td>被追问码流、时间戳、协议细节时答得上来</td>
+<td>E 线手写解析器；关键协议自己实现</td>
+</tr>
+<tr>
+<td>排查过真问题</td>
+<td>花屏、卡顿、延迟、音画不同步、内存泄漏、长时间运行崩溃</td>
+<td>故障注入 + 问题案例库（第 4 节）</td>
+</tr>
+<tr>
+<td>能设计系统</td>
+<td>多线程流水线、buffer 管理、背压、断线恢复、24 小时稳定运行</td>
+<td>每个阶段先定架构；N5 整合</td>
+</tr>
+</tbody>
+</table>
+<p>一年追不平三年，这一点不打包票。计划是：大约 5 个月后（2027-04
+底）有第一版作品（mini NVR v1），先投 1～3
+年的岗位，用面试反馈来校准。</p>
+<p><strong>2. "都要会"不等于每样一样深，要做成 T 型。</strong></p>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>深</strong>（主干）</td>
+<td>嵌入式 Linux 多媒体：RK 的 MPP、RGA、V4L2、NPU，多路流水线；NVR/IPC
+的编码、传输、存储、AI 检测</td>
+</tr>
+<tr>
+<td><strong>熟</strong>（能独立做项目）</td>
+<td>流媒体传输的多种协议；FFmpeg
+处理（抽帧、转码、转封装、转存）；Android 多媒体（应用层）</td>
+</tr>
+<tr>
+<td><strong>懂</strong>（讲得清原理）</td>
+<td>WebRTC 弱网对抗、编解码算法内部、ISP 和 sensor、Android Camera
+HAL</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-用户定下的事2026-11-18">2. 用户定下的事（2026-11-18）</h2>
+<ul>
+<li><strong>时间</strong>：每周大约 20 小时。建议主线 15 小时，E、F
+两条并行线 5 小时。<strong>20 小时是上限，不是指标</strong>，见第 7
+节。</li>
+<li><strong>方向</strong>：先做 NVR/IPC 的<strong>编码、传输、存储、YOLO
+目标检测</strong>，现在继续学 MPP 编解码。</li>
+<li><strong>一个能力，多种技术实现</strong>：例如传输可以分别用
+RTSP、RTMP、WebRTC 来做。具体做法见第 3 节原则 2。</li>
+<li><strong>Android</strong>：先用手机做，不给板子刷 Android 系统。排在
+NVR/IPC 主干之后。</li>
+<li><strong>Camera
+HAL</strong>：先不学。等做完"摄像头链路"阶段，看自己对 sensor/ISP
+这一层有没有兴趣，再搜一批 Camera HAL 的 JD 统计，然后决定。（Camera HAL
+必须在板子上跑 Android 才能学，到时候还要重新评估刷机的成本。）</li>
+</ul>
+<hr />
+<h2 id="3-原则">3. 原则</h2>
+<ol type="1">
+<li><strong>核心代码自己写</strong>：协议状态机、RTP
+打包和解包、封装、录像分段、MPP 封装、YOLO
+后处理。样板代码（参数解析、统计、脚本）可以由 Claude
+写。没亲手写过的代码，面试讲不清。</li>
+<li><strong>一个能力，多种技术实现，按"一深多浅"来做</strong>：
+<ul>
+<li><strong>一深</strong>：选一种自己手写，吃透原理（例如
+RTSP/RTP）。</li>
+<li><strong>多浅</strong>：其他几种用成熟的库实现（例如 WebRTC 用
+libdatachannel），重点放在搞懂它们和"深"的那种有什么不同。</li>
+<li><strong>用实测数据比较</strong>：同一个场景，几种实现各测一组数据（延迟、CPU、码率、文件大小），写进报告。这些对比是用户要求的，不受"不主动做
+A/B 对比"那条约定的限制。</li>
+</ul></li>
+<li><strong>每个知识点划够用线，但线比以前高</strong>：以前的标准是"不懂它，能不能看懂眼前的代码"；现在主干上的知识点，标准是"<strong>面试被连续追问三层，还答得上来</strong>"。主干以外的仍然按老标准，记进"以后再挖"清单。</li>
+<li><strong>先定架构，再写代码</strong>：每个阶段先在流程文档里定好目录、分层、所有权，用户认可后再写。</li>
+<li><strong>每个阶段都要说清它对应 JD 的哪几条</strong>（查 <a
+href="2_nvr_work/JD分析.html">JD分析.md</a>），答不上来的就不做。</li>
+</ol>
+<hr />
+<h2 id="4-把经验练出来的五个办法">4. 把"经验"练出来的五个办法</h2>
+<p>这部分是接近 3～5 年水平的关键，光学 API 做不到。</p>
+<table>
+<thead>
+<tr>
+<th>办法</th>
+<th>怎么做</th>
+<th>什么时候做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>故障注入</strong></td>
+<td>每个阶段做完后，Claude
+故意制造问题让用户排查：丢包、时间戳跳变、断网重连、buffer
+不归还、慢慢泄漏的内存、码流里塞一个坏帧。用户自己定位，Claude
+只给提示</td>
+<td>每个阶段最后一个里程碑之后</td>
+</tr>
+<tr>
+<td><strong>问题案例库</strong></td>
+<td><code>问题案例库.md</code>，每个真问题记一条：现象 → 怎么定位 → 根因
+→ 怎么修 → 依据（源码行号、文档）。面试问"遇到过什么难题"就从这里讲</td>
+<td>碰到就记。第一批：Day 6 的 RGA imfill 失败、H.265 解码出的 stride 是
+2304</td>
+</tr>
+<tr>
+<td><strong>模拟面试追问</strong></td>
+<td>每个里程碑做完，Claude 按面试官的方式问 5 个问题（例："RTP
+时间戳为什么是 90kHz""丢包后为什么要等 IDR"）。用户先答，Claude
+再打分、补充</td>
+<td>每个里程碑之后</td>
+</tr>
+<tr>
+<td><strong>带着问题读开源代码</strong></td>
+<td>ZLMediaKit（协议）、FFmpeg（封装）、MPP（硬件编解码）、rknn_model_zoo（YOLO
+后处理）、ExoPlayer（Android 播放）。每次只读和当前阶段相关的那一块</td>
+<td>每个阶段写代码之前</td>
+</tr>
+<tr>
+<td><strong>按资深工程师的标准 review</strong></td>
+<td>除了命名和注释，还看线程安全、异常路径、资源释放、背压、长时间运行</td>
+<td>每个里程碑</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-六条线">5. 六条线</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>学什么</th>
+<th>怎么练</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A 嵌入式多媒体</strong>（主干）</td>
+<td>MPP
+编解码、RGA、V4L2、码控；<strong>音频采集和编码（ALSA、G.711、AAC、Opus）、音画同步、3A</strong>（2026-12-05
+加）；多路流水线；性能和稳定性</td>
+<td>Day 1～8 → NA、N3、N5、N6、N13</td>
+</tr>
+<tr>
+<td><strong>B 流媒体传输</strong>（主干）</td>
+<td>RTSP/RTP（手写）、RTMP、HTTP-FLV、HLS、WebRTC、GB28181、ONVIF</td>
+<td>N1、N2 → N11、N7、N12 → N9、N8</td>
+</tr>
+<tr>
+<td><strong>C 存储和媒体处理</strong>（主干）</td>
+<td>MP4、fMP4、TS；录像分段、索引、循环覆盖、回放；FFmpeg API
+抽帧、转码、转封装</td>
+<td>N3、N4、N7</td>
+</tr>
+<tr>
+<td><strong>D AI 检测</strong>（主干）</td>
+<td>RKNN、YOLO（v5 → v8）、前处理（RGA）、后处理（NMS）、事件录像</td>
+<td>N10</td>
+</tr>
+<tr>
+<td><strong>E 原理和工具</strong>（并行）</td>
+<td>码流结构（NAL、SPS/PPS、slice、参考帧、QP）、容器、时间戳、音视频同步；ffprobe、Wireshark、perf、gdb、valgrind/ASan</td>
+<td>手写小工具：H.264 SPS 解析器、MP4 box 遍历器、TS
+解包器；跟着主干阶段走</td>
+</tr>
+<tr>
+<td><strong>F 面试基本功</strong>（并行）</td>
+<td>C++（RAII、STL、多线程、智能指针）、Linux
+系统编程（epoll、进程间通信、共享内存）、数据结构与算法</td>
+<td>每周固定几小时</td>
+</tr>
+</tbody>
+</table>
+<p>Android 多媒体（手机上：Camera2 → MediaCodec →
+推流）放在主干之后，作为 N14，见 README。</p>
+<hr />
+<h2 id="6-时间安排每周-20-小时估算仅供参考">6. 时间安排（每周 20
+小时估算，仅供参考）</h2>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>主线（每周约 15 小时）</th>
+<th>并行（每周约 5 小时）</th>
+<th>里程碑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-11 ～ 2027-02</td>
+<td>N0 收尾 Day 6 → NA 音频（2026-12-05 加；N1、N2 已跳过）→ N3
+录像</td>
+<td>E：SPS 解析器、MP4 box 遍历器；F：C++ 基础</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2027-02 ～ 2027-04</td>
+<td>N10 YOLO 检测 → N5 四路整合（perf、24 小时）</td>
+<td>E：perf、valgrind；F：Linux 系统编程</td>
+<td><strong>mini NVR v1 完成，开始投 1～3 年的岗位</strong></td>
+</tr>
+<tr>
+<td>2027-04 ～ 2027-07</td>
+<td>N6 码控（MPP vs x264）→ N11 RTMP → N7 HTTP-FLV/HLS → N12 WebRTC →
+传输协议延迟对比报告</td>
+<td>E：TS 解包器；F：网络编程</td>
+<td>第二个作品：mini IPC（编码 + 多协议输出）</td>
+</tr>
+<tr>
+<td>2027-07 ～ 2027-10</td>
+<td>N13 摄像头链路 → N9 GB28181 / N8 ONVIF → N4 回放 → N14 Android
+手机当 IPC</td>
+<td>按面试反馈补短板</td>
+<td>决定 Camera HAL 要不要学</td>
+</tr>
+</tbody>
+</table>
+<p>这个时间表是按 Day 5、Day 6
+的节奏推断的，没有实测依据。每做完一个阶段，回来按实际用时修正。</p>
+<hr />
+<h2 id="7-状态不好想放弃的时候先看这一节">7.
+状态不好、想放弃的时候，先看这一节</h2>
+<blockquote>
+<p>2026-11-18 写下。用户问："一年啊？我要是放弃了怎么办？"</p>
+</blockquote>
+<p><strong>1. 不是一年，是一段一段的，每段 1～3 个月。</strong>
+一年是全部做完的时间，不是要等一年才有用。真正的终点是<strong>找到音视频的工作</strong>，不是把计划表做完；找到以后，剩下的在工作里学得更快。</p>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>手里有什么</th>
+<th>这时候停下来，算不算白学</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>现在（2026-11）</td>
+<td>Day 1～8：MPP 编解码、V4L2、RGA、多路解码、播放器</td>
+<td>已经能写进简历："熟悉 RK3588 MPP/RGA/V4L2"</td>
+</tr>
+<tr>
+<td>再过约 2 个月（2027-01，N1、N2）</td>
+<td>自己写的 RTSP 服务端和客户端</td>
+<td>面试讲协议时有亲手写的代码，这是很多人没有的</td>
+</tr>
+<tr>
+<td>再过约 5 个月（2027-04 底，含春节和缓冲；N3、N10、N5）</td>
+<td><strong>mini NVR v1</strong>：多路接入、录像、YOLO 检测</td>
+<td><strong>这时就开始投简历</strong>，不等一年</td>
+</tr>
+<tr>
+<td>之后</td>
+<td>RTMP、WebRTC、Android……</td>
+<td>加分项，边面试边做，或者入职以后再学</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2. 20 小时是上限，不是指标。</strong>
+还在上班，有的周累了，做 5
+小时、甚至只读一篇文档，都算没断。最怕的是因为一周没做完，觉得"已经落后了"，干脆不做了。</p>
+<p><strong>3. 每次坐下都能完成一件小事。</strong> Claude 把里程碑拆成
+2～3
+小时能做完的小块，每块做完都有一个看得见的结果：板子上跑通一次、抓到一个包、画面出来了。</p>
+<p><strong>4. 停一段时间不等于放弃。</strong>
+记忆（<code>memory/</code>）和进度断点都记着，隔两周回来，Claude
+能说出上次停在哪、下一步做什么。Day 3
+时板子洒了啤酒，停了几天，后来也接上了。</p>
+<p><strong>5. 觉得没意思就直接说。</strong> 例：2026-10-31 Day 3 M3 的
+DMA_BUF_IOCTL_SYNC
+计时实验，两边都≈0，用户说"我都不知道学了啥"，后来就改成"先确认现象明显再做实验"。哪一段学着烦，就换个做法或者跳过。</p>
+<p><strong>6. 真不想做了，前面学的也不白费。</strong>
+MPP、RTSP、多路流水线是实打实的能力，Android
+背景加上这些，转岗的底子比大多数人好。不用把它当成一年的赌注，就当每隔一两个月往前走一段。</p>
+<hr />
+<h2 id="8-进度">8. 进度</h2>
+<p>阶段进度以 <a href="2_nvr_work/README.html">2_nvr_work/README.md</a>
+第 8 节为准。这里只记大的节点：</p>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th style="text-align: center;">状态</th>
+<th>日期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1～8 基础（MPP、V4L2、RGA、转码、多路、Qt、播放器）</td>
+<td style="text-align: center;">🟡 Day 6 M3/M4、Day 8 未上板</td>
+<td>—</td>
+</tr>
+<tr>
+<td>mini NVR v1（N1、N2、N3、N10、N5）</td>
+<td style="text-align: center;">⬜</td>
+<td></td>
+</tr>
+<tr>
+<td>mini IPC（N6、N11、N7、N12）</td>
+<td style="text-align: center;">⬜</td>
+<td></td>
+</tr>
+<tr>
+<td>开始投简历</td>
+<td style="text-align: center;">⬜</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

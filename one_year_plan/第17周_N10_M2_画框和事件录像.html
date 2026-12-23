@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第17周_N10_M2_画框和事件录像</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-17-周2027-03-15--03-21n10--m2-画框和事件录像"
+id="toc-第-17-周2027-03-15--03-21n10--m2-画框和事件录像">第 17
+周（2027-03-15 ～ 03-21）：N10 · M2 画框和事件录像</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-17-周2027-03-15--03-21n10--m2-画框和事件录像">第 17
+周（2027-03-15 ～ 03-21）：N10 · M2 画框和事件录像</h1>
+<blockquote>
+<p><strong>所属</strong>：Q2 · <a href="../2_nvr_work/README.html">N10
+YOLO 检测 + 事件录像</a> ｜ <a
+href="第16周_N10_M1_检测接入流水线.html">← 第 16 周</a> ｜ <a
+href="第18周_N10_M3_YOLOv8和NPU多核.html">第 18 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>检测结果能"看见"、能"用上"：在画面上画出检测框；有人出现时，把<strong>出现前
+10 秒到消失后 10 秒</strong>的录像单独存成一个事件录像文件。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>在 NV12 上画一个矩形框，Y 平面和 UV
+平面各要改哪些字节？为什么框的坐标最好是偶数？</li>
+<li>事件录像要包含"人出现<strong>之前</strong>的 10
+秒"，可是检测到人的时候，那 10 秒已经过去了。怎么做到？</li>
+<li>预录缓冲里存的是解码前的码流还是解码后的帧？为什么？缓冲的第一帧为什么必须是
+IDR？</li>
+<li>人在镜头前反复进出，会不会生成一大堆碎片文件？怎么避免（去抖、冷却时间）？</li>
+<li>检测线程比解码慢的时候，怎么办？丢帧检测会不会漏掉事件？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>上周产出</strong>：解码 → 前处理 → 推理 → 后处理
+跑通，每帧有检测结果。</li>
+<li><strong>N3 的代码</strong>：录像分段用的 MP4
+写入（libavformat）要复用，事件录像就是"另开一个 MP4 文件写一段"。</li>
+<li><strong>输入</strong>：要能"走过镜头"，所以输入换成实时的：板子摄像头
+→ N1 RTSP 服务端 → N2 客户端 →
+本程序。也可以先用有人的视频文件调通，再换实时输入。</li>
+<li><strong>Claude 提前准备</strong>（按 C
+方案，待用户确认）：<code>m2流程.md</code>。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 demo 的画框：<code>src/main_video.cc</code> 第 423 行调
+<code>draw_rectangle_yuv420sp</code>（CPU 直接改 NV12），实现在
+<code>utils/drawing.cpp</code>。注意它传的是
+<code>width_stride</code>，不是宽</td>
+<td style="text-align: center;">1.5 h</td>
+<td>知道 NV12 上画框要处理 stride（Day 6 的 2304 stride 教训）</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><strong>自己写</strong>
+<code>drawNv12Rectangle(picture, rect, color)</code>：改 Y
+平面的边框行列，再改 UV 平面（半分辨率）；坐标对齐到偶数</td>
+<td style="text-align: center;">3 h</td>
+<td>一帧画好框的 NV12 存文件，Mac 上转 PNG 看框的位置、颜色都对</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>预录缓冲：一个按时间保存最近 10
+秒<strong>编码后码流</strong>的环形缓冲，淘汰时整 GOP 淘汰，保证开头是
+IDR</td>
+<td style="text-align: center;">3 h</td>
+<td>单元测试：塞入 30 秒数据，缓冲里只剩最近约 10 秒，第一帧是 IDR</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>事件状态机：<code>空闲 → 有人（开始写：先写预录缓冲，再接实时码流）→ 人消失后继续写 10 秒 → 结束关闭文件</code>；冷却时间内再出现就延长，不新开文件</td>
+<td style="text-align: center;">3 h</td>
+<td>状态切换都打日志</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>事件录像文件：复用 N3 的 MP4
+写入；文件名带通道号和开始时间；事件信息（开始、结束、人数最多几个）写进
+N3 的 SQLite 索引（加一张事件表）</td>
+<td style="text-align: center;">2.5 h</td>
+<td>按时间能查到事件录像</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>实测：人走过镜头 3 次，间隔 1 分钟</td>
+<td style="text-align: center;">2 h</td>
+<td>得到 3 个事件文件，每个都能播、开头能看到人还没进画面</td>
+</tr>
+</tbody>
+</table>
+<p><strong>合计约 15 小时。</strong></p>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>整理"YOLO 输出格式、IoU、NMS、letterbox"笔记（第 15～16
+周学的），写成 <code>doc/YOLO后处理.md</code>，要能脱稿讲 5 分钟</td>
+<td style="text-align: center;">2.5 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>进程间通信之二：<strong>共享内存</strong>（<code>shm_open</code> +
+<code>mmap</code>）。写两个进程，一个写一个读；想一想 NVR
+里什么时候会用到（例：检测进程和录像进程分开）</td>
+<td style="text-align: center;">2.5 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<table>
+<thead>
+<tr>
+<th>资料</th>
+<th>位置（都已核对存在）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>demo 的 CPU 画框</td>
+<td><code>SDK/external/rknpu2/examples/rknn_yolov5_demo/utils/drawing.h</code>
+第 4 行 <code>draw_rectangle_yuv420sp</code>；调用处
+<code>src/main_video.cc</code> 第 423 行</td>
+</tr>
+<tr>
+<td>RGA 画框接口</td>
+<td><code>rk_code/external/linux-rga/docs/Rockchip_Developer_Guide_RGA_CN.md</code>
+第 1861 行 <code>imrectangle</code></td>
+</tr>
+<tr>
+<td>RGA 填色的限制</td>
+<td><code>rk_code/external/linux-rga/docs/Rockchip_FAQ_RGA_CN.md</code>
+第 1442 行附近：RK3588 上 color fill 只有 RGA2 能做，RGA2 只能访问 4GB
+以内的内存</td>
+</tr>
+<tr>
+<td>Day 6 的教训</td>
+<td>Day 6 用 <code>imfill</code>
+涂黑在板子上失败（dmesg：<code>rga_policy: invalid function policy</code>），改成了
+CPU memset，见
+<code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/common/nv12_picture.h</code>
+第 69 行 <code>fillNv12PictureBlack</code>（实现在
+<code>nv12_picture.cpp</code> 第 88 行）</td>
+</tr>
+</tbody>
+</table>
+<p><code>SDK/</code> =
+<code>/Users/dev/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10</code>。</p>
+<p><strong>为什么画框先用 CPU</strong>：<code>imrectangle</code> 和
+<code>imfill</code>
+是同一类"往图上填颜色"的操作。<strong>推断</strong>它在 RK3588
+上同样只能走 RGA2，会碰到和 Day 6 一样的 4GB 限制。所以先用 CPU 画（demo
+也是 CPU 画），有时间再试一次
+<code>imrectangle</code>，把结果记进问题案例库。</p>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />画框的 NV12
+截图：框贴着人，颜色正确，H.265 解码帧（stride
+2304）上也画得对。</label></li>
+<li><label><input type="checkbox" />人走过 3 次，得到 3
+个事件录像，每个都能在 Mac 上播放、能拖进度条。</label></li>
+<li><label><input type="checkbox" />每个事件录像开头都比"检测到人"早约
+10 秒（误差在 1 个 GOP 以内），结尾比"人消失"晚约 10 秒。</label></li>
+<li><label><input type="checkbox" />SQLite 事件表里有 3
+条记录，时间和文件对得上。</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>在画面上写文字（类别名、置信度）：画框够用，文字记进"以后再挖"。</li>
+<li>目标跟踪（给每个人分配 ID、跨帧关联）。</li>
+<li>区域入侵、越线检测这类规则（真产品会有，现在不做）。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

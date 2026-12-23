@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第29周_N11_M2M3_手写RTMP和延迟对比</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-29-周2027-06-07--06-13n11-rtmp--m2-手写最小推流端可选-m3-和-rtsp-比延迟收尾"
+id="toc-第-29-周2027-06-07--06-13n11-rtmp--m2-手写最小推流端可选-m3-和-rtsp-比延迟收尾">第
+29 周（2027-06-07 ～ 06-13）：N11 RTMP · M2 手写最小推流端（可选）+ M3
+和 RTSP 比延迟（收尾）</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-29-周2027-06-07--06-13n11-rtmp--m2-手写最小推流端可选-m3-和-rtsp-比延迟收尾">第
+29 周（2027-06-07 ～ 06-13）：N11 RTMP · M2 手写最小推流端（可选）+ M3
+和 RTSP 比延迟（收尾）</h1>
+<blockquote>
+<p><strong>所属</strong>：Q3 · <a href="../2_nvr_work/README.html">N11
+RTMP 推流</a> ｜ <a href="第28周_N11_M1_FFmpeg推RTMP.html">← 第 28
+周</a> ｜ <a href="第30周_N12_M1_WebRTC信令和连通.html">第 30 周 →</a>
+｜ <a href="../one_year_plan.html">概览</a>
+<strong>投入</strong>：主线约 15 小时，并行约 5 小时（20
+小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ol type="1">
+<li><strong>（可选，加深）</strong> 不用 FFmpeg 的 rtmp
+输出，自己写最小推流端：握手 → connect → createStream → publish → 发 FLV
+tag。</li>
+<li><strong>（必做）</strong> 同一路画面，分别用 RTSP（N1）和 RTMP
+输出，用同一种方法测端到端延迟，对比断线恢复。</li>
+<li>N11 收尾：故障注入、模拟面试、问题案例库。</li>
+</ol>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>RTMP 的 chunk 为什么要分块？chunk stream id 和 message stream id
+有什么区别？</li>
+<li>你测出来的 RTSP 和 RTMP 延迟各是多少？差在哪个环节？</li>
+<li>推流端断网 10 秒再恢复，RTMP 推流会怎样？要做什么处理？</li>
+<li>"端到端延迟"你是怎么测的？误差有多大？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>面试多的那周主线可以停</strong>，被问倒的问题记下来，回来补。手写推流是可选的，面试多的话直接跳过任务
+1～3。</li>
+<li>代码分工：按 C 方案（<strong>待确认</strong>），延迟对比的工具由
+Claude 写；任务 1～3 手写推流如果做，由你写。</li>
+<li>延迟测法（本周和第 32 周都用这个）：Mac
+屏幕上开一个毫秒计时器，摄像头对着它拍；播放窗口和计时器放在同一个屏幕上，截图，两个时间相减就是端到端延迟。播放器要关掉缓冲（ffplay
+用 <code>-fflags nobuffer</code>；VLC
+默认有网络缓存，要调小），否则测的是播放器的缓存。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>（可选）手写握手：发 C0+C1，收 S0+S1+S2，发 C2</td>
+<td style="text-align: center;">2 h</td>
+<td>握手通过，抓包对得上</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>（可选）手写 AMF0 命令：connect、createStream、publish</td>
+<td style="text-align: center;">3 h</td>
+<td>服务器回 <code>_result</code> 和 <code>onStatus</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>（可选）按 chunk 发 FLV tag（先发 AVC sequence
+header，再发视频帧）</td>
+<td style="text-align: center;">3 h</td>
+<td>拉流能看到画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>按上面的方法测 RTSP（N1）和 RTMP 的延迟，各测 5 次取平均</td>
+<td style="text-align: center;">3 h</td>
+<td>延迟表</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>断线测试：推流中途停掉 mediaMTX
+再启动，看推流端怎么反应，补上重连</td>
+<td style="text-align: center;">2 h</td>
+<td>断线恢复时间的记录</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><strong>故障注入</strong>（例如时间戳乱跳、AVC sequence header
+没发）+ <strong>模拟面试</strong> + <strong>问题案例库</strong></td>
+<td style="text-align: center;">2 h</td>
+<td>定位记录、打分、案例库条目</td>
+</tr>
+</tbody>
+</table>
+<p>不做任务 1～3 时，主线约 7 小时，剩下的时间补面试暴露的短板。</p>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：整理 N1 RTSP 和 N11 RTMP
+的对比笔记：传输层、封装格式（RTP vs FLV）、时间戳单位（90kHz vs
+毫秒）。</li>
+<li><strong>F</strong>：复盘面试。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>第 28 周的 RTMP、FLV 笔记</li>
+<li>第 3～6 周 N1 的代码和抓包</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>RTSP vs RTMP 延迟表（带测量方法说明）</li>
+<li>断线恢复有记录</li>
+<li>能脱稿回答上面 4 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>扩展时间戳等细节。音频 tag 的格式见 NA M5 封装对照表，手写 FLV
+时音频 tag 照表写</li>
+<li>低延迟直播的各种优化方案</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

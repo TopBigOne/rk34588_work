@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第50周_面试专项_基本功</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-50-周2027-11-01--11-07面试专项--基本功"
+id="toc-第-50-周2027-11-01--11-07面试专项--基本功">第 50 周（2027-11-01
+～ 11-07）：面试专项 · 基本功</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-50-周2027-11-01--11-07面试专项--基本功">第 50 周（2027-11-01
+～ 11-07）：面试专项 · 基本功</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a
+href="../av_rd_training_plan.html">总纲</a> ｜ <a
+href="第49周_面试专项_音视频.html">← 第 49 周</a> ｜ <a
+href="第51周_缓冲和补短板.html">第 51 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按最近的面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li>把总纲 F 线（面试基本功）的四块集中过一遍：C++、Linux
+系统编程、网络、数据结构与算法。</li>
+<li>尽量结合这一年写过的代码来答，例如讲 <code>condition_variable</code>
+时，用 frame_queue 举例。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>RAII 是什么？<code>unique_ptr</code> 加自定义删除器在我们的 MPP
+代码里是怎么用的？</li>
+<li>移动语义解决什么问题？什么时候会调用移动构造？</li>
+<li>进程和线程有什么区别？进程间通信有哪几种方式，各适合什么场景？</li>
+<li>TCP 粘包是怎么回事？epoll 的 ET 和 LT 有什么区别？</li>
+<li>怎么用两个指针判断链表有没有环？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 46 周从新一批 JD 里整理出的基本功要求。</li>
+<li>这一年写过的代码：frame_queue（多线程）、N1/N2（socket）、Day 6 的
+MPP 智能指针封装。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>C++：RAII、智能指针、移动语义、虚函数和多态、常用 STL
+容器的复杂度</td>
+<td style="text-align: center;">3 h</td>
+<td>每个知识点配一个自己代码里的例子</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>C++
+并发：<code>mutex</code>、<code>condition_variable</code>、原子变量、死锁的四个条件</td>
+<td style="text-align: center;">2 h</td>
+<td>用 frame_queue 讲清"生产者—消费者"</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Linux：进程和线程、进程间通信、<code>mmap</code>、文件描述符、信号</td>
+<td style="text-align: center;">2.5 h</td>
+<td>每项一句话定义 + 一个使用场景</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>网络：TCP 和 UDP、三次握手、四次挥手、粘包、epoll（ET/LT）</td>
+<td style="text-align: center;">2.5 h</td>
+<td>结合 N1/N2 讲 RTSP 走 TCP 时怎么切包</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>算法：链表、二叉树、哈希表、排序、双指针、滑动窗口，每类做 2～3
+题</td>
+<td style="text-align: center;">4 h</td>
+<td>做过的题和思路记下来</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>自测：让 Claude 随机出 10 题</td>
+<td style="text-align: center;">1 h</td>
+<td>一张"还要补"的清单</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：无。</li>
+<li><strong>F</strong>：本周主线就是 F 线。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li><a href="../av_rd_training_plan.html">总纲第 5 节</a> F 线</li>
+<li>Day 6 的
+<code>mpp_utils.h</code>（智能指针封装）、<code>frame_queue</code></li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>自测 10 题，答得好的不少于 7 题；没答好的列进第 51 周补。</li>
+<li>算法题每类都至少做过 2 题。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>模板元编程、标准库的内部实现</li>
+<li>难度很高的算法题（动态规划只做基础题）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第08周_N2_M2M3_解包和解码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-08-周2027-01-11--01-17n2--m2-解包重组--m3-接上解码"
+id="toc-第-08-周2027-01-11--01-17n2--m2-解包重组--m3-接上解码">第 08
+周（2027-01-11 ～ 01-17）：N2 · M2 解包重组 + M3 接上解码</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-08-周2027-01-11--01-17n2--m2-解包重组--m3-接上解码">第 08
+周（2027-01-11 ～ 01-17）：N2 · M2 解包重组 + M3 接上解码</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N2
+n2_rtsp_client：自己写 RTSP 客户端</a> ｜ <a
+href="第07周_N2_M1_信令和收包.html">← 第 07 周</a> ｜ <a
+href="第09周_N2_M4_断线重连.html">第 09 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⏭
+跳过（2026-11-20 用户定：RTSP 只要会用，不手写
+N1、N2）。这一周空出来，补前面落下的或提前做后面的阶段</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>把 RTP 包还原成完整的 NAL（单包直接还原，FU-A 按 S/E
+位拼回去），补上起始码存成 <code>.h264</code>，和 N1
+发的源文件逐帧比对一致；再把一帧帧送进 MPP 解码器，得到 NV12。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>FU-A 重组时，原来的 NAL 头是怎么从 FU indicator 和 FU header
+里拼回来的？</li>
+<li>收到一个 E 位为 1 的分片，但前面没收到 S
+位的分片，应该怎么处理？</li>
+<li>接收端怎么知道"一帧收完了"？只靠 M
+位够不够？时间戳变化能不能用？</li>
+<li>存文件时，SDP 里的 SPS/PPS 要不要写在文件开头？不写会怎样？</li>
+<li>送给 MPP 解码器的数据，是一个 NAL 一送，还是一帧一送？为什么 Day 6
+要开 <code>split_parse</code>？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 07 周客户端已经能收到连续的 RTP 包。</li>
+<li>解码器复用 Day 6 的 <code>mpp_decoder</code>（Day 6
+的参考实现：<code>3_one_year_work/N0_work/n0_nvr_mosaic/claude_reference/第01周_N0_M1到M3上板/src/decoder/</code>）。</li>
+<li>用于比对的源文件：N1 用的 <code>/userdata/av/aaa.264</code>。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：按 C 方案（待用户确认），<strong>RTP 解包、FU-A
+重组、帧边界判断由你写</strong>；MPP 解码器复用 Day 6 你已经手敲过的
+<code>mpp_decoder.cpp</code>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>单 NAL 包：负载就是完整 NAL，前面补 <code>00 00 00 01</code></td>
+<td style="text-align: center;">1.5 h</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>FU-A 重组：S=1 时用
+<code>(FU indicator &amp; 0xE0) | (FU header &amp; 0x1F)</code> 还原 NAL
+头并开始缓存；中间片追加；E=1 时输出完整 NAL。异常（没有 S
+就来了中间片、seq 不连续）先打日志并丢弃这一个 NAL</td>
+<td style="text-align: center;">3 h</td>
+<td>完整的 NAL</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>帧边界：M 位为 1 表示一帧结束；同时检查时间戳变化作为兜底</td>
+<td style="text-align: center;">1.5 h</td>
+<td>按"一帧"为单位输出</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>存文件：开头写 SDP 里的 SPS/PPS，之后逐帧写；在 Mac 上用 ffplay
+播</td>
+<td style="text-align: center;">1.5 h</td>
+<td><code>received.h264</code> 能播</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>逐帧比对：<code>ffmpeg -i &lt;文件&gt; -f framemd5 &lt;输出.txt&gt;</code>
+分别对源文件和收到的文件跑一次，比较两份结果（只比 md5 那一列）</td>
+<td style="text-align: center;">2 h</td>
+<td>所有帧的 md5 一致</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>接 MPP 解码：每拼好一帧就 <code>decode_put_packet</code>，循环
+<code>decode_get_frame</code>；处理 info change</td>
+<td style="text-align: center;">3 h</td>
+<td>解出的帧数 = 发送的帧数，错误帧 0</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>review + 填本周记录</td>
+<td style="text-align: center;">2.5 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>SPS 解析器：读
+<code>profile_idc</code>、<code>level_idc</code>、<code>seq_parameter_set_id</code>、<code>pic_width_in_mbs_minus1</code>、<code>pic_height_in_map_units_minus1</code>。注意
+<code>profile_idc</code> 为 100（High）等时，中间多了
+<code>chroma_format_idc</code> 等字段（标准第 7.3.2.1.1 节）</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>C++：<code>std::condition_variable</code>，为什么 <code>wait</code>
+要配一个条件、为什么会有"虚假唤醒"；对照 <code>frame_queue.cpp</code> 的
+<code>pop</code></td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li><strong>RFC 6184</strong>：第 5.8 节 FU-A（S/E/R 位、怎么还原 NAL
+头）</li>
+<li><strong>RFC 7798</strong>：第 4.4.3 节（H.265
+源同样要能重组；验收先用 H.264）</li>
+<li>MPP 解码接口：《MPP
+开发参考》<code>rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md</code>
+第 296 行起（3.1～3.3 解码器）</li>
+<li>官方示例：<code>rk_code/external/mpp/test/mpi_dec_test.c</code></li>
+<li>Day 6 的 <code>split_parse</code> 和 info
+change：<code>3_one_year_work/N0_work/n0_nvr_mosaic/doc/m1流程.md</code>
+第 175～200 行（实测日志和 MPP 要点表）；代码
+<code>claude_reference/第01周_N0_M1到M3上板/src/decoder/mpp_decoder.cpp</code>
+第 32 行</li>
+<li>H.264 标准第 7.3.2.1.1 节：<code>seq_parameter_set_data</code>
+语法</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><code>received.h264</code> 在 Mac
+上用 ffplay 能播，没有花屏</label></li>
+<li><label><input
+type="checkbox" />源文件和收到的文件，<code>framemd5</code>
+逐帧一致（1803 帧）</label></li>
+<li><label><input type="checkbox" />MPP 解码：解出 1803 帧，错误帧
+0（数字和 Day 6 M1 里 aaa.264 的实测一致）</label></li>
+<li><label><input type="checkbox" />SPS 解析器能打印出 profile、level
+和宏块单位的宽高</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>H.265 的重组验收：代码写好，下周用 <code>out_720p.h265</code>
+再测。</li>
+<li>解码后的显示：本周只确认帧数，显示在 N5 用 Day 6 的拼图。</li>
+<li>解码器的低延迟模式（快速出帧）：知道有这个选项就行，N12
+比较延迟时再看。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

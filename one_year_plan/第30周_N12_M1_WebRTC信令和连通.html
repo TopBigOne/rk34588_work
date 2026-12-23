@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第30周_N12_M1_WebRTC信令和连通</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-30-周2027-06-14--06-20n12-webrtc--m1-信令和连通"
+id="toc-第-30-周2027-06-14--06-20n12-webrtc--m1-信令和连通">第 30
+周（2027-06-14 ～ 06-20）：N12 WebRTC · M1 信令和连通</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-30-周2027-06-14--06-20n12-webrtc--m1-信令和连通">第 30
+周（2027-06-14 ～ 06-20）：N12 WebRTC · M1 信令和连通</h1>
+<blockquote>
+<p><strong>所属</strong>：Q3 · <a href="../2_nvr_work/README.html">N12
+WebRTC 推流到浏览器</a> ｜ <a
+href="第29周_N11_M2M3_手写RTMP和延迟对比.html">← 第 29 周</a> ｜ <a
+href="第31周_N12_M2_WebRTC发视频.html">第 31 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>用 libdatachannel（C++ 库）在板子上建一个 WebRTC 端，和 Mac
+上浏览器里的网页交换 SDP 和 ICE candidate，建立连接，日志里看到 DTLS
+握手成功。本周还不发视频。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>WebRTC 为什么需要"信令"？信令本身是不是 WebRTC 标准的一部分？</li>
+<li>SDP offer/answer 是谁发给谁？里面最重要的几行是什么？</li>
+<li>ICE candidate 是什么？局域网里为什么不需要 STUN/TURN 也能连？</li>
+<li>DTLS 在这里做什么？媒体数据为什么是加密的？</li>
+<li>和 RTSP 比，WebRTC 建立连接多了哪几步？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>面试多的那周主线可以停</strong>，被问倒的问题记下来，回来补。</li>
+<li><strong>网络前提：板子必须用网线接入局域网。</strong> WebRTC 媒体走
+UDP，adb 只能转发 TCP。本周开始前要确认板子能拿到 IP，Mac 能 ping
+通。</li>
+<li>代码分工：按 C 方案（<strong>待确认</strong>），libdatachannel
+的交叉编译和板子端代码由 Claude 写，你读懂、跑通。</li>
+<li>libdatachannel 的依赖（OpenSSL
+等）和交叉编译方法<strong>未核对</strong>，Claude
+在本周之前先编好，确认能在板子上运行。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 WebRTC 建连流程：信令 → offer/answer → ICE → DTLS → SRTP</td>
+<td style="text-align: center;">3 h</td>
+<td>一张流程图</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>读 libdatachannel 的示例和 Claude
+写的板子端代码：PeerConnection、本地描述、candidate 回调</td>
+<td style="text-align: center;">3 h</td>
+<td>代码读懂，关键行有注释</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>最简单的信令：手动复制粘贴 SDP（板子打印 offer，粘到网页里；网页生成
+answer，粘回板子）</td>
+<td style="text-align: center;">2 h</td>
+<td>两边交换成功</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>连通：看到 ICE 状态变为 connected、DTLS 握手完成</td>
+<td style="text-align: center;">2 h</td>
+<td>日志截图</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>在 Chrome 的 <code>chrome://webrtc-internals</code>
+里看连接状态，逐行读一遍 SDP</td>
+<td style="text-align: center;">3 h</td>
+<td>SDP 每一行的注释</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>（可选）把手动复制换成一个极简 WebSocket 信令服务</td>
+<td style="text-align: center;">2 h</td>
+<td>打开网页自动连上</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：RTCP 包格式：SR、RR，以及 RFC 4585 里的
+NACK、PLI（第 32 周要用）。</li>
+<li><strong>F</strong>：复盘面试。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>libdatachannel 的 GitHub
+仓库和示例（<strong>未核对</strong>具体示例名）</li>
+<li>WebRTC 入门资料：MDN 的 WebRTC API 文档</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>板子和浏览器建立 WebRTC 连接，DTLS 握手成功</li>
+<li>能逐行讲清 SDP 的主要字段</li>
+<li>能脱稿回答上面 5 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>STUN/TURN 服务器搭建（局域网用不到）</li>
+<li>DTLS、SRTP 的密码学细节（够用线：知道媒体是加密的、密钥由 DTLS
+协商出来）</li>
+<li>WebRTC 源码</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

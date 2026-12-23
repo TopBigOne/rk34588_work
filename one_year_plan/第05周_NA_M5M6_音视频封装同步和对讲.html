@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第05周_NA_M5M6_音视频封装同步和对讲</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-05-周2026-12-21--12-27na--m5-音视频一起封装传输和同步--m6-对讲和-3a"
+id="toc-第-05-周2026-12-21--12-27na--m5-音视频一起封装传输和同步--m6-对讲和-3a">第
+05 周（2026-12-21 ～ 12-27）：NA · M5 音视频一起封装、传输和同步 ＋ M6
+对讲和 3A</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-05-周2026-12-21--12-27na--m5-音视频一起封装传输和同步--m6-对讲和-3a">第
+05 周（2026-12-21 ～ 12-27）：NA · M5 音视频一起封装、传输和同步 ＋ M6
+对讲和 3A</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a
+href="../2_nvr_work/README.html#na-na_audio音频采集编码封装和同步3-周">NA
+na_audio：音频采集、编码、封装和同步</a> ｜ <a
+href="第04周_NA_M3M4_AAC和Opus.html">← 第 04 周</a> ｜ <a
+href="第06周_N1_M4_多客户端和抓包.html">第 06 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>把<strong>摄像头的 H.264 和麦克风的 AAC 一起</strong>写进 MP4、推到
+SRS，用拍手测试验证音画同步；看懂音频在 RTP/SDP、FLV、TS、PS
+里分别怎么放；最后用 WebRTC
+的音频处理库（APM）跑一次降噪和回声消除，搞懂对讲为什么需要它。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>音频的 PTS 怎么算？按"已经采集的样本数 ÷
+采样率"，还是按采集时的系统时间？声卡时钟和系统时钟不一致（漂移）会怎样？</li>
+<li>音频的 RTP 时间戳为什么按采样率走（G.711 每包加 160 = 20
+ms），视频按 90 kHz
+走？两条流的时间戳起点都是随机的，接收端靠什么把它们对齐？（RTCP SR 里
+NTP 时间和 RTP 时间戳的对应关系）</li>
+<li>SDP 里的音频怎么写：<code>PCMA/8000</code>（静态 PT
+8）、<code>mpeg4-generic/48000</code>（<code>config=</code>
+是什么）、<code>opus/48000/2</code>（为什么 Opus 永远写 48000/2）？</li>
+<li>AAC 在 MP4 / FLV / TS 里放的是 ASC 还是 ADTS？G.711 在 PS 里的
+stream_type 是多少？</li>
+<li>音画不同步多少人能察觉？播放端为什么通常以音频为主时钟？（对照 Day 8
+播放器和第 02 周学的"视频追音频"）</li>
+<li>回声是怎么产生的？AEC
+为什么一定要拿到"喇叭正在放的声音"做参考？ANS、AGC
+各解决什么问题？对讲的半双工和全双工有什么区别？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 03、04 周完成。摄像头已装回（2026-11-29 记录是
+<code>/dev/video22</code>），视频编码用 Day 4 的摄像头 +
+MppEncoder。</li>
+<li>MP4 封装复用 N3 的 <code>Mp4FileWriter</code>（参考代码在
+<code>3_one_year_work/N3_work/n3_recorder/claude_reference/</code>），本周给它加音频轨，接口见
+<a href="../3_one_year_work/0_跨阶段接口.html">0_跨阶段接口.md</a> 第 7
+节。</li>
+<li>RTSP 只会用（2026-11-20 定）：用 libavformat 推 RTMP 到 SRS，再从
+SRS 拉 RTSP 看 SDP，不手写 RTSP。</li>
+<li>APM 库：sysroot 有
+<code>libwebrtc_audio_processing.so.1</code>，板子上<strong>没有</strong>，要推到
+<code>/userdata</code>（<strong>推断</strong>能直接跑，本周确认）。</li>
+<li><strong>M6
+的回声消除要让喇叭放声音，放之前先问用户</strong>；降噪只用录好的文件，不出声。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：<strong>音频 PTS 计算、Mp4FileWriter
+加音频轨、拍手测试的分析</strong>由你写；推流、APM 调用的样板 Claude
+写。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><strong>音频 PTS</strong>：音频 PTS = 起始时间 + 累计样本数 ÷
+采样率（time_base 1/48000）；视频 PTS 用采集时间（Day 4 的
+<code>captureTimeUs</code>）；两路用同一个 <code>CLOCK_MONOTONIC</code>
+起点对齐。连续采集 10
+分钟，打印"按样本数算出的时长"和"系统时钟过去的时长"之差，看漂移有多大</td>
+<td style="text-align: center;">2 h</td>
+<td>漂移的实测数字</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><strong>M5 双轨 MP4</strong>：<code>Mp4FileWriter</code> 加
+<code>addAudioTrack</code>（AAC，extradata = ASC）和
+<code>writeAudioPacket</code>；视频、音频都交给
+<code>av_interleaved_write_frame</code> 交错写入；再试一次直接把 G.711
+写进 <code>.mp4</code>，看 FFmpeg
+报不报错（<strong>推断</strong>报不支持，<code>.mov</code> 可以）</td>
+<td style="text-align: center;">3 h</td>
+<td>1 分钟的音视频 MP4，Mac 上声音、画面都有</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><strong>拍手测试</strong>：对着摄像头拍手录 30 秒；在 Mac
+上找出画面里"手合上"那一帧的时间和音频波形峰值的时间，算差值；对照 ITU-R
+BT.1359（音频早于画面约 45 ms、晚于画面约 125 ms 以内基本察觉不到）</td>
+<td style="text-align: center;">2 h</td>
+<td>音画偏差的实测数字</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><strong>推流和 SDP</strong>：libavformat 推 RTMP（H.264 + AAC）到
+SRS；ffprobe 拉 SRS 的 RTSP，抄下 SDP 里音频的 <code>m=</code> 行和
+<code>a=fmtp</code>（<code>config=</code> 就是 ASC）；Wireshark 看音频
+RTP 包的时间戳每包加多少，看 RTCP SR 里的 NTP 时间和 RTP 时间戳</td>
+<td style="text-align: center;">2.5 h</td>
+<td>一份带注释的 SDP 和抓包截图</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td><strong>封装对照表</strong>（读资料，用 ffprobe
+验证，不手写封装）：AAC / G.711 / Opus 分别在
+MP4（<code>mp4a</code>、esds）、FLV（SoundFormat 10 = AAC，7 = G.711
+A-law，AAC sequence header）、TS（ADTS，stream_type
+0x0F）、PS（GB28181：G.711A 0x90，AAC 0x0F）、RTP（PT
+8、mpeg4-generic、opus）里怎么放</td>
+<td style="text-align: center;">1.5 h</td>
+<td>一张对照表，后面 N7、N9、N11、N12 直接用</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><strong>M6 3A</strong>：读 APM
+的接口（<code>AudioProcessing::Config</code> 里的
+echo_canceller、noise_suppression、gain_controller）。<strong>降噪</strong>：录一段有风扇声的说话
+→ APM 降噪 → 拉回 Mac
+对比听。<strong>回声消除（先问用户再放声音）</strong>：喇叭放一段语音，麦克风同时录，分别在不开和开
+AEC 时录一遍（把播放的数据作为参考信号送进
+<code>ProcessReverseStream</code>），对比录到的回声大小</td>
+<td style="text-align: center;">3 h</td>
+<td>降噪前后的对比；用户同意时加 AEC 前后的对比</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>review + 填本周记录 + <strong>NA 收尾</strong>：故障注入（Claude
+制造问题你来排查，如音频 PTS 用错 time_base、ADTS 采样率索引写错）+
+模拟面试 5 问</td>
+<td style="text-align: center;">1 h</td>
+<td>问题案例库新增至少 1 条</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>读 RFC 3550 第 6.4.1 节（SR 包格式）；读 RFC 3640 第 3.2 节
+AU-header（AAC 的 RTP 打包方式），知道
+<code>sizelength=13;indexlength=3</code> 是什么意思</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>面试题：音画同步的三种主时钟（音频、视频、外部时钟）各适合什么场景</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li>FFmpeg 示例：<code>muxing.c</code>（音视频双轨封装的标准写法）</li>
+<li>RFC 3550（RTP/RTCP，第 6.4.1 节 SR）、RFC 3551（静态 PT 表：0 =
+PCMU、8 = PCMA）、RFC 3640（AAC 的 RTP 格式）、RFC 7587（Opus 的 RTP
+格式）</li>
+<li>ITU-R BT.1359（音画同步的可察觉范围）</li>
+<li>webrtc-audio-processing：sysroot 里
+<code>usr/include/webrtc_audio_processing*/</code> 下的
+<code>audio_processing.h</code></li>
+<li>Day 8
+播放器的音频时钟：<code>1_base_work/day8_qt_player/src/sync/media_clock.cpp</code></li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />音视频 MP4：<code>ffprobe</code>
+显示 h264 + aac 两路，两路时长差 &lt; 100 ms</label></li>
+<li><label><input type="checkbox" />拍手测试的偏差在 ±100 ms
+以内（超出要找出原因）</label></li>
+<li><label><input type="checkbox" />能对着 SDP
+讲清音频那几行的意思；能讲清 RTCP SR 怎么让两路流对齐</label></li>
+<li><label><input type="checkbox" />封装对照表写完</label></li>
+<li><label><input type="checkbox" />降噪前后的对比做完；AEC
+做了就附数据，没做写明原因</label></li>
+<li><label><input type="checkbox" />能口头回答本周的 6
+个问题</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>AEC、降噪的算法（自适应滤波、NLMS）：够用线是"AEC
+要参考信号，且参考信号和录音的延迟要对齐；降噪主要抑制稳定的背景噪声"。</li>
+<li>音频抖动缓冲（NetEQ）、丢包隐藏（PLC）的实现：够用线是"接收端要缓冲
+20～200 ms 来抗抖动，丢包时编码器或播放端会补出一段声音"。</li>
+<li>手写 FLV、TS、PS 的音频封装：到 N7、N9、N11
+时再做（那几个阶段的"本周不学"已经改成指向这里）。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

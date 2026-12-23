@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第03周_N1_M1_RTSP信令</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-03-周2026-12-07--12-13n1--m1-rtsp-信令"
+id="toc-第-03-周2026-12-07--12-13n1--m1-rtsp-信令">第 03 周（2026-12-07
+～ 12-13）：N1 · M1 RTSP 信令</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-03-周2026-12-07--12-13n1--m1-rtsp-信令">第 03 周（2026-12-07
+～ 12-13）：N1 · M1 RTSP 信令</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N1
+n1_rtsp_server：自己写 RTSP 服务端</a> ｜ <a
+href="第02周_N0_M4和M5上板.html">← 第 02 周</a> ｜ <a
+href="第04周_N1_M2_RTP打包.html">第 04 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：🔄
+进行中（2026-12-10 用户定：恢复手写 N1，不再跳过；11-20
+的“跳过”作废）。参考代码：<code>3_one_year_work/N1_work/n1_rtsp_server/claude_reference/第03周_N1_M1_RTSP信令/</code>（2026-12-10
+写完，Mac 上测过，未上板）</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>不用 live555，自己写 RTSP 服务端的信令部分：ffplay 连上来以后，能走完
+OPTIONS → DESCRIBE → SETUP → PLAY → TEARDOWN（这周还没有画面）。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>RTSP 和 HTTP
+长得很像，它们最大的不同是什么？（提示：状态、Session、谁在发数据）</li>
+<li>DESCRIBE 回复里的
+SDP，<code>m=</code>、<code>a=rtpmap</code>、<code>a=fmtp</code>
+三行各说明了什么？<code>sprop-parameter-sets</code>
+里放的是什么、为什么要 base64？</li>
+<li>SETUP 请求里的
+<code>Transport: RTP/AVP/TCP;unicast;interleaved=0-1</code>
+是什么意思？0 和 1 分别给谁用？</li>
+<li><code>CSeq</code> 和 <code>Session</code>
+两个头各起什么作用？服务端回复时漏了 <code>CSeq</code> 会怎样？</li>
+<li>为什么这个项目的 RTP 必须走 TCP，而不是 UDP？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>N0 完成（第 01、02 周）。</li>
+<li>Claude 已写好 N1
+的<strong>架构文档</strong>（目录、分层、类的职责）和
+<code>m1流程.md</code>，参考实现在 N1 工程的
+<code>claude_reference/</code> 里上板跑过。架构要你先认可。</li>
+<li>工程目录：<code>3_one_year_work/N1_work/n1_rtsp_server/</code>；提交前缀
+<code>[oy_n1_rtsp_server]</code>（2026-12-10 用户定）。</li>
+<li>端口转发：<code>adb forward tcp:8554 tcp:8554</code>（Mac
+上普通用户不能监听 1024 以下端口，Day 5 也是这么做的）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：按 C 方案（待用户确认），<strong>RTSP
+请求解析和状态机由你写</strong>；socket
+的样板（监听、accept）、日志、运行脚本可以直接复制 Claude 的。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 Claude 的架构文档，确认目录和分层；读 Day 5 的
+<code>m3_RTSP 播放.md</code> 第 4.1、4.2 节回忆 RTSP 的大致流程</td>
+<td style="text-align: center;">2 h</td>
+<td>架构你认可</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>先看"标准答案"：Day 5 的 live555 跑起来，Mac 上
+<code>ffplay -v debug -rtsp_transport tcp rtsp://localhost:8554/out_720p.265</code>，把终端里打印的
+RTSP 请求和回复抄下来</td>
+<td style="text-align: center;">2 h</td>
+<td>一份完整的请求/回复样本，后面对照用</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>TCP 监听 + 读一个完整的请求（以空行 <code>\r\n\r\n</code>
+结尾），解析请求行（方法、URL、版本）和头（<code>CSeq</code>、<code>Transport</code>、<code>Session</code>）</td>
+<td style="text-align: center;">3 h</td>
+<td>日志打印出 ffplay 发来的每个请求</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>回复 OPTIONS（<code>Public:</code>
+列出支持的方法）、DESCRIBE（<code>Content-Type: application/sdp</code> +
+SDP 正文；SPS/PPS 先从文件开头读出来再 base64）</td>
+<td style="text-align: center;">3 h</td>
+<td>ffplay 收到 SDP，<code>-v debug</code> 日志里能看到它解析出
+h264</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>回复 SETUP（生成 Session ID，回
+<code>Transport</code>）、PLAY（<code>Range</code>、<code>RTP-Info</code>
+可先省略）、TEARDOWN；用一个枚举记录连接状态</td>
+<td style="text-align: center;">3 h</td>
+<td>ffplay 走完握手，停在等数据的状态</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>和 Claude 的参考实现对照 review；填本周记录</td>
+<td style="text-align: center;">2 h</td>
+<td>review 清单里"必须改"的都改完</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>Wireshark 基础：在 Mac 上抓回环网卡 <code>lo0</code>，过滤
+<code>tcp.port == 8554</code>，看 RTSP 文本。端口不是 554 时要用"Decode
+As… → RTSP"（ffplay 和 adb 之间的流量走本机回环，所以在 Mac
+上就能抓到：<strong>推断</strong>，本周实测确认）</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Linux
+socket：<code>socket</code>、<code>bind</code>、<code>listen</code>、<code>accept</code>、<code>recv</code>、<code>send</code>
+每个函数的返回值；<code>recv</code> 返回 0 是什么意思；为什么一次
+<code>recv</code> 不一定读到一个完整请求</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li><strong>RFC 2326</strong>（RTSP 1.0）：第 10 节各方法（10.1
+OPTIONS、10.2 DESCRIBE、10.4 SETUP、10.5 PLAY、10.7 TEARDOWN）；第 12.39
+节 Transport 头；第 10.12 节 interleaved</li>
+<li><strong>RFC 4566</strong>（SDP）：第 5 节各行的格式</li>
+<li><strong>RFC 6184</strong>（H.264 的 RTP 格式）：第 8.1 节
+<code>sprop-parameter-sets</code>、<code>packetization-mode</code></li>
+<li>Day 5 的 live555
+经验：<code>1_base_work/day5_transcoder/day5编码流程/m3_RTSP 播放.md</code>（第
+4.2 节为什么必须 RTP over TCP，第 4.5 节端口），脚本
+<code>run_rtsp_server_via_usb.sh</code></li>
+<li>读码流文件：Day 5 的
+<code>1_base_work/day5_transcoder/src/source/stream_file_reader.cpp</code></li>
+<li>对照代码（读，不抄）：ZLMediaKit 的
+<code>src/Rtsp/RtspSession.cpp</code>（在 GitHub 上，本地没有）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />ffplay 连上以后，服务端日志依次打印
+OPTIONS、DESCRIBE、SETUP、PLAY，每个回复的 <code>CSeq</code>
+和请求一致</label></li>
+<li><label><input type="checkbox" />ffplay <code>-v debug</code>
+的输出里能看到 SDP 被解析，编码格式是 h264，宽高正确</label></li>
+<li><label><input type="checkbox" />关掉 ffplay 时，服务端能收到
+TEARDOWN 或检测到连接断开（<code>recv</code> 返回
+0），不崩溃</label></li>
+<li><label><input type="checkbox" />第 2 步抄下来的 live555
+样本和你的回复逐行对照过</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>RTSP 鉴权（Digest）：N5 以后再说。</li>
+<li>RTSP 2.0、GET_PARAMETER 心跳：用不上。</li>
+<li>epoll、多客户端：先一个连接，M4 再处理多客户端。</li>
+<li>SDP 里 <code>b=</code>、<code>t=</code>
+等其他行的细节：照抄最小可用的写法。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

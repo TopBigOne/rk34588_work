@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第33周_N7_M1M2_FLV和HTTP-FLV</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-33-周2027-07-05--07-11n7-http-flvhls可选-m1-flv-封装--m2-http-flv"
+id="toc-第-33-周2027-07-05--07-11n7-http-flvhls可选-m1-flv-封装--m2-http-flv">第
+33 周（2027-07-05 ～ 07-11）：N7 HTTP-FLV/HLS（可选）· M1 FLV 封装 + M2
+HTTP-FLV</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-33-周2027-07-05--07-11n7-http-flvhls可选-m1-flv-封装--m2-http-flv">第
+33 周（2027-07-05 ～ 07-11）：N7 HTTP-FLV/HLS（可选）· M1 FLV 封装 + M2
+HTTP-FLV</h1>
+<blockquote>
+<p><strong>所属</strong>：Q3 · <a href="../2_nvr_work/README.html">N7
+HTTP-FLV 和 HLS</a> ｜ <a href="第32周_N12_M3_延迟对比和弱网.html">← 第
+32 周</a> ｜ <a href="第34周_N7_M3M4_HLS.html">第 34 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<blockquote>
+<p><strong>N7 是可选阶段。</strong> 18 份 JD 里 HLS 只有 1 份、HTTP-FLV
+没有（见 <a
+href="../2_nvr_work/JD分析.html">JD分析.md</a>）。<strong>不做的话，本周就当缓冲周，补面试暴露的短板。</strong></p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>把码流封装成 FLV 文件，再用一个极简 HTTP 服务以 chunked
+方式持续输出，浏览器里用 flv.js 播放。FLV tag 的结构在第 28
+周（N11）已经学过，本周重点是 HTTP 这一层。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>HTTP-FLV 和 RTMP 用的是同一种封装，区别在哪？</li>
+<li>HTTP chunked 传输是什么？为什么直播流要用它？</li>
+<li>为什么国内很多直播平台网页端用 HTTP-FLV，而不是 RTMP？</li>
+<li>HTTP-FLV 的延迟大概多少？和 RTMP 比呢？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>面试多的那周主线可以停</strong>，被问倒的问题记下来，回来补。</li>
+<li>代码分工：按 C 方案（<strong>待确认</strong>），由 Claude
+写，你读懂、跑通、测数据。</li>
+<li>网络：浏览器访问 HTTP 可以用 <code>adb forward</code> 转发端口（HTTP
+是 TCP）；第 30 周起板子已经接入局域网，也可以直接访问。</li>
+<li>flv.js 的版本和用法<strong>未核对</strong>。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 Claude 写的 FLV 封装：FLV header、previous tag size、video
+tag、AVC sequence header</td>
+<td style="text-align: center;">2 h</td>
+<td>代码读懂，和第 28 周的字节注释表对上</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>写出 <code>.flv</code> 文件，ffplay 能播；用 ffprobe 检查 tag
+时间戳</td>
+<td style="text-align: center;">2 h</td>
+<td>一个能播的 FLV 文件</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>读极简 HTTP 服务：解析 GET
+请求、回复头（<code>Transfer-Encoding: chunked</code>）、持续写 FLV
+tag</td>
+<td style="text-align: center;">3 h</td>
+<td>代码读懂</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>浏览器里用 flv.js 播放；用 curl 看原始响应</td>
+<td style="text-align: center;">3 h</td>
+<td>网页里出画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>用第 29 周的方法测延迟，加进延迟对比表</td>
+<td style="text-align: center;">2 h</td>
+<td>第 4 种协议的延迟数据</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>多开几个浏览器标签同时看，观察 CPU 和带宽</td>
+<td style="text-align: center;">3 h</td>
+<td>记录</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：<strong>开始手写 TS 解包器</strong>（概览 Q3
+的并行任务）：先读 TS 包结构（188 字节、同步字节 0x47、PID），写到能按
+PID 统计包数。第 34 周的 HLS 会生成 TS 文件，正好用来测。</li>
+<li><strong>F</strong>：复盘面试。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>FLV 规范（第 28 周已读）</li>
+<li>HTTP/1.1 chunked 编码的说明（RFC 9112）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>浏览器里用 HTTP-FLV 看到画面</li>
+<li>延迟对比表多了 HTTP-FLV 一行</li>
+<li>能脱稿回答上面 4 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>HTTP 服务器的并发模型（epoll 等）</li>
+<li>flv.js 的实现（它在浏览器里把 FLV 转成 MSE
+能播的格式，知道这一句就够）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

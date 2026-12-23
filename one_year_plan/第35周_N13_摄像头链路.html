@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第35周_N13_摄像头链路</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-35-周2027-07-19--07-25n13-摄像头链路--m1-链路结构--m2-sensor-和-isp收尾"
+id="toc-第-35-周2027-07-19--07-25n13-摄像头链路--m1-链路结构--m2-sensor-和-isp收尾">第
+35 周（2027-07-19 ～ 07-25）：N13 摄像头链路 · M1 链路结构 + M2 sensor
+和 ISP（收尾）</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-35-周2027-07-19--07-25n13-摄像头链路--m1-链路结构--m2-sensor-和-isp收尾">第
+35 周（2027-07-19 ～ 07-25）：N13 摄像头链路 · M1 链路结构 + M2 sensor
+和 ISP（收尾）</h1>
+<blockquote>
+<p><strong>所属</strong>：Q3 · <a href="../2_nvr_work/README.html">N13
+摄像头链路</a> ｜ <a href="第34周_N7_M3M4_HLS.html">← 第 34 周</a> ｜ <a
+href="第36周_N9_M1M2_国标平台和注册.html">第 36 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>讲清 IPC 的画面从哪来：sensor → MIPI → ISP →
+V4L2。不写驱动，只做到：读懂板子上 IMX415
+的设备树，用工具看到链路的每一环，读出 sensor 的一个寄存器，知道 rkaiq
+的 3A 在做什么。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>从 sensor 到你 Day 3 打开的
+<code>/dev/videoX</code>，中间经过了哪几个硬件模块？</li>
+<li>设备树里 IMX415 那一段的
+<code>reg</code>、<code>clocks</code>、<code>reset-gpios</code>、<code>remote-endpoint</code>
+各是什么意思？</li>
+<li>sensor 是通过什么总线被配置的？画面数据又是走哪条路传的？</li>
+<li>3A 是哪三个 A？是谁在算，结果写到哪里？</li>
+<li>媒体子系统（media controller）里，entity、pad、link 是什么？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>面试多的那周主线可以停</strong>，被问倒的问题记下来，回来补。</li>
+<li>摄像头装回板子（Day 3 时拆过），确认 Day 4 的采集程序还能跑。</li>
+<li>确认板子上有这些工具（<strong>推断</strong>有，要上板确认）：
+<ul>
+<li><code>media-ctl</code>、<code>v4l2-ctl</code>：SDK 的
+<code>buildroot/configs/rockchip/multimedia/camera.config</code> 第 2 行
+<code>BR2_PACKAGE_LIBV4L_UTILS=y</code></li>
+<li><code>i2cdetect</code>、<code>i2ctransfer</code>：<code>buildroot/configs/rockchip/debug.config</code>
+第 5 行 <code>BR2_PACKAGE_I2C_TOOLS=y</code></li>
+</ul></li>
+<li>代码分工：本阶段基本不写代码，以读和实验为主。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读设备树
+<code>SDK/kernel/arch/arm64/boot/dts/rockchip/rk3588-alientek-cameras.dtsi</code>：第
+19 行起是 <code>&amp;i2c3</code> 下的 <code>imx415@1a</code>（在
+<code>#if defined(ATK_CAMERA_3)</code> 里），第 167 行还有一个
+<code>imx415@1a</code>。先确认你的板子实际用的是哪一个</td>
+<td style="text-align: center;">3 h</td>
+<td>每个属性的注释 + "用的是哪个"的结论</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>板子上 `dmesg</td>
+<td style="text-align: center;">grep
+imx415<code> 看驱动探测日志；</code>media-ctl -p -d /dev/mediaX`
+打印链路（X 逐个试）</td>
+<td>3 h</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>读驱动里读 chip ID
+的那几行：<code>SDK/kernel/drivers/media/i2c/imx415.c</code> 第 81～82
+行（<code>CHIP_ID</code> 是 <code>0xE0</code>，寄存器地址
+<code>0x311A</code>）、第 3024 行附近</td>
+<td style="text-align: center;">2 h</td>
+<td>知道驱动启动时怎么确认"接的确实是 IMX415"</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>用 <code>i2ctransfer</code> 自己读一次 <code>0x311A</code>（16
+位寄存器地址，<code>i2cget</code> 不适用）；设备被驱动占用时可能要加
+<code>-f</code>，<strong>推断</strong>，以实际为准</td>
+<td style="text-align: center;">2 h</td>
+<td>读出 <code>0xE0</code>，或者记录读不出的原因</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>了解 rkaiq：看板子上有没有 <code>rkaiq_3A_server</code> 进程；读
+<code>SDK/external/camera_engine_rkaiq/</code> 的目录结构；用
+<code>v4l2-ctl</code> 列出 sensor 子设备的控件（曝光、增益）</td>
+<td style="text-align: center;">3 h</td>
+<td>一页笔记：3A 是谁在算、IQ 文件是什么</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><strong>故障注入</strong>（例如采集时画面全黑或格式不对，你从链路上找原因）+
+<strong>模拟面试</strong> + <strong>问题案例库</strong></td>
+<td style="text-align: center;">2 h</td>
+<td>定位记录、打分、案例库条目</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：V4L2 复习：把 Day 3、Day 4 用过的
+ioctl（REQBUFS、QBUF/DQBUF、STREAMON、EXPBUF）按调用顺序画一张图，和本周的链路图拼在一起。</li>
+<li><strong>F</strong>：复盘面试。为第 36 周的 <strong>Q3
+回顾</strong>做准备（概览第 6 节把 Q3 回顾放在第 36 周）。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>SDK 的 ISP 文档：<code>SDK/docs/cn/Common/ISP/ISP30/</code></li>
+<li>SDK
+的取流示例：<code>SDK/external/camera_engine_rkaiq/rkisp_demo</code></li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>一张完整的摄像头链路图（从 sensor 到 <code>/dev/videoX</code>）</li>
+<li>读出 sensor 的 chip ID，或者有清楚的失败记录</li>
+<li>能脱稿回答上面 5 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>写或改驱动、改设备树重新编内核</li>
+<li>ISP 图像效果调优（tuning）</li>
+<li>Camera HAL（做完本阶段再决定要不要学，见总纲第 2 节）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第47周_探路_Android_Codec2和MPP</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-47-周2027-10-11--10-17探路--android-codec2-和-mpp"
+id="toc-第-47-周2027-10-11--10-17探路--android-codec2-和-mpp">第 47
+周（2027-10-11 ～ 10-17）：探路 · Android Codec2 和 MPP</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-47-周2027-10-11--10-17探路--android-codec2-和-mpp">第 47
+周（2027-10-11 ～ 10-17）：探路 · Android Codec2 和 MPP</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a
+href="../av_rd_training_plan.html">总纲</a> ｜ <a
+href="第46周_下一年方向调研.html">← 第 46 周</a> ｜ <a
+href="第48周_探路_Camera_HAL3.html">第 48 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按第 46
+周的调研结果再细化） <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li><strong>探路，不是正式学</strong>：用一周时间，在 Mac
+上读源码，搞清楚 Android 上调用 <code>MediaCodec</code>
+时，底下是怎么一路走到 RK 的 MPP 的。</li>
+<li>不给板子刷 Android。</li>
+<li>本周结束时，判断"Android 底层多媒体"值不值得作为下一年的方向。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>Codec2 框架里的 C2Component、C2Work、C2Buffer 分别是什么？</li>
+<li>App 调用
+<code>MediaCodec.queueInputBuffer</code>，要经过哪几层才到达编解码组件？</li>
+<li>一个基于 MPP 的 Codec2 解码组件，要把 C2Work 翻译成 MPP
+的哪些调用？（回答时标明哪些是读源码确认过的，哪些是推断）</li>
+<li>MPP 文档里说 Android 用"外部分帧"和"gralloc 内存导入外部 buffer
+group"，这两件事在我们的 Linux 代码里分别对应什么？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 46 周的调研结论。</li>
+<li>读 AOSP 源码的方式（官方的在线代码搜索，或者在本地只拉
+<code>frameworks/av</code> 一个仓库）。</li>
+<li>RK 的 Codec2 组件源码：<strong>位置待找</strong>。已核对：本地
+SDK（atk_dlrk3588_linux5.10）是 Linux SDK，<code>external/mpp</code> 和
+<code>docs</code> 里都搜不到 Codec2。RK 的 Android SDK
+里应该有对应的组件（<strong>推断</strong>），需要找公开的源码或镜像。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Codec2 基本概念：C2Component、C2Work、C2Buffer，组件怎么收
+work、怎么回调 <code>onWorkDone</code></td>
+<td style="text-align: center;">3 h</td>
+<td>一张概念图</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>读 AOSP 的 <code>frameworks/av/media/codec2/</code>：从 MediaCodec
+到 Codec2 组件的调用路径（路径开始前核对）</td>
+<td style="text-align: center;">3 h</td>
+<td>一张调用图</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>找 RK 的 Codec2 组件源码。找不到的话，读 AOSP
+自带的软件组件（例如软件 H.264
+解码组件），理解一个组件要实现哪些函数</td>
+<td style="text-align: center;">2.5 h</td>
+<td>源码位置；或者"找不到"的结论和替代方案</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>对照 MPP
+文档：<code>rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md</code>
+第 330 行（Android SDK 用外部分帧）、第 500 行（Android 上 gralloc
+内存通过 <code>MPP_DEC_SET_EXT_BUF_GROUP</code> 交给解码器）；和我们 Day
+2、Day 6 的用法对比</td>
+<td style="text-align: center;">2 h</td>
+<td>对照表</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>写一页"C2Work → MPP 调用"的映射，确认过的和推断的分开标</td>
+<td style="text-align: center;">2.5 h</td>
+<td>映射表</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>结论：这个方向要学什么、和这一年的重合度、值不值得作为下一年的方向</td>
+<td style="text-align: center;">2 h</td>
+<td>一页结论，写进总纲第 2 节</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：无。</li>
+<li><strong>F</strong>：继续第 46 周列出的面试基本功要求。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>AOSP <code>frameworks/av/media/codec2/</code></li>
+<li><code>rk_code/external/mpp/doc/Rockchip_Developer_Guide_MPP_CN.md</code>
+第 330、500 行</li>
+<li><a href="../2_nvr_work/JD分析.html">JD分析.md</a> 里的
+J11、J14（Android 底层多媒体岗位）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>调用图和映射表写完，确认过的和推断的分开标注。</li>
+<li>有一页明确的结论：下一年学还是不学。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>OMX（已经被 Codec2 取代，只需要知道它是什么）</li>
+<li>编译 AOSP、刷机</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

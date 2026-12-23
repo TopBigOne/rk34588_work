@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第58周_N17_M2M3_码率自适应和libwebrtc源码</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-58-周2027-12-27--2028-01-02n17-webrtc-专项--m2-码率自适应--m3-读-libwebrtc-源码收尾"
+id="toc-第-58-周2027-12-27--2028-01-02n17-webrtc-专项--m2-码率自适应--m3-读-libwebrtc-源码收尾">第
+58 周（2027-12-27 ～ 2028-01-02）：N17 WebRTC 专项 · M2 码率自适应 + M3
+读 libwebrtc 源码（收尾）</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-58-周2027-12-27--2028-01-02n17-webrtc-专项--m2-码率自适应--m3-读-libwebrtc-源码收尾">第
+58 周（2027-12-27 ～ 2028-01-02）：N17 WebRTC 专项 · M2 码率自适应 + M3
+读 libwebrtc 源码（收尾）</h1>
+<blockquote>
+<p><strong>所属</strong>：延伸（第 53 周起，2026-12-22 新增） · <a
+href="../2_nvr_work/README.html">N17 WebRTC 专项</a> ｜ <a
+href="第57周_N17_M1_WHIP推流和SFU.html">← 第 57 周</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>网络变差时，WebRTC
+不是靠重传硬扛，而是让发送端<strong>降码率</strong>。本周先自己写一个最简单的版本：根据接收端反馈的丢包率，运行时改
+MPP 的目标码率。再读 libwebrtc 的源码，看 GCC 是怎么做的，以及 NACK
+从发现缺包到重发走了哪几个类。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>接收端通过哪些 RTCP 报文告诉发送端网络情况（RR
+的丢包率、REMB、TWCC）？</li>
+<li>MPP 编码中途怎么改码率？改了以后多久生效？</li>
+<li>自己写的“按丢包率降码率”和 GCC 差在哪？为什么 GCC
+能在丢包之前就降码率？</li>
+<li>libwebrtc 里，从 TWCC 反馈到编码器改码率，经过哪几个类？</li>
+<li>NACK、PLI、FEC
+三种抗丢包手段，各自付出什么代价（延迟、带宽、画质）？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>上周的 WHIP 推流程序。</li>
+<li>Mac 上 Network Link Conditioner（N12 已经装过）。</li>
+<li>本地 libwebrtc 源码
+<code>/Users/dev/Documents/AV/third_lib/webRtc/src</code>（m140），<code>out/mac_arm64_debug</code>
+已经编过；CLion 调试方法见
+<code>third_lib/webRtc/clion_debug_webrtc.md</code>，单元测试见
+<code>webrtc_test_guide.md</code>。</li>
+<li>代码分工：“RTCP 反馈 → 目标码率 → MPP 改码率”是业务（和 N6
+码控直接相关），用户手敲；RTCP 报文解析的辅助函数由 Claude 写。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>从 libdatachannel 拿到 RTCP RR（丢包率）和
+REMB；打印出来，限带宽时看它们怎么变</td>
+<td style="text-align: center;">2 h</td>
+<td>反馈的日志</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>简单码控：丢包率 &gt; 10% 降 15%，&lt; 2% 慢慢升；用
+<code>mpp_enc_cfg_set_s32(cfg, "rc:bps_target", ...)</code> +
+<code>MPP_ENC_SET_CFG</code> 运行时改码率（<code>mpi_enc_test.c</code>
+第 342 行是设置的写法，2026-12-22 核对）</td>
+<td style="text-align: center;">4 h</td>
+<td>限带宽 1 Mbps 时码率自动降下来</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>对比：固定 4 Mbps
+和自适应，在限带宽下的画面、延迟；画码率随时间的曲线</td>
+<td style="text-align: center;">2 h</td>
+<td>对比截图 + 曲线</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>读 libwebrtc 码率路径：在 CLion 里跑
+<code>GoogCcNetworkControllerTest.ReactsToChangedNetworkConditions</code>（<code>goog_cc_network_control_unittest.cc</code>
+第 295 行）下断点，从
+<code>GoogCcNetworkController::OnTransportPacketsFeedback</code>（<code>goog_cc_network_control.cc</code>
+第 406 行）走到
+<code>delay_based_bwe.cc</code>、<code>loss_based_bwe_v2.cc</code>；再看目标码率怎么到
+<code>VideoStreamEncoder::OnBitrateUpdated</code>（<code>video/video_stream_encoder.cc</code>
+第 2458 行）</td>
+<td style="text-align: center;">3 h</td>
+<td>码率路径调用链图</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>读 libwebrtc NACK 路径：跑
+<code>TestNackRequester.NackOnePacket</code>（<code>nack_requester_unittest.cc</code>
+第 108 行），看
+<code>NackRequester::OnReceivedPacket</code>（<code>nack_requester.cc</code>
+第 153 行）怎么发现缺包；发送端看
+<code>RTPSender::OnReceivedNack</code>（<code>rtp_sender.h</code> 第 92
+行）</td>
+<td style="text-align: center;">2 h</td>
+<td>NACK 路径调用链图</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>N17 收尾：“理解 M1～M3”文档 + <strong>模拟面试</strong></td>
+<td style="text-align: center;">2 h</td>
+<td>文档 + 打分</td>
+</tr>
+</tbody>
+</table>
+<p>行号都是 2026-12-22 在本地源码里核对的，换版本后以实际为准。</p>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：把 N6 的码控结论（CBR / VBR
+在网络受限时的表现）和本周的自适应码率放在一起，写一段“IPC
+在弱网下怎么保流畅”的面试回答。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li>libwebrtc
+<code>modules/congestion_controller/goog_cc/</code>、<code>modules/video_coding/nack_requester.*</code></li>
+<li>GCC 论文：<em>Analysis and Design of the Google Congestion Control
+for WebRTC</em>（只看结构图和结论）</li>
+<li>RFC 3550（RR）、REMB 草案、TWCC 草案</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>限带宽时码率自动降下来，有对比截图和曲线</li>
+<li>两张 libwebrtc 调用链图</li>
+<li>能脱稿回答上面 5 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>GCC 里 trendline 滤波 / 卡尔曼滤波的数学细节</li>
+<li>自己实现 TWCC 发送端估计（只用丢包率 + REMB）</li>
+<li>libwebrtc 的其他模块（音频、Jitter Buffer 内部、渲染）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

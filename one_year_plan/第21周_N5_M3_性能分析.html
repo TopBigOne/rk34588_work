@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第21周_N5_M3_性能分析</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-21-周2027-04-12--04-18n5--m3-性能分析"
+id="toc-第-21-周2027-04-12--04-18n5--m3-性能分析">第 21 周（2027-04-12
+～ 04-18）：N5 · M3 性能分析</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-21-周2027-04-12--04-18n5--m3-性能分析">第 21 周（2027-04-12
+～ 04-18）：N5 · M3 性能分析</h1>
+<blockquote>
+<p><strong>所属</strong>：Q2 · <a href="../2_nvr_work/README.html">N5 4
+路 NVR 整合</a> ｜ <a href="第20周_N5_M2_四路整合.html">← 第 20 周</a>
+｜ <a href="第22周_N5_M4_24小时稳定性.html">第 22 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>用数据说清 mini NVR 的资源占用，用 <strong>perf</strong> 找出一个 CPU
+热点并优化掉，写一份"优化前 / 优化后"的性能报告。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>4 路 NVR 跑起来，CPU 占用多少？哪个线程最高？为什么是它？</li>
+<li>MPP 解码、RGA、NPU 都是硬件做的，CPU 还在忙什么？</li>
+<li><code>perf record -g</code> 采到的是什么？火焰图（或
+<code>perf report</code>）里一个函数"宽"代表什么？</li>
+<li>你优化了哪一处？优化前后各是多少？怎么证明不是测量误差？</li>
+<li>内存占用（RSS）由哪几块组成？哪些是 MPP/RGA 的
+dma-buf，<code>top</code> 里看得到吗？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li><strong>上周产出</strong>：4 路整合跑通。</li>
+<li><strong>编译选项</strong>：另出一个 profile
+版本：<code>-O2 -g -fno-omit-frame-pointer</code>（保留符号和栈帧，perf
+才能显示函数名和调用栈）。</li>
+<li><strong>确认 perf 能用</strong>：板子的 debug 配置里启用了
+perf（见"资料"），但板子上能不能直接用<strong>还没实测</strong>。本周第一件事就是
+<code>adb shell perf --version</code>。不能用就退回 <code>top -H</code>
++ 自己在代码里打点计时。</li>
+<li><strong>测量规则</strong>：每个数字至少测 3 次取平均；测之前跑 1
+分钟预热；测量期间不动板子。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>基线数据：<code>top -H -p &lt;pid&gt;</code> 看每个线程的
+CPU；<code>/proc/&lt;pid&gt;/status</code> 看
+<code>VmRSS</code>、<code>Threads</code>；<code>ls /proc/&lt;pid&gt;/fd | wc -l</code>
+看 fd 数</td>
+<td style="text-align: center;">2 h</td>
+<td>基线表：总 CPU、各线程 CPU、RSS、线程数、fd 数</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>硬件负载：RGA 负载（RGA 调试节点里的 <code>load</code>）、NPU
+负载（<code>rknpu</code> 调试节点的
+<code>load</code>）、<code>/proc/mpp_service</code> 看解码核</td>
+<td style="text-align: center;">2 h</td>
+<td>硬件负载表；知道哪块硬件最忙</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><code>perf record -g -p &lt;pid&gt; -- sleep 30</code>，<code>perf report</code>
+看前 10 个热点函数</td>
+<td style="text-align: center;">2.5 h</td>
+<td>热点列表，每个热点写一句"它在干什么"</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>选一个热点优化。可能的方向（<strong>推断</strong>，以实测为准）：CPU
+画框、NV12 涂黑的 memset、码流的多余拷贝、检测前处理的
+<code>rknn_inputs_set</code> 拷贝（可改零拷贝，见第 16
+周"本周不学"）</td>
+<td style="text-align: center;">4 h</td>
+<td>改一处，代码过 review</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>优化后按同样条件再测一遍</td>
+<td style="text-align: center;">1.5 h</td>
+<td>优化前后对比表</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>写
+<code>n5_mini_nvr/doc/性能报告.md</code>：测试条件、基线、热点、优化、对比、结论</td>
+<td style="text-align: center;">3 h</td>
+<td>性能报告（简历和作品 README 要用）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>合计约 15 小时。</strong></p>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>perf 的原理只看到"采样"为止：按固定频率打断
+CPU、记下当前在哪个函数，次数多的就是热点；为什么需要 <code>-g</code>
+和帧指针</td>
+<td style="text-align: center;">1.5 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>epoll</code> 第一步：读 <code>man epoll</code>，搞懂
+<code>epoll_create1</code>、<code>epoll_ctl</code>、<code>epoll_wait</code>
+三个函数，以及水平触发 / 边沿触发的区别</td>
+<td style="text-align: center;">3.5 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<table>
+<thead>
+<tr>
+<th>资料</th>
+<th>位置（都已核对存在）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>perf 在板子配置里</td>
+<td><code>SDK/buildroot/configs/rockchip/debug.config</code> 第 12 行
+<code>BR2_PACKAGE_LINUX_TOOLS_PERF=y</code>（README 第 9.2
+节：板子上能不能用未实测）</td>
+</tr>
+<tr>
+<td>RGA 负载查询</td>
+<td><code>rk_code/external/linux-rga/docs/Rockchip_FAQ_RGA_CN.md</code>
+第 607 行"负载查询"；调试节点目录见同文件第 122～123
+行（<code>/sys/kernel/debug/rkrga/</code> 或
+<code>/proc/rkrga/</code>）</td>
+</tr>
+<tr>
+<td>NPU 负载</td>
+<td>内核驱动 <code>SDK/kernel/drivers/rknpu/rknpu_debugger.c</code>：第
+27 行目录名 <code>rknpu</code>，第 306 行有 <code>load</code> 节点，第
+431 行建在 debugfs、第 557 行建在
+procfs。所以<strong>推断</strong>板子上是
+<code>/sys/kernel/debug/rknpu/load</code> 或
+<code>/proc/rknpu/load</code>，未实测</td>
+</tr>
+<tr>
+<td>MPP 解码核</td>
+<td>Day 6 实测 <code>/proc/mpp_service</code> 里有
+rkvdec-core0、core1（见
+<code>memory/project_day6_status.md</code>）</td>
+</tr>
+<tr>
+<td>零拷贝接口（如果拷贝是热点）</td>
+<td><code>SDK/external/rknpu2/runtime/Linux/librknn_api/include/rknn_api.h</code>
+第 656 行 <code>rknn_create_mem_from_fd</code>、第 748 行
+<code>rknn_set_io_mem</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>SDK/</code> =
+<code>/Users/dev/Documents/AV/openedv/Tone_rk358/atk_dlrk3588_linux5.10</code>。</p>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />性能报告写完，包含：测试条件（4
+路的编码、分辨率、哪路开检测）、基线表、硬件负载表、perf
+热点、优化内容、优化前后对比。</label></li>
+<li><label><input
+type="checkbox" />至少一处优化有可量化的提升（例：某线程 CPU 从 X% 降到
+Y%），3 次测量的结果写在表里。</label></li>
+<li><label><input type="checkbox" />能对着报告回答上面 5
+个问题。</label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>火焰图工具链（FlameGraph 脚本）：有时间可以试，不强求。</li>
+<li>CPU 调频、绑核（<code>taskset</code>）、实时调度优先级。</li>
+<li>内核态的性能分析（<code>perf</code> 的内核符号、tracepoint）。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

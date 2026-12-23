@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第39周_N4_M1M2_按时间回放</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-39-周2027-08-16--08-22n4-回放--按时间定位跨文件连续播放"
+id="toc-第-39-周2027-08-16--08-22n4-回放--按时间定位跨文件连续播放">第
+39 周（2027-08-16 ～ 08-22）：N4 回放 · 按时间定位、跨文件连续播放</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-39-周2027-08-16--08-22n4-回放--按时间定位跨文件连续播放">第
+39 周（2027-08-16 ～ 08-22）：N4 回放 · 按时间定位、跨文件连续播放</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a href="../2_nvr_work/README.html">N4
+回放</a> ｜ <a href="第38周_N8_ONVIF.html">← 第 38 周</a> ｜ <a
+href="第40周_N4_M3M4_倍速和界面.html">第 40 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li>输入"通道 + 时间点"，从 N3
+的录像索引里找到文件，从目标时间之前最近的 I
+帧开始解码，显示目标时间的画面。</li>
+<li>一个文件播完，自动接着播下一个；两段录像之间有空档（那段时间没录）时，要有明确的处理方式。</li>
+<li>代码由谁写：概览里 N4 写的是"到时再定"，开始前定。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>为什么 seek 只能落到关键帧上？GOP
+长度和回放定位精度有什么关系（对照第 26 周 N6 M3 的实测）？</li>
+<li>FFmpeg 的 <code>av_seek_frame</code> 加上
+<code>AVSEEK_FLAG_BACKWARD</code> 是什么意思？</li>
+<li>从 I 帧解到目标时间点，中间的帧要不要显示？</li>
+<li>跨文件播放时，第二个文件的时间戳从 0 开始，怎么让播放时钟连续？</li>
+<li>录像中间有空档时，回放应该跳过、黑屏，还是提示？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>N3 录好的几段连续录像和 SQLite 索引（最好有一段中间断开过的）。</li>
+<li>Day 8
+播放器里可以复用的代码：<code>mp4_demuxer</code>、<code>mpp_video_decoder</code>、<code>video_widget</code>（README
+N4 一节写的复用列表）。</li>
+<li>定下 N4 的代码由谁写。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>定架构：工程 <code>n4_playback</code>，复用 N3 的索引查询和 Day 8
+的拆封装、解码、显示；画出数据流</td>
+<td style="text-align: center;">2 h</td>
+<td>架构写进流程文档，你认可</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>查索引：通道 + 时间点 → 哪个文件、文件内偏移多少秒</td>
+<td style="text-align: center;">2 h</td>
+<td>查询函数，单测几个边界（刚好落在两个文件交界、落在空档里）</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>seek：用 <code>AVSEEK_FLAG_BACKWARD</code>
+跳到目标时间之前最近的关键帧；从 I
+帧开始解码，目标时间之前的帧解出来但不显示</td>
+<td style="text-align: center;">3 h</td>
+<td>指定时间点后，显示的第一帧就是目标时间附近的画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>验证定位精度：随机取 10
+个时间点，记录"请求的时间"和"实际显示的第一帧 PTS"的差</td>
+<td style="text-align: center;">2 h</td>
+<td>一张误差表；误差应在 1 个 GOP 以内</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>跨文件：一个文件读到结尾，查索引打开下一段，把时间戳接上</td>
+<td style="text-align: center;">3 h</td>
+<td>跨文件时画面不黑、不跳</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>空档处理：定一种方式（例如跳到下一段的开头，并显示提示），实现并测试</td>
+<td style="text-align: center;">2 h</td>
+<td>跨 3 个文件（中间有一段空档）连续播放正常</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>本周记录 + 整理问题</td>
+<td style="text-align: center;">1 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：用 ffprobe <code>-show_frames</code> 看自己录的
+MP4 里每个关键帧的时间，和查索引、seek 的结果对照。</li>
+<li><strong>F</strong>：按面试反馈补短板。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li><a href="../2_nvr_work/README.html">2_nvr_work/README.md</a> 的 N4
+一节</li>
+<li>FFmpeg 头文件 <code>libavformat/avformat.h</code> 里
+<code>av_seek_frame</code> 和 <code>AVSEEK_FLAG_*</code> 的注释</li>
+<li>第 10～14 周 N3 的流程文档（索引表的结构）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>任意指定一个有录像的时间点，显示的画面和时间对得上（误差 &lt; 1 个
+GOP）。</li>
+<li>连续跨 3 个文件播放不黑屏；遇到空档按定好的方式处理。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>倍速、界面（下周）</li>
+<li>音频回放：N3 只录了视频。录像带了音频（NA M5 的双轨
+MP4）时，回放的主时钟按 Day 8 的做法改成音频时钟</li>
+<li>倒放</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第06周_N1_M4_多客户端和抓包</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-06-周2026-12-28--2027-01-03n1--m4-多客户端--抓包对照n1-收尾"
+id="toc-第-06-周2026-12-28--2027-01-03n1--m4-多客户端--抓包对照n1-收尾">第
+06 周（2026-12-28 ～ 2027-01-03）：N1 · M4 多客户端 + 抓包对照（N1
+收尾）</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务e-原理和工具--f-面试基本功"
+id="toc-并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-06-周2026-12-28--2027-01-03n1--m4-多客户端--抓包对照n1-收尾">第
+06 周（2026-12-28 ～ 2027-01-03）：N1 · M4 多客户端 + 抓包对照（N1
+收尾）</h1>
+<blockquote>
+<p><strong>所属</strong>：Q1 · <a href="../2_nvr_work/README.html">N1
+n1_rtsp_server：自己写 RTSP 服务端</a> ｜ <a
+href="第05周_NA_M5M6_音视频封装同步和对讲.html">← 第 05 周</a> ｜ <a
+href="第07周_N2_M1_信令和收包.html">第 07 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20
+小时是上限，不是指标）。本周有元旦，量不够就顺延。
+<strong>细化程度</strong>：详细 <strong>状态</strong>：⏳
+未开始（2026-12-10 用户定：恢复手写 N1，不再跳过；11-20
+的“跳过”作废）。参考代码：<code>3_one_year_work/N1_work/n1_rtsp_server/claude_reference/第06周_N1_M4_多客户端和抓包/</code>（2026-12-10
+写完，Mac 上测过，未上板）</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>同时支持 2 个客户端看同一路摄像头；每个 IDR 前都带
+SPS/PPS，中途连进来的客户端也能马上出画面；用 Wireshark 和 live555
+的包逐字段对照。做完 N1 收尾：故障注入、模拟面试、问题案例库。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>第二个客户端在中途连进来，为什么可能一直黑屏或花屏，直到下一个
+IDR？怎么让它尽快出画面？</li>
+<li>一路编码结果要发给多个客户端，数据怎么分发？一个客户端网络慢，会不会拖慢其他客户端？</li>
+<li>每个客户端的 RTP seq、SSRC 应该各自独立还是共用？为什么？</li>
+<li>你的包和 live555
+的包，在哪些字段上不一样？这些不一样会影响播放吗？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 05 周摄像头实时源已跑通。</li>
+<li>live555 能在板子上跑（Day 5 的
+<code>run_rtsp_server_via_usb.sh</code>），用来做对照。</li>
+<li>Mac 上有
+Wireshark（<code>/Applications/Wireshark.app</code>，已核对）。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<blockquote>
+<p>代码由谁写：按 C
+方案（待用户确认），<strong>一路数据分发给多个客户端的逻辑由你写</strong>；故障注入的开关由
+Claude 加。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>让编码器每个 IDR 前都输出
+SPS/PPS：<code>MPP_ENC_SET_HEADER_MODE</code> 设成
+<code>MPP_ENC_HEADER_MODE_EACH_IDR</code></td>
+<td style="text-align: center;">1 h</td>
+<td>中途连进来的客户端，最多等一个 GOP 就出画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>多客户端：每个客户端一个线程（或一个发送队列）；编码线程把包放进每个客户端各自的队列；客户端断开时从列表里移除</td>
+<td style="text-align: center;">4 h</td>
+<td>2 个 ffplay 同时看，都不卡</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>慢客户端：一个客户端的队列满了怎么办（丢掉它最旧的包、等下一个 IDR
+再发），不能阻塞编码线程</td>
+<td style="text-align: center;">2 h</td>
+<td>暂停一个 ffplay 窗口（或故意让它读得慢），另一个不受影响</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>抓包对照：live555 播同一个文件抓一份，你的服务端抓一份，对照 RTSP
+回复、SDP、RTP 头</td>
+<td style="text-align: center;">2 h</td>
+<td>一张差异表，写进 N1 文档</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td><strong>故障注入</strong>（Claude 出题，你排查）：例如 SDP 里的 SPS
+和码流对不上、时间戳突然跳变、FU-A 的 E
+位漏设、客户端断开后线程没退出</td>
+<td style="text-align: center;">3 h</td>
+<td>每个故障：现象 → 怎么定位 → 根因</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><strong>模拟面试</strong>：Claude 问 5 个 N1
+相关问题，你先答，Claude 打分补充；<strong>问题案例库</strong>补齐 N1
+的条目</td>
+<td style="text-align: center;">2 h</td>
+<td>问题案例库新增至少 2 条</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>在 <a href="../2_nvr_work/README.html">2_nvr_work/README.md</a> 第 8
+节把 N1 标成 ✅，填本周记录</td>
+<td style="text-align: center;">1 h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务e-原理和工具--f-面试基本功">并行任务（E 原理和工具 / F
+面试基本功）</h2>
+<table>
+<thead>
+<tr>
+<th>线</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>Wireshark：用"Telephony → RTP → RTP Streams"看 seq
+是否有丢失、时间戳是否连续（如果 interleaved 的 RTP 没被识别，先确认
+RTSP 被正确解码）</td>
+<td style="text-align: center;">2 h</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Linux socket 收尾：<code>close</code> 和 <code>shutdown</code>
+的区别；对端已断开时 <code>send</code> 会触发
+<code>SIGPIPE</code>，怎么避免（<code>MSG_NOSIGNAL</code>
+或忽略信号）；多个客户端线程共享"客户端列表"时哪里要加锁</td>
+<td style="text-align: center;">3 h</td>
+</tr>
+</tbody>
+</table>
+<h2 id="资料">资料</h2>
+<ul>
+<li>MPP 头信息模式：<code>rk_code/external/mpp/inc/rk_mpi_cmd.h</code>
+第 179 行
+<code>MPP_ENC_SET_HEADER_MODE</code>；<code>rk_code/external/mpp/inc/rk_venc_cmd.h</code>
+第 637 行 <code>MPP_ENC_HEADER_MODE_EACH_IDR</code>；用法见
+<code>rk_code/external/mpp/test/mpi_enc_test.c</code> 第 524～525
+行</li>
+<li>Day 5 live555
+脚本：<code>1_base_work/day5_transcoder/run_rtsp_server_via_usb.sh</code></li>
+<li>帧队列（参考它的写法）：<code>1_base_work/day5_transcoder/src/pipeline/frame_queue.cpp</code></li>
+<li>对照代码（读，不抄）：ZLMediaKit
+里一路流分发给多个播放者的写法（GitHub，本地没有）</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />2 个 ffplay
+同时看摄像头，都不卡；关掉其中一个，另一个不受影响，服务端不崩溃</label></li>
+<li><label><input type="checkbox" />第二个客户端中途连进来，2
+秒内出画面（GOP 60、30 fps 时最多等 2 秒）</label></li>
+<li><label><input type="checkbox" />抓包：每个客户端的 seq
+连续、时间戳连续</label></li>
+<li><label><input type="checkbox" />差异表写进 N1 文档</label></li>
+<li><label><input type="checkbox" />故障注入至少 3
+个，都定位出根因</label></li>
+<li><label><input type="checkbox" /><strong>N1
+完成</strong></label></li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>epoll：两个客户端用线程就够，N5 以后看需要。</li>
+<li>RTCP Sender Report、接收端报告：先不做。</li>
+<li>UDP 传输：板子只走 USB，adb 只转
+TCP；网线接入局域网后再试（可选）。</li>
+<li>RTSP 鉴权：以后再说。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

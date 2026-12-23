@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第56周_N16_M3M4_ZLM嵌入板子和Hook</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-56-周2027-12-13--12-19n16-zlmediakit--m3-嵌进板子程序--m4-hook-鉴权"
+id="toc-第-56-周2027-12-13--12-19n16-zlmediakit--m3-嵌进板子程序--m4-hook-鉴权">第
+56 周（2027-12-13 ～ 12-19）：N16 ZLMediaKit · M3 嵌进板子程序 + M4 Hook
+鉴权</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-56-周2027-12-13--12-19n16-zlmediakit--m3-嵌进板子程序--m4-hook-鉴权">第
+56 周（2027-12-13 ～ 12-19）：N16 ZLMediaKit · M3 嵌进板子程序 + M4 Hook
+鉴权</h1>
+<blockquote>
+<p><strong>所属</strong>：延伸（第 53 周起，2026-12-22 新增） · <a
+href="../2_nvr_work/README.html">N16 ZLMediaKit</a> ｜ <a
+href="第55周_N16_M1M2_ZLM转协议路径和线程模型.html">← 第 55 周</a> ｜ <a
+href="第57周_N17_M1_WHIP推流和SFU.html">第 57 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<p>不再“板子程序 RTSP 推流 → 另一个 MediaServer 进程”，而是用 ZLM 的 C
+API 把它当成库链进板子程序：摄像头 → MPP 编码 → 直接交给进程内的
+ZLM，一个进程就是一台支持多协议的 IPC。再配上推流、播放的
+Hook，做最简单的鉴权。</p>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li><code>mk_media_create</code>、<code>mk_media_init_track</code>（头文件第
+90 行；旧的 <code>mk_media_init_video</code> 注释里写了“请改用
+mk_media_init_track”）、<code>mk_media_input_h264</code>
+分别做什么？时间戳的单位是什么？</li>
+<li>SPS、PPS 要不要单独送？每个 IDR 前要不要带？</li>
+<li>嵌进进程和“独立 MediaServer + RTSP 推流”比，少了哪几步、CPU
+和延迟差多少？</li>
+<li><code>on_publish</code>、<code>on_play</code> Hook 是谁调谁？Hook
+服务挂了会怎样？</li>
+<li>真实 IPC 产品里，多协议输出一般怎么做？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>板子上已经有交叉编译好的 ZLM（<code>cam_dual_stream_push</code>
+用的那份，2026-12-07 版本 <code>44c2b03</code>）。C API
+默认会编（<code>CMakeLists.txt</code> 第 38 行
+<code>option(ENABLE_API "Enable C API SDK" ON)</code>，2026-12-22
+核对），确认板子上有 <code>libmk_api.so</code>。</li>
+<li>参考：<code>api/include/mk_media.h</code>（<code>mk_media_create</code>
+在第 47 行，<code>mk_media_input_h264</code> 在第 186 行，2026-12-22
+核对）；<code>api/tests/h264_media_server.c</code> 就是“读 H.264 →
+喂给进程内 ZLM”的最小示例，照它改。</li>
+<li>代码分工：MPP 编码帧 →
+<code>mk_media_input_h264</code>（时间戳、SPS/PPS
+怎么处理）是业务，用户手敲；Mac 上的 Hook HTTP 服务、运行脚本由 Claude
+写。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>读 <code>mk_media.h</code> 和 <code>api/tests</code>
+的示例，写出调用顺序：初始化 → 建 media → 加视频轨 → 循环输入帧 →
+释放</td>
+<td style="text-align: center;">2 h</td>
+<td>调用顺序图</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>板子程序：Day 4 摄像头 + MppEncoder →
+<code>mk_media_input_h264</code>；VLC / 浏览器从
+RTSP、RTMP、HTTP-FLV、HLS 都能看</td>
+<td style="text-align: center;">5 h</td>
+<td>一个进程的多协议 IPC</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>和 <code>cam_dual_stream_push</code>（独立 MediaServer）比
+CPU、延迟</td>
+<td style="text-align: center;">2 h</td>
+<td>对比表</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>配
+<code>on_publish</code>、<code>on_play</code>（<code>conf/config.ini</code>
+第 311、314 行附近，2026-12-22 核对），Mac 上一个小 HTTP 服务检查
+token；带错 token 拉流被拒</td>
+<td style="text-align: center;">3 h</td>
+<td>鉴权跑通</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>N16 收尾：“理解 M1～M4”文档 + <strong>模拟面试</strong></td>
+<td style="text-align: center;">3 h</td>
+<td>文档 + 打分</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：想一想 N5 的 mini NVR
+如果要对外提供多协议观看，用本周的嵌入方式还是独立 ZLM
+进程，写一段理由。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li><code>api/include/mk_*.h</code>、<code>api/tests/</code></li>
+<li>ZLM Wiki 的 Hook 说明</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>板子一个进程，4 种协议都能看</li>
+<li>嵌入 vs 独立进程的 CPU、延迟对比表</li>
+<li>错 token 被拒，日志里能看到 Hook 调用</li>
+<li>能脱稿回答上面 5 个问题</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>ZLM C++ 内部 API（只用 C API）</li>
+<li>录像、截图、转码等其他 API</li>
+<li>HTTPS、集群</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

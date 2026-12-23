@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第44周_作品整理v2</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-44-周2027-09-20--09-26作品整理-v2--mini-nvr--mini-ipc"
+id="toc-第-44-周2027-09-20--09-26作品整理-v2--mini-nvr--mini-ipc">第 44
+周（2027-09-20 ～ 09-26）：作品整理 v2 · mini NVR + mini IPC</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="第-44-周2027-09-20--09-26作品整理-v2--mini-nvr--mini-ipc">第 44
+周（2027-09-20 ～ 09-26）：作品整理 v2 · mini NVR + mini IPC</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a
+href="../2_nvr_work/README.html">作品整理</a> ｜ <a
+href="第43周_N14_M3_MediaMuxer录像.html">← 第 43 周</a> ｜ <a
+href="第45周_国庆缓冲.html">第 45 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li>把 Q3、Q4 新做的内容，补进第 23 周整理的作品 v1，整理成两个作品：
+<ul>
+<li><strong>mini NVR</strong>：多路接入、录像、回放、YOLO
+检测、GB28181、ONVIF</li>
+<li><strong>mini
+IPC</strong>：编码调优、多协议输出（RTSP、RTMP、WebRTC）、摄像头链路</li>
+</ul></li>
+<li>简历 v2：按 <a href="../2_nvr_work/JD分析.html">JD分析.md</a>
+的高频要求逐条对照。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>用 3 分钟把 mini NVR
+讲清楚：架构、数据流、自己写了哪些、实测数据是多少。</li>
+<li>mini IPC 的码控实验结论和协议延迟对比，各用一句话说出来。</li>
+<li>这一年里最难的一个问题是什么？怎么定位、怎么解决的（从问题案例库里挑）？</li>
+<li>简历上每一条，能不能顺着往下讲三层？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>第 23 周的作品 v1（GitHub 仓库、简历初稿）。</li>
+<li>各阶段的实测数据：N5 性能报告、N6 码控报告、第 32
+周协议延迟对比报告、N4 回放、N9 国标、N14 手机。</li>
+<li>问题案例库。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>mini NVR 的 README 更新：功能表加上 N4 回放、N9 GB28181、N8
+ONVIF、N14 手机接入；架构图更新</td>
+<td style="text-align: center;">3 h</td>
+<td>mini NVR 的 README v2</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>mini IPC 的 README：N6 码控报告、N11/N12（以及
+N7，如果做了）的延迟对比、N13 摄像头链路图</td>
+<td style="text-align: center;">3 h</td>
+<td>mini IPC 的 README</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>演示素材：板子屏幕上的 4 路预览和回放、浏览器里的
+WebRTC、国标平台网页、手机接入，各录一段，做成 GIF 或短视频</td>
+<td style="text-align: center;">3 h</td>
+<td>README 里能直接看到演示</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>简历 v2：把 JD分析.md 第 2 节的高频要求逐条对照，用 JD
+原话写，每条后面有数据</td>
+<td style="text-align: center;">2 h</td>
+<td>简历 v2</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>从问题案例库挑 10
+条，整理成"面试讲法"：现象一句、定位两句、根因一句、修复一句</td>
+<td style="text-align: center;">2 h</td>
+<td>10 条能脱稿讲的案例</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>自查：仓库里有没有密码、IP、个人信息；照着 README
+能不能从零编译、运行</td>
+<td style="text-align: center;">2 h</td>
+<td>仓库可以公开给面试官看</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：把各阶段 <code>doc/</code> 里写得好的技术点
+md，挑 3 篇整理成博客（JD分析.md 里 J06 的加分项有"技术博客"）。</li>
+<li><strong>F</strong>：模拟面试：让 Claude 按简历 v2 逐条追问。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li><a href="../2_nvr_work/JD分析.html">2_nvr_work/JD分析.md</a> 第 2、3
+节</li>
+<li><a href="../2_nvr_work/README.html">2_nvr_work/README.md</a> 第 5
+节（和 JD、简历的对应关系）</li>
+<li>第 23 周的整理记录</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>两个作品的 README
+都能让陌生人看懂"做了什么、数据是多少、怎么跑起来"。</li>
+<li>简历 v2 上每一条，都能在仓库里找到对应的代码或报告。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>新功能。本周只整理，不写新代码。</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>

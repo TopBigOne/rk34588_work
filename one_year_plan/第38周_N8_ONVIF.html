@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>第38周_N8_ONVIF</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:980px;margin:2em auto;padding:0 1.2em;font:16px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#222}
+  pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px;line-height:1.45}
+  code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+  :not(pre)>code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 10px}th{background:#f3f3f3}
+  img{max-width:100%}blockquote{border-left:4px solid #ddd;margin:0;padding:0 1em;color:#555}
+  h1,h2,h3{border-bottom:1px solid #eee;padding-bottom:.2em}
+  nav#TOC{background:#fafafa;border:1px solid #eee;padding:.5em 1em;margin-bottom:2em}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#第-38-周2027-08-09--08-15n8-onvif--自动发现-ipc拿到-rtsp-地址"
+id="toc-第-38-周2027-08-09--08-15n8-onvif--自动发现-ipc拿到-rtsp-地址">第
+38 周（2027-08-09 ～ 08-15）：N8 ONVIF · 自动发现 IPC、拿到 RTSP
+地址</a>
+<ul>
+<li><a href="#本周目标" id="toc-本周目标">本周目标</a></li>
+<li><a href="#学完能回答的问题"
+id="toc-学完能回答的问题">学完能回答的问题</a></li>
+<li><a href="#开始前要准备好"
+id="toc-开始前要准备好">开始前要准备好</a></li>
+<li><a href="#主线任务" id="toc-主线任务">主线任务</a></li>
+<li><a href="#并行任务" id="toc-并行任务">并行任务</a></li>
+<li><a href="#资料" id="toc-资料">资料</a></li>
+<li><a href="#验收" id="toc-验收">验收</a></li>
+<li><a href="#本周不学" id="toc-本周不学">本周不学</a></li>
+<li><a href="#本周记录周末填"
+id="toc-本周记录周末填">本周记录（周末填）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="第-38-周2027-08-09--08-15n8-onvif--自动发现-ipc拿到-rtsp-地址">第 38
+周（2027-08-09 ～ 08-15）：N8 ONVIF · 自动发现 IPC、拿到 RTSP 地址</h1>
+<blockquote>
+<p><strong>所属</strong>：Q4 · <a href="../2_nvr_work/README.html">N8
+ONVIF</a> ｜ <a href="第37周_N9_M3_PS封装推流.html">← 第 37 周</a> ｜ <a
+href="第39周_N4_M1M2_按时间回放.html">第 39 周 →</a> ｜ <a
+href="../one_year_plan.html">概览</a> <strong>投入</strong>：主线约 15
+小时，并行约 5 小时（20 小时是上限，不是指标）
+<strong>细化程度</strong>：草案（开始本周前，按前面的实际进度和面试反馈再细化）
+<strong>状态</strong>：⬜</p>
+</blockquote>
+<h2 id="本周目标">本周目标</h2>
+<ul>
+<li>NVR 接上网线后，自动搜到局域网里的 IPC，并通过 ONVIF 拿到它的 RTSP
+地址。</li>
+<li>拿到的地址交给 N2 的 RTSP 客户端拉流；N5 的 mini NVR
+多一路<strong>真摄像头</strong>。</li>
+<li><strong>前提</strong>：要有一台支持 ONVIF 和 H.265 的
+IPC。<strong>没买到的话，本周当缓冲周</strong>，N8 往后放。</li>
+<li>代码由谁写：按概览的 C 方案，N8 由 Claude
+写，你负责读懂、跑通、抓包。</li>
+</ul>
+<h2 id="学完能回答的问题">学完能回答的问题</h2>
+<ol type="1">
+<li>WS-Discovery
+是怎么"搜"到设备的？发到哪个地址、哪个端口，设备回什么？</li>
+<li>ONVIF 的接口为什么是 SOAP（HTTP 上发 XML）？GetProfiles 和
+GetStreamUri 各拿到什么？</li>
+<li>WS-Security 的 PasswordDigest
+是怎么算的？为什么设备时间不对时，鉴权可能会失败？</li>
+<li>组播为什么不能通过 adb 转发？</li>
+</ol>
+<h2 id="开始前要准备好">开始前要准备好</h2>
+<ul>
+<li>一台 IPC（支持 ONVIF + H.265），接在同一个路由器上。README 第 6
+节的硬件表里这一项还是 ☐。</li>
+<li>板子已接入局域网（第 30 周起就需要）。</li>
+<li>第 7～9 周写的 N2 客户端、第 19～22 周的 N5 能正常运行。</li>
+</ul>
+<h2 id="主线任务">主线任务</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th>任务</th>
+<th style="text-align: center;">预计</th>
+<th>做完得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>IPC 上手：网页登录、打开 ONVIF、建一个用户；按说明书给的地址用 VLC
+拉 RTSP</td>
+<td style="text-align: center;">1.5 h</td>
+<td>VLC 能看到 IPC 的画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>先看现成工具发的包：在 Mac 上找一个 ONVIF
+客户端工具（选哪个开始前定，<strong>未核对</strong> Mac
+上有哪些能用），Wireshark 抓一次"发现 + 取流地址"的全过程</td>
+<td style="text-align: center;">2 h</td>
+<td>一份标注过的抓包：Probe、ProbeMatch、GetProfiles、GetStreamUri</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>WS-Discovery：往组播地址 <code>239.255.255.250</code> 的 3702 端口发
+Probe，收 ProbeMatch，解析出设备的服务地址（XAddrs）</td>
+<td style="text-align: center;">3 h</td>
+<td>程序打印出 IPC 的 IP 和服务地址</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>SOAP 调用：HTTP POST 发 GetCapabilities、GetProfiles</td>
+<td style="text-align: center;">2.5 h</td>
+<td>打印出 IPC 的所有 profile（主码流、子码流）</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>WS-Security 鉴权 + GetStreamUri。PasswordDigest = Base64(SHA1(nonce
++ created + password))</td>
+<td style="text-align: center;">3 h</td>
+<td>拿到每个 profile 的 RTSP 地址</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>交给 N2 拉流；N5 的配置里加上这一路</td>
+<td style="text-align: center;">1.5 h</td>
+<td>mini NVR 预览里出现真摄像头的画面</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td><strong>收尾</strong>：故障注入（IPC 断电、密码错、IPC 时间不对）+
+模拟面试 5 问 + 问题案例库</td>
+<td style="text-align: center;">1.5 h</td>
+<td>N8 完成；问题案例库新增至少 1 条</td>
+</tr>
+</tbody>
+</table>
+<h2 id="并行任务">并行任务</h2>
+<ul>
+<li><strong>E</strong>：拿真 IPC 的码流跑一遍自己的工具：SPS
+解析器、ffprobe。看它的 GOP、码控方式，和第 25～27 周 N6
+的结论对照。</li>
+<li><strong>F</strong>：按面试反馈补短板。</li>
+</ul>
+<h2 id="资料">资料</h2>
+<ul>
+<li><a href="../2_nvr_work/README.html">2_nvr_work/README.md</a> 的 N8
+一节</li>
+<li>ONVIF Core Specification：只看 Discovery 部分；Media Service：只看
+GetProfiles、GetStreamUri 两个接口</li>
+<li>WS-Security UsernameToken Profile：PasswordDigest 的定义</li>
+</ul>
+<h2 id="验收">验收</h2>
+<ul>
+<li>程序启动后几秒内能列出局域网里的 IPC，并打印出 RTSP 地址。</li>
+<li>N2 用这个地址拉流，解码 0 错误帧。</li>
+<li>密码错误时，程序给出清楚的错误提示，不会崩溃。</li>
+</ul>
+<h2 id="本周不学">本周不学</h2>
+<ul>
+<li>PTZ 云台控制、事件订阅、图像参数设置（JD 没要求）</li>
+<li>自己实现 ONVIF 服务端（让板子被别人发现）</li>
+</ul>
+<h2 id="本周记录周末填">本周记录（周末填）</h2>
+<ul>
+<li>实际用时：</li>
+<li>碰到的问题（写进问题案例库）：</li>
+<li>下周要调整的：</li>
+</ul>
+</body>
+</html>
